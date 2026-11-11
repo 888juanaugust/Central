@@ -157,19 +157,32 @@ return [
         'nib' => env('SITE_NIB'),
         'established' => env('SITE_ESTABLISHED'),
         'privacy' => [
-            'effective_since' => '2026-11-04',
-            'version' => '1.1',
+            'effective_since' => '2026-11-12',
+            'version' => '1.2',
             'email' => env('SITE_PRIVACY_EMAIL'),
             'correction_hours' => 72,
             'breach_notice_hours' => 72,
             'server_location' => 'Jakarta, Indonesia',
         ],
         'terms' => [
-            'effective_since' => '2026-10-01',
-            'version' => '1.0',
+            'effective_since' => '2026-11-12',
+            'version' => '1.1',
             'late_fee_percent_per_month' => 2,
             'claim_days' => 3,
             'dispute_forum' => 'Pengadilan Negeri Jakarta Pusat',
+            // The complaint service of PP 80/2019 Art. 27: working days to acknowledge and to answer.
+            'complaint_reply_days' => 2,
+            'complaint_resolve_days' => 14,
+        ],
+        // The government's complaint contact, shown beside the company's own (Permendag 31/2023).
+        'complaint_authority' => [
+            'name' => 'Direktorat Jenderal Perlindungan Konsumen dan Tertib Niaga, Kementerian Perdagangan',
+            'channels' => [
+                ['WhatsApp', '0853-1111-1010'],
+                ['email', 'pengaduan.konsumen@kemendag.go.id'],
+                ['situs', 'simpktn.kemendag.go.id'],
+                ['telepon', '(021) 3441839'],
+            ],
         ],
     ],
 

@@ -37,6 +37,14 @@ final class Legal
         $breach = (int) Copy::value('legal.privacy.breach_notice_hours');
         $server = (string) Copy::value('legal.privacy.server_location');
 
+        $abroad = [
+            ['kind' => 'p', 'text' => "Sistem dan basis data kami dijalankan pada server yang berlokasi di {$server}. Kami tidak memindahkan basis data itu ke luar wilayah Republik Indonesia."],
+        ];
+        if (Copy::whatsapp() !== null) {
+            $abroad[] = ['kind' => 'p', 'text' => 'Satu pengecualian ada di tangan Anda: bila Anda memilih menghubungi kami melalui WhatsApp, percakapan itu berlangsung di layanan pihak ketiga yang dapat menyimpan data di luar Indonesia menurut kebijakan privasinya sendiri. Tombol WhatsApp di situs ini hanya sebuah tautan; tidak ada data yang terkirim sebelum Anda menekannya dan memulai percakapan.'];
+        }
+        $abroad[] = ['kind' => 'p', 'text' => 'Apabila kelak kami perlu mengirim data pribadi ke luar negeri, kami akan lebih dahulu memastikan pelindungan yang setara sebagaimana diwajibkan Pasal 56 UU PDP, memberitahukannya kepada Anda, dan memperbarui kebijakan ini.'];
+
         return [
             'title' => 'Kebijakan Privasi',
             'lede' => 'Bagaimana kami mengumpulkan, memakai, menyimpan, dan melindungi data pribadi dalam sistem pemesanan grosir kami.',
@@ -44,7 +52,7 @@ final class Legal
             'version' => (string) Copy::value('legal.privacy.version'),
             'sections' => [
                 ['id' => 'dasar', 'heading' => '', 'blocks' => [
-                    ['kind' => 'note', 'text' => 'Kebijakan ini disusun mengikuti Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) dan Peraturan Pemerintah Nomor 71 Tahun 2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik.'],
+                    ['kind' => 'note', 'text' => 'Kebijakan ini disusun mengikuti Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), Peraturan Pemerintah Nomor 33 Tahun 2026 tentang peraturan pelaksanaannya, dan Peraturan Pemerintah Nomor 71 Tahun 2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik.'],
                 ]],
                 ['id' => 'pengendali', 'heading' => '1. Siapa yang bertanggung jawab', 'blocks' => [
                     ['kind' => 'p', 'text' => "Pengendali data pribadi dalam kebijakan ini adalah {$name}".($address !== '' ? ", beralamat di {$address}" : '').($nib !== '' ? ", dengan NIB {$nib}" : '').'.'],
@@ -75,10 +83,14 @@ final class Legal
                         ['Jasa pengiriman', 'Nama penerima, alamat kirim, dan nomor telepon, sebatas yang diperlukan agar barang sampai.'],
                         ['Aparat penegak hukum atau instansi berwenang', 'Hanya atas permintaan yang sah menurut peraturan perundang-undangan.'],
                     ]],
+                    ['kind' => 'p', 'text' => 'Selain itu, dua jenis penyedia jasa memproses data atas nama kami sebagai prosesor. Mereka bertindak hanya menurut perintah kami, hanya untuk tujuan yang disebutkan, dan tidak boleh memakai data itu untuk kepentingannya sendiri:'],
+                    ['kind' => 'dl', 'items' => [
+                        ['Penyedia server dan pencadangan', 'Menjalankan server tempat sistem ini berada dan menyimpan cadangan basis data dalam bentuk terenkripsi.'],
+                        ['Penyedia layanan email', 'Mengantarkan email yang kami kirim kepada Anda: undangan akun, faktur pajak, dan pemberitahuan tagihan. Yang diprosesnya adalah alamat email tujuan dan isi email tersebut.'],
+                    ]],
+                    ['kind' => 'p', 'text' => 'Kami tetap bertanggung jawab atas pemrosesan yang dilakukan para prosesor itu dan mengawasinya sebagaimana diwajibkan UU PDP.'],
                 ]],
-                ['id' => 'transfer', 'heading' => '6. Data tidak dikirim ke luar negeri', 'blocks' => [
-                    ['kind' => 'p', 'text' => "Sistem dan basis data kami dijalankan pada server yang berlokasi di {$server}. Kami tidak memindahkan data pribadi ke luar wilayah Republik Indonesia, sehingga ketentuan Pasal 56 UU PDP mengenai transfer data pribadi ke luar negeri tidak berlaku dalam layanan ini."],
-                ]],
+                ['id' => 'transfer', 'heading' => '6. Lokasi data dan pengiriman ke luar negeri', 'blocks' => $abroad],
                 ['id' => 'cookie', 'heading' => '7. Cookie dan pelacakan', 'blocks' => [
                     ['kind' => 'p', 'text' => 'Kami memasang tiga cookie, dan ketiganya bersifat teknis. Tidak ada cookie pelacakan, cookie iklan, maupun cookie profil di situs ini.'],
                     ['kind' => 'dl', 'items' => [
@@ -117,7 +129,15 @@ final class Legal
                         ['Memindahkan data', 'Memperoleh dan mengirimkan data pribadi Anda kepada pengendali lain dalam format yang dapat dibaca sistem.'],
                         ['Menggugat dan menuntut ganti rugi', 'Mengajukan gugatan dan menerima ganti rugi atas pelanggaran data pribadi Anda.'],
                     ]],
-                    ['kind' => 'p', 'text' => "Kirim permintaan ke {$email} dari alamat email yang terdaftar pada akun Anda, atau hubungi kami melalui nomor di atas. Permintaan pembetulan data akan kami tindak lanjuti paling lambat {$correction} jam sejak diterima, sesuai Pasal 37 UU PDP. Kami tidak memungut biaya atas permintaan yang wajar."],
+                    ['kind' => 'p', 'text' => "Kirim permintaan ke {$email} dari alamat email yang terdaftar pada akun Anda, atau hubungi kami melalui nomor di atas. Sebutkan nama Anda, perusahaan Anda, dan hak mana yang ingin Anda gunakan."],
+                    ['kind' => 'p', 'text' => 'Sebelum menjawab, kami memastikan bahwa permintaan itu benar datang dari Anda: dengan mencocokkannya dengan email atau nomor telepon yang terdaftar, dan bila perlu dengan menghubungi Anda kembali. Kami tidak menyerahkan data pribadi kepada orang yang identitasnya tidak dapat kami pastikan.'],
+                    ['kind' => 'dl', 'items' => [
+                        ['Akses dan salinan', 'Diberikan paling lambat 3 x 24 jam sejak permintaan diterima, sesuai Pasal 32 UU PDP.'],
+                        ['Pembetulan', "Dilakukan paling lambat {$correction} jam sejak permintaan diterima, sesuai Pasal 30 UU PDP, dan hasilnya kami beritahukan kepada Anda."],
+                        ['Penundaan atau pembatasan', 'Dilakukan paling lambat 3 x 24 jam sejak permintaan diterima, sesuai Pasal 41 UU PDP.'],
+                        ['Penarikan persetujuan', 'Cukup dengan pemberitahuan ke alamat yang sama. Pemrosesan yang didasarkan pada persetujuan itu kami hentikan paling lambat 3 x 24 jam sejak permintaan diterima.'],
+                    ]],
+                    ['kind' => 'p', 'text' => 'Setiap permintaan dan jawaban kami catat. Kami tidak memungut biaya atas permintaan yang wajar.'],
                     ['kind' => 'p', 'text' => 'Hak penghapusan tidak berlaku mutlak. Faktur, catatan pembayaran, dan pembukuan yang menyertainya wajib kami simpan selama sepuluh tahun menurut ketentuan perpajakan dan ketentuan mengenai dokumen perusahaan. Selama kewajiban itu berjalan, data tersebut tidak dapat kami hapus atas permintaan, tetapi pemakaiannya kami batasi hanya untuk memenuhi kewajiban tersebut.'],
                 ]],
                 ['id' => 'anak', 'heading' => '11. Anak-anak', 'blocks' => [
@@ -144,6 +164,9 @@ final class Legal
         $lateFee = (string) Copy::value('legal.terms.late_fee_percent_per_month');
         $claimDays = (int) Copy::value('legal.terms.claim_days');
         $forum = (string) Copy::value('legal.terms.dispute_forum');
+        $replyDays = (int) Copy::value('legal.terms.complaint_reply_days');
+        $resolveDays = (int) Copy::value('legal.terms.complaint_resolve_days');
+        $authority = implode('; ', array_map(fn (array $line): string => "{$line[0]} {$line[1]}", (array) Copy::value('legal.complaint_authority.channels')));
         $notice = $this->credit->noticeDays();
         $freeze = $this->credit->freezeDays();
 
@@ -239,11 +262,22 @@ final class Legal
                 ['id' => 'perubahan', 'heading' => '13. Perubahan syarat', 'blocks' => [
                     ['kind' => 'p', 'text' => 'Kami dapat mengubah syarat ini. Versi yang berlaku atas suatu pesanan adalah versi yang tercantum pada halaman ini pada saat pesanan dikonfirmasi. Perubahan yang bersifat mendasar akan kami beritahukan kepada pelanggan terdaftar sebelum berlaku.'],
                 ]],
-                ['id' => 'hukum', 'heading' => '14. Hukum yang berlaku dan penyelesaian sengketa', 'blocks' => [
+                ['id' => 'pengaduan', 'heading' => '14. Pengaduan', 'blocks' => [
+                    ['kind' => 'p', 'text' => "Pengaduan atas pesanan, pengiriman, tagihan, atau layanan kami disampaikan ke {$email} atau nomor {$phone}".($hours !== '' ? " ({$hours})" : '').', atau melalui perwakilan penjualan yang menangani akun Anda. Sertakan nama usaha, nomor pesanan, surat jalan atau faktur yang bersangkutan, dan uraian singkat persoalannya.'],
+                    ['kind' => 'ul', 'items' => [
+                        "Kami mengonfirmasi penerimaan pengaduan paling lambat {$replyDays} hari kerja dan menyebutkan siapa yang menanganinya.",
+                        'Pengaduan diperiksa oleh staf yang berwenang atas persoalannya: gudang untuk barang dan pengiriman, keuangan untuk tagihan dan pembayaran.',
+                        "Kami menyampaikan penyelesaian, atau penjelasan tertulis bila pengaduan tidak dapat dipenuhi, paling lambat {$resolveDays} hari kerja sejak pengaduan diterima lengkap.",
+                        'Bila Anda tidak sependapat dengan hasilnya, pengaduan dapat diajukan kembali kepada pimpinan perusahaan melalui alamat yang sama.',
+                    ]],
+                    ['kind' => 'p', 'text' => 'Klaim atas barang tetap mengikuti batas waktu pada bagian 9.'],
+                    ['kind' => 'p', 'text' => 'Pembeli yang berkedudukan sebagai konsumen menurut peraturan perundang-undangan juga dapat mengadu kepada '.Copy::value('legal.complaint_authority.name').": {$authority}."],
+                ]],
+                ['id' => 'hukum', 'heading' => '15. Hukum yang berlaku dan penyelesaian sengketa', 'blocks' => [
                     ['kind' => 'p', 'text' => 'Syarat ini tunduk pada hukum Republik Indonesia. Pemesanan, konfirmasi, dan dokumen yang diterbitkan melalui sistem ini dilakukan secara elektronik, dan para pihak sepakat bahwa catatan elektronik tersebut merupakan alat bukti yang sah sesuai ketentuan mengenai informasi dan transaksi elektronik.'],
                     ['kind' => 'p', 'text' => "Setiap perselisihan diupayakan diselesaikan secara musyawarah lebih dahulu. Apabila tidak tercapai kesepakatan dalam 30 hari, para pihak sepakat menyelesaikannya melalui {$forum}."],
                 ]],
-                ['id' => 'kontak', 'heading' => '15. Hubungi kami', 'blocks' => [
+                ['id' => 'kontak', 'heading' => '16. Hubungi kami', 'blocks' => [
                     ['kind' => 'ul', 'items' => array_values(array_filter([$name, $address, $phone, $email, $hours], fn (string $v) => $v !== ''))],
                 ]],
             ],

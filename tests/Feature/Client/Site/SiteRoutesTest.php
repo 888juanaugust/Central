@@ -90,6 +90,32 @@ class SiteRoutesTest extends TestCase
             ->assertDontSee('Terms of sale');
     }
 
+    public function test_the_privacy_policy_names_its_processors_and_the_deadlines_by_their_articles(): void
+    {
+        $this->get('/kebijakan-privasi')->assertOk()
+            ->assertSee('Peraturan Pemerintah Nomor 33 Tahun 2026')
+            ->assertSee('Penyedia server dan pencadangan')->assertSee('Penyedia layanan email')
+            ->assertSee('sesuai Pasal 30 UU PDP')->assertSee('sesuai Pasal 32 UU PDP')->assertSee('sesuai Pasal 41 UU PDP')
+            ->assertDontSee('Pasal 37')
+            ->assertSee('identitasnya tidak dapat kami pastikan')
+            ->assertSee('melalui WhatsApp'); // the one way data may leave the country, while the button is on
+
+        config(['site.contact.whatsapp' => '']);
+        $this->get('/kebijakan-privasi')->assertOk()->assertDontSee('melalui WhatsApp');
+    }
+
+    public function test_the_terms_of_sale_carry_a_complaint_service_with_its_time_limits_and_the_ministry_contact(): void
+    {
+        app(SiteSettings::class)->set('legal.terms.complaint_reply_days', 1);
+
+        $this->get('/syarat-penjualan')->assertOk()
+            ->assertSee('14. Pengaduan')
+            ->assertSee('paling lambat 1 hari kerja')->assertSee('paling lambat 14 hari kerja')
+            ->assertSee('Direktorat Jenderal Perlindungan Konsumen dan Tertib Niaga')
+            ->assertSee('pengaduan.konsumen@kemendag.go.id')
+            ->assertSee('16. Hubungi kami');
+    }
+
     public function test_the_contact_page_lists_the_active_branches_with_a_map_link(): void
     {
         Branch::query()->create(['name' => 'Jakarta', 'code' => 'JKT', 'used_all_user' => true, 'is_active' => true, 'is_default' => true, 'address' => 'Jl. Contoh No. 1, Jakarta', 'phone_number' => '+62 21 555 0100', 'latitude' => -6.2, 'longitude' => 106.816]);

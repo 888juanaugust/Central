@@ -14,7 +14,10 @@ concurrency:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    # Pinned: the backup drill restores with the runner's own psql into the
+    # PostgreSQL 16 service, and a dump written by a newer pg_dump carries
+    # settings that server refuses. Move this with the postgres image.
+    runs-on: ubuntu-24.04
     name: PHP 8.4
     # The suite runs against real PostgreSQL, never sqlite: the schema depends
     # on row locks, partial unique indexes and jsonb.

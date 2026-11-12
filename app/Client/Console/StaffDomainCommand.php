@@ -38,7 +38,7 @@ class StaffDomainCommand extends Command
             return self::SUCCESS;
         }
 
-        $this->table([__('Email'), __('Name'), __('Administrator')], $outside->map(fn (User $user): array => [$user->email, $user->name, $user->isAdministrator() ? __('Yes') : '-'])->all());
+        $this->table([__('Email'), __('Name'), __('Access type')], $outside->map(fn (User $user): array => [$user->email, $user->name, $user->isAdministrator() ? __('Administrator') : __('Operator')])->all());
 
         if (! $this->option('apply')) {
             $this->info(__(':n login(s) outside @:domain. Run again with --apply to switch them off.', ['n' => $outside->count(), 'domain' => StaffDomain::domain()]));

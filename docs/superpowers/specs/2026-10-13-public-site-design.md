@@ -114,6 +114,15 @@ steps on one joined line, and the page closes on the blue band. Partners take a 
 carry logos, and "Work with us" becomes the blue band. The FAQ is one split card with its first answer open. No copy
 changed.
 
+### Legal pages, revised 2026-11-12
+
+Kebijakan Privasi 1.2 names PP 33/2026, lists the two kinds of processor (server and backup, email), says where the
+data sits and that a WhatsApp chat is the one path abroad (only while a number is set), and gives each request its
+deadline by its article (30, 32, 41) with the identity check before an answer. Syarat Penjualan 1.1 gains section 14,
+the complaint service of PP 80/2019 Art. 27: where to send it, the days to acknowledge and to answer
+(`legal.terms.complaint_reply_days`, `complaint_resolve_days`, config only) and the ministry's complaint contact
+(`legal.complaint_authority`). The `bahasa` cookie lasts one year exactly, as the policy says.
+
 ## 5. Portal: global stock (the user's note)
 - `Reservations::availableAnywhere(itemId)`: on hand minus held, summed over active
   warehouses. `CartEstimate::availability()` and the Catalogue badge read it instead of the

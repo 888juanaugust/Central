@@ -20,6 +20,9 @@ class SiteLocale
 {
     public const COOKIE = 'bahasa';
 
+    /** One year, the lifetime the privacy policy states. */
+    public const MINUTES = 525600;
+
     public const DEFAULT = 'id';
 
     public function handle(Request $request, Closure $next): Response

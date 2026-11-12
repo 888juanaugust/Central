@@ -21,6 +21,6 @@ class LanguageController
         $back = url()->previous();
         $to = str_starts_with($back, url('/').'/') || $back === url('/') ? $back : url('/');
 
-        return redirect($to)->withCookie(cookie()->forever(SiteLocale::COOKIE, $code));
+        return redirect($to)->withCookie(cookie(SiteLocale::COOKIE, $code, SiteLocale::MINUTES));
     }
 }

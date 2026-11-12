@@ -18,9 +18,11 @@ class SiteLanguageTest extends TestCase
 
     public function test_english_is_one_link_away_and_then_remembered(): void
     {
-        $this->from('/tentang-kami')->get('/bahasa/en')
+        $switched = $this->from('/tentang-kami')->get('/bahasa/en')
             ->assertRedirect(url('/tentang-kami'))
             ->assertCookie('bahasa', 'en');
+        // One year, as the privacy policy says: never longer than the policy promises.
+        $this->assertEqualsWithDelta(now()->addYear()->getTimestamp(), $switched->getCookie('bahasa')->getExpiresTime(), 86400 * 2);
 
         $this->withCookie('bahasa', 'en')->get('/')->assertOk()
             ->assertSee('<html lang="en"', false)

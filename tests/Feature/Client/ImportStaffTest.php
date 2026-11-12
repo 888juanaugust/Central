@@ -28,9 +28,9 @@ class ImportStaffTest extends TestCase
         parent::tearDown();
     }
 
-    private function csv(string $rows): void
+    private function csv(string $rows, string $header = 'email,role,name,branches'): void
     {
-        file_put_contents($this->file, "email,role,name,branches\n".$rows);
+        file_put_contents($this->file, $header."\n".$rows);
     }
 
     public function test_it_creates_each_login_with_its_group_branches_and_a_password_to_change(): void
@@ -87,6 +87,36 @@ class ImportStaffTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'boss@javaindo.org']);
         $this->assertDatabaseMissing('users', ['email' => 'marketing03@javaindo.org']);
         $this->assertDatabaseHas('users', ['email' => 'marketing05@javaindo.org']);
+    }
+
+    public function test_a_password_from_the_file_is_used_as_given_and_never_shown_or_logged(): void
+    {
+        $this->csv("keuangan@javaindo.org,finance,,,Fake#Pass9\\\"Q'z\nmarketing18@javaindo.org,sales,,,short\n", 'email,role,name,branches,password');
+
+        $this->artisan('central:import-staff', ['file' => $this->file])
+            ->assertFailed()
+            ->doesntExpectOutputToContain('Fake#Pass9')
+            ->expectsOutputToContain('12 characters');
+
+        $user = User::query()->where('email', 'keuangan@javaindo.org')->sole();
+        $this->assertTrue(Hash::check('Fake#Pass9\\"Q\'z', $user->password), 'quotes and backslashes survive the CSV');
+        $this->assertFalse($user->password_change_required, 'the mailbox password is kept, not asked to change');
+        $this->assertDatabaseMissing('users', ['email' => 'marketing18@javaindo.org']);
+        $this->assertStringNotContainsString('Fake#Pass9', (string) json_encode(AuditLog::query()->get()->toArray()));
+    }
+
+    public function test_update_existing_sets_the_password_of_a_login_that_is_already_there(): void
+    {
+        $owner = User::factory()->create(['email' => 'owner@javaindo.org', 'password' => Hash::make('first-password-1')]);
+        $this->csv("owner@javaindo.org,,,,Mailbox.Pass.07\n", 'email,role,name,branches,password');
+
+        $this->artisan('central:import-staff', ['file' => $this->file])->assertSuccessful();
+        $this->assertTrue(Hash::check('first-password-1', $owner->fresh()->password), 'without the flag an existing login is left as it is');
+
+        $this->artisan('central:import-staff', ['file' => $this->file, '--update-existing' => true])->assertSuccessful();
+        $this->assertTrue(Hash::check('Mailbox.Pass.07', $owner->fresh()->password));
+        $this->assertFalse($owner->fresh()->password_change_required);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'staff_password_set', 'document_id' => $owner->id]);
     }
 
     public function test_a_dry_run_writes_nothing(): void

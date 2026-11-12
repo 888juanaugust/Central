@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Client\Modules;
 
+use App\Client\Access\StaffDomain;
 use App\Client\Console\DeliveryWatchCommand;
 use App\Client\Console\ImportStaffCommand;
 use App\Client\Console\ReshapeGroupsCommand;
+use App\Client\Console\StaffDomainCommand;
 use App\Client\Domain\Orders\DeliveryWatch;
 use App\Client\Domain\Orders\SeatApproval;
 use App\Client\Domain\Stock\Reservations;
@@ -24,11 +26,13 @@ use App\Domain\Access\MenuKey;
 use App\Domain\Company\CalendarFeed;
 use App\Models\Sales\SalesOrder;
 use App\Models\Settings\AccessGroup;
+use App\Models\User;
 use App\Modules\BaseModule;
 use App\Modules\ModuleContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 /**
@@ -83,6 +87,13 @@ final class OrdersModule extends BaseModule
             });
 
         // A group that is one of Central's roles may be renamed, never deleted: the team rules read it by its key.
+        // Only an address on the company's mail domain holds an active staff login (STAFF_EMAIL_DOMAIN).
+        User::saving(function (User $user): void {
+            if (StaffDomain::refuses($user)) {
+                throw ValidationException::withMessages(['data.email' => __('Only @:domain addresses can sign in to the ERP.', ['domain' => StaffDomain::domain()])]);
+            }
+        });
+
         AccessGroup::deleting(function (AccessGroup $group): void {
             if ($group->role_key !== null) {
                 throw new RuntimeException(__(':name is one of Central\'s roles and cannot be deleted; rename it or empty it instead.', ['name' => $group->name]));
@@ -92,7 +103,7 @@ final class OrdersModule extends BaseModule
 
     public static function commands(): array
     {
-        return [ReshapeGroupsCommand::class, DeliveryWatchCommand::class, ImportStaffCommand::class];
+        return [ReshapeGroupsCommand::class, DeliveryWatchCommand::class, ImportStaffCommand::class, StaffDomainCommand::class];
     }
 
     public static function defaultSeeders(): array

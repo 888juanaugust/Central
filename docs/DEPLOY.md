@@ -61,12 +61,21 @@ sudo chown -R central:www-data storage bootstrap/cache && sudo chmod -R 775 stor
 systemctl reload caddy                       # once the domain's A record points here
 ```
 
+Staff sign-in by mail domain: set `STAFF_EMAIL_DOMAIN=javaindo.org` in `.env` and run
+`php artisan config:cache`. From then on only an address on that domain can hold an active
+staff login (the Users screen and every import refuse others); the Portal and System service
+accounts are exempt. `php artisan central:staff-domain` lists the active logins outside the
+domain and `--apply` switches them off, audited; the last active administrator is kept, so
+make the owner's @javaindo.org administrator first.
+
 Staff logins in bulk: write a CSV on the server with the header `email,role,name,branches`
 (role `finance`, `marketing`, `sales`, `purchasing`, `warehouse` or blank; branches as codes
 separated by `|`, blank for the default branch; marketing always gets every branch), then
 `php artisan central:import-staff staff.csv --dry-run` and the same without `--dry-run`. Each
-login gets its own temporary password, printed once and changed at the first sign-in; a
-mailbox password is never asked for or reused. An existing login is left as it is. Hand
+login gets its own temporary password, printed once and changed at the first sign-in,
+unless the CSV has a fifth `password` column (12 characters or more): then that password is
+used as given and never printed. `--update-existing` sets the password (and role) of logins
+that already exist from the file. An existing login is left as it is. Hand
 the passwords over privately and delete the CSV.
 
 The administrator chooses a password at the first sign-in. Then, in Preferences →

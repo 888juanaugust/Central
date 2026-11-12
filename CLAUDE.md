@@ -249,6 +249,9 @@ name: the Owner may rename a group (Keuangan, Pembelian, Gudang, Penjualan) on t
 Groups screen; a role group cannot be deleted. `CentralGroupSeeder` shapes the groups
 once; `central:reshape-groups` re-applies the matrix to an installed company, audited.
 The base's Accounting group stays as the base seeds it and is not a Central role.
+Staff sign in only with an address on `STAFF_EMAIL_DOMAIN` (javaindo.org in production):
+`App\Client\Access\StaffDomain` refuses any other active login on save, and
+`central:staff-domain --apply` switches off the ones left from before.
 
 One sales + one marketing form the **team** of a customer (`sales_user_id` /
 `marketing_user_id`, assigned only by the Owner through `TeamAssigner`, audited). The

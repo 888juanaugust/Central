@@ -68,6 +68,13 @@ return [
         'customer' => env('CUSTOMER_NAME', 'Javaindo'),
     ],
 
+    // Who may sign in to the staff panel. With a mail domain set (STAFF_EMAIL_DOMAIN, e.g.
+    // javaindo.org), only an address on it can hold an active login; the Portal and System
+    // service accounts are exempt. Empty: no rule.
+    'staff' => [
+        'email_domain' => env('STAFF_EMAIL_DOMAIN', ''),
+    ],
+
     // The panel's colours; any key left out keeps the base's (DESIGN.md).
     'theme' => [
         'colors' => [

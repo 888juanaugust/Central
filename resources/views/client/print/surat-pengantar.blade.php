@@ -2,7 +2,7 @@
     use App\Domain\Shared\Format;
     $packages = is_array($document->packages) ? $document->packages : (array) json_decode((string) $document->packages, true);
     $kinds = ['koli' => __('Boxes'), 'kresek' => __('Bags'), 'ikat' => __('Bundles'), 'palet' => __('Pallets')];
-    $goods = $document->goods_description ? [$document->goods_description] : $document->lines()->with('item')->orderBy('sort')->get()->map(fn ($l) => Format::quantity((string) $l->quantity).' '.($l->unit?->name ?? '').' '.($l->item?->name ?? ''))->all();
+    $goods = $document->goods_description ? [$document->goods_description] : $document->lines()->with(['item', 'unit'])->orderBy('sort')->get()->map(fn ($l) => Format::quantity((string) $l->quantity).' '.($l->unit?->name ?? '').' '.($l->item?->name ?? ''))->all();
     $goods = array_pad(array_slice($goods, 0, 4), 4, '');
     $address = $document->to_address ?: ($document->customer ? \App\Client\Domain\Customers\ShipTo::of($document->customer) : '');
     $logo = (string) config('client.theme.logo', 'images/logo.svg');

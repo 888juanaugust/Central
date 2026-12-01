@@ -46,7 +46,7 @@ class ListJournalVouchers extends ListRecords
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn () => BranchLimit::apply(JournalEntry::query()->active(), auth()->user())->withSum('lines', 'debit'))
+            ->query(fn () => BranchLimit::apply(JournalEntry::query()->active()->with('posting.document'), auth()->user())->withSum('lines', 'debit'))
             ->columns([
                 TextColumn::make('number')->label(__('Number'))->searchable()->sortable()->fontFamily('mono'),
                 TextColumn::make('source_number')->label(__('Trans. No.'))->fontFamily('mono')->placeholder('—'),

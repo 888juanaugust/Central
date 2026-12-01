@@ -157,4 +157,22 @@ class GeneralLedgerScreensTest extends TestCase
             ->assertSee('JV-2')
             ->assertSee('750.000');
     }
+
+    public function test_the_journal_list_shows_several_vouchers_without_loading_each_posting_on_its_own(): void
+    {
+        foreach (['JV-1' => '2026-11-03', 'JV-2' => '2026-11-05'] as $number => $date) {
+            $voucher = JournalVoucher::query()->create(['number' => $number, 'trans_date' => $date, 'description' => $number]);
+            $voucher->lines()->createMany([
+                ['sort' => 0, 'account_id' => $this->cash->id, 'debit' => 1_000_000, 'credit' => 0],
+                ['sort' => 1, 'account_id' => $this->rent->id, 'debit' => 0, 'credit' => 1_000_000],
+            ]);
+            app(PostingService::class)->post($voucher->fresh());
+        }
+
+        // Lazy loading is refused outside production; with two rows the edit and print actions read each row's posting.
+        Livewire::test(ListJournalVouchers::class)
+            ->assertOk()
+            ->assertSee('JV-1')
+            ->assertSee('JV-2');
+    }
 }

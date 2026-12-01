@@ -9,6 +9,9 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+/* Central's screens (app/Client) and their views: without these their utility classes are never generated. */
+@source '../../../../app/Client/**/*.php';
+@source '../../../../resources/views/client/**/*';
 
 :root {
     /* Color, light (the default) */

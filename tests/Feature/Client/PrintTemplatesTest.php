@@ -98,6 +98,26 @@ class PrintTemplatesTest extends TestCase
         $this->assertMatchesRegularExpression('/class="cell"><\/span><span>Bags/', $html, 'an empty kind prints an empty box');
     }
 
+    public function test_the_surat_pengantar_lists_the_goods_of_several_lines_when_no_description_is_given(): void
+    {
+        $second = $this->sampleItem(['name' => 'Second part', 'number' => 'ITM-00002']);
+        $this->stock($this->gudangJakarta, 10, $second, '2026-05-01');
+        $order = $this->order(2);
+        $order->lines()->create(['sort' => 1, 'item_id' => $second->id, 'quantity' => 3, 'unit_id' => $second->unit1_id, 'base_quantity' => 3, 'unit_price' => 90_000, 'tax_code_id' => $this->vat->id]);
+        $order->refreshTotal();
+        app(ApprovalEngine::class)->approve($order->fresh(), $this->marketing);
+        $this->actingAs($this->owner);
+        $delivery = app(DeliveryMaker::class)->make($order->fresh(), $this->gudangJakarta, [], $this->owner);
+        $layout = PrintLayout::query()->where('name', 'Surat Pengantar')->sole();
+
+        // Two lines: each line's unit is read, which lazy loading outside production refuses unless it is loaded with them.
+        $print = app(PrintJob::class)->data('delivery', $delivery->id, $this->owner, $layout->id);
+        $html = view($print['layout']['template'], $print)->render();
+
+        $this->assertStringContainsString('Second part', $html);
+        $this->assertStringContainsString($this->item->name, $html);
+    }
+
     public function test_the_tanda_terima_faktur_lists_the_invoices_handed_over(): void
     {
         $this->actingAs($this->owner);

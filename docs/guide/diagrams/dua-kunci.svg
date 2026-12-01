@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 230" role="img" aria-label="Dua kunci: yang mengajukan tidak pernah memverifikasi" font-family="Geist, ui-sans-serif, system-ui, sans-serif"><title>Dua kunci: yang mengajukan tidak pernah memverifikasi</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#5d6475"/></marker></defs>
+<rect x="10" y="40" width="140" height="76" rx="10" fill="#e7f6ec" stroke="#b7e0c3" stroke-width="1"/>
+<text x="80.0" y="66.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#166534">Pengaju</text>
+<text x="80.0" y="81.3" text-anchor="middle" font-size="9.5" fill="#5d6475">Sales atau Marketing</text>
+<text x="80.0" y="96.5" text-anchor="middle" font-size="9.5" fill="#5d6475">(pelunasan, retur, biaya)</text>
+<rect x="200" y="40" width="140" height="76" rx="10" fill="#fff2d4" stroke="#f1d79a" stroke-width="1"/>
+<text x="270.0" y="66.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#8a5a00">Klaim</text>
+<text x="270.0" y="81.3" text-anchor="middle" font-size="9.5" fill="#5d6475">status: diajukan</text>
+<text x="270.0" y="96.5" text-anchor="middle" font-size="9.5" fill="#5d6475">menunggu kunci kedua</text>
+<rect x="390" y="40" width="140" height="76" rx="10" fill="#eaf0fd" stroke="#bfd0f6" stroke-width="1"/>
+<text x="460.0" y="66.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2f5bea">Pemeriksa</text>
+<text x="460.0" y="81.3" text-anchor="middle" font-size="9.5" fill="#5d6475">orang lain dengan hak</text>
+<text x="460.0" y="96.5" text-anchor="middle" font-size="9.5" fill="#5d6475">Ubah di layar klaim</text>
+<rect x="580" y="30" width="92" height="96" rx="10" fill="#ffffff" stroke="#cbd2e0" stroke-width="1"/>
+<text x="626.0" y="53.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d2433">Dokumen</text>
+<text x="626.0" y="67.2" text-anchor="middle" font-size="8.5" fill="#5d6475">penerimaan,</text>
+<text x="626.0" y="81.0" text-anchor="middle" font-size="8.5" fill="#5d6475">retur jual, atau</text>
+<text x="626.0" y="94.9" text-anchor="middle" font-size="8.5" fill="#5d6475">kas keluar</text>
+<text x="626.0" y="108.8" text-anchor="middle" font-size="8.5" fill="#5d6475">lewat posting</text>
+<path d="M151,78 L198,78" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M341,78 L388,78" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M531,78 L578,78" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
+<path d="M80,120 C80,175 460,175 460,120" fill="none" stroke="#a11d1d" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="205" y="150" width="270" height="40" rx="10" fill="#fde7e7" stroke="#f3b9b9" stroke-width="1"/>
+<text x="340.0" y="166.1" text-anchor="middle" font-size="10.5" font-weight="600" fill="#a11d1d">Orang yang sama? Sistem menolak.</text>
+<text x="340.0" y="180.0" text-anchor="middle" font-size="8.5" fill="#5d6475">Berlaku untuk Owner juga.</text>
+<text x="10" y="214" text-anchor="start" font-size="9" font-weight="400" fill="#5d6475">Klaim retur rusak memindahkan barang ke Gudang Rusak; klaim pelunasan menjadi penerimaan yang melunasi faktur.</text>
+</svg>

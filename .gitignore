@@ -29,3 +29,6 @@ yarn-error.log
 
 # Local services
 /dump.rdb
+
+# The user guide build scratch (tools/guide/build.mjs)
+/docs/guide/.build/

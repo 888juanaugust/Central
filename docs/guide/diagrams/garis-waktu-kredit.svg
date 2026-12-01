@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 236" role="img" aria-label="Garis waktu kredit sejak akseptasi" font-family="Geist, ui-sans-serif, system-ui, sans-serif"><title>Garis waktu kredit sejak akseptasi</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#5d6475"/></marker></defs>
+<rect x="30.0" y="83" width="109.41176470588235" height="18" rx="4" fill="#e7f6ec"/>
+<rect x="139.41176470588235" y="83" width="328.2352941176471" height="18" fill="#eef0f4"/>
+<rect x="467.6470588235294" y="83" width="109.41176470588232" height="18" fill="#fff2d4"/>
+<rect x="577.0588235294117" y="83" width="72.94117647058829" height="18" rx="4" fill="#fde7e7"/>
+<line x1="30.0" y1="70" x2="30.0" y2="114" stroke="#166534" stroke-width="1.5"/>
+<text x="30.0" y="62" text-anchor="start" font-size="10.5" font-weight="700" fill="#166534">Hari 0</text>
+<text x="30.0" y="130" text-anchor="start" font-size="9" font-weight="400" fill="#5d6475">Akseptasi: pesanan disetujui</text>
+<line x1="139.41176470588235" y1="70" x2="139.41176470588235" y2="114" stroke="#1d2433" stroke-width="1.5"/>
+<text x="139.41176470588235" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d2433">Hari 30</text>
+<text x="139.41176470588235" y="146" text-anchor="middle" font-size="9" font-weight="400" fill="#5d6475">Jatuh tempo (termin bawaan)</text>
+<line x1="467.6470588235294" y1="70" x2="467.6470588235294" y2="114" stroke="#8a5a00" stroke-width="1.5"/>
+<text x="467.6470588235294" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8a5a00">Hari 120</text>
+<text x="467.6470588235294" y="130" text-anchor="middle" font-size="9" font-weight="400" fill="#5d6475">Pemberitahuan ke pelanggan dan tim</text>
+<line x1="577.0588235294117" y1="70" x2="577.0588235294117" y2="114" stroke="#a11d1d" stroke-width="1.5"/>
+<text x="577.0588235294117" y="62" text-anchor="end" font-size="10.5" font-weight="700" fill="#a11d1d">Hari 150</text>
+<text x="577.0588235294117" y="146" text-anchor="end" font-size="9" font-weight="400" fill="#5d6475">Batas; lewat dari ini beku</text>
+<text x="613.5294117647059" y="96" text-anchor="middle" font-size="8.5" font-weight="700" fill="#a11d1d">BEKU</text>
+<text x="303.52941176470586" y="96" text-anchor="middle" font-size="8.5" font-weight="500" fill="#5d6475">lewat jatuh tempo</text>
+<rect x="30" y="168" width="620" height="52" rx="10" fill="#f6f6f3" stroke="#e9e4da" stroke-width="1"/>
+<text x="340.0" y="189.9" text-anchor="middle" font-size="11" font-weight="600" fill="#1d2433">Beku = tidak ada transaksi baru untuk pelanggan itu</text>
+<text x="340.0" y="204.4" text-anchor="middle" font-size="9" fill="#5d6475">Dicabut saat itu juga ketika faktur yang tua lunas. Dihitung dari preferensi, tidak disimpan sebagai status.</text>
+</svg>

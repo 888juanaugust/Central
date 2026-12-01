@@ -2348,6 +2348,7 @@
     "the general ledger": "buku besar",
     "The goods are received in :warehouse and the sales return is made in your name.": "Barang diterima di :warehouse dan retur penjualan dibuat atas nama Anda.",
     "The goods of :number sit in several warehouses. Approve it from Order Approvals, where the split is shown first.": "Barang :number tersebar di beberapa gudang. Setujui dari Persetujuan Pesanan, di sana pemecahannya ditampilkan dulu.",
+    "The guide scenario is demo data; it never runs in production.": "Skenario panduan adalah data demo; tidak pernah dijalankan di produksi.",
     "The header is not the standard format. Expected: :columns": "Header tidak sesuai format baku. Diharapkan: :columns",
     "The header needs a \"name\" column; see the template.": "Baris judul harus memiliki kolom \"name\"; lihat templat.",
     "The header needs a date column and an amount, or debit and credit, column.": "Baris judul harus memiliki kolom tanggal dan kolom nilai, atau kolom debit dan kredit.",

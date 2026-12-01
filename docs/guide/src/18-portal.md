@@ -1,0 +1,278 @@
+# 18. Portal pembeli
+
+Portal pembeli adalah tempat pelanggan memesan ulang barang, melihat harganya sendiri, memantau
+sisa kredit, dan mengunduh faktur serta surat jalan. Alamatnya `/portal`. Portal bukan toko daring:
+pelanggan Central adalah bengkel, toko sparepart dan distributor yang membeli ulang 15–20 SKU yang
+sama, bukan pembeli eceran.
+
+Di portal, pelanggan selalu melihat nama dagang **Javaindo**: pada merek portal ("Javaindo ·
+Portal"), pada email undangan dan email lain yang dikirim kepada mereka. Nama **Central** hanya
+dipakai di panel staf. Nama legal perusahaan tetap tercetak pada dokumen PDF.
+
+Bab ini ditulis untuk dua pembaca: staf yang membuka akses portal (Marketing, Keuangan, Pemilik)
+dan staf yang mendampingi pelanggan memakai portal. Contoh di bab ini memakai akun demo **Pembeli
+Acme (demo)** (buyer@example.test) dari pelanggan Acme Trading.
+
+| Bagian portal | Isi |
+|---|---|
+| **Beranda** | Pesan ulang pesanan terakhir, faktur terbuka, pesanan terakhir |
+| **Keranjang** | Barang yang akan dipesan, dengan harga hari ini dan ketersediaan |
+| **Katalog** | Semua barang yang dijual, dengan harga pelanggan itu |
+| **Pesanan** | Riwayat pesanan, status, surat jalan dan faktur |
+| **Faktur** | Faktur terbuka dan lunas, dengan jatuh tempo dan saldo |
+| **Profil** | Nama, telepon, email, bahasa dan kata sandi |
+
+Di atas setiap halaman ada tiga angka: **Sisa kredit**, **Tagihan Anda** dan **Dipesan**.
+
+## UC 18.1 — Mengundang pembeli ke portal
+
+| | |
+|---|---|
+| **Aktor** | Marketing, Keuangan atau Pemilik; Sales hanya dapat melihat daftar |
+| **Pemicu** | Pelanggan meminta akses portal untuk orang yang memesan di tempatnya |
+| **Prasyarat** | Pelanggan aktif; orang itu memiliki alamat email yang belum dipakai akun portal lain |
+| **Hasil** | Akun portal dibuat dan email undangan berisi tautan atur kata sandi terkirim |
+
+### Langkah
+
+1. Buka grup **Penjualan**, lalu **Akun Pembeli**.
+2. Klik **Undang pembeli**.
+3. Pilih **Pelanggan**, isi **Nama**, **Email** dan **Telepon**. Undangan untuk mengatur kata sandi
+   dikirim ke alamat email ini.
+4. Simpan. Pesan **Undangan terkirim** muncul, dan kolom **Diundang** pada daftar terisi.
+5. Bila pembeli belum menerima email atau tautannya kedaluwarsa, klik **Kirim undangan** di baris
+   akunnya. Tautan baru dikirim dan tautan lama tidak berlaku lagi.
+6. Untuk mencabut akses, klik **Ubah**, matikan **Aktif**, lalu simpan. Untuk memulihkan akses,
+   nyalakan lagi.
+
+### Layar
+
+![Gambar: Akun Pembeli dengan kolom Diundang dan Masuk terakhir](img/akun-pembeli.jpg)
+
+Kolom daftar: **Pelanggan**, **Nama**, **Email**, **Diundang**, **Masuk terakhir** (tertulis
+"belum" bila belum pernah masuk) dan **Aktif**.
+
+### Aturan & penolakan
+
+- Portal hanya untuk pelanggan yang diundang. Tidak ada pendaftaran mandiri.
+- Kata sandi awal akun dibuat acak dan tidak pernah ditampilkan kepada siapa pun. Pembeli memilih
+  kata sandinya sendiri dari tautan undangan.
+- Tautan undangan berlaku **60 menit** dan hanya bisa dipakai sekali.
+- Undangan ditolak bila pelanggan tidak aktif, email tidak valid, atau email sudah memiliki akun
+  portal. Undangan juga tidak bisa dikirim ke akun yang dinonaktifkan; aktifkan dulu.
+- Setelah dibuat, pelanggan dan email akun tidak bisa diubah; yang bisa diubah hanya nama, telepon
+  dan status aktif.
+- Staf yang dibatasi cabang hanya melihat dan mengundang pembeli dari pelanggan di cabangnya.
+- Pembeli yang akunnya atau pelanggannya dinonaktifkan saat sedang masuk akan dikeluarkan pada
+  klik berikutnya, dengan pesan "Akses portal Anda dinonaktifkan."
+- Setiap pembukaan akses, undangan, pencabutan dan reset kata sandi tercatat di log aktivitas.
+
+### Siapa diberi tahu
+
+Pembeli menerima email "Akun portal Anda di Javaindo" dalam bahasa perusahaan, berisi tautan untuk
+mengatur kata sandi.
+
+## UC 18.2 — Masuk ke portal dan memakai Beranda
+
+| | |
+|---|---|
+| **Aktor** | Pembeli |
+| **Pemicu** | Pembeli ingin memesan ulang atau memeriksa tagihan |
+| **Prasyarat** | Akun portal aktif dan kata sandi sudah diatur dari tautan undangan |
+| **Hasil** | Pembeli melihat Beranda; pesanan ulang dapat diajukan langsung dari sana |
+
+### Langkah
+
+1. Buka `/portal`, atau klik **Masuk sebagai pelanggan** dari halaman **Masuk** di situs publik.
+2. Isi **Alamat email** dan **Kata sandi**, lalu klik **Masuk**. Bila lupa kata sandi, klik **Lupa
+   kata sandi?** dan ikuti email yang dikirim.
+3. Beranda terbuka. Baca tiga angka di atas: **Sisa kredit** (tertulis "tanpa batas" bila pelanggan
+   tidak memakai batas kredit), **Tagihan Anda** dan **Dipesan**.
+4. Pada kartu **Pesan ulang pesanan terakhir Anda**, periksa barang dari pesanan terakhir pelanggan,
+   termasuk pesanan yang dibuat oleh sales. Ubah **Kuantitas** bila perlu. Kuantitas nol menghapus
+   baris itu.
+5. Klik **Pesan ulang**. Pesan "Pesanan … diajukan" muncul: pesanan menunggu persetujuan marketing.
+6. Gulir ke **Faktur terbuka** untuk melihat faktur yang belum lunas, dengan tanggal, jatuh tempo,
+   hari, total dan saldo; klik **PDF** untuk mengunduh faktur.
+7. Gulir ke **Pesanan terakhir** untuk melihat pesanan terbaru dan statusnya.
+
+### Layar
+
+![Gambar: Halaman masuk portal](img/portal-login.jpg)
+
+![Gambar: Beranda portal dengan kartu Pesan ulang pesanan terakhir Anda](img/portal-beranda.jpg)
+
+### Aturan & penolakan
+
+- Harga pesanan ulang ditetapkan saat pesanan diajukan, dari aturan harga pelanggan pada hari itu,
+  bukan dari harga pesanan lama.
+- Pesanan ulang melewati pemeriksaan yang sama dengan checkout (UC 18.4).
+- Bila ada faktur yang umurnya melewati hari pemberitahuan (120 hari), spanduk di atas halaman
+  menyebut nomor faktur, umurnya dan tanggal mulai pesanan baru dikunci. Bila sudah lewat 150 hari,
+  spanduk menyatakan akun terkunci untuk pesanan baru sampai faktur itu dilunasi.
+- Umur faktur dihitung sejak pesanannya disetujui.
+- Bahasa portal mengikuti pilihan pembeli di **Profil** (Bahasa Indonesia atau Inggris); bila belum
+  dipilih, mengikuti bahasa perusahaan.
+
+## UC 18.3 — Melihat katalog dengan harga sendiri
+
+| | |
+|---|---|
+| **Aktor** | Pembeli |
+| **Pemicu** | Pembeli mencari barang atau ingin menambah barang di luar pesanan terakhir |
+| **Prasyarat** | Pembeli sudah masuk |
+| **Hasil** | Barang yang dipilih masuk ke keranjang |
+
+### Langkah
+
+1. Buka **Katalog**.
+2. Cari dengan nama, kode barang, nomor part atau mobil; saring dengan **Merek** dan **Kategori**.
+3. Baca kolom **Kode barang**, **Merek**, **Nama barang**, **Kategori**, **Mobil**, **Nomor part**,
+   **Satuan**, **Per dus**, **Harga Anda** dan **Stok**.
+4. Klik ikon keranjang (**Tambah ke keranjang**) di baris barang. Pilih **Satuan** (satuan dasar
+   atau satuan lain barang itu, misalnya dus) dan isi **Kuantitas**, lalu simpan.
+
+### Layar
+
+![Gambar: Katalog dengan Harga Anda dan lencana Stok](img/portal-katalog.jpg)
+
+### Aturan & penolakan
+
+- **Harga Anda** adalah harga pelanggan itu sendiri dari aturan harganya, per satuan dasar,
+  dengan diskon bila ada. Bila belum ada harga untuk barang itu, kolom berisi **Tanya kami**.
+- Kolom **Stok** hanya berupa lencana, tidak pernah angka: **Tersedia**, **Terbatas** atau **Tanya
+  kami**. Lencana membaca stok bebas di semua gudang perusahaan, karena barang dikirim dari gudang
+  mana pun yang memegangnya. Stok di gudang barang rusak tidak pernah dihitung.
+- **Per dus** berasal dari daftar harga yang berlaku.
+- Barang yang tidak aktif tidak tampil di katalog.
+
+## UC 18.4 — Mengisi keranjang dan mengajukan pesanan
+
+| | |
+|---|---|
+| **Aktor** | Pembeli |
+| **Pemicu** | Pembeli siap memesan barang di keranjang |
+| **Prasyarat** | Keranjang berisi paling tidak satu barang; akun tidak terkunci |
+| **Hasil** | Pesanan penjualan berstatus **Menunggu persetujuan** dibuat dan masuk ke layar **Persetujuan Pesanan** di panel staf |
+
+### Langkah
+
+1. Buka **Keranjang**. Angka di samping menu menunjukkan jumlah baris di keranjang.
+2. Periksa setiap baris: **Kode barang**, **Nama barang**, **Kuantitas**, **Satuan**, **Harga
+   Anda**, **Nilai** dan **Stok**. Ubah **Kuantitas** langsung di tabel; klik **Hapus** untuk
+   membuang baris.
+3. Baca ringkasan di bawah: **Subtotal**, **PPN**, **Total** dan **Sisa kredit**.
+4. Klik **Ajukan pesanan**. Jendela konfirmasi menyebut total dan menjelaskan bahwa pesanan menunggu
+   persetujuan marketing serta harga ditetapkan saat diajukan.
+5. Isi **Nomor PO Anda** dan **Catatan untuk kami** bila perlu.
+6. Centang **Saya memesan dengan syarat kredit yang disepakati dengan perusahaan.**, lalu
+   konfirmasi.
+7. Pesan "Pesanan … diajukan" muncul dan Beranda terbuka. Keranjang kosong kembali.
+
+Untuk membatalkan isi keranjang sebelum memesan, klik **Kosongkan keranjang**.
+
+### Layar
+
+![Gambar: Keranjang berisi tiga baris dengan ringkasan Subtotal, PPN dan Total](img/portal-keranjang.jpg)
+
+### Aturan & penolakan
+
+- Keranjang menyimpan barang, satuan dan kuantitas saja, tanpa harga. Harga di keranjang adalah
+  perkiraan hari ini; harga final dihitung ulang di server saat pesanan diajukan.
+- Kuantitas dalam satuan dasar selalu dihitung dari barang dan satuannya, tidak pernah diambil dari
+  isian browser.
+- Pengajuan ditolak bila:
+  - ada faktur yang umurnya lebih dari hari pembekuan (150 hari): "Pesanan baru terkunci: ada faktur
+    berumur lebih dari 150 hari. Lunasi dulu, lalu pesan lagi.";
+  - ada barang tanpa harga: "… belum punya harga; tanya kami sebelum memesan.";
+  - keranjang kosong, barang tidak lagi dijual, pelanggan tidak aktif, atau login dinonaktifkan.
+- Bila total melebihi sisa kredit, keranjang memberi peringatan, tetapi pesanan tetap boleh diajukan.
+  Marketing yang memutuskan saat persetujuan, ketika pemeriksaan kredit dijalankan.
+- Pesanan dibuat atas nama pengguna sistem **Portal**, dengan login pembeli tercatat pada pesanan.
+  Nomornya mengikuti cabang pelanggan, dan gudangnya adalah gudang utama pelanggan. Bila barang
+  tersebar di beberapa gudang, Marketing dapat memecah pesanan saat persetujuan.
+- Mengklik dua kali tidak membuat dua pesanan.
+- Keranjang yang tidak disentuh selama 90 hari dihapus otomatis.
+
+> **Perhatian:** Catatan kecil di bawah ringkasan keranjang menyebut nama gudang utama pelanggan
+> sebagai sumber stok, padahal lencana **Stok** membaca semua gudang perusahaan. Jelaskan kepada
+> pembeli bahwa lencana **Tersedia** bisa berarti barang ada di gudang cabang lain.
+
+### Siapa diberi tahu
+
+Tidak ada notifikasi otomatis saat pembeli mengajukan pesanan. Pesanan muncul di daftar kerja
+**Persetujuan Pesanan** milik marketing pelanggan dan Pemilik. Pembeli mengikuti statusnya di
+**Pesanan**.
+
+## UC 18.5 — Melihat riwayat pesanan, surat jalan dan faktur
+
+| | |
+|---|---|
+| **Aktor** | Pembeli |
+| **Pemicu** | Pembeli ingin tahu posisi pesanan atau membutuhkan dokumen |
+| **Prasyarat** | Ada pesanan atas nama pelanggan pembeli |
+| **Hasil** | Pembeli melihat status pesanan dan mengunduh PDF pesanan, surat jalan dan faktur |
+
+### Langkah
+
+1. Buka **Pesanan**. Daftar menampilkan **No. Pesanan**, **Tanggal**, **PO Anda**, **Status** dan
+   **Total**; saring dengan **Status** bila perlu.
+2. Klik **Terbuka** untuk melihat satu pesanan: baris barang, total, status, dan alasan bila
+   ditolak.
+3. Pada bagian **Pengiriman**, klik **PDF surat jalan** untuk setiap pengiriman. Pada bagian
+   **Faktur**, klik **PDF faktur**.
+4. Klik **PDF pesanan** untuk mengunduh pesanan itu sendiri (hanya untuk pesanan yang disetujui).
+5. Untuk memesan barang yang sama lagi, klik **Pesan ulang** di daftar atau di halaman pesanan.
+
+| Status | Artinya |
+|---|---|
+| **Menunggu persetujuan** | Pesanan menunggu keputusan marketing atau Pemilik |
+| **Ditolak** | Pesanan ditolak; alasannya tampil di halaman pesanan |
+| **Disetujui, sedang disiapkan** | Pesanan disetujui, stok sudah dipesankan, barang belum dikirim |
+| **Dikirim sebagian** | Sebagian barang sudah dikirim |
+| **Terkirim** | Semua barang sudah dikirim |
+| **Ditutup** | Pesanan ditutup |
+
+### Layar
+
+![Gambar: Daftar Pesanan di portal dengan status setiap pesanan](img/portal-pesanan.jpg)
+
+### Aturan & penolakan
+
+- Pembeli hanya melihat pesanan dan faktur milik pelanggannya sendiri. Membuka nomor pesanan
+  pelanggan lain menghasilkan halaman tidak ditemukan.
+- PDF hanya tersedia untuk dokumen yang sudah disetujui. Tautan PDF ditandatangani dan berlaku 30
+  menit; bila kedaluwarsa, buka lagi halaman pesanan atau faktur untuk tautan baru.
+- Surat jalan adalah cetakan pengiriman dan tidak mencantumkan harga.
+
+## UC 18.6 — Memeriksa faktur terbuka
+
+| | |
+|---|---|
+| **Aktor** | Pembeli |
+| **Pemicu** | Pembeli menyiapkan pembayaran atau mencocokkan tagihan |
+| **Prasyarat** | Ada faktur atas nama pelanggan pembeli |
+| **Hasil** | Pembeli tahu faktur mana yang terbuka, kapan jatuh tempo dan berapa saldonya |
+
+### Langkah
+
+1. Buka **Faktur**. Penyaring **Terbuka** terisi **Hanya yang terbuka**; ubah ke **Semua** atau
+   **Hanya yang lunas** bila perlu.
+2. Baca kolom **Faktur**, **Tanggal**, **Jatuh tempo**, **Status**, **Total**, **Dibayar** dan
+   **Saldo**. Daftar diurutkan menurut jatuh tempo.
+3. Klik **Terbuka** untuk melihat rincian faktur: baris barang, subtotal, PPN, uang muka yang
+   dipotong, pembayaran dan saldo.
+4. Klik **PDF** atau **PDF faktur** untuk mengunduh faktur.
+
+### Layar
+
+![Gambar: Daftar Faktur di portal dengan penyaring Hanya yang terbuka](img/portal-faktur.jpg)
+
+### Aturan & penolakan
+
+- Kolom **Status** menyebut **Lunas**, "Lewat … hari" untuk faktur yang lewat jatuh tempo, atau
+  "jatuh tempo … hari lagi".
+- Faktur menjadi lunas hanya ketika Keuangan mencatat pembayaran yang dialokasikan ke faktur itu.
+  Portal tidak menerima pembayaran; tidak ada payment gateway. Pembeli membayar dengan transfer,
+  tunai atau giro, lalu Keuangan mencatatnya.
+- Jatuh tempo dihitung dari hari pesanan disetujui ditambah syarat pembayaran pelanggan.

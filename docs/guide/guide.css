@@ -1,0 +1,627 @@
+/*
+ * Print stylesheet of the Central user guide (docs/guide), rendered by
+ * tools/guide/build.mjs through Chromium's page.pdf(). The colours are the
+ * tokens of docs/design/DESIGN.md; the type is self-hosted Geist (the build
+ * writes the @font-face rules). Pages are white; the cover and the part
+ * openers carry the rail colour, as the public site's hero does.
+ */
+:root {
+    --ae-rail-bg: #1d2433;
+    --ae-rail-icon: #c3cbdc;
+    --ae-surface: #ffffff;
+    --ae-surface-sunken: #f6f6f3;
+    --ae-ink: #1d2433;
+    --ae-muted: #5d6475;
+    --ae-line: #e9e4da;
+    --ae-card-edge: #f2efe9;
+    --ae-accent: #2f5bea;
+    --ae-accent-soft: #e6ebfc;
+    --ae-setup-tint: #eaf0fd;
+    --ae-setup-edge: #bfd0f6;
+    --ae-work-tint: #e7f6ec;
+    --ae-work-edge: #b7e0c3;
+    --ae-work-ink: #166534;
+    --ae-warning-bg: #fff2d4;
+    --ae-warning-ink: #8a5a00;
+    --ae-danger-bg: #fde7e7;
+    --ae-danger-ink: #a11d1d;
+    --ae-tabstrip-line: #cbd2e0;
+    --guide-radius: 10px;
+    --guide-sans: Geist, ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+    --guide-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+@page {
+    size: A4;
+    margin: 22mm 19mm 20mm 21mm;
+
+    @top-left {
+        content: "Panduan Central";
+        font-family: var(--guide-sans);
+        font-size: 7.5pt;
+        font-weight: 500;
+        color: #5d6475;
+        vertical-align: bottom;
+        padding-bottom: 5mm;
+    }
+
+    @top-right {
+        content: "CV Javaindo · Desember 2026";
+        font-family: var(--guide-sans);
+        font-size: 7.5pt;
+        color: #5d6475;
+        vertical-align: bottom;
+        padding-bottom: 5mm;
+    }
+
+    @bottom-right {
+        content: counter(page);
+        font-family: var(--guide-sans);
+        font-size: 8pt;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: #1d2433;
+        vertical-align: top;
+        padding-top: 5mm;
+    }
+}
+
+@page cover {
+    margin: 0;
+
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-right { content: none; }
+}
+
+@page opener {
+    margin: 0;
+
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-right { content: none; }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+body {
+    margin: 0;
+    background: var(--ae-surface);
+    color: var(--ae-ink);
+    font-family: var(--guide-sans);
+    font-size: 9.6pt;
+    line-height: 1.55;
+    font-feature-settings: "ss01" 0;
+    text-rendering: optimizeLegibility;
+    hyphens: auto;
+    orphans: 3;
+    widows: 3;
+}
+
+/* Cover */
+.cover {
+    page: cover;
+    break-after: page;
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+    background: var(--ae-rail-bg);
+    color: #ffffff;
+    padding: 34mm 24mm 26mm;
+    display: flex;
+    flex-direction: column;
+}
+
+.cover-mark {
+    width: 16mm;
+    height: 16mm;
+}
+
+.cover h1 {
+    margin: 44mm 0 0;
+    font-size: 44pt;
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    max-width: 150mm;
+}
+
+.cover .cover-lede {
+    margin: 9mm 0 0;
+    max-width: 128mm;
+    font-size: 13pt;
+    line-height: 1.45;
+    color: var(--ae-rail-icon);
+    text-wrap: pretty;
+}
+
+.cover-parts {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6mm;
+    border-top: 1px solid rgba(195, 203, 220, 0.28);
+    padding-top: 7mm;
+}
+
+.cover-parts div {
+    font-size: 8.5pt;
+    line-height: 1.45;
+    color: var(--ae-rail-icon);
+}
+
+.cover-parts strong {
+    display: block;
+    color: #ffffff;
+    font-size: 10pt;
+    font-weight: 600;
+    margin-bottom: 1.5mm;
+}
+
+.cover-foot {
+    margin-top: 9mm;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: var(--ae-rail-icon);
+}
+
+.cover-rings {
+    position: absolute;
+    right: -46mm;
+    top: 18mm;
+    width: 150mm;
+    height: 150mm;
+    opacity: 0.9;
+}
+
+/* Table of contents */
+.toc {
+    break-after: page;
+}
+
+.toc h1 {
+    font-size: 22pt;
+    letter-spacing: -0.02em;
+    margin: 0 0 8mm;
+}
+
+.toc-part {
+    margin: 6mm 0 2mm;
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ae-muted);
+    break-after: avoid;
+}
+
+.toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.toc li a {
+    display: flex;
+    align-items: baseline;
+    gap: 2.5mm;
+    color: inherit;
+    text-decoration: none;
+}
+
+.toc li .toc-title {
+    flex: 0 1 auto;
+}
+
+.toc li .toc-dots {
+    flex: 1 1 auto;
+    border-bottom: 1px dotted #c6c9d1;
+    transform: translateY(-1mm);
+    min-width: 6mm;
+}
+
+.toc li .toc-page {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    min-width: 7mm;
+    text-align: right;
+}
+
+.toc-chapter {
+    font-weight: 600;
+    font-size: 10pt;
+    margin-top: 2.6mm;
+    break-inside: avoid;
+}
+
+.toc-section {
+    font-size: 8.8pt;
+    color: var(--ae-muted);
+    padding-left: 7mm;
+    margin-top: 0.8mm;
+}
+
+.toc-section .toc-page {
+    color: var(--ae-muted);
+}
+
+/* Part openers */
+.opener {
+    page: opener;
+    break-before: page;
+    break-after: page;
+    width: 210mm;
+    height: 297mm;
+    background: var(--ae-rail-bg);
+    color: #ffffff;
+    padding: 0 24mm 34mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.opener h1 {
+    margin: 0;
+    font-size: 34pt;
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.opener h1 span {
+    display: block;
+    color: var(--ae-rail-icon);
+    font-weight: 500;
+    font-size: 15pt;
+    letter-spacing: 0;
+    margin-bottom: 4mm;
+}
+
+.opener p {
+    margin: 7mm 0 0;
+    max-width: 125mm;
+    color: var(--ae-rail-icon);
+    font-size: 11pt;
+    line-height: 1.5;
+}
+
+.opener ul {
+    margin: 9mm 0 0;
+    padding: 6mm 0 0;
+    list-style: none;
+    border-top: 1px solid rgba(195, 203, 220, 0.28);
+    columns: 2;
+    column-gap: 10mm;
+    font-size: 9pt;
+    color: #ffffff;
+}
+
+.opener li {
+    break-inside: avoid;
+    padding: 0.8mm 0;
+}
+
+/* Chapters */
+.chapter {
+    break-before: page;
+}
+
+.chapter > h1 {
+    margin: 0 0 7mm;
+    padding-bottom: 5mm;
+    border-bottom: 1px solid var(--ae-tabstrip-line);
+    font-size: 21pt;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.chapter > h1 .num {
+    color: var(--ae-accent);
+    font-variant-numeric: tabular-nums;
+    margin-right: 3mm;
+}
+
+h2 {
+    margin: 8mm 0 2.5mm;
+    font-size: 13pt;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    break-after: avoid;
+    text-wrap: balance;
+}
+
+h3 {
+    margin: 6mm 0 1.8mm;
+    font-size: 10.6pt;
+    line-height: 1.3;
+    font-weight: 600;
+    break-after: avoid;
+}
+
+h4 {
+    margin: 4.5mm 0 1.2mm;
+    font-size: 9.6pt;
+    font-weight: 600;
+    color: var(--ae-muted);
+    break-after: avoid;
+}
+
+p {
+    margin: 0 0 2.6mm;
+    text-wrap: pretty;
+}
+
+a {
+    color: var(--ae-accent);
+    text-decoration: none;
+}
+
+strong {
+    font-weight: 600;
+}
+
+ul,
+ol {
+    margin: 0 0 3mm;
+    padding-left: 5.5mm;
+}
+
+li {
+    margin: 0.7mm 0;
+}
+
+li::marker {
+    color: var(--ae-muted);
+}
+
+/* Numbered steps: the number sits in a soft accent disc. */
+.chapter ol:not(.plain) {
+    list-style: none;
+    counter-reset: step;
+    padding-left: 0;
+}
+
+.chapter ol:not(.plain) > li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 8.5mm;
+    margin: 1.6mm 0;
+    break-inside: avoid;
+}
+
+.chapter ol:not(.plain) > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0.2mm;
+    width: 5.6mm;
+    height: 5.6mm;
+    border-radius: 50%;
+    background: var(--ae-accent-soft);
+    color: var(--ae-accent);
+    font-size: 7.6pt;
+    font-weight: 700;
+    line-height: 5.6mm;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+code {
+    font-family: var(--guide-mono);
+    font-size: 0.86em;
+    background: var(--ae-surface-sunken);
+    border: 1px solid var(--ae-card-edge);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+    overflow-wrap: anywhere;
+}
+
+pre {
+    margin: 2mm 0 3.5mm;
+    padding: 3mm 3.5mm;
+    background: var(--ae-surface-sunken);
+    border: 1px solid var(--ae-line);
+    border-radius: var(--guide-radius);
+    font-size: 8pt;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    break-inside: avoid;
+}
+
+pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: inherit;
+}
+
+/* Tables follow the panel's: sunken uppercase header, warm row lines, numbers in tabular figures. */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 2.5mm 0 4mm;
+    font-size: 8.4pt;
+    line-height: 1.45;
+    border: 1px solid var(--ae-line);
+    border-radius: var(--guide-radius);
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+}
+
+thead {
+    display: table-header-group;
+}
+
+th {
+    background: var(--ae-surface-sunken);
+    color: var(--ae-muted);
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 2.2mm 2.6mm;
+    border-bottom: 1px solid var(--ae-line);
+    vertical-align: bottom;
+}
+
+td {
+    padding: 2mm 2.6mm;
+    border-bottom: 1px solid var(--ae-line);
+    vertical-align: top;
+}
+
+tr:last-child td {
+    border-bottom: 0;
+}
+
+tr {
+    break-inside: avoid;
+}
+
+td code {
+    font-size: 0.92em;
+}
+
+/* Figures: the screenshot in a thin frame, its caption below. */
+figure {
+    margin: 3.5mm 0 5mm;
+    break-inside: avoid;
+}
+
+figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 150mm;
+    object-fit: contain;
+    object-position: top left;
+    border: 1px solid var(--ae-tabstrip-line);
+    border-radius: var(--guide-radius);
+    background: var(--ae-surface);
+}
+
+figure.diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 190mm;
+    font-family: var(--guide-sans);
+}
+
+figcaption {
+    margin-top: 2mm;
+    font-size: 8pt;
+    line-height: 1.45;
+    color: var(--ae-muted);
+}
+
+figcaption b {
+    color: var(--ae-ink);
+    font-weight: 600;
+    margin-right: 1.5mm;
+}
+
+/* Callouts: a tinted plate with its kind named in the first words. */
+blockquote {
+    margin: 3mm 0 4mm;
+    padding: 3mm 4mm;
+    border-radius: var(--guide-radius);
+    background: var(--ae-surface-sunken);
+    border: 1px solid var(--ae-line);
+    break-inside: avoid;
+}
+
+blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+blockquote.callout-aturan {
+    background: var(--ae-setup-tint);
+    border-color: var(--ae-setup-edge);
+}
+
+blockquote.callout-aturan > p:first-child > strong:first-child {
+    color: var(--ae-accent);
+}
+
+blockquote.callout-perhatian {
+    background: var(--ae-warning-bg);
+    border-color: #f1d79a;
+}
+
+blockquote.callout-perhatian > p:first-child > strong:first-child {
+    color: var(--ae-warning-ink);
+}
+
+blockquote.callout-tips {
+    background: var(--ae-work-tint);
+    border-color: var(--ae-work-edge);
+}
+
+blockquote.callout-tips > p:first-child > strong:first-child {
+    color: var(--ae-work-ink);
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--ae-line);
+    margin: 6mm 0;
+}
+
+/* The page finder of tools/guide/build.mjs: out of the flow, read by pdftotext, removed in the final pass. */
+.page-mark {
+    position: absolute;
+    font-size: 3pt;
+    line-height: 1;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+::selection {
+    background: var(--ae-accent-soft);
+}
+
+/* Checklists (Lampiran D): an empty box drawn from the line colour, no bullet. */
+li:has(> input[type="checkbox"]) {
+    list-style: none;
+    margin-left: -5.5mm;
+    padding-left: 6mm;
+    position: relative;
+    break-inside: avoid;
+}
+
+li > input[type="checkbox"] {
+    appearance: none;
+    position: absolute;
+    left: 0;
+    top: 0.9mm;
+    width: 3.4mm;
+    height: 3.4mm;
+    margin: 0;
+    border: 1px solid #b9bfcc;
+    border-radius: 3px;
+    background: var(--ae-surface);
+}
+
+/* A table without a header (a use-case card): its first column names the row. */
+table:not(:has(thead)) td:first-child {
+    width: 26%;
+    font-weight: 600;
+    background: var(--ae-surface-sunken);
+}
+

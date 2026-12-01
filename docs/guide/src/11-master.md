@@ -1,0 +1,276 @@
+# 11. Data master
+
+Data master adalah data yang dirujuk semua dokumen: pelanggan, jenis pelanggan, tim pelanggan,
+barang dan satuannya, serta cabang dan gudang. Data yang rapi di sini membuat pesanan, harga,
+persetujuan dan penagihan berjalan benar.
+
+## UC 11.1 — Mengelola pelanggan
+
+| | |
+|---|---|
+| **Aktor** | Sales, Marketing, Keuangan, Owner (pemegang hak Buat atau Ubah di layar Pelanggan) |
+| **Pemicu** | Ada pelanggan baru, atau data pelanggan berubah: alamat, kontak, syarat dagang, batas kredit |
+| **Prasyarat** | Cabang dan jenis pelanggan sudah ada. Bagian batas kredit hanya tampil bagi pemegang hak Lihat data kredit pelanggan |
+| **Hasil** | Pelanggan tersimpan dan bisa dipakai di pesanan; syarat jenisnya tersalin; perubahannya tercatat di Log Aktifitas |
+
+### Langkah
+
+1. Buka kelompok **Penjualan**, ubin **Pelanggan**. Daftar menampilkan Nama, Kontak utama, ID
+   pelanggan, Kategori, Jenis pelanggan, Kategori penjualan, Cabang, Alamat dan Syarat pembayaran.
+   Saring dengan **Aktif**, **Kategori** atau **Cabang**.
+2. Klik **Buat pelanggan**.
+3. Di bagian **Umum**, isi **Nama** (wajib). **ID pelanggan** diberi otomatis dari seri nomornya;
+   nyalakan **Isi nomor manual** hanya bila nomornya memang sudah ditentukan. Lengkapi
+   **Kategori**, **Telepon kantor**, **Ponsel**, **WhatsApp**, **Email**, lalu pilih **Digunakan di
+   cabang**, misalnya Jakarta.
+4. Tab **Alamat penagihan**: alamat utama pelanggan (**Jalan**, **Kota**, **Kode pos**,
+   **Provinsi**, **Negara**).
+5. Tab **Kontak**: klik **Tambah kontak** untuk setiap orang di pelanggan itu, dengan **Nama
+   lengkap**, **Jabatan**, **Email**, **Ponsel** dan **Ulang tahun**.
+6. Tab **Pengiriman**: **Sama dengan alamat penagihan** menyala sebagai bawaan. Matikan bila barang
+   dikirim ke tempat lain, lalu isi **Alamat pengiriman**. Alamat tambahan dimasukkan di **Alamat
+   pengiriman lainnya**.
+7. Tab **Penjualan**: pilih **Jenis pelanggan** (Bengkel, Toko Sparepart atau Distributor).
+   **Kategori penjualan**, **Syarat pembayaran** dan batas umur piutang diisi otomatis dari jenisnya
+   saat disimpan (lihat UC 11.2). Lengkapi **Kategori diskon**, **Penjual bawaan** dan **Diskon
+   bawaan (%)** bila perlu.
+8. Tab **Pajak**: **Jenis identitas pajak**, **Nomor NPWP**, **Nama wajib pajak**, **ID tempat
+   kegiatan usaha (NITKU)**, dan **Faktur pajak dikirim ke** bila faktur pajak harus dikirim ke
+   alamat email lain. Matikan **Alamat pajak sama dengan alamat penagihan** bila alamat pajaknya
+   berbeda.
+9. Tab **Lainnya**: di bagian **Batas kredit** pilih **Per pelanggan** atau **Digabung dengan
+   pelanggan induk**. Nyalakan **Blokir bila ada faktur berumur lebih dari** dan isi jumlah hari,
+   dan/atau **Blokir bila piutang dan pesanan terbuka melebihi** dan isi nilainya. Pilih **Gudang
+   bawaan**, misalnya Gudang Jakarta.
+10. Klik **Buat**. Setelah itu minta Owner menetapkan timnya di **Tim Pelanggan** (UC 11.3).
+
+### Layar
+
+![Gambar: Daftar pelanggan](img/pelanggan-daftar.jpg)
+
+![Gambar: Formulir pelanggan dengan tab di sisi kiri](img/pelanggan-form.jpg)
+
+### Aturan & penolakan
+
+- Memilih atau mengganti **Jenis pelanggan** menyalin tingkat harga, syarat pembayaran dan batas
+  umur piutang jenis itu ke pelanggan, menimpa isian di formulir pada penyimpanan yang sama.
+  Setiap salinan tercatat dengan nilai sebelum dan sesudahnya.
+- **Gudang bawaan** adalah gudang rumah pelanggan: pesanan dan pesanan portal dikirim dari sini
+  lebih dulu, dan pesanan yang barangnya tersebar dipecah mulai dari gudang ini.
+- **Alamat pengiriman** dipakai sebagai alamat kirim pesanan dari portal dan tercetak di surat jalan.
+- Tanpa hak Lihat data kredit pelanggan, bagian **Batas kredit** dan kolom batas kredit di daftar
+  disembunyikan. Nilai yang tersimpan tidak berubah.
+- Tab **Saldo awal** untuk faktur yang masih terbuka pada tanggal mulai data; mengisinya membutuhkan
+  hak Simpan transaksi bertanggal sebelum hari ini.
+- Pelanggan yang sudah dipakai di dokumen tidak bisa dihapus. Sistem menyebutkan layar yang
+  memakainya; matikan **Aktif** sebagai gantinya.
+- Anda hanya melihat pelanggan di cabang Anda (dan pelanggan tanpa cabang), kecuali Anda melihat
+  semua cabang.
+
+> **Perhatian:** Tanggal ulang tahun kontak adalah data pribadi menurut UU PDP. Data itu ikut
+> diekspor lewat **Ekspor data pribadi** di halaman pelanggan dan tidak pernah dikirim ke pelanggan.
+
+### Siapa diberi tahu
+
+- Tiga hari sebelum dan pada hari ulang tahun seorang kontak, tim pelanggan dan administrator
+  menerima pengingat di lonceng dan email. Ulang tahun juga tampil di Kalender bagi yang boleh
+  membuka layar Pelanggan.
+
+## UC 11.2 — Mengatur jenis pelanggan
+
+| | |
+|---|---|
+| **Aktor** | Keuangan, Owner (Sales dan Marketing hanya melihat) |
+| **Pemicu** | Syarat dagang suatu jenis pelanggan berubah, atau dibutuhkan jenis baru |
+| **Prasyarat** | Kategori penjualan dan syarat pembayaran yang akan dipakai sudah ada |
+| **Hasil** | Jenis pelanggan tersimpan; pelanggan jenis itu mendapat syaratnya saat jenisnya dipilih atau saat syaratnya diterapkan ulang |
+
+### Langkah
+
+1. Buka kelompok **Penjualan**, ubin **Jenis Pelanggan**. Daftar menampilkan Kode, Nama, Tingkat
+   harga, Syarat pembayaran, Batas umur (hari), jumlah Pelanggan dan Aktif. Sistem sudah menyiapkan
+   tiga jenis: BKL Bengkel, TOKO Toko Sparepart dan DIST Distributor.
+2. Klik **Buat jenis pelanggan**, atau **Ubah** pada baris yang ada.
+3. Isi **Kode** (unik; huruf, angka, tanda hubung) dan **Nama**.
+4. Pilih **Tingkat harga (promonya)**: kategori penjualan yang penyesuaian harga dan diskon
+   menyeluruhnya menjadi promo jenis ini.
+5. Pilih **Syarat pembayaran**: jatuh tempo faktur pelanggan jenis ini.
+6. Isi **Blokir bila ada faktur lebih tua dari (hari)** bila jenis ini punya batas umur piutang
+   sendiri, di bawah batas pembekuan perusahaan.
+7. Isi **Keterangan** bila perlu, pastikan **Aktif** menyala, lalu simpan.
+8. Untuk menyalin syarat yang baru ke semua pelanggan jenis itu, klik **Terapkan ulang syarat
+   jenis** pada barisnya dan konfirmasi pertanyaan "Terapkan ulang syarat jenis ini?". Sistem
+   menampilkan berapa pelanggan yang diperbarui, misalnya "3 pelanggan diperbarui".
+
+### Layar
+
+![Gambar: Layar Jenis Pelanggan](img/tipe-pelanggan.jpg)
+
+### Aturan & penolakan
+
+- Mengubah syarat jenis tidak langsung mengubah pelanggan yang sudah ada. Syarat tersalin hanya
+  saat jenis seorang pelanggan dipilih atau diganti, atau saat **Terapkan ulang syarat jenis**
+  dijalankan.
+- Tingkat harga atau syarat pembayaran yang dikosongkan pada jenis membiarkan milik masing-masing
+  pelanggan tetap.
+- Batas umur yang kosong atau 0 pada jenis berarti tidak ada batas: saat disalin, blokir umur pada
+  pelanggan dimatikan.
+- Hari pemberitahuan (120) dan pembekuan (150) berlaku sama untuk semua jenis.
+- Bila syarat seorang pelanggan diubah manual setelahnya, nilai itu bertahan sampai jenisnya diganti
+  atau syarat jenisnya diterapkan ulang.
+- Jenis yang masih dipakai pelanggan tidak bisa dihapus; matikan **Aktif** sebagai gantinya.
+
+## UC 11.3 — Menetapkan tim pelanggan
+
+| | |
+|---|---|
+| **Aktor** | Owner (Keuangan hanya melihat) |
+| **Pemicu** | Ada pelanggan baru, atau ada pergantian sales atau marketing |
+| **Prasyarat** | Cabang pelanggan sudah diisi. Calon kursi sales adalah anggota aktif grup Sales yang boleh bekerja di cabang pelanggan. Calon kursi marketing adalah anggota aktif grup Marketing yang melihat semua cabang |
+| **Hasil** | Pelanggan punya satu kursi sales dan satu kursi marketing; perubahannya tercatat |
+
+### Langkah
+
+1. Buka kelompok **Penjualan**, ubin **Tim Pelanggan**. Daftar menampilkan No. Pelanggan,
+   Pelanggan, Cabang, **Kursi sales** dan **Kursi marketing**. Kursi kosong tertulis "belum
+   ditetapkan".
+2. Untuk mencari pelanggan yang timnya belum lengkap, pakai saringan **Tim lengkap**. Saringan
+   **Kursi sales** dan **Kursi marketing** menampilkan pelanggan seseorang.
+3. Klik **Tetapkan tim** pada baris pelanggan, misalnya Acme Trading. Panel "Tim Acme Trading"
+   terbuka.
+4. Pilih **Kursi sales**, misalnya Budi Santoso, dan **Kursi marketing**, misalnya Siti Rahayu.
+5. Klik **Kirim**. Sistem menampilkan "Tim Acme Trading tersimpan".
+
+### Layar
+
+![Gambar: Layar Tim Pelanggan dengan kursi sales dan marketing](img/tim.jpg)
+
+### Aturan & penolakan
+
+Bila penetapan ditolak, sistem menampilkan "Tidak bisa ditetapkan" dengan alasannya:
+
+- "Hanya administrator yang menetapkan tim pelanggan."
+- "… bukan anggota grup Sales, jadi tidak bisa memegang kursi sales." (atau grup Marketing untuk
+  kursi marketing)
+- "… tidak bekerja di …, cabang pelanggan ini." Tambahkan cabang itu ke pengguna di layar
+  **Pengguna**, atau pilih sales lain.
+- "… harus melihat semua cabang untuk memegang kursi marketing."
+- "… bukan pengguna aktif."
+
+> **Aturan:** Kursi marketing menyetujui pesanan pelanggan itu; Owner selalu boleh menyetujui.
+> Sales tidak pernah menyetujui. Pelanggan tanpa kursi marketing mengikuti aturan persetujuan bawaan
+> sistem, jadi pastikan setiap pelanggan aktif punya tim lengkap.
+
+### Siapa diberi tahu
+
+- Tim menerima email pemberitahuan piutang pada hari ke-120 dan pengingat ulang tahun kontak.
+- Kursi marketing menerima laporan Pantauan Pengiriman untuk pesanan pelanggannya.
+- Klaim dan daftar Penagihan yang dilihat Sales dan Marketing dibatasi pada pelanggan yang kursinya
+  mereka pegang.
+
+## UC 11.4 — Mengelola barang dan satuan
+
+| | |
+|---|---|
+| **Aktor** | Pembelian, Owner (Sales hanya melihat) |
+| **Pemicu** | Data barang perlu dilengkapi atau dikoreksi, atau barang baru perlu dibuat di luar daftar harga |
+| **Prasyarat** | Merek, kategori dan satuan (PCS, SET, CTN) sudah ada |
+| **Hasil** | Barang tersimpan dengan satuan dasar dan satuan kemasan yang benar |
+
+Sebagian besar barang dibuat dan diperbarui otomatis saat daftar harga diterbitkan (bab 12): nama,
+merek, kategori, nomor part, mobil, tipe produk dan isi karton mengikuti berkas. Layar ini dipakai
+untuk melengkapi dan mengoreksi.
+
+### Langkah
+
+1. Buka kelompok **Persediaan**, ubin **Barang & Jasa**. Daftar menampilkan Kode barang, Tipe,
+   Satuan, Nama barang, Merek, Kategori, Stok tersedia, Di gudang saya, Harga jual dan Stok minimum.
+   Saring dengan **Aktif**, **Jenis barang**, **Kategori** atau **Merek**.
+2. Klik **Buat barang**, atau buka barang yang ada, misalnya OS-2001 Shock absorber depan Innova.
+3. Di bagian **Barang**, isi **Nama barang** dan **Kode barang**. Kode barang sama dengan KODE di
+   daftar harga. Pilih **Jenis barang** (biasanya Barang persediaan), **Satuan dasar** (PCS atau
+   SET), **Merek** dan **Kategori**. **Nomor part**, **Mobil** dan **Tipe produk** hanya bisa dibaca;
+   isinya datang dari daftar harga.
+4. Tab **Satuan**: pada **Satuan lainnya** klik **Tambah satuan**, pilih **Satuan** (misalnya CTN)
+   dan isi **Isi (satuan dasar)**. Satuan dasar bernilai 1; satu karton berisi 12 PCS memiliki rasio
+   12.
+5. Tab **Penjualan / Pembelian**: atur **Kuantitas penjualan minimum**, **Stok minimum** dan, bila
+   perlu, **Stok minimum per gudang**. **Harga beli** hanya tampil bagi pemegang hak Lihat HPP dan
+   margin barang.
+6. Tab **Harga**: **Harga jual per kategori penjualan** bila sebuah tingkat harga punya harga sendiri
+   untuk barang ini.
+7. Simpan.
+
+### Layar
+
+![Gambar: Daftar Barang & Jasa](img/barang-daftar.jpg)
+
+![Gambar: Formulir barang dengan tab Satuan](img/barang-form.jpg)
+
+### Aturan & penolakan
+
+- Setiap baris dokumen menyimpan satuan dan jumlah yang diketik beserta jumlahnya dalam satuan
+  dasar. Buku stok selalu dalam satuan dasar. Contoh: 2 CTN dengan rasio 12 tercatat sebagai 24 PCS.
+- Jumlah dalam satuan dasar selalu dihitung sistem dari data barang, termasuk untuk pesanan dari
+  portal.
+- Saat daftar harga diterbitkan, satuan CTN dibuat atau rasionya disesuaikan dengan QTY_PER_CTN
+  bila nilainya lebih dari 1. Satuan dasar ditentukan sekali, saat barang pertama kali dibuat dari
+  berkas.
+- Stok awal hanya bisa diisi oleh pemegang hak Lihat HPP dan margin barang.
+- Barang yang sudah dipakai di dokumen atau buku stok tidak bisa dihapus; matikan **Aktif**.
+
+> **Perhatian:** **Harga jual per satuan dasar** di data barang hanyalah salinan harga list dan
+> ditimpa setiap kali daftar harga terbit. Untuk barang yang ada di daftar harga, harga list yang
+> dipakai. Ubah harga lewat **Daftar Harga** atau **Harga Pelanggan**, bukan di sini.
+
+> **Perhatian:** Jangan mengganti Kode barang untuk barang yang ada di daftar harga. Daftar harga
+> mengenali barang dari KODE; kode yang diganti membuat unggahan berikutnya membuat barang baru.
+
+## UC 11.5 — Mengatur cabang dan gudang
+
+| | |
+|---|---|
+| **Aktor** | Owner (Cabang, Akun Gudang); Pembelian dan Owner (Gudang) |
+| **Pemicu** | Cabang atau gudang baru dibuka, atau datanya berubah |
+| **Prasyarat** | Preferensi Multi cabang menyala (sudah menyala untuk Central) |
+| **Hasil** | Cabang punya kode untuk nomor dokumen; setiap cabang punya gudang dan gudang barang rusaknya |
+
+### Langkah
+
+1. Buka kelompok **Perusahaan**, ubin **Cabang**, lalu klik **Buat cabang** atau **Ubah**.
+2. Di tab **Umum**, isi **Kode cabang** (wajib, singkat dan unik, huruf dan angka, paling banyak 8
+   karakter, disimpan dalam huruf besar), misalnya SBY untuk Surabaya. Isi **Nama**, **Nomor
+   telepon**, **Alamat**, serta **Lintang** dan **Bujur**. Nyalakan **Cabang bawaan** hanya untuk
+   cabang pusat.
+3. Di tab **Info pajak**, isi **ID tempat kegiatan usaha (NITKU)** cabang itu.
+4. Di tab **Pengguna**, biarkan **Tersedia untuk semua pengguna** menyala, atau matikan dan pilih
+   pengguna yang boleh bekerja di cabang itu. Simpan.
+5. Buka kelompok **Persediaan**, ubin **Gudang**, lalu klik **Buat gudang**. Isi **Nama**, misalnya
+   Gudang Surabaya, **Keterangan**, **Penanggung jawab** dan **Cabang**. Isi alamat di tab **Info
+   lainnya**. Simpan.
+6. Buat juga gudang barang rusak untuk cabang itu: gudang baru dengan **Cabang** yang sama dan
+   **Gunakan sebagai gudang barang rusak** menyala, misalnya Gudang Rusak SBY.
+7. Bila gudang itu punya petugas gudang, buka **Persediaan**, ubin **Akun Gudang**, lalu klik **Ikat
+   akun** pada baris gudang dan pilih anggota aktif grup Gudang.
+
+### Aturan & penolakan
+
+- Nomor dokumen memuat kode cabang dan dihitung per cabang setiap bulan: `SO-PST-2611-0001` di
+  Jakarta dan `SO-SBY-2611-0001` di Surabaya. Ini berlaku untuk penawaran, pesanan, pengiriman
+  (`SJ-`), faktur, retur penjualan, penerimaan barang, pemindahan barang, penyesuaian persediaan dan
+  voucher kas dan bank.
+- Dokumen tidak bisa dinomori di cabang yang belum punya kode. Cabang pusat mendapat kode PST saat
+  instalasi.
+- **Lintang** dan **Bujur** dipakai untuk tautan peta di halaman Kontak situs publik, yang memuat
+  setiap cabang aktif.
+- Saat instalasi, setiap cabang mendapat satu gudang barang rusak, misalnya Gudang Rusak PST. Cabang
+  yang dibuat belakangan tidak mendapatkannya otomatis; buat sendiri seperti langkah 6.
+- Stok di gudang barang rusak tidak pernah dijual, tidak dihitung tersedia di portal, tidak ikut
+  direservasi dan tidak pernah dipakai Pemenuhan untuk mengirim.
+- Retur rusak masuk ke gudang barang rusak cabang fakturnya; bila cabang itu tidak punya, dipakai
+  gudang barang rusak cabang lain. Bila tidak ada sama sekali, verifikasi ditolak: "Tidak ada gudang
+  barang rusak: tambahkan satu (ditandai "barang rusak") sebelum memverifikasi retur rusak."
+- Satu gudang, satu akun gudang aktif. Mengikat akun kedua ditolak: "… dipegang …: satu gudang, satu
+  akun. Nonaktifkan akun lama dulu." Mengikat akun memindahkan pengguna itu ke cabang gudangnya.
+- Pengguna yang dibatasi pada cabang tertentu hanya melihat dan mencatat dokumen cabang itu.
+- Cabang atau gudang yang sudah dipakai tidak bisa dihapus; matikan **Aktif**.

@@ -13,16 +13,24 @@ use App\Domain\Access\HakAkses;
 use App\Domain\Access\MenuKey;
 use App\Domain\Company\CalendarFeed;
 use App\Domain\Company\FiscalYear;
+use App\Domain\Pengaturan\BusinessRule;
+use App\Domain\Shared\Enums\AccountType;
+use App\Models\GeneralLedger\Account;
 use App\Models\GeneralLedger\AccountingPeriod;
+use App\Models\GeneralLedger\JournalVoucherLine;
 use App\Modules\BaseModule;
 use App\Modules\ModuleContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
-/** The year-end lock and the month-close reminder. */
+/** The year-end lock, the month-close reminder, and journals kept off receivable, payable and stock accounts. */
 final class BooksModule extends BaseModule
 {
+    /** Accounts whose balance only documents write: receivables, payables, stock. */
+    public const SUBLEDGER_TYPES = [AccountType::AccountsReceivable, AccountType::AccountsPayable, AccountType::Inventory];
+
     public static function key(): string
     {
         return 'central-books';
@@ -47,6 +55,18 @@ final class BooksModule extends BaseModule
                 if ($context->app->make(YearEnd::class)->isClosed($date)) {
                     throw new RuntimeException(__('The fiscal year of :month is closed; reopen the year on Year-end Close first.', ['month' => $date->translatedFormat('F Y')]));
                 }
+            }
+        });
+
+        // Receivable, payable and stock balances come from their documents, so aging, collections and
+        // stock always see them: with the Business Rules switch on, a journal voucher line may not post there.
+        JournalVoucherLine::saving(function (JournalVoucherLine $line): void {
+            if (! $line->isDirty('account_id') || ! BusinessRule::JournalSubledgerLock->isOn()) {
+                return;
+            }
+            $account = Account::query()->find($line->account_id);
+            if ($account !== null && in_array($account->account_type, self::SUBLEDGER_TYPES, true)) {
+                throw ValidationException::withMessages(['data.lines' => __(':account is a receivable, payable or inventory account: its balance comes from invoices, payments and stock documents. Enter an opening receivable on the customer, or an opening payable on the vendor, instead of a journal.', ['account' => "[{$account->no}] {$account->name}"])]);
             }
         });
 

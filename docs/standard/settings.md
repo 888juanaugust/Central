@@ -154,6 +154,7 @@ Menu key `company__preferences` · module `settings`
 | Sales orders wait for approval before they can be delivered or invoiced | `rules__sales_order_approval` | toggle |  |
 | Segregation of duties: whoever enters a document never approves or verifies it | `rules__segregation_of_duties` | toggle |  |
 | Allow stock to go negative | `rules__allow_negative_stock` | toggle |  |
+| Journal vouchers never post to receivable, payable or inventory accounts | `rules__journal_subledger_lock` | toggle |  |
 | Flag a customer when an invoice is unpaid for more than (days) | `rules__credit_notice_days` | number |  |
 | Freeze a customer when an invoice is unpaid for more than (days) | `rules__credit_freeze_days` | number |  |
 

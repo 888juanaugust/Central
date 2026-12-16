@@ -6,6 +6,7 @@ namespace App\Client\Seeders;
 
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
+use App\Models\Preference;
 use Illuminate\Database\Seeder;
 
 /**
@@ -33,6 +34,10 @@ class PreferenceSeeder extends Seeder
                 PreferensiKey::CreditNoticeDays->value => self::NOTICE_DAYS,
                 PreferensiKey::CreditFreezeDays->value => self::FREEZE_DAYS,
             ]);
+        }
+        // Receivable, payable and stock balances come from their documents; set once, the Owner may switch it off.
+        if (! Preference::query()->where('key', PreferensiKey::JournalSubledgerLock->value)->exists()) {
+            $prefs->set(PreferensiKey::JournalSubledgerLock, true);
         }
     }
 }

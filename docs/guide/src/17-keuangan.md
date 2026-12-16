@@ -134,6 +134,12 @@ di Daftar Laporan (UC 17.7).
 ### Aturan & penolakan
 
 - Jurnal umum harus seimbang.
+- Bila aturan bisnis **Jurnal umum tidak pernah diposting ke akun piutang, utang atau persediaan**
+  menyala (bawaan Central), baris jurnal pada akun piutang, utang atau persediaan ditolak. Saldo
+  awal piutang dimasukkan per pelanggan (tab **Saldo awal** pada **Pelanggan**), saldo awal utang
+  per pemasok, dan stok awal lewat penyesuaian persediaan; dengan begitu umur piutang, Penagihan
+  dan buku stok selalu melihatnya. Owner dapat mematikan aturan ini di **Preferensi**, tab
+  **Aturan Bisnis**.
 - Pencatatan beban yang sudah dibayar dikunci sampai pembayarannya dibatalkan. Status dan nilai
   terbayarnya mengikuti alokasi pembayaran.
 - Jejak perubahan jurnal dapat dibaca di **Log Aktifitas Jurnal**; mutasi satu akun dengan saldo

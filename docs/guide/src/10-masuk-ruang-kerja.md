@@ -133,13 +133,18 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
 6. Tutup tab dengan tanda silang di judulnya, atau dengan klik tengah mouse. Bila tab itu masih
    punya perubahan yang belum disimpan, sistem bertanya "Tab ini memiliki perubahan yang belum
    disimpan. Tetap tutup?"
-7. Paling banyak 10 tab terbuka bersamaan. Pada tab kesebelas sistem bertanya "Maksimal 10 tab
-   dapat terbuka. Tutup tab terlama untuk membuka layar ini?"
-8. Klik lonceng **Menunggu persetujuan Anda** di kanan atas untuk melihat dokumen yang bisa Anda
+7. Paling banyak 10 tab terbuka bersamaan. Membuka layar kesebelas menutup tab yang paling lama
+   tidak dipakai (tidak pernah Dasbor, tab yang sedang tampil, atau tab dengan perubahan yang belum
+   disimpan), lalu muncul pemberitahuan "Paling banyak 10 tab terbuka, jadi "…" ditutup." Bila semua
+   tab lain masih punya perubahan yang belum disimpan, layar baru tidak dibuka sampai salah satu
+   disimpan atau ditutup.
+8. Tombol **Batal** di layar yang baru dibuka sebagai tab kembali ke daftar layar itu, tetap di dalam
+   tab.
+9. Klik lonceng **Menunggu persetujuan Anda** di kanan atas untuk melihat dokumen yang bisa Anda
    setujui sekarang. Klik sebuah baris untuk membukanya sebagai tab.
-9. Klik lonceng **Notifikasi** untuk membaca pengingat dari sistem. Gunakan **Tandai semua sudah
+10. Klik lonceng **Notifikasi** untuk membaca pengingat dari sistem. Gunakan **Tandai semua sudah
    dibaca** atau **Bersihkan** setelah selesai.
-10. Untuk melihat jadwal, buka kelompok **Perusahaan**, ubin **Kalender**. Pilih tampilan **Bulan**,
+11. Untuk melihat jadwal, buka kelompok **Perusahaan**, ubin **Kalender**. Pilih tampilan **Bulan**,
     **Minggu** atau **Agenda** (30 hari ke depan), klik **Hari ini** untuk kembali ke hari ini, dan
     **Buat catatan** untuk menambah catatan sendiri.
 
@@ -152,8 +157,9 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
 - Tab **Dasbor** selalu menjadi tab pertama dan tidak bisa ditutup. Bagi pengguna yang boleh
   membaca laporan seluruh perusahaan dan tidak dibatasi cabang, Dasbor menampilkan **Penjualan bulan
   ini**, **Piutang belum lunas**, **Utang belum lunas** dan **Kas dan bank**.
-- Daftar tab yang terbuka diingat browser untuk akun Anda dan dibuka lagi saat halaman dimuat ulang.
-  Isian yang belum disimpan tidak ikut diingat; simpan pekerjaan Anda sebelum memuat ulang.
+- Daftar tab yang terbuka diingat browser selama Anda masuk dan dibuka lagi saat halaman dimuat ulang.
+  Setiap kali masuk (juga setelah berganti akun), ruang kerja dimulai dari Dasbor saja. Isian yang
+  belum disimpan tidak ikut diingat; simpan pekerjaan Anda sebelum memuat ulang.
 - Tautan ke sebuah layar dari email atau bookmark selalu terbuka sebagai tab di dalam ruang kerja.
 - Lonceng **Menunggu persetujuan Anda** hanya memuat dokumen yang boleh Anda setujui dan boleh Anda
   buka, paling baru di atas, sampai sepuluh baris. Isinya diperbarui setiap menit. Bila kosong:

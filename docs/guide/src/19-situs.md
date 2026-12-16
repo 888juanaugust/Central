@@ -32,9 +32,10 @@ diindeks) dan `sitemap.xml` untuk mesin pencari.
 
 Bagian lain yang tampil otomatis:
 
-- **Ringkasan perusahaan** di bawah pembuka memuat empat angka yang dibaca dari sistem: jumlah
-  **Kategori produk**, jumlah **Merek**, jumlah **Cabang** aktif, dan **Tempo kredit** dari syarat
-  pembayaran bawaan; lalu baris **Dikirim dari** berisi nama cabang aktif.
+- **Ringkasan perusahaan** di bawah pembuka memuat tiga angka yang dibaca dari sistem: jumlah
+  **Kategori produk**, jumlah **Merek** dan jumlah **Cabang** aktif; lalu baris **Dikirim dari**
+  berisi nama cabang aktif. Tempo kredit tidak ditampilkan di sini karena disepakati per pelanggan;
+  syarat penjualan menyebutkannya lengkap.
 - **Yang Anda dapat setelah masuk** memperkenalkan portal: pesan ulang, sisa kredit, katalog dengan
   harga sendiri, riwayat pesanan dengan dokumennya, dan faktur terbuka. Gambar kartu pesan ulang
   di sana hanya berisi barang dan kuantitas, tanpa nilai uang.

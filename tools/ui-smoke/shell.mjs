@@ -4,7 +4,9 @@
  * behaviour: tiles open tabs, a tab keeps what was typed while another tab is
  * in front, the tab list survives a reload, a deep link opens as a tab, a link
  * to another screen inside a tab opens a new tab, closing a tab with unsaved
- * changes asks first. Screenshots land in storage/app/smoke/shell-*.png.
+ * changes asks first, Cancel on a tab's first page stays in the tab, an eleventh screen closes the tab used least recently
+ * (never one with unsaved changes) and says so, and a new sign-in starts from
+ * the dashboard alone. Screenshots land in storage/app/smoke/shell-*.png.
  *
  *   php artisan serve --port 8000 &
  *   npm run smoke:shell
@@ -40,12 +42,16 @@ async function openTile(group, key) {
     await page.waitForTimeout(2000);
 }
 
-try {
+async function signIn() {
     await page.goto(`${base}/admin/login`, { waitUntil: 'networkidle' });
     await page.fill('input[type=email]', email);
     await page.fill('input[type=password]', password);
     await page.click('button[type=submit]');
     await page.waitForURL((url) => !url.pathname.endsWith('/login'), { timeout: 20000 });
+}
+
+try {
+    await signIn();
     await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('ae.tabs')).forEach((key) => localStorage.removeItem(key)));
     await page.reload({ waitUntil: 'networkidle' });
     check((await tabs()).join() === 'Dashboard', 'the workspace opens on the pinned dashboard tab');
@@ -94,6 +100,46 @@ try {
     await page.goto(`${base}/admin/vendor/vendor`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1500);
     check(new URL(page.url()).pathname === '/admin' && (await tabs()).some((title) => title.startsWith('Vendor')), 'a deep link opens as a tab of the workspace');
+
+    // Cancel on a tab's first page stays in the workspace and goes to the screen's list, inside the tab.
+    await page.evaluate(() => window.aeShell.open('/admin/customer/customer/1/edit'));
+    await page.waitForTimeout(3000);
+    const editor = frameFor('/customer/customer/1/edit');
+    await editor.locator('button:has-text("Cancel")').first().click();
+    await page.waitForTimeout(2500);
+    check(new URL(page.url()).pathname === '/admin' && page.frames().some((frame) => /\/customer\/customer$/.test(new URL(frame.url()).pathname)), 'Cancel on a new tab goes to the list inside the tab, not off the workspace');
+
+    // Fill the strip to its limit, then open one more: the least recently used clean tab gives way, the unsaved form stays.
+    // The form is typed into first, so it is the least recently used tab of all and must still be skipped.
+    await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('ae.tabs')).forEach((key) => localStorage.removeItem(key)));
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.evaluate(() => window.aeShell.open('/admin/customer/sales-invoice/create'));
+    await page.waitForTimeout(3000);
+    const draft = frameFor('/customer/sales-invoice/create');
+    await draft.click('.fi-sc-tabs.fi-vertical .fi-tabs-item:nth-child(2)');
+    await draft.locator('textarea').first().fill('Unsaved while the strip fills');
+    const screens = ['/admin/inventory/warehouse', '/admin/company/branch', '/admin/company/calendar', '/admin/company/contact', '/admin/customer/sales-order', '/admin/customer/delivery-order', '/admin/customer/sales-receipt', '/admin/vendor/purchase-order', '/admin/vendor/receive-item', '/admin/inventory/stock-warehouse', '/admin/company/audit'];
+    for (const url of screens) {
+        if ((await tabs()).length >= 10) break;
+        await page.evaluate((target) => window.aeShell.open(target), url);
+        await page.waitForTimeout(400);
+    }
+    const before = await tabs();
+    await page.evaluate(() => window.aeShell.open('/admin/general-ledger/journal-voucher'));
+    await page.waitForTimeout(2500);
+    const after = await tabs();
+    check(before.length === 10 && after.length === 10, `the strip stays at ten tabs (${before.length} then ${after.length})`);
+    check(after.includes('Create Sales Invoice'), 'the tab with unsaved changes is never the one closed');
+    check(await page.locator('.ae-tab').last().getAttribute('aria-selected') === 'true', 'the new screen is in front');
+    check(await page.locator('.fi-no-notification').first().isVisible().catch(() => false), 'a notice says which tab was closed');
+    await page.screenshot({ path: path.join(out, 'shell-limit.png') });
+
+    // A new sign-in (a new session) does not bring back the tabs of the last one.
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.context().clearCookies();
+    await signIn();
+    await page.waitForTimeout(1000);
+    check((await tabs()).join() === 'Dashboard', 'a new sign-in starts from the dashboard alone');
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.click('.ae-menu-btn');

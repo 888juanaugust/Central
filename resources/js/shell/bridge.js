@@ -49,6 +49,22 @@
         return;
     }
 
+    // A screen's Cancel goes back in history when the page has a referrer. A tab's first
+    // page was opened by the workspace, so going back would take the whole browser tab off
+    // the workspace (to a blank page). There the page forgets its referrer, and Cancel
+    // falls back to the screen's own list, inside the tab.
+    if (framed) {
+        try {
+            var referrer = document.referrer ? new URL(document.referrer) : null;
+
+            if (referrer && (referrer.origin !== location.origin || clean(referrer.pathname) === home)) {
+                Object.defineProperty(document, 'referrer', { configurable: true, get: function () { return ''; } });
+            }
+        } catch (error) {
+            // An unreadable referrer is left as it is.
+        }
+    }
+
     function screenOf(path) {
         path = clean(path);
         var best = null;
@@ -65,6 +81,20 @@
         if (best === null && cfg.dashboard && path === clean(cfg.dashboard)) {
             best = 'dashboard';
         }
+
+        return best;
+    }
+
+    // The address of the screen a page belongs to: its list, the longest known prefix of the path.
+    function listOf(path) {
+        path = clean(path);
+        var best = null;
+
+        Object.keys(cfg.paths || {}).forEach(function (prefix) {
+            if ((path === prefix || path.indexOf(prefix + '/') === 0) && (best === null || prefix.length > best.length)) {
+                best = prefix;
+            }
+        });
 
         return best;
     }
@@ -149,6 +179,20 @@
         var destination = event.detail && event.detail.url;
         var url = destination ? panelUrl(destination.href || destination) : null;
 
+        // Inside a tab, a way back to the workspace (a Cancel whose previous page was the
+        // workspace that opened the tab) goes to the screen's own list instead, in the tab.
+        if (framed && url && clean(url.pathname) === home) {
+            var list = listOf(location.pathname);
+
+            if (list && list !== clean(location.pathname) && window.Livewire) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                window.Livewire.navigate(list);
+
+                return;
+            }
+        }
+
         if (url && leavesThisTab(url) && openAsTab(url)) {
             event.preventDefault();
             event.stopImmediatePropagation();
@@ -166,8 +210,67 @@
     document.addEventListener('livewire:navigated', report);
     window.addEventListener('load', report);
 
+    // A form's fields settle in the browser after the server sent them: an amount takes its
+    // thousands mask ("150.000" where the server sent 150000). Against the server's hash an
+    // untouched form would then read as edited, and its tab would not close without asking.
+    // So the form as it stands once the page has settled, and again after each save, is
+    // what "unsaved" is measured against; the server's own hash is never touched.
+    var baselines = new WeakMap();
+    var typed = false;
+
+    ['input', 'change', 'keydown', 'paste'].forEach(function (type) {
+        document.addEventListener(type, function (event) {
+            if (event.isTrusted) {
+                typed = true;
+            }
+        }, true);
+    });
+
+    function snapshot(component) {
+        if (component && component.$wire) {
+            baselines.set(component, JSON.stringify(component.$wire.data));
+        }
+    }
+
+    function settleAll() {
+        if (window.Livewire && !typed) {
+            window.Livewire.all().forEach(snapshot);
+        }
+    }
+
+    function listen() {
+        window.Livewire.hook('commit', function (payload) {
+            var wire = payload.component && payload.component.$wire;
+            var before = wire ? wire.savedDataHash : null;
+
+            payload.succeed(function () {
+                setTimeout(function () {
+                    // A new hash from the server means the form was just saved or reset.
+                    if (wire && wire.savedDataHash !== before) {
+                        snapshot(payload.component);
+                    }
+                }, 600);
+            });
+        });
+    }
+
+    if (window.Livewire) {
+        listen();
+    } else {
+        document.addEventListener('livewire:init', listen);
+    }
+
+    window.addEventListener('load', function () {
+        setTimeout(settleAll, 1200);
+    });
+    document.addEventListener('livewire:navigated', function () {
+        typed = false;
+        setTimeout(settleAll, 1200);
+    });
+
     window.aeFrame = {
-        // The same test Filament's unsaved-changes alert uses: the form's data against the hash saved with it.
+        // Whether a form on the page holds changes nobody saved: against the settled form when
+        // there is one, else the test Filament's unsaved-changes alert uses (the saved hash).
         isDirty: function () {
             try {
                 if (!window.Livewire || !window.jsMd5) {
@@ -181,7 +284,10 @@
                         return false;
                     }
 
-                    return window.jsMd5(JSON.stringify(wire.data).replace(/\\/g, '')) !== wire.savedDataHash;
+                    var now = JSON.stringify(wire.data);
+                    var base = baselines.get(component);
+
+                    return base !== undefined ? now !== base : window.jsMd5(now.replace(/\\/g, '')) !== wire.savedDataHash;
                 });
             } catch (error) {
                 return false;

@@ -22,6 +22,7 @@ use App\Models\Sales\Customer;
 use App\Models\Sales\Delivery;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
+use App\Models\Sales\SalesQuotation;
 use App\Models\Sales\SalesReceipt;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -132,5 +133,26 @@ class SalesScreensTest extends TestCase
         $this->assertSame(1_665_000, $receipt->amount);
         $this->assertSame('paid', $invoice->fresh()->payment_status);
         $this->assertSame('sales_invoice', $receipt->lines()->first()->receivable_type);
+    }
+
+    public function test_an_order_from_a_quotation_ships_from_the_customers_warehouse_without_asking(): void
+    {
+        $branchWarehouse = Warehouse::query()->create(['name' => 'Gudang Kedua', 'branch_id' => Warehouse::default()->branch_id, 'is_active' => true, 'used_all_user' => true]);
+        $this->customer->forceFill(['default_warehouse_id' => $branchWarehouse->id])->save();
+        $quotation = SalesQuotation::query()->create(['number' => 'SQ-1', 'trans_date' => '2026-11-10', 'customer_id' => $this->customer->id, 'taxable' => true, 'inclusive_tax' => false, 'created_by' => auth()->id()]);
+        $quotation->lines()->create(['sort' => 0, 'item_id' => $this->item->id, 'quantity' => 2, 'unit_id' => $this->item->unit1_id, 'base_quantity' => 2, 'unit_price' => 150_000, 'tax_code_id' => TaxCode::default()->id]);
+        $quotation->refreshTotal();
+        app(DocumentRepository::class)->created($quotation);
+
+        // A quotation's lines name no warehouse; the order takes the customer's, as a new line would take the default.
+        Livewire::withQueryParams(['source' => $quotation->id])
+            ->test(CreateSalesOrder::class)
+            ->assertSchemaStateSet(['customer_id' => $this->customer->id])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $order = SalesOrder::query()->latest('id')->firstOrFail();
+        $this->assertSame($branchWarehouse->id, (int) $order->lines()->first()->warehouse_id);
+        $this->assertSame(__('From quotation :number', ['number' => 'SQ-1']), $order->description);
     }
 }

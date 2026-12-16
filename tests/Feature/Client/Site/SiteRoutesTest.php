@@ -138,12 +138,11 @@ class SiteRoutesTest extends TestCase
         $html = $this->withCookie('bahasa', 'en')->get('/')->assertOk()
             ->assertSee('site-glance', false)
             ->assertSeeInOrder(['Product categories', '4', 'Brands', '7'])
-            ->assertSee('Branches')->assertSee('Credit term')->assertSee('30 days')
+            ->assertSee('Branches')
+            ->assertDontSee('Credit term')
             ->getContent();
         $this->assertMatchesRegularExpression('/<dt[^>]*>\s*Branches\s*<\/dt>\s*<dd[^>]*>\s*2\s*<\/dd>/', $html, 'the active branches are counted');
-
-        PaymentTerm::query()->update(['is_default' => false]);
-        $this->withCookie('bahasa', 'en')->get('/')->assertOk()->assertDontSee('Credit term');
+        $this->withCookie('bahasa', 'id')->get('/')->assertOk()->assertDontSee('Tempo kredit');
     }
 
     public function test_the_home_shows_what_a_buyer_gets_in_the_portal_without_an_amount(): void

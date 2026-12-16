@@ -73,7 +73,7 @@ class JournalVoucherResource extends ErpResource
                         ->relationship()
                         ->orderColumn('sort')
                         ->table([
-                            TableColumn::make(__('Account')),
+                            TableColumn::make(__('Account'))->width('18rem'),
                             TableColumn::make(__('Debit'))->alignment(Alignment::End),
                             TableColumn::make(__('Credit'))->alignment(Alignment::End),
                             ...TagFields::columns(),

@@ -139,7 +139,7 @@ class FixedAssetResource extends ErpResource
                             ->relationship()
                             ->orderColumn('sort')
                             ->table([
-                                TableColumn::make(__('Account')),
+                                TableColumn::make(__('Account'))->width('18rem'),
                                 TableColumn::make(__('Description')),
                                 TableColumn::make(__('Date')),
                                 TableColumn::make(__('Amount'))->alignment(Alignment::End),

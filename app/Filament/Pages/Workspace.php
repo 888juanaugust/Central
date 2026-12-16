@@ -40,13 +40,15 @@ class Workspace extends Page
             'home' => Menu::path(static::getUrl()),
             'dashboard' => Menu::path(Dashboard::getUrl()),
             'brand' => AdminPanelProvider::brandName(),
-            'storageKey' => 'ae.tabs.'.auth()->id(),
+            // Per sign-in: the session id changes at every sign-in, so a new one starts with the dashboard alone (never the id itself).
+            'storageKey' => 'ae.tabs.'.auth()->id().'.'.substr(hash('sha256', session()->getId()), 0, 12),
             'maxTabs' => self::MAX_TABS,
             'labels' => [
                 'dashboard' => __('Dashboard'),
                 'close' => __('Close tab'),
                 'loading' => __('Loading…'),
-                'tooMany' => __('Up to :max tabs stay open. Close the oldest one to open this screen?', ['max' => self::MAX_TABS]),
+                'closedOldest' => __('Up to :max tabs stay open, so “:title” was closed.', ['max' => self::MAX_TABS]),
+                'full' => __('Up to :max tabs stay open, and every other tab has unsaved changes. Save or close one first.', ['max' => self::MAX_TABS]),
                 'unsaved' => __('This tab has unsaved changes. Close it anyway?'),
             ],
         ];

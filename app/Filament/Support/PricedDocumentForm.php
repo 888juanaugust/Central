@@ -393,8 +393,17 @@ final class PricedDocumentForm
         ]);
     }
 
-    /** The remaining lines of an upstream document, shaped for the grid, pointing back at their source. */
-    public static function pulledLines(iterable $lines, string $sourceLineType, bool $withPrices = true): array
+    /** The warehouse a customer's goods ship from: its own default, else the company's. */
+    public static function shippingWarehouse(?int $customerId): ?int
+    {
+        return ($customerId ? Customer::query()->find($customerId)?->default_warehouse_id : null) ?? Warehouse::default()?->id;
+    }
+
+    /**
+     * The remaining lines of an upstream document, shaped for the grid, pointing back at their source.
+     * A line that names no warehouse (a quotation's) takes $warehouseId, as a new line takes the default.
+     */
+    public static function pulledLines(iterable $lines, string $sourceLineType, bool $withPrices = true, ?int $warehouseId = null): array
     {
         $out = [];
         foreach ($lines as $line) {
@@ -408,7 +417,7 @@ final class PricedDocumentForm
                 'quantity' => (string) BigDecimal::of($remaining)->dividedBy($ratio, 4, RoundingMode::HalfUp),
                 'unit_id' => $line->unit_id ?? $line->item->unit1_id,
                 'base_quantity' => $remaining,
-                'warehouse_id' => $line->warehouse_id ?? null,
+                'warehouse_id' => $line->warehouse_id ?? $warehouseId,
                 'memo' => $line->memo,
                 'source_line_type' => $sourceLineType,
                 'source_line_id' => $line->id,

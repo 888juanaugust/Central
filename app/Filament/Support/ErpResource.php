@@ -15,6 +15,7 @@ use Filament\Resources\Resource;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 use UnitEnum;
 
 /**
@@ -102,5 +103,27 @@ abstract class ErpResource extends Resource
     public static function getRecordTitleAttribute(): ?string
     {
         return static::$recordTitleAttribute ?? 'name';
+    }
+
+    /** @var array<string, list<string>> the columns of each table, read once per request */
+    private static array $columns = [];
+
+    /**
+     * The panel's search box looks a screen up by its title column only when the
+     * table has that column: the default title is `name`, which documents and
+     * claims do not carry, and searching it would fail the whole search.
+     *
+     * @return list<string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        $attribute = static::getRecordTitleAttribute();
+        if ($attribute === null || str_contains($attribute, '.')) {
+            return $attribute === null ? [] : [$attribute];
+        }
+        $table = (new (static::getModel()))->getTable();
+        self::$columns[$table] ??= Schema::getColumnListing($table);
+
+        return in_array($attribute, self::$columns[$table], true) ? [$attribute] : [];
     }
 }

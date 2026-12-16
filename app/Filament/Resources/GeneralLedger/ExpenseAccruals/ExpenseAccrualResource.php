@@ -79,7 +79,7 @@ class ExpenseAccrualResource extends ErpResource
                         ->relationship()
                         ->orderColumn('sort')
                         ->table([
-                            TableColumn::make(__('Account')),
+                            TableColumn::make(__('Account'))->width('18rem'),
                             TableColumn::make(__('Amount'))->alignment(Alignment::End),
                             ...LineTaxFields::columns(),
                             ...TagFields::columns(),

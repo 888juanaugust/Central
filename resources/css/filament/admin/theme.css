@@ -680,7 +680,9 @@
         min-width: 1280px;
     }
 
-    .fi-fo-table-repeater td:first-child {
+    /* The first field of a line (the item or the account), not the reorder handle before it. */
+    .fi-fo-table-repeater td:first-child:not(:has(> .fi-fo-table-repeater-actions)),
+    .fi-fo-table-repeater td:has(> .fi-fo-table-repeater-actions) + td {
         min-width: 18rem;
     }
 }
@@ -1367,13 +1369,13 @@ html.ae-framed .fi-main {
 }
 
 
-/* Phones: the icon tabs run across the top of the form instead of eating its width. */
+/* Phones: the side tabs, icons or labelled (Website, Preferences), run across the top of the form instead of eating its width. */
 @media (max-width: 639.98px) {
-    .fi-sc-tabs.fi-vertical:not(.ae-tabs-labelled) {
+    .fi-sc-tabs.fi-vertical {
         flex-direction: column;
     }
 
-    .fi-sc-tabs.fi-vertical:not(.ae-tabs-labelled) > .fi-tabs {
+    .fi-sc-tabs.fi-vertical > .fi-tabs {
         flex: none;
         flex-direction: row;
         gap: 4px;
@@ -1384,7 +1386,12 @@ html.ae-framed .fi-main {
         border-bottom: 1px solid var(--ae-line);
     }
 
-    .fi-sc-tabs.fi-vertical:not(.ae-tabs-labelled) > .fi-sc-tabs-tab.fi-active {
+    .fi-sc-tabs.fi-vertical.ae-tabs-labelled > .fi-tabs > .fi-tabs-item {
+        flex: none;
+        white-space: nowrap;
+    }
+
+    .fi-sc-tabs.fi-vertical > .fi-sc-tabs-tab.fi-active {
         margin-inline-start: 0;
     }
 }
@@ -1410,4 +1417,50 @@ html.ae-framed .fi-main {
     .fi-modal:not(.fi-modal-slide-over) > .fi-modal-window-ctn > .fi-modal-window:is(.fi-transition-enter-start, .fi-transition-leave-end) {
         scale: none;
     }
+}
+
+/* ---------- Line grids: a dropdown opened in a row is never cut off ---------- */
+
+/* The grid scrolls sideways on a narrow screen, which also clips what pops out of it; while
+   a select in a row is open, the grid lets its list hang over the card instead. */
+.fi-fo-table-repeater:has(.fi-dropdown-panel:not([style*="display: none"])) {
+    overflow: visible;
+}
+
+/* ---------- Activity log: an entry's details, field by field ---------- */
+
+.ae-audit-details {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ae-audit-details + .ae-audit-details {
+    margin-top: 12px;
+}
+
+.ae-audit-details th {
+    background: var(--ae-surface-sunken);
+    color: var(--ae-muted);
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: start;
+    padding: 6px 10px;
+}
+
+.ae-audit-details td {
+    padding: 6px 10px;
+    border-top: 1px solid var(--ae-line);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.ae-audit-details td:first-child {
+    color: var(--ae-muted);
+    width: 30%;
 }

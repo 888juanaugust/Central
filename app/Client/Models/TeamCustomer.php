@@ -13,6 +13,12 @@ class TeamCustomer extends Customer
 {
     protected $table = 'customers';
 
+    /** Logged, audited and linked as the customer it is: the subclass is only this screen's view of it. */
+    public function getMorphClass(): string
+    {
+        return (new Customer)->getMorphClass();
+    }
+
     public function salesUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sales_user_id');

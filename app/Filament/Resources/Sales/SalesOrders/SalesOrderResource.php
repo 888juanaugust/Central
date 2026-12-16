@@ -63,7 +63,7 @@ class SalesOrderResource extends ErpResource
                 SalesLinesTab::make(
                     before: [PullAction::make(__('Pull from quotations'), 'customer_id',
                         fn (Get $get) => SalesQuotation::query()->where('customer_id', $get('customer_id'))->whereIn('status', ['pending', 'partial'])->orderByDesc('trans_date')->get(),
-                        fn (int $id) => PricedDocumentForm::pulledLines(SalesQuotation::query()->findOrFail($id)->lines()->with('item')->get(), 'sales_quotation_line'),
+                        fn (int $id) => PricedDocumentForm::pulledLines(SalesQuotation::query()->findOrFail($id)->lines()->with('item')->get(), 'sales_quotation_line', warehouseId: PricedDocumentForm::shippingWarehouse(SalesQuotation::query()->whereKey($id)->value('customer_id'))),
                     )],
                     processed: true,
                 ),

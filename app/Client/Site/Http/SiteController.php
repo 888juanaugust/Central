@@ -30,24 +30,24 @@ class SiteController
             'categories' => $categories,
             'partners' => array_slice(Copy::records('partners'), 0, 3),
             'branches' => $branches,
-            'facts' => $this->facts(count($categories), $branches->count(), $term),
+            'facts' => $this->facts(count($categories), $branches->count()),
             'faq' => $this->faq($term),
         ]);
     }
 
     /**
      * The company at a glance, read from the system rather than typed: what it sells, the
-     * brands, the branches it ships from, and the credit term of the default payment term.
+     * brands and the branches it ships from. The credit term is not among them: it is agreed
+     * per customer, and the terms of sale state it in full.
      *
      * @return list<array{value: string, label: string}>
      */
-    private function facts(int $categories, int $branches, ?PaymentTerm $term): array
+    private function facts(int $categories, int $branches): array
     {
         return array_values(array_filter([
             $categories > 0 ? ['value' => (string) $categories, 'label' => __('Product categories')] : null,
             ['value' => (string) count(Copy::list('brands')), 'label' => __('Brands')],
             $branches > 0 ? ['value' => (string) $branches, 'label' => __('Branches')] : null,
-            $term && $term->due_days > 0 ? ['value' => __(':days days', ['days' => $term->due_days]), 'label' => __('Credit term')] : null,
         ]));
     }
 

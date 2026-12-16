@@ -4,10 +4,13 @@ namespace Tests\Feature\Client;
 
 use App\Client\Access\CentralGroups;
 use App\Client\Domain\Teams\TeamAssigner;
+use App\Client\Filament\Pages\Teams;
+use App\Client\Models\TeamCustomer;
 use App\Models\Company\AuditLog;
 use App\Models\Company\Branch;
 use App\Models\Sales\Customer;
 use App\Models\User;
+use Livewire\Livewire;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -116,5 +119,23 @@ class TeamAssignerTest extends TestCase
         app(TeamAssigner::class)->assign($this->customer, $sales, null, $this->owner);
 
         $this->get('/admin/client/teams')->assertOk()->assertSee($this->customer->name)->assertSee($sales->name);
+    }
+
+    public function test_the_owner_assigns_a_team_from_the_teams_screen(): void
+    {
+        $sales = $this->member(CentralGroups::SALES, [$this->jakarta]);
+        $marketing = $this->member(CentralGroups::MARKETING, [$this->jakarta, $this->surabaya]);
+
+        // The screen's rows are TeamCustomer, the customer seen from its team; the audit must still name a customer.
+        Livewire::test(Teams::class)
+            ->callTableAction('assign', TeamCustomer::query()->findOrFail($this->customer->id), ['sales_user_id' => $sales->id, 'marketing_user_id' => $marketing->id])
+            ->assertHasNoTableActionErrors()
+            ->assertNotified(__('Team of :name saved', ['name' => $this->customer->name]));
+
+        $this->customer->refresh();
+        $this->assertSame($sales->id, (int) $this->customer->sales_user_id);
+        $this->assertSame($marketing->id, (int) $this->customer->marketing_user_id);
+        $log = AuditLog::query()->where('action', 'team_assigned')->sole();
+        $this->assertSame((new Customer)->getMorphClass(), $log->document_type);
     }
 }

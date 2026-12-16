@@ -46,9 +46,9 @@ class CreateSalesOrder extends CreateDocument
             'payment_term_id' => $source->payment_term_id,
             'to_address' => $source->to_address,
             'discount_percent' => (string) $source->discount_percent,
-            'description' => "From quotation {$source->number}",
+            'description' => __('From quotation :number', ['number' => $source->number]),
             ...TagFields::from($source),
-            'lines' => PricedDocumentForm::pulledLines($source->lines()->with('item')->get(), 'sales_quotation_line'),
+            'lines' => PricedDocumentForm::pulledLines($source->lines()->with('item')->get(), 'sales_quotation_line', warehouseId: PricedDocumentForm::shippingWarehouse($source->customer_id)),
         ];
     }
 }

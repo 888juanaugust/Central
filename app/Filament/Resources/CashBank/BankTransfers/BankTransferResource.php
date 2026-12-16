@@ -77,7 +77,7 @@ class BankTransferResource extends ErpResource
                         ->relationship()
                         ->orderColumn('sort')
                         ->table([
-                            TableColumn::make(__('Account')),
+                            TableColumn::make(__('Account'))->width('18rem'),
                             TableColumn::make(__('Charged to')),
                             TableColumn::make(__('Amount'))->alignment(Alignment::End),
                             TableColumn::make(__('Memo')),

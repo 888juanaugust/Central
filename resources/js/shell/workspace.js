@@ -1,8 +1,10 @@
 /*
  * The tab strip of the workspace. Every tab is an iframe of an ordinary panel
  * page, created once and only shown or hidden, so its screen keeps its live
- * state. The list of tabs (not what was typed) is kept per user in
- * localStorage and reopened after a reload.
+ * state. The list of tabs (not what was typed) is kept per sign-in in
+ * localStorage and reopened after a reload; a new sign-in starts from the
+ * dashboard alone. At the limit, opening a screen closes the tab used least
+ * recently (never one with unsaved changes) and says so.
  */
 window.aeWorkspace = function (cfg) {
     return {
@@ -38,17 +40,26 @@ window.aeWorkspace = function (cfg) {
                 saved = null;
             }
 
+            // Tabs saved by an earlier sign-in (this user's or another's) are not reopened.
+            try {
+                Object.keys(window.localStorage)
+                    .filter((key) => key.indexOf('ae.tabs.') === 0 && key !== this.cfg.storageKey)
+                    .forEach((key) => window.localStorage.removeItem(key));
+            } catch (error) {
+                // Storage refused: nothing was kept either.
+            }
+
             var tabs = [];
 
             if (saved && Array.isArray(saved.tabs)) {
-                saved.tabs.forEach((tab) => {
+                saved.tabs.forEach((tab, index) => {
                     if (tab && this.isPanelPath(tab.url) && tab.id !== 'dashboard' && tabs.length < this.cfg.maxTabs - 1) {
-                        tabs.push({ id: String(tab.id), url: tab.url, src: tab.url, title: String(tab.title || this.labels.loading), pinned: false });
+                        tabs.push({ id: String(tab.id), url: tab.url, src: tab.url, title: String(tab.title || this.labels.loading), pinned: false, used: Number(tab.used) || index });
                     }
                 });
             }
 
-            tabs.unshift({ id: 'dashboard', url: this.cfg.dashboard, src: this.cfg.dashboard, title: this.labels.dashboard, pinned: true });
+            tabs.unshift({ id: 'dashboard', url: this.cfg.dashboard, src: this.cfg.dashboard, title: this.labels.dashboard, pinned: true, used: 0 });
             this.tabs = tabs;
             this.active = saved && tabs.some((tab) => tab.id === saved.active) ? saved.active : 'dashboard';
         },
@@ -56,7 +67,7 @@ window.aeWorkspace = function (cfg) {
         save() {
             try {
                 window.localStorage.setItem(this.cfg.storageKey, JSON.stringify({
-                    tabs: this.tabs.filter((tab) => !tab.pinned).map((tab) => ({ id: tab.id, url: tab.url, title: tab.title })),
+                    tabs: this.tabs.filter((tab) => !tab.pinned).map((tab) => ({ id: tab.id, url: tab.url, title: tab.title, used: tab.used })),
                     active: this.active,
                 }));
             } catch (error) {
@@ -89,22 +100,53 @@ window.aeWorkspace = function (cfg) {
             }
 
             if (this.tabs.length >= this.cfg.maxTabs) {
-                var oldest = this.tabs.find((tab) => !tab.pinned && tab.id !== this.active);
+                var spare = this.leastRecent();
 
-                if (!oldest || !window.confirm(this.labels.tooMany) || !this.close(oldest.id)) {
+                if (!spare) {
+                    this.notify(this.labels.full);
+
                     return;
                 }
+
+                this.close(spare.id);
+                this.notify(this.labels.closedOldest.replace(':title', spare.title));
             }
 
             var id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-            this.animateStrip(() => this.tabs.push({ id: id, url: url, src: url, title: title || this.labels.loading, pinned: false }));
+            this.animateStrip(() => this.tabs.push({ id: id, url: url, src: url, title: title || this.labels.loading, pinned: false, used: Date.now() }));
             this.activate(id);
         },
 
         activate(id) {
-            if (this.tabs.some((tab) => tab.id === id)) {
+            var tab = this.tabs.find((candidate) => candidate.id === id);
+
+            if (tab) {
+                tab.used = Date.now();
                 this.active = id;
                 this.save();
+            }
+        },
+
+        // The tab to give up for a new one: not the dashboard, not the one in view, nothing unsaved, used longest ago.
+        leastRecent() {
+            return this.tabs
+                .filter((tab) => !tab.pinned && tab.id !== this.active && !this.isDirty(tab.id))
+                .sort((a, b) => (a.used || 0) - (b.used || 0))[0] || null;
+        },
+
+        isDirty(id) {
+            var frame = this.frameOf(id);
+
+            try {
+                return !!(frame && frame.contentWindow.aeFrame && frame.contentWindow.aeFrame.isDirty());
+            } catch (error) {
+                return false;
+            }
+        },
+
+        notify(message) {
+            if (typeof window.FilamentNotification === 'function') {
+                new window.FilamentNotification().title(message).info().send();
             }
         },
 

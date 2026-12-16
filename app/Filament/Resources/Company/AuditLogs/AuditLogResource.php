@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Company\AuditLogs;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\MenuKey;
+use App\Domain\Audit\AuditDetails;
 use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Shared\Format;
 use App\Filament\Resources\Company\AuditLogs\Pages\ListAuditLogs;
@@ -18,7 +19,6 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
-use Filament\Support\Enums\FontFamily;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
@@ -67,11 +67,11 @@ class AuditLogResource extends ErpResource
             TextEntry::make('reference')->label(__('Reference'))->placeholder('—'),
             TextEntry::make('trans_date')->label(__('Transaction date'))->formatStateUsing(fn ($state) => Format::date($state))->placeholder('—'),
             TextEntry::make('ip')->label(__('IP address'))->placeholder('—'),
+            // Field by field, before and after, as the screens name them: not the stored JSON.
             TextEntry::make('meta')
                 ->label(__('Details'))
-                ->state(fn (AuditLog $record) => $record->meta ? json_encode($record->meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null)
-                ->fontFamily(FontFamily::Mono)
-                ->size('xs')
+                ->state(fn (AuditLog $record) => AuditDetails::html($record->meta))
+                ->html()
                 ->placeholder('—')
                 ->columnSpanFull(),
         ])->columns(2);

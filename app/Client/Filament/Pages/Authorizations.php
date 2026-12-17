@@ -60,12 +60,11 @@ class Authorizations extends ErpPage implements HasTable
             ->query(fn () => AuthorizationRequest::query()->with(['requester', 'decider', 'subject'])->visibleTo(auth()->user()))
             ->columns([
                 Tanggal::make('created_at')->label(__('Asked on'))->sortable(),
-                TextColumn::make('kind')->label(__('Request'))->badge()->color('gray')
+                TextColumn::make('kind')->label(__('Request type'))->badge()->color('gray')
                     ->formatStateUsing(fn (string $state) => AuthorizationRequest::kindLabels()[$state] ?? $state),
                 TextColumn::make('subject_label')->label(__('For'))->searchable()->weight('medium'),
-                TextColumn::make('what')->label(__('Change'))->listWithLineBreaks()->placeholder('—')
+                TextColumn::make('what')->label(__('Details'))->listWithLineBreaks()->wrap()->placeholder('—')
                     ->state(fn (AuthorizationRequest $r): array => self::describe($r)),
-                TextColumn::make('reason')->label(__('Reason'))->wrap()->placeholder('—'),
                 TextColumn::make('requester.name')->label(__('Asked by')),
                 TextColumn::make('status')->label(__('Status'))->badge()
                     ->formatStateUsing(fn (string $state) => AuthorizationRequest::statusLabels()[$state] ?? $state)
@@ -79,7 +78,7 @@ class Authorizations extends ErpPage implements HasTable
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('status')->label(__('Status'))->options(AuthorizationRequest::statusLabels())->default(AuthorizationRequest::WAITING),
-                SelectFilter::make('kind')->label(__('Request'))->options(AuthorizationRequest::kindLabels()),
+                SelectFilter::make('kind')->label(__('Request type'))->options(AuthorizationRequest::kindLabels()),
             ])
             ->recordActions([
                 Action::make('approve')->label(__('Approve'))->icon(Heroicon::OutlinedCheck)->color('success')
@@ -121,7 +120,7 @@ class Authorizations extends ErpPage implements HasTable
                             Notification::make()->danger()->title(__('Cannot withdraw'))->body($e->getMessage())->send();
                         }
                     }),
-                Action::make('open')->label(__('Open'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
+                Action::make('open')->label(__('Open record'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
                     ->visible(fn (AuthorizationRequest $r) => $r->subject !== null)
                     ->url(fn (AuthorizationRequest $r) => match (true) {
                         $r->subject instanceof SalesInvoice => SalesInvoiceResource::getUrl('edit', ['record' => $r->subject]),
@@ -140,18 +139,16 @@ class Authorizations extends ErpPage implements HasTable
         return $request->isWaiting() && $user !== null && $user->isAdministrator() && (int) $request->requested_by !== (int) $user->id;
     }
 
-    /** @return list<string> "Field: from → to" per change */
+    /** @return list<string> "Field: from → to" per change, then the reason */
     private static function describe(AuthorizationRequest $request): array
     {
         $subject = $request->subject;
-        if ($subject === null || $request->changes === null) {
-            return [];
-        }
-
-        return array_map(fn (string $field, array $change) => __(':field: :from → :to', [
+        $lines = $subject === null || $request->changes === null ? [] : array_map(fn (string $field, array $change) => __(':field: :from → :to', [
             'field' => KeyData::label($subject, $field),
             'from' => KeyData::display($subject, $field, $change['from']),
             'to' => KeyData::display($subject, $field, $change['to']),
         ]), array_keys($request->changes), $request->changes);
+
+        return $request->reason !== null ? [...$lines, __('Reason: :reason', ['reason' => $request->reason])] : $lines;
     }
 }

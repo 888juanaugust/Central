@@ -560,10 +560,12 @@ persetujuan Owner, dan tampil di tabel **Faktur penjualan yang menunggu Owner** 
 1. Buka **Perusahaan**, lalu **Permintaan Otorisasi**.
 2. Tabel atas memuat faktur yang menunggu Owner dengan **Alasan** (**Di bawah modal** atau
    **Direvisi**). Klik **Buka faktur**, periksa, lalu setujui di halaman faktur.
-3. Tabel bawah memuat permintaan, bawaan saringan **Menunggu Owner**. Kolom **Perubahan** menulis
-   setiap isian **dari** nilai lama **menjadi** nilai baru; **Alasan** dari peminta.
+3. Tabel bawah memuat permintaan, bawaan saringan **Menunggu Owner**. Kolom **Rincian** menulis
+   setiap isian **dari** nilai lama **menjadi** nilai baru, lalu **Alasan** dari peminta.
 4. Klik **Setujui** (catatan boleh diisi) atau **Tolak** (alasan wajib).
 5. Peminta menerima lonceng berisi keputusan dan catatannya.
+
+![Gambar: Layar Permintaan Otorisasi](img/otorisasi.jpg)
 
 ### Langkah (peminta)
 

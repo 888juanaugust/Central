@@ -48,12 +48,18 @@ final class KeyDataGuard
         if (! $user instanceof User || $user->isAdministrator()) {
             return;
         }
+        $keys = array_keys(KeyData::fields($model));
+        // A record created earlier in this request holds only what it was
+        // created with; its stored row is the "from" and what is put back.
+        $stored = array_diff($keys, array_keys($model->getRawOriginal())) === []
+            ? $model
+            : ($model->newQueryWithoutScopes()->whereKey($model->getKey())->first() ?? $model);
         $changes = [];
-        foreach (array_keys(KeyData::fields($model)) as $field) {
+        foreach ($keys as $field) {
             if (! $model->isDirty($field)) {
                 continue;
             }
-            $from = KeyData::stored($model->getOriginal($field));
+            $from = KeyData::stored($stored === $model ? $model->getOriginal($field) : $stored->getAttribute($field));
             $to = KeyData::stored($model->getAttribute($field));
             if ($from !== $to) {
                 $changes[$model instanceof ItemUnit ? 'units.'.$model->getKey().'.'.$field : $field] = ['from' => $from, 'to' => $to];
@@ -62,7 +68,7 @@ final class KeyDataGuard
         if ($changes === []) {
             return;
         }
-        $raw = $model->getRawOriginal();
+        $raw = $stored->getRawOriginal();
         $fields = array_map(fn (string $key) => $model instanceof ItemUnit ? explode('.', $key)[2] : $key, array_keys($changes));
         $model->setRawAttributes(array_merge($model->getAttributes(), array_intersect_key($raw, array_flip($fields))));
         self::$held ??= new WeakMap;

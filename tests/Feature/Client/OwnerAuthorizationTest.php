@@ -14,6 +14,7 @@ use App\Filament\Resources\Sales\SalesInvoices\Pages\EditSalesInvoice;
 use App\Models\GeneralLedger\Account;
 use App\Models\Inventory\ItemUnit;
 use App\Models\Inventory\Unit;
+use App\Models\Sales\Customer;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesReceipt;
 use App\Models\Settings\AccessGroup;
@@ -169,6 +170,19 @@ class OwnerAuthorizationTest extends TestCase
         $this->assertSame(AuthorizationRequest::APPROVED, app(Authorizations::class)->approve($request, $this->owner));
         $this->assertSame('Acme Trading Baru', $customer->fresh()->name);
         $this->assertSame('0123456789012345', $customer->fresh()->wp_number);
+    }
+
+    public function test_a_record_made_earlier_in_the_request_is_held_back_to_its_stored_row(): void
+    {
+        $this->actingAs($this->sales);
+        $customer = Customer::query()->create(['number' => 'C-NEW', 'name' => 'Bengkel Baru', 'branch_id' => $this->customer->branch_id]);
+        $customer->update(['credit_limit_amount_enabled' => true, 'credit_limit_amount' => 1_000_000, 'notes' => 'Opens at eight']);
+
+        $stored = $customer->fresh();
+        $this->assertFalse((bool) $stored->credit_limit_amount_enabled, 'a field the model was not created with is still held back');
+        $this->assertSame('Opens at eight', $stored->notes);
+        $changes = AuthorizationRequest::query()->sole()->changes;
+        $this->assertSame(['from' => '0', 'to' => '1'], $changes['credit_limit_amount_enabled'], 'the stored value is the from');
     }
 
     public function test_a_change_that_went_stale_is_not_written_and_a_rejection_leaves_the_data(): void

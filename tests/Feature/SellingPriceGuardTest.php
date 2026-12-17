@@ -66,7 +66,8 @@ class SellingPriceGuardTest extends TestCase
 
     public function test_the_header_keeps_the_customers_terms(): void
     {
-        $this->customer->update(['default_sales_disc' => 5]);
+        // The terms are set as the Owner would, past any client hold on key data.
+        $this->customer->updateQuietly(['default_sales_disc' => 5]);
         $this->freshRequest();
         $this->order([], ['discount_percent' => 6])->assertHasErrors('data.lines');
         $this->order([], ['inclusive_tax' => ! $this->customer->fresh()->default_inc_tax])->assertHasErrors('data.lines');

@@ -494,5 +494,7 @@ diikuti kode cabangnya, misalnya **Gudang Rusak PST**. Di layar Gudang, gudang i
      nyalakan **Per baris** untuk melihat setiap barang dengan kuantitas, satuan dan harganya.
 2. Pilih periode, dan bila perlu **Cabang** dan **Pemasok**.
 
+![Gambar: Riwayat Pesanan Pembelian](img/laporan-riwayat-po.jpg)
+
 > **Aturan** — Nilai sebuah baris adalah jumlahnya setelah bagian diskon dokumen, ditambah pajaknya
 > bila harga belum termasuk pajak. Laporan hanya membaca dokumen; tidak ada yang disimpan.

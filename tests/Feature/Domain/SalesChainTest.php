@@ -261,7 +261,8 @@ class SalesChainTest extends TestCase
             $this->assertStringContainsString('right', $e->getMessage());
         }
 
-        $this->customer->update(['credit_limit_amount_enabled' => true, 'credit_limit_amount' => 1_000_000]);
+        // The limit is set as the Owner would, past any client hold on key data.
+        $this->customer->updateQuietly(['credit_limit_amount_enabled' => true, 'credit_limit_amount' => 1_000_000]);
         $this->actingAs($approver);
         try {
             $approval->approve($order->fresh(), $approver);
@@ -270,7 +271,7 @@ class SalesChainTest extends TestCase
             $this->assertStringContainsString('credit limit', $e->getMessage());
         }
 
-        $this->customer->update(['credit_limit_amount' => 2_000_000]);
+        $this->customer->updateQuietly(['credit_limit_amount' => 2_000_000]);
         $approval->approve($order->fresh(), $approver);
         $this->assertSame('approved', $order->fresh()->approval_status);
         $this->assertSame($approver->id, $order->fresh()->approved_by);

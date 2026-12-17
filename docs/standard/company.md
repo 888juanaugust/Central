@@ -432,11 +432,11 @@ Menu key `client__authorizations` · module `central-authorizations`
 
 ### List
 
-**Columns:** Asked on · Request · For · Change · Reason · Asked by · Status · Decided
+**Columns:** Asked on · Request type · For · Details · Asked by · Status · Decided
 
-**Filters:** Status · Request
+**Filters:** Status · Request type
 
-**Actions:** Approve · Reject · Withdraw · Open
+**Actions:** Approve · Reject · Withdraw · Open record
 
 ## Contacts
 

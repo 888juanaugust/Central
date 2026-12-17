@@ -317,6 +317,8 @@ Faktur masuk ke penjual baris pertamanya; bila kosong, ke penjual pelanggannya.
 3. Baca baris per penjual: judul berisi nama penjual, baris rinci, lalu **Jumlah …** penjual itu.
    Baris terakhir adalah **Total keseluruhan**.
 
+![Gambar: Faktur Belum Lunas per Penjual](img/laporan-penjual.jpg)
+
 ### Langkah (Sales dan Marketing)
 
 1. Buka **Penjualan**, lalu **Penjualan Saya**.
@@ -326,6 +328,8 @@ Faktur masuk ke penjual baris pertamanya; bila kosong, ke penjual pelanggannya.
    sebagai penjual, di cabangnya sendiri. Marketing melihat pelanggan yang kursi marketing-nya dia,
    di semua cabang.
 4. Tampilan komisi hanya memuat komisi penjual milik login itu sendiri.
+
+![Gambar: Penjualan Saya bagi Sales](img/penjualan-saya.jpg)
 
 > **Aturan** — Penjualan Saya tidak pernah menampilkan harga pokok, laba, atau komisi orang lain.
 > Login Sales yang belum terhubung ke penjual tidak melihat komisi apa pun.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Seeders\Demo;
 
 use App\Client\Access\CentralGroups;
+use App\Client\Domain\Authorization\Authorizations;
 use App\Client\Domain\Claims\ExpenseClaims;
 use App\Client\Domain\Claims\ReturnClaims;
 use App\Client\Domain\Claims\SettlementClaims;
@@ -47,6 +48,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -133,6 +135,7 @@ class GuideScenarioSeeder extends Seeder
             $this->counting();
             $this->buyer();
             $this->pendingPriceFile();
+            $this->authorizations();
         } finally {
             Carbon::setTestNow();
             CarbonImmutable::setTestNow();
@@ -429,6 +432,23 @@ class GuideScenarioSeeder extends Seeder
         $promised = today()->addDays(4)->toDateString();
         $this->at(today()->subDays(3), fn () => app(CollectionDesk::class)->record($frozen, $this->staff['marketing'], ['method' => 'phone', 'outcome' => 'promise',
             'promise_date' => $promised, 'promise_amount' => (int) round($frozen->total / 2), 'note' => 'Bayar separuh setelah tagihan proyek cair']));
+    }
+
+    /** Two requests for the Owner: a customer's name changed by the sales, and a delete the marketing asked for. */
+    private function authorizations(): void
+    {
+        $guard = Auth::guard();
+        try {
+            $guard->setUser($this->staff['sales']);
+            $customer = Customer::query()->where('name', 'Northwind Workshop')->firstOrFail();
+            $customer->forceFill(['name' => 'Northwind Workshop Bekasi', 'notes' => 'Pindah ke Bekasi'])->save();
+
+            $guard->setUser($this->staff['marketing']);
+            $invoice = SalesInvoice::query()->whereHas('customer', fn ($q) => $q->where('id', $customer->id))->orderByDesc('trans_date')->firstOrFail();
+            app(Authorizations::class)->askDelete($invoice, $this->staff['marketing'], 'Faktur dobel dengan surat jalan yang sama');
+        } finally {
+            $guard->forgetUser();
+        }
     }
 
     /** A purchase order to a demo vendor, half of it received. */

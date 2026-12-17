@@ -23,6 +23,9 @@ use Illuminate\Database\Eloquent\Model;
  * - changed(document, request, ?actor): told whenever the request opens or is decided.
  * - settledBefore(document): for a document saved before approvals were
  *   recorded, whether it already counts as approved (default: yes).
+ * - requiredFor(document): without a rule, whether this one document still
+ *   waits for someone with the approve right (an installation's own reason,
+ *   a sale below cost, say); otherwise requiredWithoutRule decides.
  */
 final class ApprovalType
 {
@@ -32,6 +35,7 @@ final class ApprovalType
      * @param  (Closure(Model, User): void)|null  $beforeApprove
      * @param  (Closure(Model, ?ApprovalRequest, ?User): void)|null  $changed
      * @param  (Closure(Model): bool)|null  $settledBefore
+     * @param  (Closure(Model): bool)|null  $requiredFor
      */
     public function __construct(
         public readonly string $model,
@@ -41,7 +45,14 @@ final class ApprovalType
         public readonly ?Closure $beforeApprove = null,
         public readonly ?Closure $changed = null,
         public readonly ?Closure $settledBefore = null,
+        public readonly ?Closure $requiredFor = null,
     ) {}
+
+    /** Whether, without a rule, this document waits for someone with the approve right. */
+    public function requiredWithoutRuleFor(Model $document): bool
+    {
+        return $this->isEnabled() && ($this->requiredWithoutRule || ($this->requiredFor !== null && (bool) ($this->requiredFor)($document)));
+    }
 
     /** A document with no request yet (saved before approvals were recorded): approved unless the type says otherwise. */
     public function approvedWithoutRequest(Model $document): bool

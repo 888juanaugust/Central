@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Orders;
 
+use App\Client\Domain\Pricing\BelowCost;
 use App\Client\Domain\Pricing\PriceSnapshots;
 use App\Client\Domain\Stock\Reservations;
 use App\Client\Domain\Teams\TeamAssigner;
@@ -35,6 +36,7 @@ final class SeatApproval
             beforeApprove: function (SalesOrder $order, User $approver) use ($base): void {
                 self::assertSeat($order, $approver);
                 app(PriceSnapshots::class)->assertPriced($order);
+                self::assertNotBelowCost($order, $approver);
                 ($base->beforeApprove)($order, $approver);
                 app(OrderSplitter::class)->assertNotScattered($order);
             },
@@ -47,6 +49,14 @@ final class SeatApproval
             },
             settledBefore: $base->settledBefore,
         );
+    }
+
+    /** A sale below cost is the Owner's to approve, whoever holds the seat. */
+    public static function assertNotBelowCost(SalesOrder $order, User $approver): void
+    {
+        if (! $approver->isAdministrator() && app(BelowCost::class)->ofDocument($order) !== []) {
+            throw new RuntimeException(__(':number sells below cost; only the Owner approves a sale below cost.', ['number' => $order->number]));
+        }
     }
 
     public static function assertSeat(SalesOrder $order, User $approver): void

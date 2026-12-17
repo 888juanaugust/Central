@@ -103,7 +103,7 @@ class PrintTemplatesTest extends TestCase
         $second = $this->sampleItem(['name' => 'Second part', 'number' => 'ITM-00002']);
         $this->stock($this->gudangJakarta, 10, $second, '2026-05-01');
         $order = $this->order(2);
-        $order->lines()->create(['sort' => 1, 'item_id' => $second->id, 'quantity' => 3, 'unit_id' => $second->unit1_id, 'base_quantity' => 3, 'unit_price' => 90_000, 'tax_code_id' => $this->vat->id]);
+        $order->lines()->create(['sort' => 1, 'item_id' => $second->id, 'quantity' => 3, 'unit_id' => $second->unit1_id, 'base_quantity' => 3, 'unit_price' => 120_000, 'tax_code_id' => $this->vat->id]);
         $order->refreshTotal();
         app(ApprovalEngine::class)->approve($order->fresh(), $this->marketing);
         $this->actingAs($this->owner);

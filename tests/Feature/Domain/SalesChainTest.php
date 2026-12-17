@@ -7,6 +7,7 @@ use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Posting\AccountBalances;
 use App\Domain\Posting\DocumentRepository;
+use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\CreditCheck;
 use App\Domain\Sales\OrderApproval;
 use App\Domain\Sales\PriceResolver;
@@ -110,7 +111,8 @@ class SalesChainTest extends TestCase
         $this->assertSame(900_000, $invoice->subtotal);
         $this->assertSame(99_000, $invoice->tax_total);
         $this->assertSame(999_000, $invoice->total);
-        $this->assertSame('2026-12-05', $invoice->due_date->toDateString());
+        // The term counts from the day the invoice ages from: the base's invoice date, or (Central) the surat jalan's.
+        $this->assertSame(app(AgingDate::class)->issued($invoice)->addDays(30)->toDateString(), $invoice->due_date->toDateString());
         $this->assertSame('processed', $delivery->fresh()->status);
         $this->assertSame(999_000, $this->balance('1200'), 'receivable');
         $this->assertSame(900_000, $this->balance('4100'), 'sales');

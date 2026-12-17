@@ -20,7 +20,7 @@ class PriceSnapshotTest extends TestCase
     {
         parent::setUp();
         $this->prepareOrderFlow();
-        $this->stock($this->gudangJakarta, 20);
+        $this->stock($this->gudangJakarta, 20, cost: 60_000); // under the prices below, so the seat approves (a sale below cost is the Owner's)
     }
 
     public function test_approval_stamps_the_reason_and_the_version_on_every_line(): void

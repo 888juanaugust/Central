@@ -220,7 +220,11 @@ draft → awaiting approval → approved → delivered → invoiced → paid
 
 Every transition is a logged event with actor and timestamp — the base's approval engine,
 fulfilment statuses and settlement, never a flag flipped in place. Approval = the
-customer's marketing seat or the Owner (Sales never approves). Approval snapshots prices,
+customer's marketing seat or the Owner (Sales never approves). A sale below cost (a line's
+net price per base unit under the moving-average cost at its warehouse) is the Owner's alone:
+the line warns as it is typed (cost shown only with the cost right), an order with such a line
+is approved only by the Owner, and so is an invoice whose line no approved order priced the
+same way (`App\Client\Domain\Pricing\BelowCost`). Approval snapshots prices,
 runs the credit check and reserves stock in one transaction, all or nothing. When the
 goods are scattered across warehouses the order is split into one piece per shipping
 warehouse — home branch first, then the fullest foreign warehouse — each piece numbered in

@@ -11,6 +11,7 @@ use App\Client\Console\ReshapeGroupsCommand;
 use App\Client\Console\StaffDomainCommand;
 use App\Client\Domain\Orders\DeliveryWatch;
 use App\Client\Domain\Orders\SeatApproval;
+use App\Client\Domain\Pricing\BelowCost;
 use App\Client\Domain\Stock\Reservations;
 use App\Client\Models\OrderDeliveryNotice;
 use App\Client\Models\StockReservation;
@@ -23,13 +24,18 @@ use App\Domain\Access\BranchLimit;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\MenuKey;
+use App\Domain\Approval\ApprovalType;
 use App\Domain\Company\CalendarFeed;
+use App\Domain\Numbering\TransactionType;
+use App\Filament\Support\PricedDocumentForm;
+use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
 use App\Models\Settings\AccessGroup;
 use App\Models\User;
 use App\Modules\BaseModule;
 use App\Modules\ModuleContext;
 use Carbon\CarbonImmutable;
+use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -62,6 +68,20 @@ final class OrdersModule extends BaseModule
     {
         // The customer's marketing seat approves, the credit check runs, and the reservations ledger follows the decision.
         $context->approvals->register(SeatApproval::type());
+
+        // A sale below cost: the line says so as it is typed; an invoice whose below-cost line no approved order
+        // priced the same way waits for the Owner (an order with one is the Owner's to approve, in SeatApproval).
+        PricedDocumentForm::warnSellingLinesWith(fn (Get $get): ?string => $context->app->make(BelowCost::class)->warningFor($get));
+        $context->approvals->register(new ApprovalType(
+            model: SalesInvoice::class,
+            transactionType: TransactionType::SalesInvoice,
+            beforeApprove: function (SalesInvoice $invoice, User $approver) use ($context): void {
+                if (! $approver->isAdministrator() && $context->app->make(BelowCost::class)->uncoveredOnInvoice($invoice) !== []) {
+                    throw new RuntimeException(__(':number sells below cost; only the Owner approves a sale below cost.', ['number' => $invoice->number]));
+                }
+            },
+            requiredFor: fn (SalesInvoice $invoice): bool => $context->app->make(BelowCost::class)->uncoveredOnInvoice($invoice) !== [],
+        ));
 
         // A delivery consumes what its order lines held; goods held for other orders never leave; an unposted delivery gives the hold back.
         $context->postings->extend(fn ($posting, $builder) => $context->app->make(Reservations::class)->consume($posting, $builder));

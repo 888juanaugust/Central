@@ -37,7 +37,7 @@ class CheckoutTest extends TestCase
     {
         parent::setUp();
         $this->prepareOrderFlow();
-        $this->stock($this->gudangJakarta, 50, date: '2026-05-01');
+        $this->stock($this->gudangJakarta, 50, date: '2026-05-01', cost: 60_000); // below every price here: a sale below cost would need the Owner
         $this->ctn = Unit::query()->firstOrCreate(['name' => 'CTN']);
         $this->item->units()->create(['sort' => 1, 'unit_id' => $this->ctn->id, 'ratio' => 12]);
         $this->customer->forceFill(['default_inc_tax' => false])->saveQuietly();

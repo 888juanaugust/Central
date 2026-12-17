@@ -1470,3 +1470,15 @@ html.ae-framed .fi-main {
     color: var(--ae-muted);
     width: 30%;
 }
+
+/* ---------- A selling line's warning under its amount (Central: below cost) ---------- */
+
+.ae-line-warning {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--ae-danger-fg);
+    white-space: normal;
+}

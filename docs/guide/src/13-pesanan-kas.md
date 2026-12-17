@@ -211,6 +211,12 @@ pertama yang bisa mengirim, dan dinomori ulang di cabang gudang itu.
 - Hanya kursi marketing pelanggan atau Owner yang menyetujui: **Hanya kursi marketing … atau
   administrator yang menyetujui pesanan ini.** Sales tidak pernah menyetujui. Pelanggan yang belum
   punya kursi marketing mengikuti aturan **Penyetuju Transaksi** dan hak **Setujui transaksi**.
+- Penjualan di bawah modal: baris yang harga bersihnya per satuan dasar (setelah diskon, sebelum
+  pajak) di bawah HPP rata-rata gudangnya menampilkan **Di bawah modal** di bawah nilainya; angka
+  HPP hanya tampil bagi pemegang hak lihat HPP. Pesanan seperti itu hanya disetujui Owner
+  (**… dijual di bawah modal; hanya Owner yang menyetujui penjualan di bawah modal.**), dan
+  **Persetujuan Pesanan** menandainya. Faktur dengan baris di bawah modal yang harganya tidak
+  berasal dari pesanan yang sudah disetujui menunggu persetujuan Owner dan belum bisa dicetak.
 - Pemisahan tugas: **Pemisahan tugas: orang yang memasukkan atau terakhir mengubah dokumen tidak dapat
   menyetujuinya.** Ini berlaku juga bagi Owner.
 - Pelanggan beku: **… dibekukan: ada faktur yang belum dibayar selama … hari (batasnya 150). Lunasi

@@ -6,6 +6,7 @@ namespace App\Client\Filament\Pages;
 
 use App\Client\Domain\Orders\OrderSplitter;
 use App\Client\Domain\Orders\SplitPlan;
+use App\Client\Domain\Pricing\BelowCost;
 use App\Client\Domain\Teams\TeamAssigner;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Access\BranchLimit;
@@ -66,6 +67,8 @@ class OrderApprovals extends ErpPage implements HasTable
                 TextColumn::make('credit')->label(__('Free credit'))->alignEnd()->visible($seesCredit)
                     ->state(fn (SalesOrder $record) => $this->freeCredit($record->customer))
                     ->color(fn (SalesOrder $record) => $this->freeCreditAmount($record->customer) !== null && $this->freeCreditAmount($record->customer) < $record->total ? 'danger' : null),
+                TextColumn::make('below_cost')->label(__('Price'))->badge()->color('danger')->placeholder('—')
+                    ->state(fn (SalesOrder $record) => app(BelowCost::class)->ofDocument($record) !== [] ? __('Below cost: Owner approves') : null),
                 TextColumn::make('coverage')->label(__('Stock'))->badge()
                     ->state(fn (SalesOrder $record) => $this->coverage($this->plan($record)))
                     ->color(fn (SalesOrder $record) => match (true) {

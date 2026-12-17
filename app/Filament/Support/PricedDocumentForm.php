@@ -62,6 +62,24 @@ final class PricedDocumentForm
             ]);
     }
 
+    /** @var (Closure(Get): ?string)|null an installation's warning under a selling line's amount (Central: below cost) */
+    private static ?Closure $lineWarning = null;
+
+    /** @param  (Closure(Get): ?string)|null  $warning */
+    public static function warnSellingLinesWith(?Closure $warning): void
+    {
+        self::$lineWarning = $warning;
+    }
+
+    /** A line's amount, and under it on a selling document the installation's warning, if any. */
+    private static function amountCell(Get $get, bool $selling): string|HtmlString
+    {
+        $amount = CurrencyFields::number(self::lineAmount($get), $get('../../currency_id'));
+        $warning = $selling && self::$lineWarning !== null ? (self::$lineWarning)($get) : null;
+
+        return $warning === null ? $amount : new HtmlString(e($amount).'<span class="ae-line-warning">'.e($warning).'</span>');
+    }
+
     public static function money(string $name, string $label): TextInput
     {
         return MoneyInput::make($name)->label($label)->default(0);
@@ -115,7 +133,7 @@ final class PricedDocumentForm
         if ($prices) {
             $fields[] = TextInput::make('unit_price')->label(__('Unit price'))->numeric()->default(0)->live(onBlur: true)->prefix(fn (Get $get) => CurrencyFields::symbol($get('../../currency_id')))->readOnly(! $pricesEditable);
             $fields[] = TextInput::make('discount_percent')->label(__('Disc %'))->numeric()->default(0)->minValue(0)->maxValue(100)->live(onBlur: true);
-            $fields[] = Placeholder::make('amount_preview')->label(__('Amount'))->hiddenLabel()->content(fn (Get $get) => CurrencyFields::number(self::lineAmount($get), $get('../../currency_id')));
+            $fields[] = Placeholder::make('amount_preview')->label(__('Amount'))->hiddenLabel()->content(fn (Get $get) => self::amountCell($get, $salesman));
             $fields[] = Select::make('tax_code_id')->label(__('Tax'))->options(fn () => TaxCode::query()->where('is_active', true)->orderBy('description')->pluck('description', 'id'))->native(false)->live();
         }
         if (! $prices) {

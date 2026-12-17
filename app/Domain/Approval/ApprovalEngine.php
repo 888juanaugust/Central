@@ -306,7 +306,7 @@ final class ApprovalEngine
                 'decided_at' => null,
             ];
         }
-        if ($type->isEnabled() && $type->requiredWithoutRule) {
+        if ($type->requiredWithoutRuleFor($document)) {
             return ['transaction_approver_id' => null, 'rule' => ApprovalRequest::RULE_RIGHT, 'slots' => [], 'required_count' => 1, 'status' => ApprovalRequest::AWAITING, 'decided_at' => null];
         }
 

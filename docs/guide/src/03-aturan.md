@@ -53,9 +53,9 @@ dengan pesan "Globex Distribution dibekukan: ada faktur yang belum dibayar selam
 
 ## Umur piutang dihitung sejak akseptasi
 
-- **Akseptasi** adalah hari pesanan disetujui oleh kursi marketing atau Owner.
-- Faktur yang dibuat dari pesanan, atau dari pengiriman atas pesanan, menua sejak hari akseptasi
-  itu. Faktur tanpa pesanan menua sejak tanggalnya sendiri.
+- **Akseptasi** adalah hari barang diterima pelanggan: tanggal surat jalan pengirimannya.
+- Faktur yang dibuat dari surat jalan menua sejak tanggal surat jalan itu. Faktur yang membawa
+  barangnya sendiri (langsung dari pesanan, atau tanpa pesanan) menua sejak tanggal faktur.
 - **Jatuh tempo** adalah syarat pembayaran yang dihitung dari hari akseptasi. Syarat bawaan adalah
   Net 30, jadi jatuh tempo 30 hari setelah akseptasi kecuali pelanggan atau jenisnya punya syarat
   lain.
@@ -84,7 +84,7 @@ dengan pesan "Globex Distribution dibekukan: ada faktur yang belum dibayar selam
 - Barang yang dipesan untuk pesanan lain tidak pernah bisa keluar.
 - Reservasi tidak pernah kedaluwarsa. Ia dilepas hanya bila barang dikirim, pesanan ditolak, atau
   perubahan pesanan membuka kembali persetujuannya.
-- Tiga puluh hari setelah akseptasi, sistem melaporkan sekali pesanan yang barangnya belum semua
+- Tiga puluh hari setelah pesanan disetujui, sistem melaporkan sekali pesanan yang barangnya belum semua
   keluar kepada semua administrator dan kursi marketing pelanggan, lewat lonceng dan email.
   Administrator yang memutuskan: menolak atau mengubah pesanan. Tidak ada yang dilepas otomatis.
 

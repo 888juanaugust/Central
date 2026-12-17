@@ -191,8 +191,8 @@ If a change appears to require breaking one, stop and ask.
 5. **Stock is per warehouse, costed by moving average, and every movement carries its
    document date.** A back-dated or edited document re-costs what came after it, never
    before the first open period. Stock is **reserved when an order is approved and leaves
-   when it is delivered**; nothing expires: thirty days after the acceptance the delivery watch
-   reports an order whose goods have not all gone out, and the admin rejects or edits it.
+   when it is delivered**; nothing expires: thirty days after the order's approval the delivery
+   watch reports an order whose goods have not all gone out, and the admin rejects or edits it.
 6. **Units are modelled.** An item has a base unit (PCS or SET) and any number of other
    units with conversion ratios (`qty_per_ctn` for cartons); document lines store the
    entered unit and quantity and the base quantity; the stock ledger is always in base
@@ -264,9 +264,9 @@ keys, two people, the Owner included. Every override is logged with actor, old v
 value, timestamp.
 
 **Debt terms.** Invoice due date defaults to 30 days. Aging counts from the acceptance: the day
-the order behind the invoice was approved (`sales_invoices.accepted_at`, stamped from
-`sales_orders.approved_at` through the `AgingDate` seam; an invoice with no order ages from its
-own date), and the due date is the term counted from it:
+the goods were delivered to the customer (`sales_invoices.accepted_at`, stamped through the
+`AgingDate` seam from the date of the surat jalan the invoice's lines come from; goods that left
+with the invoice itself age from the invoice's date), and the due date is the term counted from it:
 notice to customer and team at 120 days, hard freeze — no new transactions — strictly
 after 150 days, lifted the moment the aged invoice settles. Derived arithmetic through
 the base's `CreditCheck` preferences, never stored state.

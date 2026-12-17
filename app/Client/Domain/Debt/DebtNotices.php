@@ -12,6 +12,7 @@ use App\Domain\Sales\CreditCheck;
 use App\Domain\Shared\Locales;
 use App\Models\Sales\SalesInvoice;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
@@ -93,6 +94,6 @@ final class DebtNotices
     {
         $freeze = $this->credit->freezeDays();
 
-        return $freeze > 0 ? $invoice->trans_date->copy()->addDays($freeze + 1) : null;
+        return $freeze > 0 ? CarbonImmutable::parse($this->aging->issued($invoice))->addDays($freeze + 1) : null;
     }
 }

@@ -176,7 +176,7 @@ bahasa perusahaan.
 
 | Pengingat | Penerima | Kapan |
 |---|---|---|
-| Pesanan yang barangnya belum semua keluar | Semua administrator aktif dan kursi marketing pelanggan | Pagi hari, 30 hari setelah akseptasi, sekali per pesanan |
+| Pesanan yang barangnya belum semua keluar | Semua administrator aktif dan kursi marketing pelanggan | Pagi hari, 30 hari setelah pesanan disetujui, sekali per pesanan |
 | Lembar hitung yang belum dihitung | Akun gudang dan Pembelian | Setiap pagi, untuk lembar yang lewat harinya |
 | Lembar hitung yang menunggu persetujuan | Pembelian | Setiap pagi |
 | Ulang tahun kontak pelanggan | Tim pelanggan dan administrator | Tiga hari sebelumnya dan pada harinya |

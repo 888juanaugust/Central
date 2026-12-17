@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Portal\Domain;
 
 use App\Client\Domain\Debt\DebtNotices;
+use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\CreditCheck;
 use App\Models\Sales\Customer;
 use App\Models\Sales\SalesInvoice;
@@ -23,7 +24,8 @@ final class CreditStrip
     public function of(Customer $customer): array
     {
         $oldestDays = $this->credit->oldestUnpaidDays($customer);
-        $oldest = SalesInvoice::query()->where('customer_id', $customer->id)->where('payment_status', '!=', 'paid')->orderBy('trans_date')->first();
+        // The oldest by the day it ages from (the acceptance), the same day the freeze counts from.
+        $oldest = SalesInvoice::query()->where('customer_id', $customer->id)->where('payment_status', '!=', 'paid')->orderByRaw(app(AgingDate::class)->issuedColumn())->first();
         $freeze = $this->credit->freezeDays();
         $notice = $this->credit->noticeDays();
         $state = match (true) {

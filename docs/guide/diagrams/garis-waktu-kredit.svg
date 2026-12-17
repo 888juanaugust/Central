@@ -5,7 +5,7 @@
 <rect x="577.0588235294117" y="83" width="72.94117647058829" height="18" rx="4" fill="#fde7e7"/>
 <line x1="30.0" y1="70" x2="30.0" y2="114" stroke="#166534" stroke-width="1.5"/>
 <text x="30.0" y="62" text-anchor="start" font-size="10.5" font-weight="700" fill="#166534">Hari 0</text>
-<text x="30.0" y="130" text-anchor="start" font-size="9" font-weight="400" fill="#5d6475">Akseptasi: pesanan disetujui</text>
+<text x="30.0" y="130" text-anchor="start" font-size="9" font-weight="400" fill="#5d6475">Akseptasi: barang diterima (surat jalan)</text>
 <line x1="139.41176470588235" y1="70" x2="139.41176470588235" y2="114" stroke="#1d2433" stroke-width="1.5"/>
 <text x="139.41176470588235" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d2433">Hari 30</text>
 <text x="139.41176470588235" y="146" text-anchor="middle" font-size="9" font-weight="400" fill="#5d6475">Jatuh tempo (termin bawaan)</text>

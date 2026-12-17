@@ -7,18 +7,17 @@ namespace App\Client\Domain\Debt;
 use App\Domain\Sales\Contracts\AgingDate;
 use App\Models\Sales\DeliveryLine;
 use App\Models\Sales\SalesInvoice;
-use App\Models\Sales\SalesOrderLine;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
- * Central's clock: an invoice ages from the day its order was accepted,
- * the marketing seat's or the Owner's approval (sales_orders.approved_at).
- * The day is stamped on the invoice (accepted_at) the first time it is
- * asked for, once the lines exist: the earliest approval among the orders
- * its lines come from, straight or through a delivery; an invoice with no
- * order behind it takes its own date. The stamp is a cache of the ledger
- * of approvals, never edited by hand.
+ * Central's clock: an invoice ages from the acceptance, the day its goods
+ * were delivered to the customer (the team's workflow, Dec 2026): the date of
+ * the surat jalan its lines come from. Goods that left with the invoice itself
+ * (a line straight from an order, or from no document) are accepted on the
+ * invoice's own date; with both, the earliest day counts. The day is stamped
+ * on the invoice (accepted_at) the first time it is asked for, once the lines
+ * exist. The stamp is a cache of the documents, never edited by hand.
  */
 final class AcceptanceAging implements AgingDate
 {
@@ -40,7 +39,7 @@ final class AcceptanceAging implements AgingDate
         return 'COALESCE(accepted_at, trans_date)';
     }
 
-    /** The earliest approval among the orders the lines come from; the invoice's own date when none; null before the lines exist. */
+    /** The earliest delivery among the lines: a surat jalan's date, or the invoice's own for goods it delivered itself; null before the lines exist. */
     private function derive(SalesInvoice $invoice): ?CarbonImmutable
     {
         if (! $invoice->exists) {
@@ -50,14 +49,18 @@ final class AcceptanceAging implements AgingDate
         if ($lines->isEmpty()) {
             return null;
         }
-        $orderLineIds = $lines->where('source_line_type', 'sales_order_line')->pluck('source_line_id')->filter()->all();
+        $days = [];
         $deliveryLineIds = $lines->where('source_line_type', 'delivery_line')->pluck('source_line_id')->filter()->all();
         if ($deliveryLineIds !== []) {
-            $orderLineIds = [...$orderLineIds, ...DeliveryLine::query()->whereKey($deliveryLineIds)->where('source_line_type', 'sales_order_line')->pluck('source_line_id')->filter()->all()];
+            $delivered = DeliveryLine::query()->whereKey($deliveryLineIds)->join('deliveries', 'deliveries.id', '=', 'delivery_lines.delivery_id')->min('deliveries.trans_date');
+            if ($delivered !== null) {
+                $days[] = CarbonImmutable::parse($delivered)->startOfDay();
+            }
         }
-        $approved = $orderLineIds === [] ? null
-            : SalesOrderLine::query()->whereKey($orderLineIds)->join('sales_orders', 'sales_orders.id', '=', 'sales_order_lines.sales_order_id')->whereNotNull('sales_orders.approved_at')->min('sales_orders.approved_at');
+        if ($lines->contains(fn ($line) => $line->source_line_type !== 'delivery_line')) {
+            $days[] = CarbonImmutable::parse($invoice->trans_date)->startOfDay();
+        }
 
-        return $approved ? CarbonImmutable::parse($approved)->startOfDay() : CarbonImmutable::parse($invoice->trans_date);
+        return $days === [] ? CarbonImmutable::parse($invoice->trans_date) : min($days);
     }
 }

@@ -5,7 +5,7 @@ membantu, misalnya bila Anda memakai panel dalam bahasa Inggris.
 
 | Istilah | Padanan Inggris | Arti |
 |---|---|---|
-| Akseptasi | Acceptance | Hari pesanan disetujui oleh kursi marketing pelanggan atau Owner. Umur piutang dan jatuh tempo faktur dihitung sejak hari ini |
+| Akseptasi | Acceptance | Hari barang diterima pelanggan: tanggal surat jalan (atau tanggal faktur bila barang keluar bersama faktur). Umur piutang dan jatuh tempo faktur dihitung sejak hari ini |
 | Akun gudang | Warehouse account | Akun anggota grup Gudang yang diikat ke tepat satu gudang. Satu gudang hanya punya satu akun gudang aktif |
 | Akun pembeli | Buyer account | Akun pelanggan untuk masuk ke portal pembeli, dibuat dan diundang dari layar Akun Pembeli. Terpisah dari akun staf |
 | Alokasi pembayaran | Payment allocation | Bagian dari sebuah penerimaan yang melunasi faktur tertentu. Faktur lunas bila alokasinya mencapai total |
@@ -31,7 +31,7 @@ membantu, misalnya bila Anda memakai panel dalam bahasa Inggris.
 | NITKU | Business location ID | Nomor Identitas Tempat Kegiatan Usaha; identitas pajak per lokasi usaha, diisi pada cabang dan pelanggan |
 | NPWP | Tax ID | Nomor Pokok Wajib Pajak |
 | Opname | Stock count | Penghitungan fisik stok. Selisihnya dibukukan sebagai penyesuaian setelah disetujui orang selain penghitung |
-| Pantauan pengiriman | Delivery watch | Laporan pesanan yang 30 hari setelah akseptasi barangnya belum semua keluar |
+| Pantauan pengiriman | Delivery watch | Laporan pesanan yang 30 hari setelah disetujui barangnya belum semua keluar |
 | Pelunasan | Settlement | Pembayaran yang melunasi faktur. Klaim pelunasan adalah pernyataan tim pelanggan bahwa pelanggan sudah membayar, yang diverifikasi Keuangan |
 | Pemenuhan | Fulfilment | Antrean pesanan yang sudah disetujui dan menunggu dikirim dari sebuah gudang |
 | Pemisahan tugas | Segregation of duties | Aturan bahwa penginput atau pengubah terakhir sebuah dokumen tidak menyetujuinya |

@@ -9,7 +9,7 @@ apa yang dilihat pelanggan di portal.
 
 | Hari sejak penerimaan | Yang terjadi |
 |---|---|
-| 0 | Pesanan disetujui; jam umur piutang mulai |
+| 0 | Barang diterima pelanggan (tanggal surat jalan); jam umur piutang mulai |
 | Sesuai syarat pembayaran (bawaan 30) | Faktur jatuh tempo; di **Penagihan** masuk **Jatuh tempo, tanpa janji** bila belum ada janji |
 | 120 | Email pemberitahuan ke pelanggan dan timnya, sekali per faktur; penanda merah di panel; spanduk di portal |
 | 151 dan seterusnya | Beku: pesanan baru tidak bisa disetujui dan portal menolak checkout, sampai faktur itu lunas |
@@ -33,9 +33,10 @@ dari (hari)**. Nilainya berlaku sama untuk semua jenis pelanggan.
 
 ### Dari mana umur dihitung
 
-Umur faktur dihitung sejak **tanggal penerimaan**: hari pesanan di belakang faktur disetujui oleh
-kursi marketing atau Owner. Tanggal itu distempel di faktur saat faktur dibuat dari pesanan atau dari
-pengiriman pesanan itu. Faktur tanpa pesanan di belakangnya dihitung sejak tanggalnya sendiri.
+Umur faktur dihitung sejak **tanggal penerimaan** (akseptasi): hari barang diterima pelanggan, yaitu
+tanggal surat jalan yang menjadi sumber faktur. Tanggal itu distempel di faktur saat faktur dibuat.
+Faktur yang membawa barangnya sendiri (langsung dari pesanan, atau tanpa pesanan) dihitung sejak
+tanggalnya sendiri.
 **Jatuh tempo** adalah syarat pembayaran yang dihitung dari tanggal penerimaan yang sama.
 
 Pemberitahuan, pembekuan, **Penagihan**, laporan **Umur Piutang**, kolom umur di daftar faktur, portal

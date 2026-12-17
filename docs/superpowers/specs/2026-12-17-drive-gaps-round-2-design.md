@@ -170,7 +170,7 @@ already registered in `OrdersModule`:
     `ItemUnit` ratio changes on an existing unit row.
 - **Delete request on the invoice:**
   - Base edit, named here: `App\Filament\Support\DocumentPages` gets
-    `addHeaderAction(Closure)` / `headerActions(Model)`. `EditDocument::getHeaderActions()`
+    `addHeaderAction(Closure)` / `headerActions()`. `EditDocument::getHeaderActions()`
     spreads them before the delete action.
   - Central adds "Ask the Owner to delete" (reason required). It shows on a sales invoice for a
     user without `DeletePostedTransactions`, while no request is waiting.

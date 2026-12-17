@@ -85,7 +85,7 @@ class CentralGroupSeeder extends Seeder
         $salesFiles = [CentralScreen::SettlementClaims, CentralScreen::ExpenseClaims, CentralScreen::ReturnClaims];
         // The purchasing chain is Purchasing's; the money of it (bills, payments, down payments, payment orders) stays Finance's.
         $purchasingChain = [MenuKey::PurchaseOrders, MenuKey::GoodsReceipts, MenuKey::PurchaseReturns, MenuKey::VendorClaims, MenuKey::VendorPrices, MenuKey::VendorCategories, MenuKey::Vendors, MenuKey::VendorTransfers];
-        $salesRead = [MenuKey::DeliveryOrders, MenuKey::SalesInvoices, MenuKey::SalesReceipts, MenuKey::SalesReturns, MenuKey::ItemsAndServices, MenuKey::StockByWarehouse, MenuKey::OrderFulfilment, MenuKey::PriceCategories, MenuKey::SalesTargets, MenuKey::SalesmanCommissions, CentralScreen::PriceList, CentralScreen::CustomerPrices, CentralScreen::CustomerTypes, CentralScreen::BuyerAccounts, CentralScreen::ProductAnalytics, CentralScreen::MySales, MenuKey::Calendar, MenuKey::Contacts];
+        $salesRead = [MenuKey::DeliveryOrders, MenuKey::SalesInvoices, MenuKey::SalesReceipts, MenuKey::SalesReturns, MenuKey::ItemsAndServices, MenuKey::StockByWarehouse, MenuKey::OrderFulfilment, MenuKey::PriceCategories, MenuKey::SalesTargets, MenuKey::SalesmanCommissions, CentralScreen::PriceList, CentralScreen::CustomerPrices, CentralScreen::CustomerTypes, CentralScreen::BuyerAccounts, CentralScreen::ProductAnalytics, CentralScreen::MySales, CentralScreen::Authorizations, MenuKey::Calendar, MenuKey::Contacts];
 
         return [
             self::ADMINISTRATOR => [
@@ -103,7 +103,7 @@ class CentralGroupSeeder extends Seeder
             CentralGroups::PURCHASING => [
                 $this->grant([...$this->byModule(Modul::Inventory), ...$purchasingChain, CentralScreen::PriceList, CentralScreen::CustomerPrices, CentralScreen::Fulfilment, CentralScreen::StockAge, CentralScreen::ProductAnalytics, CentralScreen::CountSheets, CentralScreen::DamagedGoods], self::ALL)
                     + $this->grant([MenuKey::DeliveryOrders, MenuKey::SalesReturns, CentralScreen::ReturnClaims], self::WORK)
-                    + $this->grant([MenuKey::SalesOrders], self::READ),
+                    + $this->grant([MenuKey::SalesOrders, CentralScreen::Authorizations], self::READ),
                 [HakKhusus::SeeCost, HakKhusus::ApproveTransactions], // approves stock counts, transfers and purchases, never a sale
             ],
             CentralGroups::WAREHOUSE => [
@@ -113,7 +113,7 @@ class CentralGroupSeeder extends Seeder
             CentralGroups::FINANCE => [
                 $this->grant([...$this->byModule(Modul::CashBank, Modul::GeneralLedger, Modul::Tax, Modul::Reports, Modul::FixedAssets), MenuKey::MonthEndProcess, MenuKey::SalesReceipts, MenuKey::SalesInvoices, MenuKey::SalesDownPayments, MenuKey::InvoiceExchanges, MenuKey::PurchaseInvoices, MenuKey::PurchasePayments, MenuKey::PurchaseDownPayments, MenuKey::PaymentOrders, MenuKey::ExpenseAccruals, MenuKey::SalesTargets, MenuKey::SalesmanCommissions, CentralScreen::SettlementClaims, CentralScreen::ExpenseClaims, CentralScreen::Collections, CentralScreen::BuyerAccounts, CentralScreen::CustomerTypes], self::ALL)
                     + $this->grant([MenuKey::Customers], self::WORK)
-                    + $this->grant([MenuKey::Vendors, MenuKey::SalesOrders, MenuKey::PurchaseOrders, MenuKey::DeliveryOrders, MenuKey::GoodsReceipts, MenuKey::SalesReturns, MenuKey::Calendar, MenuKey::Contacts, CentralScreen::Teams, CentralScreen::DeliveryWatch, CentralScreen::ProductAnalytics, CentralScreen::DamagedGoods, CentralScreen::YearEnd], self::READ),
+                    + $this->grant([MenuKey::Vendors, MenuKey::SalesOrders, MenuKey::PurchaseOrders, MenuKey::DeliveryOrders, MenuKey::GoodsReceipts, MenuKey::SalesReturns, MenuKey::Calendar, MenuKey::Contacts, CentralScreen::Teams, CentralScreen::DeliveryWatch, CentralScreen::ProductAnalytics, CentralScreen::DamagedGoods, CentralScreen::YearEnd, CentralScreen::Authorizations], self::READ),
                 [HakKhusus::SeeCreditData, HakKhusus::OverrideCreditLimit, HakKhusus::ExportData],
             ],
         ];

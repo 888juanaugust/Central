@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Orders;
 
+use App\Client\Domain\Authorization\OwnersCall;
 use App\Client\Domain\Pricing\BelowCost;
 use App\Client\Domain\Pricing\PriceSnapshots;
 use App\Client\Domain\Stock\Reservations;
@@ -54,7 +55,8 @@ final class SeatApproval
     /** A sale below cost is the Owner's to approve, whoever holds the seat. */
     public static function assertNotBelowCost(SalesOrder $order, User $approver): void
     {
-        if (! $approver->isAdministrator() && app(BelowCost::class)->ofDocument($order) !== []) {
+        // The Owner's own entry or last change priced it: the seat may approve what the Owner already chose.
+        if (! $approver->isAdministrator() && ! OwnersCall::byOwner($order) && app(BelowCost::class)->ofDocument($order) !== []) {
             throw new RuntimeException(__(':number sells below cost; only the Owner approves a sale below cost.', ['number' => $order->number]));
         }
     }

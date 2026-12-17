@@ -9,6 +9,8 @@ use App\Domain\Access\HakKhusus;
 use App\Domain\Posting\Contracts\Postable;
 use App\Domain\Posting\DocumentRepository;
 use Carbon\CarbonImmutable;
+use Closure;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Exceptions\Halt;
@@ -23,6 +25,27 @@ use RuntimeException;
  */
 final class DocumentPages
 {
+    /** @var list<Closure(): Action> extra header actions an installation adds to every document's edit page */
+    private static array $headerActions = [];
+
+    /**
+     * Adds a header action to every document's edit page, before Delete (a
+     * client's own request for a delete, say). The closure makes the action;
+     * its visibility decides the documents it shows on.
+     *
+     * @param  Closure(): Action  $make
+     */
+    public static function addHeaderAction(Closure $make): void
+    {
+        self::$headerActions[] = $make;
+    }
+
+    /** @return list<Action> */
+    public static function headerActions(): array
+    {
+        return array_map(fn (Closure $make) => $make(), self::$headerActions);
+    }
+
     public static function afterCreated(Model $record): void
     {
         try {

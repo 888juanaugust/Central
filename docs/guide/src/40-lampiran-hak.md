@@ -35,6 +35,7 @@ milik Central.
 | Kalender | ALL | READ | READ | — | — | READ |
 | Gambar Situs\* | ALL | — | ALL | — | — | — |
 | Tutup Buku Tahunan\* | ALL | — | — | — | — | READ |
+| Permintaan Otorisasi\* | ALL | READ | READ | READ | — | READ |
 
 Hanya Administrator: Mata Uang, Cabang, Departemen, Proyek, Pajak (kode pajak), Syarat Pembayaran,
 Ekspedisi, FOB, Gaji/Tunjangan, Karyawan, Transaksi Berulang, Transaksi Favorit, Log Aktifitas, dan

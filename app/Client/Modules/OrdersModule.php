@@ -9,6 +9,7 @@ use App\Client\Console\DeliveryWatchCommand;
 use App\Client\Console\ImportStaffCommand;
 use App\Client\Console\ReshapeGroupsCommand;
 use App\Client\Console\StaffDomainCommand;
+use App\Client\Domain\Authorization\OwnersCall;
 use App\Client\Domain\Orders\DeliveryWatch;
 use App\Client\Domain\Orders\SeatApproval;
 use App\Client\Domain\Pricing\BelowCost;
@@ -29,6 +30,7 @@ use App\Domain\Approval\ApprovalType;
 use App\Domain\Company\CalendarFeed;
 use App\Domain\Numbering\TransactionType;
 use App\Filament\Support\PricedDocumentForm;
+use App\Models\Approval\ApprovalRequest;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
 use App\Models\Settings\AccessGroup;
@@ -78,15 +80,32 @@ final class OrdersModule extends BaseModule
 
             return $warnings === [] ? null : implode(' · ', $warnings);
         });
+        // A sales invoice is the Owner's to approve when someone else entered or last changed it and it sells below
+        // cost with no approved order behind that price, or it is a revision (changed after its first save). Until
+        // the Owner approves, it neither prints nor settles. A revision is asked for by whoever revised it, so the
+        // Owner who entered the invoice may approve someone else's change.
         $context->approvals->register(new ApprovalType(
             model: SalesInvoice::class,
             transactionType: TransactionType::SalesInvoice,
             beforeApprove: function (SalesInvoice $invoice, User $approver) use ($context): void {
-                if (! $approver->isAdministrator() && $context->app->make(BelowCost::class)->uncoveredOnInvoice($invoice) !== []) {
+                if ($approver->isAdministrator()) {
+                    return;
+                }
+                $reasons = $context->app->make(OwnersCall::class)->reasons($invoice);
+                if (in_array(OwnersCall::BELOW_COST, $reasons, true)) {
                     throw new RuntimeException(__(':number sells below cost; only the Owner approves a sale below cost.', ['number' => $invoice->number]));
                 }
+                if (in_array(OwnersCall::REVISED, $reasons, true)) {
+                    throw new RuntimeException(__(':number was revised; only the Owner approves a revised invoice.', ['number' => $invoice->number]));
+                }
             },
-            requiredFor: fn (SalesInvoice $invoice): bool => $context->app->make(BelowCost::class)->uncoveredOnInvoice($invoice) !== [],
+            changed: function (SalesInvoice $invoice, ?ApprovalRequest $request): void {
+                if ($request !== null && $request->isAwaiting() && $request->edited_by !== null && $request->decisions()->doesntExist()
+                    && (int) $request->requested_by !== (int) $request->edited_by) {
+                    $request->forceFill(['requested_by' => $request->edited_by])->save();
+                }
+            },
+            requiredFor: fn (SalesInvoice $invoice): bool => $context->app->make(OwnersCall::class)->reasons($invoice) !== [],
         ));
 
         // A delivery consumes what its order lines held; goods held for other orders never leave; an unposted delivery gives the hold back.

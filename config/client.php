@@ -1,5 +1,6 @@
 <?php
 
+use App\Client\Modules\AuthorizationModule;
 use App\Client\Modules\BooksModule;
 use App\Client\Modules\ClaimsModule;
 use App\Client\Modules\CollectionsModule;
@@ -32,6 +33,7 @@ return [
     'modules' => [
         OrdersModule::class,
         PriceListModule::class,
+        AuthorizationModule::class, // before Customers: a held-back customer type copies no terms
         CustomersModule::class,
         ClaimsModule::class,
         CollectionsModule::class,

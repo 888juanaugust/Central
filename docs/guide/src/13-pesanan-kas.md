@@ -416,6 +416,14 @@ diskon dan PPN, lalu subtotal, PPN, uang muka dan total.
 - Tanggal di periode yang sudah ditutup ditolak, baik tanggal lama maupun tanggal baru.
 - Faktur yang sudah menerima pembayaran tidak bisa diubah sampai pembayarannya dibatalkan. Faktur
   yang sudah ber-NSFP terkunci sampai nomor serinya dihapus di layar e-Faktur.
+- **Faktur yang direvisi menunggu Owner.** Bila faktur diubah setelah simpan pertamanya oleh siapa
+  pun selain Owner, dan perubahannya menyentuh tanggal, cabang, pelanggan, nilai atau baris, faktur
+  kembali **Menunggu persetujuan**. Selama menunggu, faktur tidak bisa dicetak atau dilunasi, dan
+  hanya Owner yang dapat menyetujuinya: **… sudah direvisi; hanya Owner yang menyetujui faktur yang
+  direvisi.** Perubahan oleh Owner sendiri langsung disetujui.
+- Faktur yang sudah diposting hanya dihapus oleh pemegang hak khusus **Hapus transaksi yang sudah
+  diposting** (Owner). Pengguna lain memakai tombol **Minta Owner menghapus** di halaman faktur,
+  mengisi alasan, lalu Owner memutuskannya di **Permintaan Otorisasi** (UC 20.10).
 
 ## UC 13.6 — Tanda terima faktur
 

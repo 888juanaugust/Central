@@ -223,7 +223,7 @@ fulfilment statuses and settlement, never a flag flipped in place. Approval = th
 customer's marketing seat or the Owner (Sales never approves). A sale below cost (a line's
 net price per base unit under the moving-average cost at its warehouse) is the Owner's alone:
 the line warns as it is typed (cost shown only with the cost right), an order with such a line
-is approved only by the Owner, and so is an invoice whose line no approved order priced the
+is approved only by the Owner (unless the Owner entered or last changed it), and so is an invoice whose line no approved order priced the
 same way (`App\Client\Domain\Pricing\BelowCost`). Approval snapshots prices,
 runs the credit check and reserves stock in one transaction, all or nothing. When the
 goods are scattered across warehouses the order is split into one piece per shipping
@@ -268,6 +268,14 @@ on the sale never approves its credit. Whoever sets the price neither approves c
 records money. Whoever files a claim (pelunasan, return, expense) never verifies it — two
 keys, two people, the Owner included. Every override is logged with actor, old value, new
 value, timestamp.
+
+**Owner authorisation.** A sales invoice changed after its first save by anyone but the
+Owner (a revision) waits for the Owner like one below cost, and neither prints nor settles
+until approved; deleting a sales invoice, and changing the key data of a customer or an item
+(`KeyData`), is asked of the Owner as an `AuthorizationRequest` (`App\Client\Domain\Authorization`):
+the key fields are held back as the record saves, the rest saves. The Owner decides, never on
+a request the Owner filed; an approved change is written only while the data still reads as
+asked. The Owner's own entry or change is the Owner's decision.
 
 **Debt terms.** Invoice due date defaults to 30 days. Aging counts from the acceptance: the day
 the goods were delivered to the customer (`sales_invoices.accepted_at`, stamped through the

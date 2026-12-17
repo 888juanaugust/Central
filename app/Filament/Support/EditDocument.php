@@ -48,6 +48,6 @@ abstract class EditDocument extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [...ApprovalActions::make(), DocumentPages::deleteAction()];
+        return [...ApprovalActions::make(), ...DocumentPages::headerActions(), DocumentPages::deleteAction()];
     }
 }

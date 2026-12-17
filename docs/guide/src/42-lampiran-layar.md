@@ -34,6 +34,7 @@ dicantumkan.
 | Situs web\* | Website | Owner menimpa teks situs publik (kontak, tentang, mitra, rencana, FAQ, nilai halaman hukum), dalam dua bahasa, diaudit | |
 | Gambar Situs\* | Website Images | Slide promo dan foto galeri beranda, dengan tanggal dan urutan | |
 | Tutup Buku Tahunan\* | Year-end Close | Mengunci tahun buku setelah daftar periksanya lengkap; dibuka kembali oleh Owner dengan alasan | |
+| Permintaan Otorisasi\* | Authorization Requests | Owner memutuskan penghapusan faktur dan perubahan data kunci pelanggan dan barang yang diminta staf; di atasnya faktur yang menunggu Owner | |
 
 ## Buku Besar
 

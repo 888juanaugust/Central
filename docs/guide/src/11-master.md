@@ -64,6 +64,11 @@ persetujuan dan penagihan berjalan benar.
   hak Simpan transaksi bertanggal sebelum hari ini.
 - Pelanggan yang sudah dipakai di dokumen tidak bisa dihapus. Sistem menyebutkan layar yang
   memakainya; matikan **Aktif** sebagai gantinya.
+- **Data kunci menunggu Owner.** Bila selain Owner mengubah nama, NPWP dan isian pajaknya, NITKU,
+  cabang, jenis pelanggan, kategori, kategori harga atau diskon, diskon bawaan, syarat pembayaran,
+  batas kredit, pelanggan induk, penjual, atau **Aktif**, isian itu tetap pada nilai lamanya dan
+  perubahan lain tersimpan. Sistem menampilkan **Menunggu Owner** dengan daftar isian yang ditahan, dan
+  permintaannya masuk ke **Permintaan Otorisasi** (UC 20.10).
 - Anda hanya melihat pelanggan di cabang Anda (dan pelanggan tanpa cabang), kecuali Anda melihat
   semua cabang.
 
@@ -223,6 +228,10 @@ untuk melengkapi dan mengoreksi.
   berkas.
 - Stok awal hanya bisa diisi oleh pemegang hak Lihat HPP dan margin barang.
 - Barang yang sudah dipakai di dokumen atau buku stok tidak bisa dihapus; matikan **Aktif**.
+- **Data kunci menunggu Owner.** Bila selain Owner mengubah kode, nama, satuan dasar, merek, kategori,
+  pajak, **Aktif**, atau rasio satuan yang sudah ada, isian itu tetap pada nilai lamanya dan perubahan
+  lain tersimpan; permintaannya masuk ke **Permintaan Otorisasi** (UC 20.10). Penerbitan daftar harga
+  tidak terkena aturan ini.
 
 > **Perhatian:** **Harga jual per satuan dasar** di data barang hanyalah salinan harga list dan
 > ditimpa setiap kali daftar harga terbit. Untuk barang yang ada di daftar harga, harga list yang

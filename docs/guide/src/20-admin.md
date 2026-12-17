@@ -534,3 +534,52 @@ belum selesai tampil sebagai angka di menu.
 - Daftar yang sama tersedia di server dengan `php artisan central:launch-check`, yang selesai dengan
   kode 0 hanya bila tidak ada butir tersisa. Skrip rilis menampilkannya setelah setiap rilis.
 - Latihan pemulihan diulang setiap triwulan dan dinyatakan lagi di layar ini.
+
+## UC 20.10 — Memutuskan Permintaan Otorisasi
+
+| | |
+|---|---|
+| **Aktor** | Owner (memutuskan); Sales, Marketing, Pembelian dan Keuangan (meminta dan melihat permintaannya sendiri) |
+| **Pemicu** | Lonceng **… meminta penghapusan …** atau **… meminta perubahan …**, atau faktur yang menunggu Owner |
+| **Prasyarat** | Hak Lihat pada **Permintaan Otorisasi** (kelompok Perusahaan) |
+| **Hasil** | Faktur dihapus atau data kunci diubah hanya dengan persetujuan Owner, dan setiap keputusan tercatat |
+
+Tiga hal menunggu Owner bila dilakukan orang lain:
+
+| Yang diminta | Dari mana | Bila disetujui |
+|---|---|---|
+| Menghapus faktur penjualan | Tombol **Minta Owner menghapus** di halaman faktur, dengan alasan | Faktur dihapus beserta jurnalnya, lewat pemeriksaan yang sama dengan penghapusan biasa |
+| Mengubah data kunci pelanggan | Formulir pelanggan: isian kunci ditahan saat disimpan | Nilai baru ditulis ke pelanggan |
+| Mengubah data kunci barang | Formulir barang: isian kunci dan rasio satuan ditahan saat disimpan | Nilai baru ditulis ke barang |
+
+Faktur yang direvisi dan faktur di bawah modal tidak lewat permintaan: faktur itu sendiri menunggu
+persetujuan Owner, dan tampil di tabel **Faktur penjualan yang menunggu Owner** di atas layar ini.
+
+### Langkah (Owner)
+
+1. Buka **Perusahaan**, lalu **Permintaan Otorisasi**.
+2. Tabel atas memuat faktur yang menunggu Owner dengan **Alasan** (**Di bawah modal** atau
+   **Direvisi**). Klik **Buka faktur**, periksa, lalu setujui di halaman faktur.
+3. Tabel bawah memuat permintaan, bawaan saringan **Menunggu Owner**. Kolom **Perubahan** menulis
+   setiap isian **dari** nilai lama **menjadi** nilai baru; **Alasan** dari peminta.
+4. Klik **Setujui** (catatan boleh diisi) atau **Tolak** (alasan wajib).
+5. Peminta menerima lonceng berisi keputusan dan catatannya.
+
+### Langkah (peminta)
+
+1. Simpan perubahan seperti biasa, atau klik **Minta Owner menghapus** di faktur.
+2. Pantau di **Permintaan Otorisasi**: Anda hanya melihat permintaan Anda sendiri.
+3. Selama masih menunggu, permintaan dapat ditarik dengan **Tarik**.
+
+### Aturan & penolakan
+
+- Hanya Owner yang memutuskan, dan tidak pernah permintaan yang ia ajukan sendiri: **Anda yang
+  meminta; administrator lain yang memutuskan.**
+- Penghapusan yang disetujui tetap tunduk pada kunci periode, pemblokir dan pelunasan. Bila ditolak
+  sistem, misalnya faktur sudah menerima pembayaran, Owner melihat alasannya dan permintaan tetap
+  menunggu.
+- Perubahan hanya ditulis bila datanya masih sama dengan saat diminta. Bila sudah berubah,
+  permintaan menjadi **Sudah berubah**: **… sudah berubah sejak diminta; ajukan lagi.**
+- Perubahan oleh Owner sendiri langsung tersimpan tanpa permintaan.
+- Nilai yang diminta, termasuk NPWP, disimpan terenkripsi; Log Aktivitas hanya mencatat nama isiannya.
+

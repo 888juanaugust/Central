@@ -205,6 +205,7 @@ Menu key `company__access-privilege` · module `settings`
 | Employees | `rights.company__employee` | checkbox list |  |
 | Recurring Transactions | `rights.company__recurring` | checkbox list |  |
 | Month-end Process | `rights.company__period-end` | checkbox list |  |
+| Authorization Requests | `rights.client__authorizations` | checkbox list |  |
 | Contacts | `rights.company__contact` | checkbox list |  |
 | Memorized Transactions | `rights.company__memorize-transaction` | checkbox list |  |
 | Calendar | `rights.company__calendar` | checkbox list |  |

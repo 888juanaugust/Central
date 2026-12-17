@@ -15,6 +15,8 @@ use App\Domain\Company\CalendarFeed;
 use App\Domain\Company\FiscalYear;
 use App\Domain\Pengaturan\BusinessRule;
 use App\Domain\Shared\Enums\AccountType;
+use App\Domain\Shared\Format;
+use App\Models\Budgeting\BudgetLine;
 use App\Models\GeneralLedger\Account;
 use App\Models\GeneralLedger\AccountingPeriod;
 use App\Models\GeneralLedger\JournalVoucherLine;
@@ -25,7 +27,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
-/** The year-end lock, the month-close reminder, and journals kept off receivable, payable and stock accounts. */
+/** The year-end lock, the month-close reminder, journals kept off receivable, payable and stock accounts, and budgets never below zero. */
 final class BooksModule extends BaseModule
 {
     /** Accounts whose balance only documents write: receivables, payables, stock. */
@@ -67,6 +69,15 @@ final class BooksModule extends BaseModule
             $account = Account::query()->find($line->account_id);
             if ($account !== null && in_array($account->account_type, self::SUBLEDGER_TYPES, true)) {
                 throw ValidationException::withMessages(['data.lines' => __(':account is a receivable, payable or inventory account: its balance comes from invoices, payments and stock documents. Enter an opening receivable on the customer, or an opening payable on the vendor, instead of a journal.', ['account' => "[{$account->no}] {$account->name}"])]);
+            }
+        });
+
+        // A budget is a plan figure and never below zero. A line that already is (from before) may still be raised.
+        BudgetLine::saving(function (BudgetLine $line): void {
+            $amount = (int) $line->amount;
+            if ($line->isDirty('amount') && $amount < 0 && $amount < (int) $line->getOriginal('amount', 0)) {
+                $account = Account::query()->find($line->account_id);
+                throw ValidationException::withMessages(['data.lines' => __('A budget is never below zero: :account is set to :amount.', ['account' => $account ? "[{$account->no}] {$account->name}" : '—', 'amount' => Format::rupiah($amount)])]);
             }
         });
 

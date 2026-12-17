@@ -84,6 +84,28 @@ class RightsMatrixTest extends TestCase
         $this->assertCount(count(HakKhusus::cases()), $this->special(CentralGroups::ADMINISTRATOR));
     }
 
+    public function test_finance_reads_the_stock_sales_and_purchasing_masters_and_keeps_terms_and_tax_codes(): void
+    {
+        $reads = [
+            MenuKey::ItemsAndServices, MenuKey::Warehouses, MenuKey::Units, MenuKey::ItemCategories, MenuKey::ItemBrands,
+            MenuKey::StockByWarehouse, MenuKey::MinimumStock, MenuKey::OrderFulfilment, MenuKey::PurchaseRequisitions,
+            MenuKey::ItemTransfers, MenuKey::InventoryAdjustments, MenuKey::StockOpnameOrders, MenuKey::StockOpnameResults,
+            MenuKey::SalesQuotations, MenuKey::PurchaseReturns, MenuKey::VendorCategories, MenuKey::PriceCategories,
+            MenuKey::PriceAndDiscountAdjustments, CentralScreen::PriceList, CentralScreen::CustomerPrices, MenuKey::Branches,
+        ];
+        foreach ($reads as $screen) {
+            $this->assertEqualsCanonicalizing(['view', 'print'], $this->rights(CentralGroups::FINANCE, $screen), "Finance reads {$screen->value}");
+        }
+        $this->assertEqualsCanonicalizing(['view', 'create', 'update', 'delete', 'print'], $this->rights(CentralGroups::FINANCE, MenuKey::PaymentTerms), 'credit terms are Finance\'s');
+        $this->assertEqualsCanonicalizing(['view', 'create', 'update', 'delete', 'print'], $this->rights(CentralGroups::FINANCE, MenuKey::TaxCodes), 'tax codes are Finance\'s');
+
+        // Reading is all: stock work stays with Purchasing, prices with Purchasing and the Owner, requests with the Owner.
+        $this->assertEqualsCanonicalizing(['view', 'print'], $this->rights(CentralGroups::FINANCE, CentralScreen::Authorizations));
+        $this->assertNotContains(HakKhusus::SeeCost->value, $this->special(CentralGroups::FINANCE));
+        $this->assertSame([], $this->rights(CentralGroups::FINANCE, MenuKey::Employees), 'Karyawan stays with the Owner');
+        $this->assertSame([], $this->rights(CentralGroups::FINANCE, CentralScreen::OrderApprovals));
+    }
+
     public function test_a_group_the_owner_reshaped_survives_a_reseed(): void
     {
         $sales = CentralGroups::find(CentralGroups::SALES);

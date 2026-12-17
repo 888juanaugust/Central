@@ -6,8 +6,13 @@ laporan.
 
 Grup Keuangan memegang seluruh layar **Kas & Bank**, **Buku Besar**, **Aset Tetap**, **Pajak** dan
 **Laporan**, ditambah **Proses Akhir Bulan**, faktur dan penerimaan penjualan, faktur dan pembayaran
-pembelian, serta klaim pelunasan dan klaim biaya. Keuangan juga memiliki hak khusus **Lihat data
-kredit pelanggan**, **Simpan dokumen yang melebihi batas kredit** dan **Ekspor daftar dan laporan**.
+pembelian, klaim pelunasan dan klaim biaya, serta **Syarat Pembayaran** dan kode **Pajak**. Keuangan
+membaca (tanpa mengubah) seluruh layar persediaan (Barang & Jasa, Gudang, Satuan, Kategori dan Merek
+Barang, Barang per Gudang, Stok Minimum, Pemenuhan Pesanan, Permintaan dan Pemindahan Barang,
+Penyesuaian Persediaan, Stok Opname), Penawaran Penjualan, Retur Pembelian, Kategori Pemasok,
+Kategori Penjualan, Penyesuaian Harga/Diskon, Daftar Harga, Harga Pelanggan dan Cabang. Keuangan
+juga memiliki hak khusus **Lihat data kredit pelanggan**, **Simpan dokumen yang melebihi batas
+kredit** dan **Ekspor daftar dan laporan**.
 
 Ada tiga hal yang **tidak** dilakukan Keuangan:
 
@@ -144,6 +149,11 @@ di Daftar Laporan (UC 17.7).
   terbayarnya mengikuti alokasi pembayaran.
 - Jejak perubahan jurnal dapat dibaca di **Log Aktifitas Jurnal**; mutasi satu akun dengan saldo
   berjalan di **Histori Akun**.
+- **Anggaran** tidak pernah di bawah nol. **Transfer Anggaran** memindahkan jumlahnya satu kali,
+  berapa kali pun dokumennya disimpan ulang: menyimpan ulang mengembalikan dulu pindahan lama, lalu
+  memindahkan yang baru. Transfer yang mengambil lebih dari sisa anggaran bulan dan akun asalnya
+  ditolak, begitu pula menghapus transfer yang jumlahnya sudah dipindahkan lagi ke tempat lain
+  (hapus transfer yang lebih baru dulu).
 
 ## UC 17.3 — Menutup bulan
 

@@ -36,10 +36,12 @@ milik Central.
 | Gambar Situs\* | ALL | — | ALL | — | — | — |
 | Tutup Buku Tahunan\* | ALL | — | — | — | — | READ |
 | Permintaan Otorisasi\* | ALL | READ | READ | READ | — | READ |
+| Cabang | ALL | — | — | — | — | READ |
+| Pajak (kode pajak) | ALL | — | — | — | — | ALL |
+| Syarat Pembayaran | ALL | — | — | — | — | ALL |
 
-Hanya Administrator: Mata Uang, Cabang, Departemen, Proyek, Pajak (kode pajak), Syarat Pembayaran,
-Ekspedisi, FOB, Gaji/Tunjangan, Karyawan, Transaksi Berulang, Transaksi Favorit, Log Aktifitas, dan
-Situs web\*.
+Hanya Administrator: Mata Uang, Departemen, Proyek, Ekspedisi, FOB, Gaji/Tunjangan, Karyawan,
+Transaksi Berulang, Transaksi Favorit, Log Aktifitas, dan Situs web\*.
 
 ## Buku Besar
 
@@ -75,7 +77,7 @@ Situs web\*.
 | Penagihan\* | ALL | WORK | WORK | — | — | ALL |
 | Klaim Retur\* | ALL | FILE | — | WORK | — | — |
 | Penjualan Saya\* | ALL | READ | READ | — | — | — |
-| Penawaran Penjualan | ALL | WORK | WORK | — | — | — |
+| Penawaran Penjualan | ALL | WORK | WORK | — | — | READ |
 | Pesanan Penjualan | ALL | WORK | ALL | READ | — | READ |
 | Pengiriman Pesanan | ALL | READ | READ | WORK | WORK | READ |
 | Uang Muka Penjualan | ALL | — | — | — | — | ALL |
@@ -83,17 +85,18 @@ Situs web\*.
 | Penerimaan Penjualan | ALL | READ | READ | — | — | ALL |
 | Retur Penjualan | ALL | READ | READ | WORK | — | READ |
 | Tukar Faktur | ALL | — | — | — | — | ALL |
-| Kategori Penjualan | ALL | READ | READ | — | — | — |
+| Kategori Penjualan | ALL | READ | READ | — | — | READ |
 | Pelanggan | ALL | WORK | WORK | — | — | WORK |
 | Komisi Penjual | ALL | READ | READ | — | — | ALL |
 | Target Penjualan | ALL | READ | READ | — | — | ALL |
 | Check In | ALL | WORK | WORK | — | — | — |
-| Harga Pelanggan\* | ALL | READ | READ | ALL | — | — |
+| Harga Pelanggan\* | ALL | READ | READ | ALL | — | READ |
 | Jenis Pelanggan\* | ALL | READ | READ | — | — | ALL |
 | Tim Pelanggan\* | ALL | — | — | — | — | READ |
 | Akun Pembeli\* | ALL | READ | ALL | — | — | ALL |
+| Penyesuaian Harga/Diskon | ALL | — | — | — | — | READ |
 
-Hanya Administrator: Kategori Pelanggan dan Penyesuaian Harga/Diskon. Penugasan tim pelanggan
+Hanya Administrator: Kategori Pelanggan. Penugasan tim pelanggan
 dilakukan hanya oleh Owner melalui `TeamAssigner`, dengan audit.
 
 Beberapa hal yang terbaca dari tabel:
@@ -114,10 +117,10 @@ Beberapa hal yang terbaca dari tabel:
 | Uang Muka Pembelian | ALL | — | — | — | — | ALL |
 | Faktur Pembelian | ALL | — | — | — | — | ALL |
 | Pembayaran Pembelian | ALL | — | — | — | — | ALL |
-| Retur Pembelian | ALL | — | — | ALL | — | — |
+| Retur Pembelian | ALL | — | — | ALL | — | READ |
 | Klaim Pemasok | ALL | — | — | ALL | — | — |
 | Harga Pemasok | ALL | — | — | ALL | — | — |
-| Kategori Pemasok | ALL | — | — | ALL | — | — |
+| Kategori Pemasok | ALL | — | — | ALL | — | READ |
 | Pemasok | ALL | — | — | ALL | — | READ |
 | Perintah Pembayaran | ALL | — | — | — | — | ALL |
 | Transfer Pemasok | ALL | — | — | ALL | — | — |
@@ -132,23 +135,26 @@ Rantai pembelian (pesanan, penerimaan, retur, pemasok, harga pemasok) milik Purc
 | Pemenuhan\* | ALL | — | — | ALL | WORK | — |
 | Lembar Hitung\* | ALL | — | — | ALL | WORK | — |
 | Barang Rusak\* | ALL | — | — | ALL | — | READ |
-| Permintaan Barang | ALL | — | — | ALL | — | — |
-| Pemindahan Barang | ALL | — | — | ALL | — | — |
-| Penyesuaian Persediaan | ALL | — | — | ALL | — | — |
-| Perintah Stok Opname | ALL | — | — | ALL | — | — |
-| Hasil Stok Opname | ALL | — | — | ALL | — | — |
-| Barang & Jasa | ALL | READ | READ | ALL | — | — |
-| Gudang | ALL | — | — | ALL | — | — |
-| Satuan Barang | ALL | — | — | ALL | — | — |
-| Kategori Barang | ALL | — | — | ALL | — | — |
-| Merek Barang | ALL | — | — | ALL | — | — |
-| Pemenuhan Pesanan | ALL | READ | READ | ALL | — | — |
-| Barang per Gudang | ALL | READ | READ | ALL | READ | — |
-| Barang Stok Minimum | ALL | — | — | ALL | — | — |
-| Daftar Harga\* | ALL | READ | READ | ALL | — | — |
+| Permintaan Barang | ALL | — | — | ALL | — | READ |
+| Pemindahan Barang | ALL | — | — | ALL | — | READ |
+| Penyesuaian Persediaan | ALL | — | — | ALL | — | READ |
+| Perintah Stok Opname | ALL | — | — | ALL | — | READ |
+| Hasil Stok Opname | ALL | — | — | ALL | — | READ |
+| Barang & Jasa | ALL | READ | READ | ALL | — | READ |
+| Gudang | ALL | — | — | ALL | — | READ |
+| Satuan Barang | ALL | — | — | ALL | — | READ |
+| Kategori Barang | ALL | — | — | ALL | — | READ |
+| Merek Barang | ALL | — | — | ALL | — | READ |
+| Pemenuhan Pesanan | ALL | READ | READ | ALL | — | READ |
+| Barang per Gudang | ALL | READ | READ | ALL | READ | READ |
+| Barang Stok Minimum | ALL | — | — | ALL | — | READ |
+| Daftar Harga\* | ALL | READ | READ | ALL | — | READ |
 | Umur Stok\* | ALL | — | — | ALL | READ | — |
 
 Hanya Administrator: Akun Gudang\* (pengikatan akun gudang ke satu gudang).
+
+Finance membaca seluruh layar persediaan untuk pembukuan dan pemeriksaan stok; pekerjaan stok tetap
+milik Purchasing, dan HPP tetap tersembunyi tanpa hak khusus "Lihat HPP dan margin barang".
 
 Akun Warehouse yang terikat hanya melihat gudangnya sendiri di Pemenuhan, Lembar Hitung, Barang per
 Gudang dan Umur Stok; Purchasing dan Owner memilih gudang.

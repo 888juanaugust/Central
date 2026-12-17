@@ -285,3 +285,51 @@ untuk mengunduh fakturnya.
 
 > **Tips** — Bila pelanggan menelepon karena akunnya terkunci, buka **Penagihan**, saring
 > **Tindakan**, dan catat kontaknya di sana. Janji bayar tidak membuka kunci; hanya pelunasan.
+
+## UC 15.6 — Piutang dan komisi per penjual
+
+| | |
+|---|---|
+| **Aktor** | Keuangan dan Owner (semua penjual); Sales dan Marketing (pelanggannya sendiri) |
+| **Pemicu** | Penagihan mingguan, rapat penjualan, atau perhitungan komisi akhir bulan |
+| **Prasyarat** | Keuangan dan Owner: hak Lihat pada **Daftar Laporan**. Sales dan Marketing: hak Lihat pada **Penjualan Saya** |
+| **Hasil** | Setiap penjual tahu faktur mana yang belum lunas, berapa umurnya, dan komisi dari setiap faktur |
+
+Setiap login Sales otomatis menjadi **Penjual** (karyawan bertanda penjual) dengan nama dan email
+login itu, sehingga muncul di kolom **Penjual** pada baris pesanan dan faktur. Saat Owner menetapkan
+kursi sales pelanggan (UC 11.3), penjual pelanggan itu ikut diisi dengan penjual milik kursi sales.
+Faktur masuk ke penjual baris pertamanya; bila kosong, ke penjual pelanggannya.
+
+### Langkah (Keuangan dan Owner)
+
+1. Buka **Laporan → Daftar Laporan**. Di kelompok Penjualan pilih salah satu dari empat laporan:
+   - **Faktur Belum Lunas per Penjual**: faktur yang masih terutang pada akhir periode, dengan
+     **Umur dihitung dari** (tanggal penerimaan), **Jatuh tempo**, **Hari**, **Total**, **Dibayar**
+     dan **Saldo**.
+   - **Umur Piutang per Penjual**: utang setiap pelanggan dibagi menurut umur, dalam kolom yang sama
+     dengan laporan **Umur Piutang**.
+   - **Faktur Penjualan per Penjual**: faktur bertanggal dalam periode dengan **DPP**, **PPN**,
+     **Total**, **Saldo** dan **Status**.
+   - **Komisi per Faktur**: komisi periode dari laporan komisi dibagi ke setiap faktur dan retur
+     menurut porsinya dalam penjualan penjual itu. Jumlahnya sama persis dengan laporan komisi.
+     **Laba bruto** tampil hanya bagi pemegang hak **Lihat harga pokok**.
+2. Pilih periode dan, bila perlu, satu **Penjual**. Tanpa pilihan, semua penjual tampil.
+3. Baca baris per penjual: judul berisi nama penjual, baris rinci, lalu **Jumlah …** penjual itu.
+   Baris terakhir adalah **Total keseluruhan**.
+
+### Langkah (Sales dan Marketing)
+
+1. Buka **Penjualan**, lalu **Penjualan Saya**.
+2. Di **Tampilkan**, pilih **Faktur belum lunas**, **Umur piutang**, **Faktur penjualan** atau
+   **Komisi per faktur**, lalu pilih periode.
+3. Sales melihat pelanggan yang kursi sales-nya dia, ditambah faktur yang barisnya menyebut dia
+   sebagai penjual, di cabangnya sendiri. Marketing melihat pelanggan yang kursi marketing-nya dia,
+   di semua cabang.
+4. Tampilan komisi hanya memuat komisi penjual milik login itu sendiri.
+
+> **Aturan** — Penjualan Saya tidak pernah menampilkan harga pokok, laba, atau komisi orang lain.
+> Login Sales yang belum terhubung ke penjual tidak melihat komisi apa pun.
+
+> **Tips** — Setelah login Sales dibuat atau diimpor, perintah `central:salespeople` (berjalan setiap
+> hari pukul 06.40, dan otomatis setelah `central:import-staff`) menghubungkan login ke penjual dan
+> mengisi penjual pelanggan yang masih kosong dari kursi sales-nya.

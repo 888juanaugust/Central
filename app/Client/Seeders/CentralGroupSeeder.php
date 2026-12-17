@@ -85,7 +85,7 @@ class CentralGroupSeeder extends Seeder
         $salesFiles = [CentralScreen::SettlementClaims, CentralScreen::ExpenseClaims, CentralScreen::ReturnClaims];
         // The purchasing chain is Purchasing's; the money of it (bills, payments, down payments, payment orders) stays Finance's.
         $purchasingChain = [MenuKey::PurchaseOrders, MenuKey::GoodsReceipts, MenuKey::PurchaseReturns, MenuKey::VendorClaims, MenuKey::VendorPrices, MenuKey::VendorCategories, MenuKey::Vendors, MenuKey::VendorTransfers];
-        $salesRead = [MenuKey::DeliveryOrders, MenuKey::SalesInvoices, MenuKey::SalesReceipts, MenuKey::SalesReturns, MenuKey::ItemsAndServices, MenuKey::StockByWarehouse, MenuKey::OrderFulfilment, MenuKey::PriceCategories, MenuKey::SalesTargets, MenuKey::SalesmanCommissions, CentralScreen::PriceList, CentralScreen::CustomerPrices, CentralScreen::CustomerTypes, CentralScreen::BuyerAccounts, CentralScreen::ProductAnalytics, MenuKey::Calendar, MenuKey::Contacts];
+        $salesRead = [MenuKey::DeliveryOrders, MenuKey::SalesInvoices, MenuKey::SalesReceipts, MenuKey::SalesReturns, MenuKey::ItemsAndServices, MenuKey::StockByWarehouse, MenuKey::OrderFulfilment, MenuKey::PriceCategories, MenuKey::SalesTargets, MenuKey::SalesmanCommissions, CentralScreen::PriceList, CentralScreen::CustomerPrices, CentralScreen::CustomerTypes, CentralScreen::BuyerAccounts, CentralScreen::ProductAnalytics, CentralScreen::MySales, MenuKey::Calendar, MenuKey::Contacts];
 
         return [
             self::ADMINISTRATOR => [

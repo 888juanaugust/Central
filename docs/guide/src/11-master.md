@@ -157,6 +157,11 @@ Bila penetapan ditolak, sistem menampilkan "Tidak bisa ditetapkan" dengan alasan
 - "… harus melihat semua cabang untuk memegang kursi marketing."
 - "… bukan pengguna aktif."
 
+- Menetapkan kursi sales juga mengisi **Penjual** pelanggan dengan penjual milik login sales itu
+  (setiap login Sales otomatis menjadi penjual). Baris pesanan dan faktur pelanggan lalu terisi
+  penjual itu, dan laporan per penjual serta komisi mengikutinya. Perubahan penjual tercatat bersama
+  perubahan kursi.
+
 > **Aturan:** Kursi marketing menyetujui pesanan pelanggan itu; Owner selalu boleh menyetujui.
 > Sales tidak pernah menyetujui. Pelanggan tanpa kursi marketing mengikuti aturan persetujuan bawaan
 > sistem, jadi pastikan setiap pelanggan aktif punya tim lengkap.
@@ -165,8 +170,8 @@ Bila penetapan ditolak, sistem menampilkan "Tidak bisa ditetapkan" dengan alasan
 
 - Tim menerima email pemberitahuan piutang pada hari ke-120 dan pengingat ulang tahun kontak.
 - Kursi marketing menerima laporan Pantauan Pengiriman untuk pesanan pelanggannya.
-- Klaim dan daftar Penagihan yang dilihat Sales dan Marketing dibatasi pada pelanggan yang kursinya
-  mereka pegang.
+- Klaim, daftar Penagihan dan **Penjualan Saya** yang dilihat Sales dan Marketing dibatasi pada
+  pelanggan yang kursinya mereka pegang.
 
 ## UC 11.4 — Mengelola barang dan satuan
 

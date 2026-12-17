@@ -239,8 +239,8 @@ warehouses. Central's seeded groups are its roles:
 
 | Role | Can | Cannot |
 |---|---|---|
-| Sales | Check-ins, orders for own customers, see prices, file pelunasan-piutang claims, returns and expense claims for own customers, customer insight | Approve credit, record payment, see cost, verify anything they filed |
-| Marketing | **Global — reads every branch.** Approve/reject orders of own customers, watch their debt, file pelunasan claims, erase draft orders, make and print sales invoices and tanda terima faktur (office practice) | Set prices, record payment, see cost |
+| Sales | Check-ins, orders for own customers, see prices, file pelunasan-piutang claims, returns and expense claims for own customers, customer insight, My Sales (own receivables and commission) | Approve credit, record payment, see cost, verify anything they filed |
+| Marketing | **Global — reads every branch.** Approve/reject orders of own customers, watch their debt, file pelunasan claims, erase draft orders, make and print sales invoices and tanda terima faktur (office practice), My Sales for own customers | Set prices, record payment, see cost |
 | Purchasing (pembelian) | Stock work, catalogue, price list, stock statistics incl. cost, post returns, the purchasing chain (orders, receipts, returns, vendors, vendor prices) | See customer credit data; purchase invoices and vendor payments (Finance's) |
 | Warehouse (gudang) | **Bound to one warehouse, one active account per warehouse.** Its warehouse's fulfilment queue, pick list, surat jalan, deliver | Anything outside its warehouse; cost; credit; catalogue; orders |
 | Finance (keuangan) | Record receipts and payments, verify claims, manage credit and AR, books, month-end close, fixed assets, commission rates and targets, tax export | Edit prices, issue credit notes, reopen a closed period |
@@ -259,7 +259,9 @@ Staff sign in only with an address on `STAFF_EMAIL_DOMAIN` (javaindo.org in prod
 
 One sales + one marketing form the **team** of a customer (`sales_user_id` /
 `marketing_user_id`, assigned only by the Owner through `TeamAssigner`, audited). The
-sales must belong to the customer's branch; marketing is global.
+sales must belong to the customer's branch; marketing is global. Every Sales login is a
+salesperson (an `employees` row with `user_id`, `SalesPeople`), and the sales seat sets the
+customer's salesperson, so line salespeople, salesperson reports and commission follow the seat.
 
 **Hard rules.** Whoever records a payment never edits the invoice amount. Whoever is paid
 on the sale never approves its credit. Whoever sets the price neither approves credit nor

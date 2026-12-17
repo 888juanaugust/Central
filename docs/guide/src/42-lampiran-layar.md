@@ -70,6 +70,7 @@ dicantumkan.
 | Klaim Pelunasan\* | Settlement Claims | Tim mengajukan bukti pelunasan faktur; Finance memverifikasinya menjadi penerimaan | |
 | Penagihan\* | Collections | Meja penagihan: faktur yang dikejar, kontak dan janji bayar | |
 | Klaim Retur\* | Return Claims | Sales mengajukan retur; Purchasing memverifikasinya menjadi retur penjualan, baik atau rusak per baris | |
+| Penjualan Saya\* | My Sales | Faktur belum lunas, umur piutang, faktur penjualan dan komisi per faktur dari pelanggan sendiri, untuk Sales dan Marketing | |
 | Penawaran Penjualan | Sales Quotations | Penawaran kepada pelanggan | |
 | Pesanan Penjualan | Sales Orders | Pesanan; disetujui oleh kursi marketing, mencadangkan stok | |
 | Pengiriman Pesanan | Delivery Orders | Pengiriman (surat jalan, nomor `SJ-`), mengeluarkan stok | |
@@ -156,7 +157,7 @@ dicantumkan.
 | Layar | Nama Inggris | Fungsi | Catatan |
 |---|---|---|---|
 | Analisis Produk\* | Product Analytics | Paling laku, paling jarang diambil, tidak pernah terjual, stok tertua, paling banyak diretur, perputaran | |
-| Daftar Laporan | Report Catalogue | Katalog laporan (neraca, laba rugi, buku besar, umur piutang dan utang, dan lainnya), dihitung saat dibuka, ekspor Excel | |
+| Daftar Laporan | Report Catalogue | Katalog laporan (neraca, laba rugi, buku besar, umur piutang dan utang, laporan per penjual, laporan pembelian, dan lainnya), dihitung saat dibuka, ekspor Excel | |
 | SPT PPN / PPNBM | VAT Return | Rekap pajak keluaran dan masukan per masa | |
 | SPT PPh Ps.21 | Income Tax Art. 21 Return | Penggajian sebulan dan ekspor BPMP | Modul penggajian mati |
 | Bukti Potong PPh Ps.21 | Withholding Slips | Bukti potong A1 per karyawan | Modul penggajian mati |

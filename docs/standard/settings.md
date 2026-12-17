@@ -248,6 +248,7 @@ Menu key `company__access-privilege` · module `settings`
 | Settlement Claims | `rights.client__settlement-claims` | checkbox list |  |
 | Collections | `rights.client__collections` | checkbox list |  |
 | Return Claims | `rights.client__return-claims` | checkbox list |  |
+| My Sales | `rights.client__my-sales` | checkbox list |  |
 | Sales Quotations | `rights.customer__sales-quotation` | checkbox list |  |
 | Sales Orders | `rights.customer__sales-order` | checkbox list |  |
 | Delivery Orders | `rights.customer__delivery-order` | checkbox list |  |

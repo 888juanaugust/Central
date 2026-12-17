@@ -19,10 +19,13 @@ final class ReportRegistry
     public static function every(): Collection
     {
         $classes = [];
-        foreach (glob(app_path('Filament/Pages/Reports/*.php')) ?: [] as $file) {
-            $class = 'App\\Filament\\Pages\\Reports\\'.basename($file, '.php');
-            if (class_exists($class) && is_subclass_of($class, ReportPage::class) && ! (new \ReflectionClass($class))->isAbstract()) {
-                $classes[] = $class;
+        // The standard's reports, then the installation's own (app/Client/Filament/Pages/Reports).
+        foreach (['Filament/Pages/Reports' => 'App\\Filament\\Pages\\Reports\\', 'Client/Filament/Pages/Reports' => 'App\\Client\\Filament\\Pages\\Reports\\'] as $dir => $namespace) {
+            foreach (glob(app_path($dir.'/*.php')) ?: [] as $file) {
+                $class = $namespace.basename($file, '.php');
+                if (class_exists($class) && is_subclass_of($class, ReportPage::class) && ! (new \ReflectionClass($class))->isAbstract()) {
+                    $classes[] = $class;
+                }
             }
         }
 

@@ -7,6 +7,7 @@ namespace App\Filament\Pages\Reports;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
 use App\Domain\Access\MenuKey;
+use App\Domain\Access\ScreenKey;
 use App\Domain\Company\FiscalYear;
 use App\Domain\Currency\Convert;
 use App\Domain\Currency\Currencies;
@@ -70,7 +71,8 @@ abstract class ReportPage extends ErpPage implements HasTable
     /** @return list<scalar|null> the row as the spreadsheet shows it */
     abstract protected function exportRow(array $row): array;
 
-    public static function menuKey(): MenuKey
+    /** The catalogue's right opens every report; a report shown as a screen of its own names its own key. */
+    public static function menuKey(): ScreenKey
     {
         return MenuKey::ReportCatalogue;
     }

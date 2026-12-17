@@ -8,6 +8,7 @@ use App\Client\Modules\OpsModule;
 use App\Client\Modules\OrdersModule;
 use App\Client\Modules\PortalModule;
 use App\Client\Modules\PriceListModule;
+use App\Client\Modules\SalespeopleModule;
 use App\Client\Modules\SiteModule;
 use App\Client\Modules\WarehouseModule;
 use App\Client\Screens\CentralScreen;
@@ -39,6 +40,7 @@ return [
         SiteModule::class,
         OpsModule::class,
         BooksModule::class,
+        SalespeopleModule::class,
     ],
 
     // Central's own screen keys: string-backed enums implementing

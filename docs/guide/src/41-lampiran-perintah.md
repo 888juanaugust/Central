@@ -26,6 +26,7 @@ Semua perintah dijalankan dari `/srv/central` sebagai pengguna `central`, dengan
 | `central:staff-domain` | Menampilkan login staf aktif di luar `STAFF_EMAIL_DOMAIN`; akun layanan Portal dan System dikecualikan; administrator aktif terakhir selalu dipertahankan | `--apply` nonaktifkan login di luar domain, diaudit |
 | `central:import-staff {file}` | Membuat login staf dari CSV dengan header `email,role,name,branches[,password]` | `--update-existing` setel kata sandi (dan peran) login yang sudah ada dari berkas; `--dry-run` periksa berkas dan tampilkan apa yang akan dibuat tanpa menulis |
 | `central:reshape-groups` | Menerapkan ulang hak peran Central ke grupnya, dengan audit; menggabungkan grup Inventory lama ke Purchasing | `--dry-run` tampilkan apa yang berubah tanpa mengubah |
+| `central:salespeople` | Menghubungkan setiap login Sales ke penjualnya (karyawan bertanda penjual; dibuat bila belum ada) dan mengisi penjual pelanggan yang masih kosong dari kursi sales-nya, dengan audit; aman dijalankan berulang | (tidak ada) |
 
 Ketentuan CSV `central:import-staff`:
 
@@ -95,6 +96,7 @@ selama modul pemiliknya menyala. Waktu dalam zona waktu aplikasi, `Asia/Jakarta`
 | 02.15 setiap hari | `15 2 * * *` | `central:backup` | `central-ops` |
 | 06.00 setiap hari | `0 6 * * *` | `erp:recurring` | `company` |
 | 06.30 setiap hari | `30 6 * * *` | `central:delivery-watch` | `central-orders` |
+| 06.40 setiap hari | `40 6 * * *` | `central:salespeople` | `central-salespeople` |
 | 07.00 setiap hari | `0 7 * * *` | `central:birthdays` | `central-customers` |
 | 07.30 setiap hari | `30 7 * * *` | `central:books-reminder` | `central-books` |
 | 08.00 setiap hari | `0 8 * * *` | `central:count-reminders` | `central-warehouse` |

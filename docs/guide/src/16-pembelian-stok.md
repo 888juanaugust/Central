@@ -468,3 +468,31 @@ diikuti kode cabangnya, misalnya **Gudang Rusak PST**. Di layar Gudang, gudang i
   barang, selain itu minimum keseluruhan barang.
 - Bila barang yang dipilih memiliki pemasok utama yang sama, pesanan pembelian langsung memakai
   pemasok itu.
+
+## UC 16.11 — Membaca laporan pembelian
+
+| | |
+|---|---|
+| **Aktor** | Keuangan, Owner |
+| **Pemicu** | Memeriksa uang muka pemasok, menindaklanjuti pesanan yang belum datang, atau rekap dokumen pembelian |
+| **Prasyarat** | Hak Lihat pada **Daftar Laporan** |
+| **Hasil** | Setiap pesanan pembelian terbaca dari pesan sampai bayar, dan sisa uang muka terlihat |
+
+### Langkah
+
+1. Buka **Laporan → Daftar Laporan**. Di kelompok Pembelian pilih:
+   - **Uang Muka Pembelian dan Pemakaiannya**: setiap uang muka ke pemasok dengan **Jumlah**,
+     **Dibayar**, **Terpakai** oleh faktur pembelian, **Sisa**, dan **Dipakai di** faktur mana.
+   - **Riwayat Pesanan Pembelian**: setiap pesanan dengan **Dipesan**, **Diterima** dan **% Diterima**,
+     **Nilai pesanan**, **Difakturkan**, **Dibayar**, **Masih terutang**, nomor **Faktur** dan
+     **Status**. Faktur dihitung untuk pesanan bila barisnya ditarik dari pesanan itu atau dari
+     penerimaan barang pesanan itu. Uang muka yang dipakai faktur dihitung sebagai dibayar.
+   - **Pesanan Pembelian Terbuka per Barang**: per barang, **Dipesan**, **Diterima**, **Belum datang**
+     beserta **Nilai**-nya, jumlah **Pesanan**, dan **Pesanan tertua**.
+   - **Dokumen Pembelian**: pilih **Dokumen** (pesanan pembelian, penerimaan barang, faktur pembelian
+     atau retur pembelian). Satu baris per dokumen dengan **DPP**, **PPN**, **Total** dan **Status**;
+     nyalakan **Per baris** untuk melihat setiap barang dengan kuantitas, satuan dan harganya.
+2. Pilih periode, dan bila perlu **Cabang** dan **Pemasok**.
+
+> **Aturan** — Nilai sebuah baris adalah jumlahnya setelah bagian diskon dokumen, ditambah pajaknya
+> bila harga belum termasuk pajak. Laporan hanya membaca dokumen; tidak ada yang disimpan.

@@ -44,7 +44,8 @@ final class CommissionCalculator
         $until = CarbonImmutable::parse($until)->startOfDay();
         $basis ??= (string) app(Preferensi::class)->get(PreferensiKey::CommissionBasis);
 
-        $figures = $basis === 'invoice' ? $this->invoiced($from, $until) : $this->paid($from, $until);
+        $documents = [];
+        $figures = $basis === 'invoice' ? $this->invoiced($from, $until, $documents) : $this->paid($from, $until, $documents);
         $rules = SalesmanCommission::query()->where('is_active', true)->with('salesmen')->orderBy('name')->get()
             ->filter(fn (SalesmanCommission $rule) => $rule->active_period !== 'period'
                 || (($rule->from_date === null || $rule->from_date->lte($until)) && ($rule->to_date === null || $rule->to_date->gte($from))));
@@ -72,6 +73,39 @@ final class CommissionCalculator
             ];
         }
         usort($rows, fn ($a, $b) => [$a['salesman_id'] === null, $a['name']] <=> [$b['salesman_id'] === null, $b['name']]);
+
+        return $rows;
+    }
+
+    /**
+     * What each invoice and return gave each salesperson in the period, on the
+     * same basis as the statement: the figures the statement sums, one row per
+     * document and salesperson (a payment basis counts each document's share).
+     *
+     * @return list<array{salesman_id: int|null, type: string, id: int, sales: int, quantity: string, profit: int}>
+     */
+    public function documents(CarbonImmutable|string $from, CarbonImmutable|string $until, ?string $basis = null): array
+    {
+        $from = CarbonImmutable::parse($from)->startOfDay();
+        $until = CarbonImmutable::parse($until)->startOfDay();
+        $basis ??= (string) app(Preferensi::class)->get(PreferensiKey::CommissionBasis);
+        $documents = [];
+        $basis === 'invoice' ? $this->invoiced($from, $until, $documents) : $this->paid($from, $until, $documents);
+
+        $rows = [];
+        foreach ($documents as $key => $bySalesman) {
+            [$type, $id] = explode(':', $key);
+            foreach ($bySalesman as $salesmanId => $f) {
+                $rows[] = [
+                    'salesman_id' => $salesmanId ?: null,
+                    'type' => $type,
+                    'id' => (int) $id,
+                    'sales' => $f['sales']->toScale(0, RoundingMode::HalfUp)->toInt(),
+                    'quantity' => (string) $f['quantity']->toScale(4, RoundingMode::HalfUp),
+                    'profit' => $f['profit']->toScale(0, RoundingMode::HalfUp)->toInt(),
+                ];
+            }
+        }
 
         return $rows;
     }
@@ -118,18 +152,18 @@ final class CommissionCalculator
     }
 
     /** Sales of invoices dated in the period, less returns dated in it. @return array<int, array{sales: BigDecimal, quantity: BigDecimal, profit: BigDecimal}> salesman id (0 = none) → figures */
-    private function invoiced(CarbonImmutable $from, CarbonImmutable $until): array
+    private function invoiced(CarbonImmutable $from, CarbonImmutable $until, array &$documents): array
     {
         $figures = [];
         $invoiceLines = SalesInvoiceLine::query()->with('salesInvoice')
             ->whereHas('salesInvoice', fn ($q) => $q->whereBetween('trans_date', [$from->toDateString(), $until->toDateString()]))->get();
         foreach ($invoiceLines as $line) {
-            $this->add($figures, $line->salesman_id, $line->netAmount(), (string) $line->base_quantity, $this->invoiceLineCost($line), '1');
+            $this->add($figures, $line->salesman_id, $line->netAmount(), (string) $line->base_quantity, $this->invoiceLineCost($line), '1', $documents, 'sales_invoice:'.$line->sales_invoice_id);
         }
         $returnLines = SalesReturnLine::query()->with('salesReturn')
             ->whereHas('salesReturn', fn ($q) => $q->whereBetween('trans_date', [$from->toDateString(), $until->toDateString()]))->get();
         foreach ($returnLines as $line) {
-            $this->add($figures, $line->salesman_id, $line->netAmount(), (string) $line->base_quantity, $this->returnLineCost($line), '-1');
+            $this->add($figures, $line->salesman_id, $line->netAmount(), (string) $line->base_quantity, $this->returnLineCost($line), '-1', $documents, 'sales_return:'.$line->sales_return_id);
         }
 
         return $figures;
@@ -140,7 +174,7 @@ final class CommissionCalculator
      * over the invoice total; a down payment deducted counts on the invoice's
      * date); each credit used counts its share of the return.
      */
-    private function paid(CarbonImmutable $from, CarbonImmutable $until): array
+    private function paid(CarbonImmutable $from, CarbonImmutable $until, array &$documents): array
     {
         $shares = [];
         $allocations = PaymentAllocation::query()->active()
@@ -161,7 +195,7 @@ final class CommissionCalculator
             }
             $fraction = (string) BigDecimal::of($shares['sales_invoice'][$invoice->id])->dividedBy((int) $invoice->total, 8, RoundingMode::HalfUp);
             foreach ($invoice->lines as $line) {
-                $this->add($figures, $line->salesman_id, $line->netAmount(), (string) $line->base_quantity, $this->invoiceLineCost($line), $fraction);
+                $this->add($figures, $line->salesman_id, $line->netAmount(), (string) $line->base_quantity, $this->invoiceLineCost($line), $fraction, $documents, 'sales_invoice:'.$invoice->id);
             }
         }
         foreach (SalesReturn::query()->whereKey(array_keys($shares['sales_return'] ?? []))->with('lines.salesReturn')->get() as $return) {
@@ -171,20 +205,27 @@ final class CommissionCalculator
             // A credit used comes as a negative allocation: its share takes sales away.
             $fraction = (string) BigDecimal::of($shares['sales_return'][$return->id])->dividedBy((int) $return->total, 8, RoundingMode::HalfUp);
             foreach ($return->lines as $line) {
-                $this->add($figures, $line->salesman_id, $line->netAmount(), (string) $line->base_quantity, $this->returnLineCost($line), $fraction);
+                $this->add($figures, $line->salesman_id, $line->netAmount(), (string) $line->base_quantity, $this->returnLineCost($line), $fraction, $documents, 'sales_return:'.$return->id);
             }
         }
 
         return $figures;
     }
 
-    private function add(array &$figures, ?int $salesmanId, int $net, string $quantity, int $cost, string $factor): void
+    /** Adds a line's share to its salesperson's figures, and to the same figures of its document. */
+    private function add(array &$figures, ?int $salesmanId, int $net, string $quantity, int $cost, string $factor, array &$documents, string $document): void
     {
         $key = $salesmanId ?? 0;
-        $figures[$key] ??= ['sales' => BigDecimal::zero(), 'quantity' => BigDecimal::zero(), 'profit' => BigDecimal::zero()];
-        $figures[$key]['sales'] = $figures[$key]['sales']->plus(BigDecimal::of($net)->multipliedBy($factor));
-        $figures[$key]['quantity'] = $figures[$key]['quantity']->plus(BigDecimal::of($quantity)->multipliedBy($factor));
-        $figures[$key]['profit'] = $figures[$key]['profit']->plus(BigDecimal::of($net - $cost)->multipliedBy($factor));
+        $this->accumulate($figures[$key], $net, $quantity, $cost, $factor);
+        $this->accumulate($documents[$document][$key], $net, $quantity, $cost, $factor);
+    }
+
+    private function accumulate(?array &$f, int $net, string $quantity, int $cost, string $factor): void
+    {
+        $f ??= ['sales' => BigDecimal::zero(), 'quantity' => BigDecimal::zero(), 'profit' => BigDecimal::zero()];
+        $f['sales'] = $f['sales']->plus(BigDecimal::of($net)->multipliedBy($factor));
+        $f['quantity'] = $f['quantity']->plus(BigDecimal::of($quantity)->multipliedBy($factor));
+        $f['profit'] = $f['profit']->plus(BigDecimal::of($net - $cost)->multipliedBy($factor));
     }
 
     /** The cost an invoice line's goods left with: its own movements, or its share of the delivery's. */

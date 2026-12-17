@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Console;
 
 use App\Client\Access\CentralGroups;
+use App\Client\Domain\Sales\SalesPeople;
 use App\Domain\Audit\Auditor;
 use App\Models\Company\Branch;
 use App\Models\User;
@@ -136,6 +137,9 @@ class ImportStaffCommand extends Command
             $made[] = [$email, $name, $role ?: '-', Branch::query()->whereIn('id', $branches)->orderBy('code')->pluck('code')->implode('|'), $dry ? '-' : ($given !== '' ? __('from the file') : $password)];
         }
         fclose($handle);
+        if (! $dry) {
+            app(SalesPeople::class)->sync(); // every Sales login is a salesperson (Penjual) from today
+        }
 
         if ($made !== []) {
             $this->table([__('Email'), __('Name'), __('Role'), __('Branches'), __('Temporary password')], $made);

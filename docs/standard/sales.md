@@ -1,6 +1,6 @@
 # Sales
 
-Module group `sales`. 25 screens in the standard menu.
+Module group `sales`. 26 screens in the standard menu.
 
 ## Behaviours
 
@@ -29,6 +29,8 @@ Module group `sales`. 25 screens in the standard menu.
 - Birthdays (Central): a customer's contact person carries a birth date, personal data under UU PDP, exported with the customer's other data and never mailed to the customer. Three days before and on the day, `central:birthdays` sends the customer's team and the administrators a bell and a mail, once per contact and year for each; the calendar shows the birthday to whoever may open Customers, within their branches.
 - A sale below cost (Central): a selling line whose net price per base unit, after the line's and the document's discount and before tax, is under the moving-average cost of its item at the warehouse it ships from on the document's date shows "Di bawah modal" under its amount as it is typed (with the cost only for a user with the cost right). An order with such a line is approved only by an administrator (the Owner), whoever holds the marketing seat; Order Approvals marks it. An invoice with such a line waits for the Owner's approval unless the line carries the price and discount of an approved order line it comes from; until then it cannot be printed.
 - Stock under the line (Central): a selling line typed by hand whose quantity, with the document's other lines of the same item at the same warehouse, is more than the free stock there (on hand less what approved orders hold; an order being edited counts its own holds back) shows "Stok bebas 4 PCS di Gudang Jakarta" or "Tidak ada stok bebas di …" under its amount, with what other warehouses have free. Only quantities: no cost, no right needed. A line pulled from an order or a surat jalan, and an item that keeps no stock, say nothing. The order still saves; stock is held when it is approved.
+- Salespeople (Central): every active Sales login is a salesperson (Penjual): its employee is found by the link, else by the same email, else made from the login (name, email, first branch, numbered in the employee series), and follows the login's active switch. Assigning a customer's sales seat also makes that seat the customer's salesperson, so the customer's lines default to it; `central:salespeople` (nightly, and after a staff import) links new Sales logins and fills an empty salesperson from the sales seat.
+- My Sales (Central): a sales or marketing seat's own receivables and sales, in the four views of the salesperson reports (unpaid invoices, receivable aging, sales invoices, commission per invoice). A sales seat reads the invoices of the customers it sits on within its branches and those naming it on a line; a marketing seat those of the customers it sits on; each reads only its own commission and never cost. The Owner reads every salesperson's, with the filter.
 
 ## Screens
 
@@ -37,6 +39,7 @@ Module group `sales`. 25 screens in the standard menu.
 - [Settlement Claims](#settlement-claims)
 - [Collections](#collections)
 - [Return Claims](#return-claims)
+- [My Sales](#my-sales) (not reproduced)
 - [Sales Quotations](#sales-quotations)
 - [Sales Orders](#sales-orders)
 - [Delivery Orders](#delivery-orders)
@@ -141,6 +144,12 @@ Menu key `client__return-claims` · module `central-claims`
 **Section: What comes back**
 
 **Line grid "Lines":** Invoice line · Quantity · Condition
+
+## My Sales
+
+Menu key `client__my-sales` · module `central-salespeople`
+
+Not reproduced: a vendor service of the original product.
 
 ## Sales Quotations
 

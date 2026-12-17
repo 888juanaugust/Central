@@ -73,6 +73,7 @@ Situs web\*.
 | Klaim Pelunasan\* | ALL | FILE | FILE | — | — | ALL |
 | Penagihan\* | ALL | WORK | WORK | — | — | ALL |
 | Klaim Retur\* | ALL | FILE | — | WORK | — | — |
+| Penjualan Saya\* | ALL | READ | READ | — | — | — |
 | Penawaran Penjualan | ALL | WORK | WORK | — | — | — |
 | Pesanan Penjualan | ALL | WORK | ALL | READ | — | READ |
 | Pengiriman Pesanan | ALL | READ | READ | WORK | WORK | READ |

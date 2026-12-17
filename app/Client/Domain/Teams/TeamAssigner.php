@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Domain\Teams;
 
 use App\Client\Access\CentralGroups;
+use App\Client\Domain\Sales\SalesPeople;
 use App\Domain\Access\BranchLimit;
 use App\Domain\Audit\Auditor;
 use App\Models\Company\Branch;
@@ -17,7 +18,8 @@ use RuntimeException;
  * The team in charge of a customer: one sales and one marketing seat. Only
  * an administrator assigns them. The sales must be able to work in the
  * customer's branch; the marketing is global and must see every branch.
- * Every change is audited with both seats before and after.
+ * The sales seat also becomes the customer's salesperson (Penjual), so its
+ * lines name the seat. Every change is audited with both seats before and after.
  */
 final class TeamAssigner
 {
@@ -46,8 +48,10 @@ final class TeamAssigner
         }
 
         DB::transaction(function () use ($customer, $sales, $marketing): void {
-            $before = ['sales_user_id' => $customer->sales_user_id, 'marketing_user_id' => $customer->marketing_user_id];
-            $after = ['sales_user_id' => $sales?->id, 'marketing_user_id' => $marketing?->id];
+            $before = ['sales_user_id' => $customer->sales_user_id, 'marketing_user_id' => $customer->marketing_user_id, 'salesman_id' => $customer->salesman_id];
+            // The sales seat is the customer's salesperson too: its lines default to the seat's Penjual.
+            $salesman = $sales !== null ? app(SalesPeople::class)->forUser($sales)?->id : null;
+            $after = ['sales_user_id' => $sales?->id, 'marketing_user_id' => $marketing?->id, 'salesman_id' => $salesman ?? $customer->salesman_id];
             if ($before === $after) {
                 return;
             }

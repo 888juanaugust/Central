@@ -107,7 +107,7 @@ Menu key `client__collections` · module `central-collections`
 
 ### List
 
-**Columns:** Customer · Invoice · Date · Due · Age · Balance · Aging · To do · Last contact · Promise
+**Columns:** Customer · Invoice · Date · Due · Age · Balance · Aging · To do · Last contact · Promise · Giro in hand
 
 **Filters:** To do
 

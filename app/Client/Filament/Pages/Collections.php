@@ -85,6 +85,8 @@ class Collections extends ErpPage implements HasTable
                     ->state(fn (SalesInvoice $record) => ($c = $desk->lastContact($record)) ? Format::date($c->contacted_at).' · '.CollectionContact::outcomeLabel($c->outcome) : null),
                 TextColumn::make('promise')->label(__('Promise'))->placeholder('—')
                     ->state(fn (SalesInvoice $record) => $this->promiseText($record)),
+                TextColumn::make('giro')->label(__('Giro in hand'))->placeholder('—')
+                    ->state(fn (SalesInvoice $record) => ($g = $desk->giroInHand($record)) ? __(':number, due :date', ['number' => $g->number, 'date' => Format::date($g->due_date ?? $g->trans_date)]) : null),
             ])
             ->filters([
                 SelectFilter::make('bucket')->label(__('To do'))

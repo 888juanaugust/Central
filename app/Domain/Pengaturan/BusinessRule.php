@@ -15,6 +15,7 @@ enum BusinessRule
     case SegregationOfDuties;
     case AllowNegativeStock;
     case JournalSubledgerLock;
+    case GiroSettlesWhenCleared;
 
     public function key(): PreferensiKey
     {
@@ -23,6 +24,7 @@ enum BusinessRule
             self::SegregationOfDuties => PreferensiKey::SegregationOfDuties,
             self::AllowNegativeStock => PreferensiKey::AllowNegativeStock,
             self::JournalSubledgerLock => PreferensiKey::JournalSubledgerLock,
+            self::GiroSettlesWhenCleared => PreferensiKey::GiroSettlesWhenCleared,
         };
     }
 

@@ -15,6 +15,7 @@ use App\Domain\Pengaturan\BusinessRule;
 use App\Domain\Posting\DocumentGuard;
 use App\Domain\Posting\PostingService;
 use App\Models\CashBank\Giro;
+use App\Models\Sales\SalesReceipt;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -121,6 +122,11 @@ final class GiroService
         DB::transaction(function () use ($giro, $on, $userId): void {
             $giro->forceFill(['status' => Giro::CLEARED, 'settled_on' => $on, 'settled_by' => $userId ?? auth()->id()])->save();
             $this->postings->post($giro, $userId);
+            // A receipt that waited for its giro (Business Rules) settles now, on the clearing day.
+            $source = $giro->source;
+            if ($source instanceof SalesReceipt && $source->clearedGiro() instanceof Giro) {
+                $this->postings->post($source, $userId);
+            }
             Auditor::log('giro_cleared', $giro, $giro->number, ['on' => $on->toDateString(), 'amount' => $giro->amount], $on->toDateString());
         });
     }

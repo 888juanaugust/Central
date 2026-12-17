@@ -13,7 +13,10 @@ use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
 use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Settlement\SettlementService;
+use App\Models\CashBank\Giro;
 use App\Models\Sales\SalesInvoice;
+use App\Models\Sales\SalesReceipt;
+use App\Models\Sales\SalesReceiptLine;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -180,5 +183,13 @@ final class CollectionDesk
         }
 
         return $out;
+    }
+
+    /** A giro the customer handed over for this invoice that the bank has not honoured yet: what Finance waits on. */
+    public function giroInHand(SalesInvoice $invoice): ?Giro
+    {
+        return Giro::query()->where('status', Giro::OUTSTANDING)->where('direction', Giro::IN)->where('source_type', (new SalesReceipt)->getMorphClass())
+            ->whereIn('source_id', SalesReceiptLine::query()->where('receivable_type', $invoice->getMorphClass())->where('receivable_id', $invoice->id)->select('sales_receipt_id'))
+            ->orderBy('due_date')->first();
     }
 }

@@ -9,6 +9,7 @@ use App\Domain\Currency\ForeignAmount;
 use App\Domain\Currency\ForeignPayments;
 use App\Domain\Documents\Accounts;
 use App\Domain\Documents\PaymentMethod;
+use App\Domain\Pengaturan\BusinessRule;
 use App\Domain\Posting\Contracts\Postable;
 use App\Domain\Posting\PostingBuilder;
 use App\Domain\Posting\PostsToLedger;
@@ -16,6 +17,8 @@ use App\Domain\Settlement\SettlementLimit;
 use App\Models\CashBank\Giro;
 use App\Models\Company\Branch;
 use App\Models\GeneralLedger\Account;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -30,7 +33,9 @@ use RuntimeException;
  */
 class SalesReceipt extends Model implements GiroSource, Postable
 {
-    use PostsToLedger;
+    use PostsToLedger {
+        postingDate as private documentDate;
+    }
 
     protected $guarded = [];
 
@@ -84,8 +89,33 @@ class SalesReceipt extends Model implements GiroSource, Postable
         return new GiroDetails(Giro::IN, (string) ($this->cheque_no ?: $this->number), $this->cheque_date?->toDateString(), (int) $this->amount, $this->customer?->name, $this->customer_id);
     }
 
+    /**
+     * With the Business Rules switch on, a receipt by giro settles nothing until its giro clears
+     * (the receipt then posts on the clearing day, straight to the bank); null when it posts as usual.
+     */
+    public function clearedGiro(): Giro|false|null
+    {
+        if ($this->giroDetails() === null || ! BusinessRule::GiroSettlesWhenCleared->isOn()) {
+            return null;
+        }
+        $giro = $this->giro()->first();
+
+        return $giro !== null && $giro->isCleared() ? $giro : false;
+    }
+
+    public function postingDate(): CarbonInterface
+    {
+        $giro = $this->clearedGiro();
+
+        return $giro instanceof Giro ? CarbonImmutable::parse($giro->settled_on) : $this->documentDate();
+    }
+
     public function buildPostings(PostingBuilder $builder): void
     {
+        $waiting = $this->clearedGiro();
+        if ($waiting === false) {
+            return; // a giro in hand is not money yet: no journal, no settlement until it clears
+        }
         $foreignPayments = app(ForeignPayments::class);
         $foreign = Currencies::isForeign($this->currency_id);
         $bankCurrency = $foreignPayments->assertBank($this, (int) $this->bank_account_id);
@@ -116,7 +146,7 @@ class SalesReceipt extends Model implements GiroSource, Postable
             ] + ($foreign ? ['fc_amount' => (int) $line->fc_amount, 'fc_discount' => (int) $line->fc_discount, 'fx_difference' => $amounts['differences'][$line->id] ?? 0] : []));
             $received += $amount;
         }
-        $debit = $this->giroDetails() !== null ? Accounts::giroReceivable() : $this->bank_account_id;
+        $debit = $this->giroDetails() !== null && $waiting === null ? Accounts::giroReceivable() : $this->bank_account_id;
         $memo = $this->description ?? "Receipt from {$this->customer->name}";
         if ($amounts === null) {
             $builder->debit($debit, $received, $memo);

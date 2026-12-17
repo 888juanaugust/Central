@@ -39,5 +39,9 @@ class PreferenceSeeder extends Seeder
         if (! Preference::query()->where('key', PreferensiKey::JournalSubledgerLock->value)->exists()) {
             $prefs->set(PreferensiKey::JournalSubledgerLock, true);
         }
+        // A customer's giro is money only once the bank honours it (the team's workflow); set once, the Owner may switch it off.
+        if (! Preference::query()->where('key', PreferensiKey::GiroSettlesWhenCleared->value)->exists()) {
+            $prefs->set(PreferensiKey::GiroSettlesWhenCleared, true);
+        }
     }
 }

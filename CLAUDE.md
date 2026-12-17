@@ -274,7 +274,9 @@ the base's `CreditCheck` preferences, never stored state.
 Business rules are preferences on the Business Rules tab, read through
 `App\Domain\Pengaturan\BusinessRule` and `CreditCheck`, never hard-coded: Sales Order
 Approval (on for Central), Segregation of Duties (on; switching it off is audited), Allow
-Negative Stock (off), credit notice and freeze days (120 / 150). A new rule defaults to
+Negative Stock (off), credit notice and freeze days (120 / 150), journal vouchers kept off
+receivable, payable and inventory accounts (on), a customer's giro settling only when it clears
+(on: the receipt posts nothing until the clearing day, then straight to the bank). A new rule defaults to
 today's behaviour, so the suite stays green.
 
 What the browser sends is never trusted for money: selling prices, discounts, tax terms,

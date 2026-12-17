@@ -9,6 +9,7 @@ use App\Domain\Posting\PostsToLedger;
 use App\Domain\Posting\Tags;
 use App\Models\GeneralLedger\Account;
 use App\Models\GeneralLedger\Posting;
+use App\Models\Sales\SalesReceipt;
 use App\Models\Settlement\PaymentAllocation;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -102,6 +103,9 @@ class Giro extends Model implements Postable
         }
         if (! $this->isCleared()) {
             return; // an outstanding giro holds no journal of its own
+        }
+        if ($this->source instanceof SalesReceipt && $this->source->clearedGiro() instanceof self) {
+            return; // the receipt itself posts on the clearing day, straight to the bank (Business Rules)
         }
         $memo = "Giro {$this->number} cleared";
         if ($this->isIncoming()) {

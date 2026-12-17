@@ -481,13 +481,19 @@ juga berakhir sebagai penerimaan seperti ini.
 ### Giro
 
 Penerimaan dengan metode **Cek / giro** mendaftarkan giro saat disimpan, berstatus **Beredar**.
-Uangnya dicatat di akun piutang giro sampai bank menjawab, dan faktur sudah dihitung terbayar oleh
-penerimaan itu.
+Giro yang masih di tangan belum dihitung sebagai uang: penerimaan itu belum memposting apa pun,
+faktur tetap **Belum dibayar** dan tetap muncul di umur piutang dan **Penagihan**, dengan kolom
+**Giro di tangan** berisi nomor dan jatuh tempo giro.
 
 1. Ketika bank mencairkan giro, klik **Giro cair** pada baris penerimaan di **Penerimaan Penjualan**
-   dan isi **Cair pada**. Uang pindah ke akun bank pada tanggal itu.
-2. Bila giro ditolak bank, klik **Giro tolak**, isi **Ditolak pada** dan **Alasan**. Akibat penerimaan
-   dibalik pada tanggal itu, sehingga faktur kembali terbuka.
+   dan isi **Cair pada**. Pada tanggal itu penerimaan diposting langsung ke akun bank dan faktur
+   lunas.
+2. Bila giro ditolak bank, klik **Giro tolak**, isi **Ditolak pada** dan **Alasan**. Faktur tetap
+   terbuka; tidak ada yang perlu dibalik.
+
+> **Aturan:** perilaku ini adalah aturan bisnis **Giro pelanggan baru melunasi faktur saat cair**
+> (menyala di Central). Bila Owner mematikannya, faktur dihitung terbayar sejak penerimaan disimpan
+> dan dibuka kembali bila giro ditolak.
 
 ![Gambar: Daftar penerimaan penjualan dengan kolom giro](img/penerimaan-daftar.jpg)
 

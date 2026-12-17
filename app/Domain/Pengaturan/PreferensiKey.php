@@ -116,6 +116,7 @@ enum PreferensiKey: string
     case SegregationOfDuties = 'rules.segregation_of_duties';
     case AllowNegativeStock = 'rules.allow_negative_stock';
     case JournalSubledgerLock = 'rules.journal_subledger_lock';
+    case GiroSettlesWhenCleared = 'rules.giro_settles_when_cleared';
     case CreditNoticeDays = 'rules.credit_notice_days';
     case CreditFreezeDays = 'rules.credit_freeze_days';
 
@@ -298,6 +299,7 @@ enum PreferensiKey: string
             self::SegregationOfDuties => __('Segregation of duties: whoever enters a document never approves or verifies it'),
             self::AllowNegativeStock => __('Allow stock to go negative'),
             self::JournalSubledgerLock => __('Journal vouchers never post to receivable, payable or inventory accounts'),
+            self::GiroSettlesWhenCleared => __('A customer\'s giro pays the invoice only when it clears'),
             self::CreditNoticeDays => __('Flag a customer when an invoice is unpaid for more than (days)'),
             self::CreditFreezeDays => __('Freeze a customer when an invoice is unpaid for more than (days)'),
         };
@@ -311,6 +313,7 @@ enum PreferensiKey: string
             self::AdministratorTwoFactor => __('An administrator without an authenticator app set up sees only their profile page until they set one up.'),
             self::AgingRangeDays => __('Receivables older than this are reported as the last bucket.'),
             self::AllowNegativeStock => __('When off, a delivery or adjustment that would take stock below zero is refused.'),
+            self::GiroSettlesWhenCleared => __('Until the bank honours the giro, the receipt posts nothing and the invoice stays open in aging and collections; it settles on the clearing day, straight to the bank. A bounced giro leaves the invoice open.'),
             self::JournalSubledgerLock => __('Those balances then come only from invoices, payments, stock documents and customer or vendor opening balances, so aging and collections always see them.'),
             self::SegregationOfDuties => __('Turning this off is written to the activity log.'),
             self::SalesOrderApproval => __('Who approves is set under Settings → Transaction Approvers. Without a rule that covers the order, anyone with the "approve transactions" right may.'),

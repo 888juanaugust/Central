@@ -65,6 +65,10 @@ Di panel staf:
 4. Di tab **Rincian barang**, tambahkan baris: **Barang**, **Kuantitas** dan **Satuan**.
    **Harga satuan**, **Disk %** dan **Pajak** terisi otomatis. Periksa **Gudang** dan **Penjual**.
    Bila pesanan berasal dari penawaran, klik **Ambil dari penawaran**.
+   Bila kuantitas melebihi stok bebas di gudang baris itu (stok di tangan dikurangi yang sudah
+   ditahan pesanan lain yang disetujui), di bawah nilai baris muncul **Stok bebas 4 PCS di Gudang
+   Jakarta** atau **Tidak ada stok bebas di …**, ditambah **… di gudang lain** bila gudang lain masih
+   punya. Ini hanya petunjuk: pesanan tetap bisa disimpan, dan stok baru ditahan saat disetujui.
 5. Di tab **Info lainnya**, isi **Nomor PO** pelanggan, tanggal kirim, **Ekspedisi** dan **FOB**
    bila perlu.
 6. Klik **Buat**.

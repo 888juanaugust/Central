@@ -13,6 +13,7 @@ use App\Client\Domain\Orders\DeliveryWatch;
 use App\Client\Domain\Orders\SeatApproval;
 use App\Client\Domain\Pricing\BelowCost;
 use App\Client\Domain\Stock\Reservations;
+use App\Client\Domain\Stock\StockHint;
 use App\Client\Models\OrderDeliveryNotice;
 use App\Client\Models\StockReservation;
 use App\Client\Screens\CentralScreen;
@@ -69,9 +70,14 @@ final class OrdersModule extends BaseModule
         // The customer's marketing seat approves, the credit check runs, and the reservations ledger follows the decision.
         $context->approvals->register(SeatApproval::type());
 
-        // A sale below cost: the line says so as it is typed; an invoice whose below-cost line no approved order
-        // priced the same way waits for the Owner (an order with one is the Owner's to approve, in SeatApproval).
-        PricedDocumentForm::warnSellingLinesWith(fn (Get $get): ?string => $context->app->make(BelowCost::class)->warningFor($get));
+        // Under a selling line as it is typed: a sale below cost, and stock short of what the line asks for.
+        // An invoice whose below-cost line no approved order priced the same way waits for the Owner (an order
+        // with one is the Owner's to approve, in SeatApproval).
+        PricedDocumentForm::warnSellingLinesWith(function (Get $get) use ($context): ?string {
+            $warnings = array_filter([$context->app->make(BelowCost::class)->warningFor($get), $context->app->make(StockHint::class)->warningFor($get)]);
+
+            return $warnings === [] ? null : implode(' · ', $warnings);
+        });
         $context->approvals->register(new ApprovalType(
             model: SalesInvoice::class,
             transactionType: TransactionType::SalesInvoice,

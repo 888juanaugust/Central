@@ -126,7 +126,8 @@ final class BelowCost
         return $net->isLessThan($cost) ? ['net' => $net, 'cost' => $cost] : null;
     }
 
-    private function warehouseFor(?int $customerId): ?int
+    /** The warehouse a line ships from when it names none: the customer's own, else the default. */
+    public function warehouseFor(?int $customerId): ?int
     {
         return ($customerId ? Customer::query()->whereKey($customerId)->value('default_warehouse_id') : null) ?? Warehouse::default()?->id;
     }

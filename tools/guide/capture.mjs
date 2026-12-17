@@ -62,6 +62,7 @@ const shots = [
     ['profil', 'admin', '/admin/profile'],
     ['pelanggan-daftar', 'admin', '/admin/customer/customer'],
     ['pelanggan-form', 'admin', `/admin/customer/customer/${ids.customer}/edit`],
+    ['pelanggan-undang', 'admin', `/admin/customer/customer/${ids.customer}/edit`, { settle: 1200, frameClicks: ['button:has-text("Undang pembeli")'] }],
     ['tipe-pelanggan', 'admin', '/admin/client/customer-types'],
     ['tim', 'admin', '/admin/client/teams'],
     ['barang-daftar', 'admin', '/admin/inventory/item'],
@@ -189,6 +190,13 @@ for (const [name, who, target, options = {}] of shots) {
         if (response && response.status() >= 400) throw new Error(`HTTP ${response.status()}`);
         for (const selector of options.clicks ?? []) {
             await page.locator(selector).first().click();
+            await page.waitForTimeout(900);
+        }
+        // A click on the screen itself happens in the open tab's frame.
+        for (const selector of options.frameClicks ?? []) {
+            await page.waitForTimeout(1500);
+            const frame = page.frames().find((f) => f !== page.mainFrame() && f.url().includes(target)) ?? page.mainFrame();
+            await frame.locator(selector).first().click();
             await page.waitForTimeout(900);
         }
         await page.waitForTimeout(options.settle ?? 700);

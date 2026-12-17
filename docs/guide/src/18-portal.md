@@ -54,6 +54,8 @@ Di atas setiap halaman ada tiga angka: **Sisa kredit**, **Tagihan Anda** dan **D
 
 ![Gambar: Akun Pembeli dengan kolom Diundang dan Masuk terakhir](img/akun-pembeli.jpg)
 
+![Gambar: Undang pembeli dari formulir pelanggan](img/pelanggan-undang.jpg)
+
 Kolom daftar: **Pelanggan**, **Nama**, **Email**, **Diundang**, **Masuk terakhir** (tertulis
 "belum" bila belum pernah masuk) dan **Aktif**.
 

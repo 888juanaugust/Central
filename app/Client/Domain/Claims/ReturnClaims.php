@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Client\Domain\Claims;
 
 use App\Client\Domain\Stock\DamagedGoods;
+use App\Client\Models\CustomerUser;
 use App\Client\Models\ReturnClaim;
 use App\Client\Models\ReturnClaimLine;
+use App\Client\Portal\PortalActor;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Audit\Auditor;
@@ -40,11 +42,16 @@ final class ReturnClaims
         private readonly DocumentRepository $documents,
     ) {}
 
-    /** @param  list<array{sales_invoice_line_id: int, quantity: string|int|float}>  $lines */
-    public function file(SalesInvoice $invoice, Warehouse $warehouse, array $lines, string $reason, User $filer): ReturnClaim
+    /**
+     * @param  list<array{sales_invoice_line_id: int, quantity: string|int|float}>  $lines
+     * @param  CustomerUser|null  $buyer  the buyer filing from the portal (then the filer is the Portal account)
+     * @param  list<array{path: string, original_name?: ?string, size?: int}>  $photos  stored on the private disk already
+     */
+    public function file(SalesInvoice $invoice, Warehouse $warehouse, array $lines, string $reason, User $filer, ?CustomerUser $buyer = null, array $photos = []): ReturnClaim
     {
         $customer = $invoice->customer;
-        if (! $filer->isAdministrator() && (int) $customer->sales_user_id !== (int) $filer->id) {
+        $fromPortal = $buyer !== null && (int) $filer->id === (int) PortalActor::user()->id && (int) $buyer->customer_id === (int) $customer->id;
+        if (! $filer->isAdministrator() && (int) $customer->sales_user_id !== (int) $filer->id && ! $fromPortal) {
             throw new RuntimeException(__('Only :name\'s sales seat or an administrator files a return for this customer.', ['name' => $customer->name]));
         }
         if (! $this->approvals->isApproved($invoice)) {
@@ -77,13 +84,17 @@ final class ReturnClaims
             throw new RuntimeException(__('Name at least one line that comes back.'));
         }
 
-        return DB::transaction(function () use ($invoice, $customer, $warehouse, $rows, $reason, $filer): ReturnClaim {
+        return DB::transaction(function () use ($invoice, $customer, $warehouse, $rows, $reason, $filer, $fromPortal, $buyer, $photos): ReturnClaim {
             $claim = ReturnClaim::query()->create([
                 'customer_id' => $customer->id, 'sales_invoice_id' => $invoice->id, 'warehouse_id' => $warehouse->id, 'branch_id' => $invoice->branch_id,
                 'reason' => trim($reason), 'status' => ClaimStatus::FILED, 'filed_by' => $filer->id,
+                'customer_user_id' => $fromPortal ? $buyer->id : null,
             ]);
             foreach ($rows as $row) {
                 $claim->lines()->create($row);
+            }
+            foreach ($photos as $photo) {
+                $claim->photos()->create(['path' => $photo['path'], 'original_name' => $photo['original_name'] ?? null, 'size' => (int) ($photo['size'] ?? 0)]);
             }
             Auditor::log('claim_filed', $claim, null, ['invoice' => $invoice->number, 'lines' => count($rows)]);
 

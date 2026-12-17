@@ -8,6 +8,7 @@ use App\Client\Models\PortalCart;
 use App\Client\Models\PriceListImport;
 use App\Client\Models\ReturnClaim;
 use App\Client\Models\SettlementClaim;
+use App\Client\Portal\Domain\PortalClaims;
 use App\Client\Seeders\Demo\GuideScenarioSeeder;
 use App\Models\GeneralLedger\JournalLine;
 use App\Models\Sales\Delivery;
@@ -42,7 +43,9 @@ class GuideScenarioSeederTest extends TestCase
         }
         $this->assertSame(3, SalesOrder::query()->where('approval_status', SalesOrder::AWAITING)->count());
         $this->assertTrue(SalesOrder::query()->whereNotNull('split_parent_id')->exists(), 'an order split across the two cabang');
-        $this->assertSame(1, Delivery::query()->count());
+        $this->assertSame(2, Delivery::query()->count(), 'one paid long ago, one received yesterday and still open to a claim');
+        $recent = SalesInvoice::query()->whereHas('customer', fn ($q) => $q->where('name', 'Acme Trading'))->orderByDesc('trans_date')->firstOrFail();
+        $this->assertTrue(app(PortalClaims::class)->canClaim(CustomerUser::query()->where('email', 'buyer@example.test')->sole(), $recent), 'the buyer can file a claim on it');
 
         $oldest = SalesInvoice::query()->orderBy('trans_date')->firstOrFail();
         $this->assertGreaterThan(150, (int) $oldest->trans_date->diffInDays(today()), 'one invoice past the freeze');

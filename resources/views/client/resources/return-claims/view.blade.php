@@ -10,7 +10,7 @@
             <div><dt class="text-gray-500">{{ __('fields.customer') }}</dt><dd class="font-medium">{{ $record->customer?->name }}</dd></div>
             <div><dt class="text-gray-500">{{ __('Invoice') }}</dt><dd class="font-mono">{{ $record->invoice?->number }} · {{ Format::date($record->invoice?->trans_date) }}</dd></div>
             <div><dt class="text-gray-500">{{ __('Back to warehouse') }}</dt><dd>{{ $record->warehouse?->name }}</dd></div>
-            <div><dt class="text-gray-500">{{ __('Filed by') }}</dt><dd>{{ $record->filedBy?->name }} · {{ Format::dateTime($record->created_at) }}</dd></div>
+            <div><dt class="text-gray-500">{{ __('Filed by') }}</dt><dd>@if ($record->buyer){{ __('From the portal: :buyer', ['buyer' => $record->buyer->name]) }}@else{{ $record->filedBy?->name }}@endif · {{ Format::dateTime($record->created_at) }}</dd></div>
             <div class="sm:col-span-3"><dt class="text-gray-500">{{ __('Reason') }}</dt><dd>{{ $record->reason }}</dd></div>
             @if ($record->decided_at)
                 <div><dt class="text-gray-500">{{ __('Decided by') }}</dt><dd>{{ $record->decidedBy?->name }} · {{ Format::dateTime($record->decided_at) }}</dd></div>
@@ -36,6 +36,20 @@
             </tbody>
         </table>
     </x-filament::section>
+    @if ($record->photos->isNotEmpty())
+        <x-filament::section :heading="__('Photos from the buyer')">
+            <ul class="ae-claim-photos">
+                @foreach ($record->photos as $photo)
+                    @php $photoUrl = \App\Client\Http\ReturnClaimPhotoController::url($photo); @endphp
+                    <li>
+                        <a href="{{ $photoUrl }}" target="_blank" rel="noopener" title="{{ $photo->original_name }}">
+                            <img src="{{ $photoUrl }}" alt="{{ __('Photo :n of the goods', ['n' => $loop->iteration]) }}" loading="lazy" width="160" height="120">
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </x-filament::section>
+    @endif
     @if ($record->status === ClaimStatus::FILED && ! $this->mayDecide())
         <p class="text-sm text-gray-500">{{ __('Inventory verifies this claim; whoever filed it never does.') }}</p>
     @endif

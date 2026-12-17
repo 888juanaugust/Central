@@ -108,7 +108,7 @@ persetujuan transaksi dan anggaran menyala. Penggajian, departemen dan proyek ti
    dengan alasan.
 3. Gudang menyiapkan dan mengirim barang dari **Pemenuhan**. Pengirimannya tercatat di
    **Pengiriman Pesanan** dan dicetak sebagai surat jalan (nomor `SJ-`).
-4. Keuangan membuat **Faktur Penjualan**. Umur piutangnya dihitung sejak hari pesanan disetujui.
+4. Keuangan membuat **Faktur Penjualan**. Umur piutangnya dihitung sejak barangnya diterima (tanggal surat jalan).
 5. Keuangan mencatat uang yang masuk di **Penerimaan Penjualan**, atau memverifikasi klaim
    pelunasan yang diajukan tim pelanggan. Faktur menjadi Lunas ketika pembayaran yang dialokasikan
    mencapai totalnya.

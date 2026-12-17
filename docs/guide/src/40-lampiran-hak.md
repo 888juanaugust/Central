@@ -199,7 +199,7 @@ harga, dan Purchasing tidak melihat data kredit.
 |---|---|
 | Portal | Grup identitas sistem portal (`role_key = portal`), satu anggota: pengguna Portal yang tidak pernah masuk. Haknya dibentuk `PortalUserSeeder`: Pesanan Penjualan (Lihat, Buat, Cetak), Pengiriman Pesanan dan Faktur Penjualan (Lihat, Cetak), Pelanggan dan Barang & Jasa (Lihat); tanpa hak khusus; semua cabang |
 | Accounting | Grup base yang tetap seperti di-seed base; bukan peran Central |
-| Pembeli | Login `customer_users` di guard `customer`; hanya portal, hanya dokumennya sendiri; diundang dari Akun Pembeli |
+| Pembeli | Login `customer_users` di guard `customer`; hanya portal, hanya dokumennya sendiri; mengajukan klaim retur atas fakturnya (tercatat atas nama pengguna Portal, dengan pembelinya); diundang dari Akun Pembeli |
 | Cabang | Sales berada di cabang pelanggannya; Marketing global (membaca semua cabang; `central:import-staff` selalu memberinya semua cabang) |
 | Gudang | Satu akun Warehouse aktif per gudang, diikat di Akun Gudang |
 | Pengecualian per pengguna | Pemberian atau pencabutan pada (layar, hak) untuk satu pengguna menang atas hak grupnya |

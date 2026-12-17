@@ -19,7 +19,8 @@ Acme (demo)** (buyer@example.test) dari pelanggan Acme Trading.
 | **Keranjang** | Barang yang akan dipesan, dengan harga hari ini dan ketersediaan |
 | **Katalog** | Semua barang yang dijual, dengan harga pelanggan itu |
 | **Pesanan** | Riwayat pesanan, status, surat jalan dan faktur |
-| **Faktur** | Faktur terbuka dan lunas, dengan jatuh tempo dan saldo |
+| **Faktur** | Faktur terbuka dan lunas, dengan jatuh tempo dan saldo; **Ajukan klaim** atas barang yang rusak, kurang atau salah kirim |
+| **Klaim** | Klaim retur atas faktur pelanggan itu, dengan statusnya |
 | **Profil** | Nama, telepon, email, bahasa dan kata sandi |
 
 Di atas setiap halaman ada tiga angka: **Sisa kredit**, **Tagihan Anda** dan **Dipesan**.
@@ -110,7 +111,7 @@ mengatur kata sandi.
 - Bila ada faktur yang umurnya melewati hari pemberitahuan (120 hari), spanduk di atas halaman
   menyebut nomor faktur, umurnya dan tanggal mulai pesanan baru dikunci. Bila sudah lewat 150 hari,
   spanduk menyatakan akun terkunci untuk pesanan baru sampai faktur itu dilunasi.
-- Umur faktur dihitung sejak pesanannya disetujui.
+- Umur faktur dihitung sejak barangnya diterima (tanggal surat jalan).
 - Bahasa portal mengikuti pilihan pembeli di **Profil** (Bahasa Indonesia atau Inggris); bila belum
   dipilih, mengikuti bahasa perusahaan.
 
@@ -275,4 +276,58 @@ Tidak ada notifikasi otomatis saat pembeli mengajukan pesanan. Pesanan muncul di
 - Faktur menjadi lunas hanya ketika Keuangan mencatat pembayaran yang dialokasikan ke faktur itu.
   Portal tidak menerima pembayaran; tidak ada payment gateway. Pembeli membayar dengan transfer,
   tunai atau giro, lalu Keuangan mencatatnya.
-- Jatuh tempo dihitung dari hari pesanan disetujui ditambah syarat pembayaran pelanggan.
+- Jatuh tempo dihitung dari hari barang diterima (tanggal surat jalan) ditambah syarat pembayaran
+  pelanggan.
+
+## UC 18.7 — Mengajukan klaim retur dari portal
+
+| | |
+|---|---|
+| **Aktor** | Pembeli. Yang diberi tahu: kursi sales dan marketing pelanggan. Pemverifikasi: Pembelian |
+| **Pemicu** | Barang yang diterima rusak, kurang, atau salah kirim |
+| **Prasyarat** | Faktur pelanggan pembeli sudah disetujui; hari ini masih dalam batas hari klaim (3 hari kerja, Senin–Sabtu, sejak barang diterima); masih ada baris yang boleh kembali |
+| **Hasil** | Klaim retur **Menunggu verifikasi** dengan foto barang, atas nama akun Portal dengan pembeli tercatat; tim pelanggan mendapat notifikasi |
+
+### Langkah
+
+1. Buka **Faktur**, klik **Terbuka** pada faktur barang itu.
+2. Klik **Ajukan klaim**. Tombol hanya tampil selama klaim atas faktur itu masih dibuka. Jendela
+   menyebut tanggal klaim ditutup.
+3. Pilih **Masalahnya**: **Rusak**, **Kurang kirim** atau **Salah kirim**.
+4. Di **Barang**, isi **Jumlah diklaim** pada baris yang bermasalah; biarkan kosong baris yang tidak.
+   **Di faktur** menunjukkan jumlah yang difakturkan.
+5. Isi **Catatan** bila perlu, lalu unggah satu sampai lima **Foto barang**. Nomor surat jalan yang
+   terlihat di foto membantu pemeriksaan.
+6. Klik **Kirim klaim**. Portal menampilkan **Klaim #… terkirim**.
+7. Buka **Klaim** untuk mengikuti statusnya: **Menunggu verifikasi**, **Terverifikasi** (barang
+   diterima kembali dan pelanggan mendapat kredit) atau **Ditolak** dengan catatannya.
+
+Contoh: Pembeli Acme (demo) menerima dua dus regulator AS-3001 dengan satu unit retak. Sehari
+setelah surat jalan, ia membuka fakturnya, memilih **Rusak**, mengisi 1 pada baris AS-3001,
+melampirkan dua foto, dan mengirim klaim. Budi Santoso (sales) dan Siti Rahayu (marketing) mendapat
+notifikasi; Agus Pratama (Pembelian) memeriksa barangnya dan memverifikasi klaim di **Klaim Retur**.
+
+### Layar
+
+![Gambar: Jendela Ajukan klaim pada faktur di portal](img/portal-klaim-form.jpg)
+
+![Gambar: Daftar Klaim di portal dengan status setiap klaim](img/portal-klaim.jpg)
+
+### Aturan & penolakan
+
+- Batas klaim mengikuti syarat penjualan: 3 hari kerja (Senin–Sabtu) sejak barang diterima. Setelah
+  itu tombol **Ajukan klaim** hilang, dan pengajuan ditolak: **Klaim atas … sudah ditutup pada …;
+  silakan hubungi sales Anda.**
+- Foto wajib, satu sampai lima, berupa gambar: **Lampirkan satu sampai 5 foto barang.**
+- Jumlah dibatasi: yang difakturkan, dikurangi yang sudah diretur, dikurangi klaim lain yang masih
+  menunggu: **…: hanya … lagi yang bisa kembali dari ….** Minimal satu baris diisi.
+- Pembeli hanya mengajukan atas faktur pelanggannya sendiri. Daftar **Klaim** juga hanya memuat klaim
+  pelanggan itu, termasuk klaim yang diajukan sales dari panel staf.
+- Baris dengan masalah **Rusak** diusulkan berkondisi rusak; Pembelian menetapkan kondisi akhirnya
+  saat verifikasi (UC 14.3).
+- Klaim bukan retur. Stok dan piutang baru berubah ketika Pembelian memverifikasinya.
+
+### Siapa diberi tahu
+
+Kursi sales dan marketing pelanggan mendapat notifikasi di lonceng. Notifikasi untuk yang berhak
+membuka **Klaim Retur** (kursi sales) membawa tautan ke klaim itu.

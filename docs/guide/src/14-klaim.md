@@ -11,7 +11,7 @@ memindahkan uang atau stok dibuat, atas nama pemverifikasi.
 |---|---|---|---|---|
 | Pelunasan piutang | **Penjualan → Klaim Pelunasan** | Kursi sales atau marketing pelanggan, atau Owner | Keuangan | **Penerimaan Penjualan** |
 | Biaya sales | **Kas & Bank → Klaim Biaya** | Anggota grup Sales | Keuangan | **Pembayaran** kas/bank |
-| Retur | **Penjualan → Klaim Retur** | Kursi sales pelanggan, atau Owner | Pembelian | **Retur Penjualan** |
+| Retur | **Penjualan → Klaim Retur** | Kursi sales pelanggan, Owner, atau pembeli dari portal (bab 18) | Pembelian | **Retur Penjualan** |
 
 Semua klaim punya tiga status: **Menunggu verifikasi**, lalu **Terverifikasi** atau **Ditolak**.
 Keduanya final. Klaim tidak bernomor; klaim dikenali dari nomor urutnya (misalnya **Klaim pelunasan
@@ -147,7 +147,7 @@ kecuali perusahaan menetapkan penyetuju untuk pembayaran di **Penyetuju Transaks
 
 | | |
 |---|---|
-| **Aktor** | Pengaju: kursi sales pelanggan, atau Owner. Pemverifikasi: Pembelian (pemegang hak Ubah pada **Klaim Retur**) |
+| **Aktor** | Pengaju: kursi sales pelanggan, Owner, atau pembeli dari portal (UC 18.7). Pemverifikasi: Pembelian (pemegang hak Ubah pada **Klaim Retur**) |
 | **Pemicu** | Pelanggan mengembalikan barang dari sebuah faktur |
 | **Prasyarat** | Faktur sudah disetujui; kuantitas yang kembali tidak melebihi sisa yang boleh kembali; untuk baris rusak, cabang punya Gudang Rusak |
 | **Hasil** | Klaim **Terverifikasi** dan **Retur Penjualan** dibuat atas nama Pembelian: stok masuk, pelanggan mendapat kredit penuh; atau klaim **Ditolak** dan stok tidak berubah |
@@ -213,8 +213,12 @@ Pembelian menindaklanjuti setiap barang dengan salah satu cara:
 
 ### Aturan & penolakan
 
-- Hanya kursi sales pelanggan atau Owner yang mengajukan: **Hanya sales … atau administrator yang
-  mengajukan retur untuk pelanggan ini.** Marketing tidak mengajukan klaim retur.
+- Hanya kursi sales pelanggan atau Owner yang mengajukan dari panel staf: **Hanya sales … atau
+  administrator yang mengajukan retur untuk pelanggan ini.** Marketing tidak mengajukan klaim retur.
+- Pembeli juga mengajukan dari portal (UC 18.7). Klaim itu tercatat atas nama akun **Portal**;
+  kolom **Diajukan oleh** menulis **Dari portal: <nama pembeli>**, dan halaman klaim menampilkan foto
+  barang yang dikirim pembeli. Fotonya hanya terbuka bagi staf yang berhak melihat **Klaim Retur**.
+  Verifikasinya sama: Pembelian, dua kunci.
 - Faktur harus disetujui.
 - Kuantitas dibatasi: yang difakturkan, dikurangi yang sudah diretur, dikurangi klaim lain yang masih
   menunggu pada baris yang sama: **…: hanya … lagi yang bisa kembali dari ….**

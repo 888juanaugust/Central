@@ -331,6 +331,15 @@ class GuideScenarioSeeder extends Seeder
             ['carrier' => 'Ekspedisi demo', 'tracking_number' => 'RESI-0001']));
         $paidInvoice = $this->invoiceFromDelivery($delivery, today()->subDays(17));
 
+        // Delivered yesterday and invoiced: still inside the claim days, so the buyer may file a claim from the portal.
+        $recent = $this->order('Acme Trading', 3, ['AS-3001' => 6, 'OS-2001' => 4]);
+        $this->at(today()->subDays(2), fn () => $approvals->approve($recent, $marketing));
+        $yesterday = today()->subDay();
+        $recentDelivery = $this->at($yesterday, fn () => app(DeliveryMaker::class)->make($recent->fresh(), $this->main,
+            $recent->lines()->pluck('quantity', 'id')->map(fn ($q) => (string) $q)->all(), $this->staff['warehouse'], $yesterday->toDateString(),
+            ['carrier' => 'Ekspedisi demo', 'tracking_number' => 'RESI-0002']));
+        $this->invoiceFromDelivery($recentDelivery, $yesterday);
+
         // Reserved, waiting at the warehouse.
         $ready = $this->order('Northwind Workshop', 3, ['OS-2002' => 40, 'BD-6001' => 60]);
         $this->at(today()->subDays(2), fn () => $approvals->approve($ready, $marketing));

@@ -14,6 +14,7 @@ use App\Client\Domain\Ops\Launch\LaunchReadiness;
 use App\Client\Domain\Ops\Security\RecordsAuthEvents;
 use App\Client\Domain\Pricing\CentralPrices;
 use App\Client\Domain\Stock\Reservations;
+use App\Client\Http\ReturnClaimPhotoController;
 use App\Client\Portal\PortalPanelProvider;
 use App\Client\Site\Http\SiteContentSecurityPolicy;
 use App\Client\Site\Http\SiteLocale;
@@ -83,7 +84,7 @@ class ClientServiceProvider extends ServiceProvider
                 'replace_placeholders' => true,
             ]);
         }
-        $this->app->bind(AgingDate::class, AcceptanceAging::class); // an invoice ages from its order's approval
+        $this->app->bind(AgingDate::class, AcceptanceAging::class); // an invoice ages from the delivery of its goods
     }
 
     public function boot(): void
@@ -112,6 +113,10 @@ class ClientServiceProvider extends ServiceProvider
             $router->setRoutes($kept);
 
             Route::middleware(['web', SiteLocale::class, SiteContentSecurityPolicy::class])->group(__DIR__.'/routes/site.php');
+
+            // A buyer's photo on a return claim, for staff: a signed link from the claim's page, the right checked again.
+            Route::middleware(['web', 'signed'])->get('/admin/return-claim-photos/{photo}', ReturnClaimPhotoController::class)
+                ->whereNumber('photo')->name('client.return-claim-photo');
         });
     }
 }

@@ -37,8 +37,9 @@ $invoice = App\\Models\\Sales\\SalesInvoice::query()->whereHas('lines', fn ($q) 
 $exchange = App\\Models\\Sales\\InvoiceExchange::query()->orderBy('id')->first();
 $pengantar = App\\Models\\Company\\PrintLayout::query()->where('name', 'Surat Pengantar')->value('id');
 $import = App\\Client\\Models\\PriceListImport::query()->where('status', 'parsed')->value('id');
+$claimable = App\\Models\\Sales\\SalesInvoice::query()->where('customer_id', $customer)->orderByDesc('trans_date')->value('id');
 echo 'GUIDE_JSON:'.json_encode([
-  'customer' => $customer, 'item' => $item, 'awaiting' => $awaiting, 'import' => $import,
+  'customer' => $customer, 'item' => $item, 'awaiting' => $awaiting, 'import' => $import, 'claimable' => $claimable,
   'suratJalan' => App\\Domain\\Printing\\PrintJob::url($delivery),
   'suratPengantar' => App\\Domain\\Printing\\PrintJob::url($delivery, $pengantar),
   'faktur' => App\\Domain\\Printing\\PrintJob::url($invoice),
@@ -123,6 +124,8 @@ const shots = [
     ['portal-keranjang', 'buyer', '/portal/cart'],
     ['portal-pesanan', 'buyer', '/portal/orders'],
     ['portal-faktur', 'buyer', '/portal/invoices'],
+    ['portal-klaim-form', 'buyer', `/portal/invoices/${ids.claimable}`, { height: 1300, clicks: ['button:has-text("Ajukan klaim")'], settle: 1200 }],
+    ['portal-klaim', 'buyer', '/portal/claims'],
 ];
 
 const logins = {

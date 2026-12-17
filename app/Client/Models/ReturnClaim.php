@@ -18,6 +18,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** The sales seat's word that goods of an invoice come back to a warehouse; Inventory verifies it into a sales return. */
 class ReturnClaim extends Claim
 {
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ReturnClaimPhoto::class);
+    }
+
+    /** The buyer who filed it from the portal, when it came from there. */
+    public function buyer(): BelongsTo
+    {
+        return $this->belongsTo(CustomerUser::class, 'customer_user_id');
+    }
+
     public function lines(): HasMany
     {
         return $this->hasMany(ReturnClaimLine::class)->orderBy('sort');

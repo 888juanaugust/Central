@@ -1482,3 +1482,20 @@ html.ae-framed .fi-main {
     color: var(--ae-danger-fg);
     white-space: normal;
 }
+
+/* Photos a buyer sent with a return claim (staff claim page). */
+.ae-claim-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ae-claim-photos img {
+    display: block;
+    width: 160px;
+    height: 120px;
+    object-fit: cover;
+    border: 1px solid var(--ae-line);
+    border-radius: var(--ae-radius-md);
+    background: var(--ae-surface-sunken);
+}

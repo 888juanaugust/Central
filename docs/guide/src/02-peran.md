@@ -29,7 +29,7 @@ menjelaskan ketujuh peran, tim pelanggan, dan aturan "dua kunci" yang menjaga ua
 | **Gudang** | Terikat pada satu gudang. Antrean Pemenuhan gudangnya: daftar siapkan dan tombol Kirim; mencetak surat jalan; menghitung Lembar Hitung; melihat Barang per Gudang dan Umur Stok gudangnya | Apa pun di luar gudangnya; HPP; data kredit; katalog; pesanan |
 | **Keuangan** | Mencatat penerimaan dan pembayaran (Kas & Bank, Penerimaan Penjualan); memverifikasi Klaim Pelunasan dan Klaim Biaya; mengelola kredit dan piutang (Penagihan, Jenis Pelanggan, Akun Pembeli); Faktur Penjualan dan Tukar Faktur; Faktur Pembelian dan Pembayaran Pembelian; Buku Besar, Proses Akhir Bulan, Aset Tetap, Pajak, semua laporan; komisi dan target penjualan | Mengubah harga; membuat retur penjualan (nota kredit); membuka kembali periode yang sudah ditutup; menyetujui pesanan |
 | **Owner (Administrator)** | Semuanya, termasuk Log Aktifitas, Cabang, Pengguna, Tim Pelanggan, Akun Gudang, Situs web, Operasi, Tutup Buku Tahunan, dan membuka kembali bulan yang ditutup | Memverifikasi klaim yang ia ajukan sendiri |
-| **Pelanggan** | Portal pembeli saja, dengan akun pembeli undangan dari Akun Pembeli: pesan ulang, katalog dengan harganya sendiri, pesanan dan fakturnya sendiri | Panel staf |
+| **Pelanggan** | Portal pembeli saja, dengan akun pembeli undangan dari Akun Pembeli: pesan ulang, katalog dengan harganya sendiri, pesanan dan fakturnya sendiri, klaim retur atas fakturnya dalam batas hari klaim | Panel staf |
 
 Contoh pengguna di buku ini: Hendra Wijaya (Owner), Rina Kartika (Keuangan), Siti Rahayu
 (Marketing), Budi Santoso (Sales), Agus Pratama (Pembelian) dan Joko Susilo (Gudang, terikat pada

@@ -245,7 +245,7 @@ warehouses. Central's seeded groups are its roles:
 | Warehouse (gudang) | **Bound to one warehouse, one active account per warehouse.** Its warehouse's fulfilment queue, pick list, surat jalan, deliver | Anything outside its warehouse; cost; credit; catalogue; orders |
 | Finance (keuangan) | Record receipts and payments, verify claims, manage credit and AR, books, month-end close, fixed assets, commission rates and targets, tax export | Edit prices, issue credit notes, reopen a closed period |
 | Owner (Administrator) | Everything + activity log, branches, staff, teams | Verify a claim they themselves filed |
-| Customer | The buyer portal only: a `customer_users` login on the `customer` guard, invited from Buyer Accounts | The staff panel |
+| Customer | The buyer portal only: a `customer_users` login on the `customer` guard, invited from Buyer Accounts; files return claims on its own invoices within the claim days, with photos (a real return claim in the Portal user's name, verified by Purchasing) | The staff panel |
 
 Code reads a role through `App\Client\Access\CentralGroups` by the group's `role_key`
 (administrator, finance, purchasing, warehouse, marketing, sales, portal), never by its

@@ -93,7 +93,7 @@ class ReturnClaimResource extends ErpResource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['customer', 'invoice', 'warehouse', 'filedBy', 'decidedBy'])->withCount('lines'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['customer', 'invoice', 'warehouse', 'filedBy', 'decidedBy', 'buyer'])->withCount('lines'))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('invoice.number')->label(__('Invoice'))->searchable()->fontFamily('mono'),
@@ -101,7 +101,8 @@ class ReturnClaimResource extends ErpResource
                 TextColumn::make('warehouse.name')->label(__('Warehouse')),
                 TextColumn::make('lines_count')->label(__('Lines'))->alignEnd(),
                 TextColumn::make('reason')->label(__('Reason'))->limit(40)->wrap(),
-                TextColumn::make('filedBy.name')->label(__('Filed by')),
+                TextColumn::make('filedBy.name')->label(__('Filed by'))
+                    ->formatStateUsing(fn ($state, ReturnClaim $record) => $record->buyer ? __('From the portal: :buyer', ['buyer' => $record->buyer->name]) : $state),
                 Tanggal::make('created_at')->label(__('Filed'))->sortable(),
                 TextColumn::make('status')->label(__('Status'))->badge()
                     ->formatStateUsing(fn (string $state) => ClaimStatus::label($state))

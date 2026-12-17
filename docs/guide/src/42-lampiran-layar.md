@@ -185,7 +185,8 @@ pembeli hanya melihat datanya sendiri.
 | Katalog | Barang yang dijual dengan harga pembeli dan lencana ketersediaan, tanpa angka stok |
 | Keranjang | Baris dalam satuan barang, estimasi harga hari ini dan sisa plafon; checkout menjadi pesanan menunggu persetujuan |
 | Pesanan | Pesanan pembeli, dengan PDF pesanan dan surat jalan |
-| Faktur | Faktur pembeli, dengan PDF faktur |
+| Faktur | Faktur pembeli, dengan PDF faktur dan **Ajukan klaim** selama batas hari klaim |
+| Klaim | Klaim retur atas faktur pelanggan pembeli, dengan status dan catatan keputusan |
 | Profil | Nama, telepon, email, bahasa dan kata sandi |
 
 Strip kredit (sisa plafon, utang, pesanan berjalan, spanduk pembekuan) tampil di atas setiap

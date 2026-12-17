@@ -13,6 +13,7 @@ use App\Client\Domain\Authorization\OwnersCall;
 use App\Client\Domain\Orders\DeliveryWatch;
 use App\Client\Domain\Orders\SeatApproval;
 use App\Client\Domain\Pricing\BelowCost;
+use App\Client\Domain\Pricing\DiscountNote;
 use App\Client\Domain\Stock\Reservations;
 use App\Client\Domain\Stock\StockHint;
 use App\Client\Models\OrderDeliveryNotice;
@@ -80,6 +81,8 @@ final class OrdersModule extends BaseModule
 
             return $warnings === [] ? null : implode(' · ', $warnings);
         });
+        // Under it, plainly, where the line's discount comes from: a customer rule may start at a quantity.
+        PricedDocumentForm::noteSellingLinesWith(fn (Get $get): ?string => $context->app->make(DiscountNote::class)->noteFor($get));
         // A sales invoice is the Owner's to approve when someone else entered or last changed it and it sells below
         // cost with no approved order behind that price, or it is a revision (changed after its first save). Until
         // the Owner approves, it neither prints nor settles. A revision is asked for by whoever revised it, so the

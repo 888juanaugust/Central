@@ -69,6 +69,10 @@ Di panel staf:
    ditahan pesanan lain yang disetujui), di bawah nilai baris muncul **Stok bebas 4 PCS di Gudang
    Jakarta** atau **Tidak ada stok bebas di …**, ditambah **… di gudang lain** bila gudang lain masih
    punya. Ini hanya petunjuk: pesanan tetap bisa disimpan, dan stok baru ditahan saat disetujui.
+   Bila baris mendapat diskon, di bawah nilainya tertulis asalnya dengan huruf abu-abu, misalnya
+   **Diskon 10% · tingkat Distributor**, **Diskon 5% · aturan harga pelanggan sendiri, mulai 12 PCS**
+   (diskon itu baru muncul setelah kuantitas mencapai 12) atau **Diskon 15% · diskon barang itu
+   sendiri**. Diskon yang diketik sendiri tidak diberi keterangan.
 5. Di tab **Info lainnya**, isi **Nomor PO** pelanggan, tanggal kirim, **Ekspedisi** dan **FOB**
    bila perlu.
 6. Klik **Buat**.

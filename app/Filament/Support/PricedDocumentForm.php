@@ -71,13 +71,28 @@ final class PricedDocumentForm
         self::$lineWarning = $warning;
     }
 
-    /** A line's amount, and under it on a selling document the installation's warning, if any. */
+    /** @var (Closure(Get): ?string)|null an installation's plain note under a selling line's amount (Central: where its discount comes from) */
+    private static ?Closure $lineNote = null;
+
+    /** @param  (Closure(Get): ?string)|null  $note */
+    public static function noteSellingLinesWith(?Closure $note): void
+    {
+        self::$lineNote = $note;
+    }
+
+    /** A line's amount, and under it on a selling document the installation's warning and note, if any. */
     private static function amountCell(Get $get, bool $selling): string|HtmlString
     {
         $amount = CurrencyFields::number(self::lineAmount($get), $get('../../currency_id'));
         $warning = $selling && self::$lineWarning !== null ? (self::$lineWarning)($get) : null;
+        $note = $selling && self::$lineNote !== null ? (self::$lineNote)($get) : null;
+        if ($warning === null && $note === null) {
+            return $amount;
+        }
 
-        return $warning === null ? $amount : new HtmlString(e($amount).'<span class="ae-line-warning">'.e($warning).'</span>');
+        return new HtmlString(e($amount)
+            .($warning === null ? '' : '<span class="ae-line-warning">'.e($warning).'</span>')
+            .($note === null ? '' : '<span class="ae-line-note">'.e($note).'</span>'));
     }
 
     public static function money(string $name, string $label): TextInput

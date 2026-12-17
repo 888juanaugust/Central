@@ -1483,6 +1483,17 @@ html.ae-framed .fi-main {
     white-space: normal;
 }
 
+/* A plain note under it (Central: where the line's discount comes from). */
+.ae-line-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 400;
+    color: var(--ae-muted);
+    white-space: normal;
+}
+
 /* Photos a buyer sent with a return claim (staff claim page). */
 .ae-claim-photos {
     display: flex;

@@ -10,6 +10,7 @@ use App\Client\Domain\Customers\CustomerTypeTerms;
 use App\Client\Models\CustomerType;
 use App\Client\Screens\CentralScreen;
 use App\Client\Seeders\CustomerTypeSeeder;
+use App\Client\Seeders\PaymentTermSeeder;
 use App\Domain\Access\BranchLimit;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
@@ -83,7 +84,7 @@ final class CustomersModule extends BaseModule
 
     public static function defaultSeeders(): array
     {
-        return [CustomerTypeSeeder::class];
+        return [CustomerTypeSeeder::class, PaymentTermSeeder::class];
     }
 
     public static function commands(): array

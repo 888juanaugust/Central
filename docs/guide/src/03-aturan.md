@@ -58,7 +58,9 @@ dengan pesan "Globex Distribution dibekukan: ada faktur yang belum dibayar selam
   barangnya sendiri (langsung dari pesanan, atau tanpa pesanan) menua sejak tanggal faktur.
 - **Jatuh tempo** adalah syarat pembayaran yang dihitung dari hari akseptasi. Syarat bawaan adalah
   Net 30, jadi jatuh tempo 30 hari setelah akseptasi kecuali pelanggan atau jenisnya punya syarat
-  lain.
+  lain. Net 60 dan Net 90 juga tersedia. Tidak ada syarat yang lebih panjang: pemberitahuan datang
+  di hari ke-120 dan pembekuan sesudah hari ke-150, jadi syarat 120–150 hari akan membekukan
+  pelanggan sebelum fakturnya jatuh tempo.
 - Pemberitahuan, pembekuan, daftar Penagihan, laporan umur piutang dan kolom umur di daftar faktur
   semuanya menghitung dari hari akseptasi.
 - Tidak ada status yang disimpan: semuanya dihitung dari tanggal setiap kali dibutuhkan.

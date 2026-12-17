@@ -50,6 +50,10 @@ class RightsMatrixTest extends TestCase
         $this->assertEqualsCanonicalizing(['view', 'create', 'update', 'print'], $this->rights(CentralGroups::MARKETING, CentralScreen::OrderApprovals));
         $this->assertSame([HakKhusus::ApproveTransactions->value, HakKhusus::SeeCreditData->value], $this->special(CentralGroups::MARKETING));
         $this->assertSame([], $this->rights(CentralGroups::MARKETING, MenuKey::PriceAndDiscountAdjustments));
+        // Marketing makes and prints the invoices and their handover receipts (office practice); the money stays with Finance.
+        $this->assertEqualsCanonicalizing(['view', 'create', 'update', 'print'], $this->rights(CentralGroups::MARKETING, MenuKey::SalesInvoices));
+        $this->assertEqualsCanonicalizing(['view', 'create', 'update', 'print'], $this->rights(CentralGroups::MARKETING, MenuKey::InvoiceExchanges));
+        $this->assertEqualsCanonicalizing(['view', 'print'], $this->rights(CentralGroups::MARKETING, MenuKey::SalesReceipts), 'whoever makes the invoice never records its money');
 
         // Inventory owns the catalogue, the price list and cost; never credit data.
         $this->assertEqualsCanonicalizing(['view', 'create', 'update', 'delete', 'print'], $this->rights(CentralGroups::PURCHASING, CentralScreen::PriceList));

@@ -2,7 +2,7 @@
 
 Bab ini mengikuti satu pesanan dari saat pelanggan memesan sampai uangnya masuk ke kas atau bank.
 Setiap tahap dikerjakan oleh peran yang berbeda: Sales atau pembeli di portal mencatat pesanan,
-Marketing atau Owner menyetujuinya, Gudang mengirim barang, dan Keuangan membuat faktur serta
+Marketing atau Owner menyetujuinya, Gudang mengirim barang, Marketing atau Keuangan membuat faktur, dan Keuangan
 mencatat pembayaran. Sistem menjaga agar tidak ada tahap yang dilompati.
 
 ![Alur pesanan dari draf sampai lunas](diagrams/alur-pesanan.svg)
@@ -349,7 +349,7 @@ atau sampai empat baris barang), serta tanda tangan **Penerima** dan **Hormat ka
 
 | | |
 |---|---|
-| **Aktor** | Keuangan; Owner |
+| **Aktor** | Marketing (praktik kantor), Keuangan, Owner |
 | **Pemicu** | Barang sudah dikirim, atau pesanan disetujui dan akan ditagih langsung |
 | **Prasyarat** | Pengiriman atau pesanan sudah disetujui dan belum seluruhnya difakturkan; hak Buat pada **Faktur Penjualan** |
 | **Hasil** | Faktur INV- tersimpan dan diposting (piutang, pendapatan, PPN keluaran, HPP); tanggal penerimaan dan jatuh tempo terisi; umur piutang berjalan |
@@ -411,7 +411,7 @@ diskon dan PPN, lalu subtotal, PPN, uang muka dan total.
 
 | | |
 |---|---|
-| **Aktor** | Keuangan |
+| **Aktor** | Marketing, Keuangan |
 | **Pemicu** | Faktur asli diserahkan ke pelanggan untuk dijadwalkan penagihannya (tukar faktur) |
 | **Prasyarat** | Faktur pelanggan sudah dibuat dan belum lunas |
 | **Hasil** | **Tukar Faktur** tersimpan; **Tanda Terima Faktur** tercetak dua rangkap untuk ditandatangani |

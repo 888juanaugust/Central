@@ -8,6 +8,7 @@ use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
 use App\Filament\Resources\Sales\Customers\CustomerResource;
 use App\Filament\Support\PersonalDataAction;
+use App\Filament\Support\RecordPages;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -27,6 +28,6 @@ class EditCustomer extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [PersonalDataAction::make(), DeleteAction::make()];
+        return [...RecordPages::headerActions(self::class), PersonalDataAction::make(), DeleteAction::make()];
     }
 }

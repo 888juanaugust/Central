@@ -43,6 +43,8 @@ persetujuan dan penagihan berjalan benar.
    dan/atau **Blokir bila piutang dan pesanan terbuka melebihi** dan isi nilainya. Pilih **Gudang
    bawaan**, misalnya Gudang Jakarta.
 10. Klik **Buat**. Setelah itu minta Owner menetapkan timnya di **Tim Pelanggan** (UC 11.3).
+11. Untuk memberi orang di pelanggan ini akses portal, buka pelanggannya lalu klik **Undang
+    pembeli** di atas formulir (lihat UC 18.1).
 
 ### Layar
 

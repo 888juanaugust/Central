@@ -41,6 +41,10 @@ Di atas setiap halaman ada tiga angka: **Sisa kredit**, **Tagihan Anda** dan **D
 3. Pilih **Pelanggan**, isi **Nama**, **Email** dan **Telepon**. Undangan untuk mengatur kata sandi
    dikirim ke alamat email ini.
 4. Simpan. Pesan **Undangan terkirim** muncul, dan kolom **Diundang** pada daftar terisi.
+   Cara lain: buka pelanggannya di **Pelanggan**, lalu klik **Undang pembeli** di atas formulir.
+   **Nama**, **Email** dan **Telepon** terisi dari kontak pertama yang punya email (atau dari
+   pelanggan itu sendiri), dan jendelanya menyebut siapa yang sudah ada di portal. Tombol ini
+   hanya tampil untuk pelanggan aktif dan pemegang hak Buat di **Akun Pembeli**.
 5. Bila pembeli belum menerima email atau tautannya kedaluwarsa, klik **Kirim undangan** di baris
    akunnya. Tautan baru dikirim dan tautan lama tidak berlaku lagi.
 6. Untuk mencabut akses, klik **Ubah**, matikan **Aktif**, lalu simpan. Untuk memulihkan akses,

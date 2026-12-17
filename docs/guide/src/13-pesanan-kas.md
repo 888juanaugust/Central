@@ -114,8 +114,11 @@ serta kuantitas dalam satuan dasar; stok selalu dihitung dalam satuan dasar. Mis
 ST-4001 Bearing roda depan Avanza dengan isi 10 per karton tercatat sebagai 20 PCS.
 
 > **Tips** — Barang dengan harga grosir mengambil jenjang kuantitas tertinggi yang dicapai baris, dan
-> dihitung ulang setiap kali kuantitas atau satuan berubah. Barang dengan kuantitas jual minimum
-> tidak bisa dijual di bawahnya.
+> dihitung ulang setiap kali kuantitas atau satuan berubah. Barang lain dihitung ulang setiap kali
+> satuannya berubah (harga mengikuti satuan, misalnya karton = isi × harga PCS), dan setiap kali
+> kuantitasnya berubah bila pelanggan punya aturan harga yang mulai dari suatu kuantitas. Tanpa
+> aturan seperti itu, mengubah kuantitas tidak mengubah harga baris. Barang dengan kuantitas jual
+> minimum tidak bisa dijual di bawahnya.
 
 ### Aturan & penolakan
 

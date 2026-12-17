@@ -71,6 +71,20 @@ final class PricedDocumentForm
         self::$lineWarning = $warning;
     }
 
+    /** @var (Closure(Item, Get, string): bool)|null whether a selling line is priced again when its quantity or unit changes (beyond wholesale items) */
+    private static ?Closure $repriceWhen = null;
+
+    /**
+     * Lets an installation price a selling line again on a quantity or unit change for more than wholesale items
+     * (Central: every unit change, and a quantity change when the customer has a rule that starts at a quantity).
+     *
+     * @param  (Closure(Item $item, Get $get, string $changed): bool)|null  $when  $changed is 'quantity' or 'unit'
+     */
+    public static function repriceSellingLinesWhen(?Closure $when): void
+    {
+        self::$repriceWhen = $when;
+    }
+
     /** @var (Closure(Get): ?string)|null an installation's plain note under a selling line's amount (Central: where its discount comes from) */
     private static ?Closure $lineNote = null;
 
@@ -139,9 +153,9 @@ final class PricedDocumentForm
                 }
                 LineItemFields::syncBase($set, $get);
             })->disabled(fn (Get $get) => filled($get('source_line_id')))->dehydrated(), // a pulled line keeps its item (SourceLineGuard)
-            LineItemFields::quantity()->minValue(0.0001)->afterStateUpdated(fn (Set $set, Get $get) => self::reprice($set, $get, $priceResolver))
+            LineItemFields::quantity()->minValue(0.0001)->afterStateUpdated(fn (Set $set, Get $get) => self::reprice($set, $get, $priceResolver, 'quantity', $salesman))
                 ->rules($salesman ? [fn (Get $get): Closure => self::minimumSaleRule($get)] : []),
-            LineItemFields::unit()->afterStateUpdated(fn (Set $set, Get $get) => self::reprice($set, $get, $priceResolver))
+            LineItemFields::unit()->afterStateUpdated(fn (Set $set, Get $get) => self::reprice($set, $get, $priceResolver, 'unit', $salesman))
                 ->disabled(fn (Get $get) => filled($get('source_line_id')))->dehydrated(), // and its unit
         ];
         $pricesEditable ??= ! $salesman || app(HakAkses::class)->allowsSpecial(auth()->user(), HakKhusus::ChangeSellingPrice);
@@ -194,14 +208,22 @@ final class PricedDocumentForm
         ]);
     }
 
-    /** An item sold at wholesale prices is priced again when its quantity or unit changes (a pulled line keeps its price). */
-    private static function reprice(Set $set, Get $get, ?Closure $priceResolver): void
+    /**
+     * An item sold at wholesale prices is priced again when its quantity or unit changes, and so is a selling line
+     * the installation says its pricing depends on (a pulled line keeps its price).
+     *
+     * @param  'quantity'|'unit'  $changed
+     */
+    private static function reprice(Set $set, Get $get, ?Closure $priceResolver, string $changed, bool $selling): void
     {
         if ($priceResolver === null || $get('source_line_id') || ! $get('item_id')) {
             return;
         }
         $item = Item::query()->find($get('item_id'));
-        if ($item?->use_wholesale_price) {
+        if ($item === null) {
+            return;
+        }
+        if ($item->use_wholesale_price || ($selling && self::$repriceWhen !== null && (self::$repriceWhen)($item, $get, $changed))) {
             self::setPrice($set, $get, $priceResolver($item, $get));
         }
     }

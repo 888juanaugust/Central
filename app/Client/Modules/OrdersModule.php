@@ -14,6 +14,7 @@ use App\Client\Domain\Orders\DeliveryWatch;
 use App\Client\Domain\Orders\SeatApproval;
 use App\Client\Domain\Pricing\BelowCost;
 use App\Client\Domain\Pricing\DiscountNote;
+use App\Client\Domain\Pricing\LineRepricing;
 use App\Client\Domain\Stock\Reservations;
 use App\Client\Domain\Stock\StockHint;
 use App\Client\Models\OrderDeliveryNotice;
@@ -32,6 +33,7 @@ use App\Domain\Company\CalendarFeed;
 use App\Domain\Numbering\TransactionType;
 use App\Filament\Support\PricedDocumentForm;
 use App\Models\Approval\ApprovalRequest;
+use App\Models\Inventory\Item;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
 use App\Models\Settings\AccessGroup;
@@ -83,6 +85,8 @@ final class OrdersModule extends BaseModule
         });
         // Under it, plainly, where the line's discount comes from: a customer rule may start at a quantity.
         PricedDocumentForm::noteSellingLinesWith(fn (Get $get): ?string => $context->app->make(DiscountNote::class)->noteFor($get));
+        // A selling line is priced again on every unit change, and on a quantity change when a customer rule starts at a quantity.
+        PricedDocumentForm::repriceSellingLinesWhen(fn (Item $item, Get $get, string $changed): bool => $context->app->make(LineRepricing::class)->when($item, $get, $changed));
         // A sales invoice is the Owner's to approve when someone else entered or last changed it and it sells below
         // cost with no approved order behind that price, or it is a revision (changed after its first save). Until
         // the Owner approves, it neither prints nor settles. A revision is asked for by whoever revised it, so the

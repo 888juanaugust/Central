@@ -68,7 +68,7 @@ class VendorClaimResource extends ErpResource
                         ->hiddenLabel()
                         ->relationship()
                         ->orderColumn('sort')
-                        ->table([TableColumn::make(__('Item')), TableColumn::make(__('Quantity'))->alignment(Alignment::End), TableColumn::make(__('Unit')), ...TagFields::columns(), TableColumn::make(__('Memo'))])
+                        ->table([TableColumn::make(__('Item')), TableColumn::make(__('Quantity'))->alignment(Alignment::End)->width('7rem'), TableColumn::make(__('Unit')), ...TagFields::columns(), TableColumn::make(__('Memo'))])
                         ->schema([
                             LineItemFields::item(groups: false),
                             LineItemFields::quantity()->minValue(0.0001),

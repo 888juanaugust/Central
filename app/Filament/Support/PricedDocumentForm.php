@@ -76,7 +76,7 @@ final class PricedDocumentForm
     {
         $seesCost = app(HakAkses::class)->allowsSpecial(auth()->user(), HakKhusus::SeeCost);
         $columns = [TableColumn::make(__('Item'))];
-        $columns[] = TableColumn::make(__('Quantity'))->alignment(Alignment::End);
+        $columns[] = TableColumn::make(__('Quantity'))->alignment(Alignment::End)->width('7rem');
         $columns[] = TableColumn::make(__('Unit'));
         if ($prices) {
             $columns[] = TableColumn::make(__('Unit price'))->alignment(Alignment::End);

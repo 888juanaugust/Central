@@ -25,7 +25,7 @@ final class PriceListExporter
             ->join('items', 'items.id', '=', 'price_list_items.item_id')
             ->orderBy('items.number')
             ->select('price_list_items.*');
-        foreach ($query->cursor() as $row) {
+        foreach ($query->lazy(500) as $row) { // lazy(), not cursor(): it loads the item relations with each page
             $item = $row->item;
             yield [
                 $item->number,

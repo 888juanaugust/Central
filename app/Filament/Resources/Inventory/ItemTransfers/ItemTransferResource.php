@@ -86,7 +86,7 @@ class ItemTransferResource extends ErpResource
                         ->table([
                             TableColumn::make(__('Item')),
                             TableColumn::make(__('Category')),
-                            TableColumn::make(__('Quantity'))->alignment(Alignment::End),
+                            TableColumn::make(__('Quantity'))->alignment(Alignment::End)->width('7rem'),
                             TableColumn::make(__('Unit')),
                             TableColumn::make(__('Memo')),
                         ])

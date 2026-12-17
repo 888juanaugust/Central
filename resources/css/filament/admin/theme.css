@@ -671,6 +671,12 @@
     max-width: 100%;
 }
 
+/* A cell holding a field is at least as wide as the field's own minimum below; otherwise the
+   field overflows the cell and a quantity, aligned to the end, is cut off ("20" read as nothing). */
+.fi-fo-table-repeater td:has(> * .fi-input) {
+    min-width: 8.5rem;
+}
+
 /*
  * The grid keeps a working width and scrolls inside its card. Only where it is
  * a table: below that Filament stacks each line's fields, which must fit the screen.
@@ -1342,14 +1348,14 @@ html.ae-framed .fi-main {
     align-items: center;
 }
 
-.fi-sc-tabs.fi-vertical:not(.ae-tabs-labelled) > .fi-tabs > .fi-tabs-item:has(> .fi-icon) {
+.fi-sc-tabs.fi-vertical:not(.ae-tabs-labelled) > .fi-tabs .fi-tabs-item:has(> .fi-icon) {
     justify-content: center;
     width: 36px;
     height: 36px;
     padding: 0;
 }
 
-.fi-sc-tabs.fi-vertical:not(.ae-tabs-labelled) > .fi-tabs > .fi-tabs-item:has(> .fi-icon) > .fi-tabs-item-label {
+.fi-sc-tabs.fi-vertical:not(.ae-tabs-labelled) > .fi-tabs .fi-tabs-item:has(> .fi-icon) > .fi-tabs-item-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1358,7 +1364,7 @@ html.ae-framed .fi-main {
     white-space: nowrap;
 }
 
-.fi-sc-tabs.fi-vertical:not(.ae-tabs-labelled) > .fi-tabs > .fi-tabs-item > .fi-icon {
+.fi-sc-tabs.fi-vertical:not(.ae-tabs-labelled) > .fi-tabs .fi-tabs-item > .fi-icon {
     width: 20px;
     height: 20px;
 }
@@ -1386,7 +1392,7 @@ html.ae-framed .fi-main {
         border-bottom: 1px solid var(--ae-line);
     }
 
-    .fi-sc-tabs.fi-vertical.ae-tabs-labelled > .fi-tabs > .fi-tabs-item {
+    .fi-sc-tabs.fi-vertical.ae-tabs-labelled > .fi-tabs .fi-tabs-item {
         flex: none;
         white-space: nowrap;
     }

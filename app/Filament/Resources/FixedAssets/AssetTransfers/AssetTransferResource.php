@@ -72,7 +72,7 @@ class AssetTransferResource extends ErpResource
                         ->table([
                             TableColumn::make(__('Asset code')),
                             TableColumn::make(__('Asset name')),
-                            TableColumn::make(__('Quantity'))->alignment(Alignment::End),
+                            TableColumn::make(__('Quantity'))->alignment(Alignment::End)->width('7rem'),
                             TableColumn::make(__('Memo')),
                         ])
                         ->schema([

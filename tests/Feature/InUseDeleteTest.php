@@ -19,6 +19,9 @@ use App\Models\Inventory\Warehouse;
 use App\Models\Sales\Customer;
 use App\Models\Sales\InvoiceExchange;
 use App\Models\Sales\SalesInvoice;
+use Filament\Notifications\Livewire\Notifications;
+use Filament\Notifications\Notification;
+use Filament\Notifications\NotificationMailbox;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -37,13 +40,17 @@ class InUseDeleteTest extends TestCase
         $this->actingAsAdmin();
     }
 
-    /** The refusal just sent, read (and cleared) from the session the way the notifications component reads it. */
+    /** The refusal just sent, read (and cleared) from Filament's mailbox the way the notifications component reads it. */
     private function refusal(): string
     {
-        $sent = collect(session()->pull('filament.claimed_notifications') ?? session()->pull('filament.notifications', []));
-        $this->assertSame(['Cannot delete'], $sent->pluck('title')->all());
+        app(NotificationMailbox::class)->flush();
+        $component = new Notifications;
+        $component->mount();
+        $component->pullNotifications();
+        $sent = collect($component->notifications->all());
+        $this->assertSame(['Cannot delete'], $sent->map(fn (Notification $n) => $n->getTitle())->values()->all());
 
-        return (string) $sent->first()['body'];
+        return (string) $sent->first()->getBody();
     }
 
     private function invoice(Customer $customer, Item $item, string $number = 'INV-1'): SalesInvoice

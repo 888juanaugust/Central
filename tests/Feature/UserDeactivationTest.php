@@ -14,6 +14,7 @@ use App\Models\Settings\AccessGroup;
 use App\Models\User;
 use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
@@ -111,7 +112,7 @@ class UserDeactivationTest extends TestCase
 
         $this->flushHeaders()->actingAs($rina->fresh())->get('/admin')->assertRedirect('/admin/login');
         $this->assertGuest();
-        $this->assertSame(['Your account has been deactivated.'], collect(session('filament.notifications'))->pluck('title')->all());
+        Notification::assertNotified('Your account has been deactivated.');
     }
 
     public function test_yourself_and_the_last_active_administrator_are_refused(): void

@@ -84,7 +84,7 @@ class InventoryAdjustmentResource extends ErpResource
                         ->table([
                             TableColumn::make(__('Item')),
                             TableColumn::make(__('Type')),
-                            TableColumn::make(__('Quantity'))->alignment(Alignment::End),
+                            TableColumn::make(__('Quantity'))->alignment(Alignment::End)->width('7rem'),
                             TableColumn::make(__('Unit')),
                             TableColumn::make(__('Unit cost'))->alignment(Alignment::End),
                             TableColumn::make(__('Warehouse')),

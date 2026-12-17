@@ -70,7 +70,7 @@ class PurchaseRequisitionResource extends ErpResource
                         ->orderColumn('sort')
                         ->table([
                             TableColumn::make(__('Item')),
-                            TableColumn::make(__('Quantity'))->alignment(Alignment::End),
+                            TableColumn::make(__('Quantity'))->alignment(Alignment::End)->width('7rem'),
                             TableColumn::make(__('Unit')),
                             TableColumn::make(__('Requested for')),
                             TableColumn::make(__('Estimated price'))->alignment(Alignment::End),

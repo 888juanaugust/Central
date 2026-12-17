@@ -68,7 +68,7 @@ class SalesTargetResource extends ErpResource
                         ->hiddenLabel()
                         ->relationship()
                         ->orderColumn('sort')
-                        ->table([TableColumn::make(__('For')), TableColumn::make(__('Quantity'))->alignment(Alignment::End), TableColumn::make(__('Value'))->alignment(Alignment::End)])
+                        ->table([TableColumn::make(__('For')), TableColumn::make(__('Quantity'))->alignment(Alignment::End)->width('7rem'), TableColumn::make(__('Value'))->alignment(Alignment::End)])
                         ->schema([
                             LineItemFields::item()->visible(fn (Get $get) => $get('../../target_type') === 'per_item')->required(false),
                             Select::make('item_category_id')->relationship('itemCategory', 'name')->native(false)->visible(fn (Get $get) => $get('../../target_type') === 'per_category'),

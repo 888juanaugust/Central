@@ -167,6 +167,14 @@ from a third party, both themes checked, every string through `__()`, and the co
 security policy. Motion respects `prefers-reduced-motion`. GSAP is added only when CSS
 cannot do the job, and only as an npm dependency bundled by Vite, never from a CDN.
 
+Beside them stand three framework skills, `filament-development`, `livewire-development`
+and `tailwindcss-development`, written from the installed packages for the versions the app
+runs (Filament 5, Livewire 4, Tailwind 4). Laravel Boost is a development dependency: its
+MCP server (`php artisan boost:mcp`, registered by an assistant's Laravel Boost plugin)
+searches the documentation of those versions with `search-docs`; its page script stays off
+(`config/boost.php`). `npm run a11y` runs the axe-core rules (WCAG A and AA) on running
+pages of the panel, the portal and the public site, in either theme.
+
 ## Invariants
 
 If a change appears to require breaking one, stop and ask.

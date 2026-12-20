@@ -49,6 +49,10 @@ Di atas setiap halaman ada tiga angka: **Sisa kredit**, **Tagihan Anda** dan **D
    akunnya. Tautan baru dikirim dan tautan lama tidak berlaku lagi.
 6. Untuk mencabut akses, klik **Ubah**, matikan **Aktif**, lalu simpan. Untuk memulihkan akses,
    nyalakan lagi.
+7. Bila email undangan tidak sampai ke pembeli, administrator dapat mengatur kata sandinya sendiri:
+   klik **Atur kata sandi** di baris akunnya, ketik kata sandi baru (minimal 12 karakter) atau klik
+   ikon **Sarankan kata sandi**, lalu klik ikon mata untuk melihatnya. Klik **Atur kata sandi**.
+   Serahkan kata sandi itu kepada pembeli secara pribadi; pembeli dapat menggantinya di profilnya.
 
 ### Layar
 
@@ -64,6 +68,10 @@ Kolom daftar: **Pelanggan**, **Nama**, **Email**, **Diundang**, **Masuk terakhir
 - Portal hanya untuk pelanggan yang diundang. Tidak ada pendaftaran mandiri.
 - Kata sandi awal akun dibuat acak dan tidak pernah ditampilkan kepada siapa pun. Pembeli memilih
   kata sandinya sendiri dari tautan undangan.
+- **Atur kata sandi** hanya tampil untuk administrator. Kata sandi hanya terlihat saat diketik atau
+  disarankan; setelah disimpan, tidak ada yang dapat melihatnya lagi, karena sistem menyimpannya
+  teracak. Sesi pembeli di perangkat lain berakhir dan "ingat saya" tidak berlaku lagi.
+- Email undangan dikirim atas nama **Javaindo**, di pengirim, judul, isi dan salam penutupnya.
 - Tautan undangan berlaku **60 menit** dan hanya bisa dipakai sekali.
 - Undangan ditolak bila pelanggan tidak aktif, email tidak valid, atau email sudah memiliki akun
   portal. Undangan juga tidak bisa dikirim ke akun yang dinonaktifkan; aktifkan dulu.
@@ -72,7 +80,8 @@ Kolom daftar: **Pelanggan**, **Nama**, **Email**, **Diundang**, **Masuk terakhir
 - Staf yang dibatasi cabang hanya melihat dan mengundang pembeli dari pelanggan di cabangnya.
 - Pembeli yang akunnya atau pelanggannya dinonaktifkan saat sedang masuk akan dikeluarkan pada
   klik berikutnya, dengan pesan "Akses portal Anda dinonaktifkan."
-- Setiap pembukaan akses, undangan, pencabutan dan reset kata sandi tercatat di log aktivitas.
+- Setiap pembukaan akses, undangan, pencabutan, reset dan pengaturan kata sandi tercatat di log
+  aktivitas, tanpa kata sandinya.
 
 ### Siapa diberi tahu
 

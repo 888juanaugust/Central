@@ -7,11 +7,13 @@ use App\Client\Models\CustomerUser;
 use App\Client\Portal\Domain\BuyerAccounts;
 use App\Client\Portal\Mail\PortalInvitation;
 use App\Client\Portal\PortalActor;
+use App\Domain\Company\CompanyIdentity;
 use App\Models\Company\AuditLog;
 use App\Models\Settings\AccessGroup;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use RuntimeException;
@@ -64,7 +66,12 @@ class BuyerAccountsTest extends TestCase
 
             return $mail->hasTo('budi@toko.test') && $mail->hasFrom((string) config('mail.from.address'), 'Javaindo') && $mail->hasSubject('Your portal account at Javaindo') && $mail->buyer->is($buyer) && str_contains($mail->url, '/portal/password-reset/reset') && str_contains($mail->url, 'signature=');
         });
-        $this->assertStringContainsString($buyer->name, (new PortalInvitation($buyer, (string) $url))->render());
+        $text = (new PortalInvitation($buyer, (string) $url))->render();
+        $this->assertStringContainsString($buyer->name, $text);
+        // The customer reads the trading name, in the text and the signature, never the legal name.
+        $this->assertStringContainsString('Javaindo opened a portal account', $text);
+        $this->assertStringEndsWith('Javaindo', trim($text));
+        $this->assertStringNotContainsString(app(CompanyIdentity::class)->letterhead()['name'], $text);
         auth()->forgetUser();
         $this->get((string) $url)->assertOk();
 
@@ -144,5 +151,53 @@ class BuyerAccountsTest extends TestCase
         $this->actingAs($this->sales);
         $this->get('/admin/client/buyer-accounts')->assertOk();
         Livewire::test(ManageBuyerAccounts::class)->assertActionHidden('create');
+    }
+
+    public function test_an_administrator_sets_a_buyers_password_and_nobody_else_can(): void
+    {
+        $buyer = $this->accounts()->invite($this->customer, 'Budi', 'budi@toko.test', null, $this->marketing);
+        $token = $buyer->fresh()->remember_token;
+
+        $this->actingAs($this->owner);
+        Livewire::test(ManageBuyerAccounts::class)
+            ->assertTableActionVisible('setPassword', $buyer)
+            ->callTableAction('setPassword', $buyer, ['password' => '#WZB3*Lw?P%RYJ'])
+            ->assertHasNoTableActionErrors();
+        $buyer->refresh();
+        $this->assertTrue(Hash::check('#WZB3*Lw?P%RYJ', $buyer->password));
+        $this->assertNotSame($token, $buyer->remember_token, 'remember-me stops working');
+
+        $log = AuditLog::query()->where('action', 'portal_password_set')->sole();
+        $this->assertSame($this->owner->id, $log->user_id);
+        $this->assertStringNotContainsString('WZB3', json_encode($log->meta), 'no password in the log');
+
+        // The same strength rule as a buyer's own password.
+        Livewire::test(ManageBuyerAccounts::class)
+            ->callTableAction('setPassword', $buyer, ['password' => 'test123'])
+            ->assertHasTableActionErrors(['password']);
+        $this->assertTrue(Hash::check('#WZB3*Lw?P%RYJ', $buyer->fresh()->password));
+
+        // Marketing holds every right on the screen, yet the action is the administrator's alone, on the screen and in the service.
+        $this->actingAs($this->marketing);
+        Livewire::test(ManageBuyerAccounts::class)->assertTableActionHidden('setPassword', $buyer);
+        try {
+            $this->accounts()->setPassword($buyer, 'Another-long-pass-9', $this->marketing);
+            $this->fail('a non-administrator set a buyer password');
+        } catch (RuntimeException) {
+        }
+        $this->assertTrue(Hash::check('#WZB3*Lw?P%RYJ', $buyer->fresh()->password));
+    }
+
+    public function test_a_suggested_password_passes_the_strength_rule(): void
+    {
+        for ($i = 0; $i < 20; $i++) {
+            $password = BuyerAccounts::suggestPassword();
+            $this->assertSame(14, strlen($password));
+            $this->assertMatchesRegularExpression('/[A-Z]/', $password);
+            $this->assertMatchesRegularExpression('/[a-z]/', $password);
+            $this->assertMatchesRegularExpression('/[0-9]/', $password);
+            $this->assertMatchesRegularExpression('/[#&!@%*?+]/', $password);
+            $this->assertDoesNotMatchRegularExpression('/[0O1lI,\'"$ ]/', $password);
+        }
     }
 }

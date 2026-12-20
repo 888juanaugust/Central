@@ -19,6 +19,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -26,6 +27,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\Rules\Password;
 use RuntimeException;
 
 /** Buyer Accounts: the customers' logins to the portal — invited by staff, deactivated by staff. */
@@ -107,6 +109,29 @@ class BuyerAccountResource extends MasterResource
                             Notification::make()->title(__('Invitation sent'))->success()->send();
                         } catch (RuntimeException $e) {
                             Notification::make()->title(__('Cannot invite'))->body($e->getMessage())->danger()->persistent()->send();
+                        }
+                    }),
+                // For a buyer the invitation does not reach. An administrator's alone: the password is seen only here,
+                // as it is typed or suggested, and is never stored where it can be read back.
+                Action::make('setPassword')->label(__('Set password'))->icon('heroicon-m-key')->color('gray')
+                    ->visible(fn () => auth()->user()?->isAdministrator() === true)
+                    ->modalHeading(fn (CustomerUser $record) => __('Set the password of :email', ['email' => $record->email]))
+                    ->modalDescription(__('The buyer signs in at /portal with this password and can change it on their profile. Hand it over privately; it is not shown again once saved.'))
+                    ->modalSubmitActionLabel(__('Set password'))
+                    ->schema([
+                        TextInput::make('password')->label(__('New password'))
+                            ->password()->revealable()->required()->rule(Password::defaults())
+                            ->autocomplete('new-password')
+                            ->helperText(__('12 characters or more. The eye shows what is typed.'))
+                            ->suffixAction(Action::make('suggest')->label(__('Suggest a password'))->icon('heroicon-m-sparkles')
+                                ->action(fn (Set $set) => $set('password', BuyerAccounts::suggestPassword()))),
+                    ])
+                    ->action(function (CustomerUser $record, array $data): void {
+                        try {
+                            app(BuyerAccounts::class)->setPassword($record, (string) $data['password'], auth()->user());
+                            Notification::make()->title(__('Password set'))->body(__(':email signs in with the new password.', ['email' => $record->email]))->success()->send();
+                        } catch (RuntimeException $e) {
+                            Notification::make()->title(__('Cannot set the password'))->body($e->getMessage())->danger()->persistent()->send();
                         }
                     }),
             ])

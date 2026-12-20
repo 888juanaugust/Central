@@ -47,12 +47,16 @@ Di atas setiap halaman ada tiga angka: **Sisa kredit**, **Tagihan Anda** dan **D
    hanya tampil untuk pelanggan aktif dan pemegang hak Buat di **Akun Pembeli**.
 5. Bila pembeli belum menerima email atau tautannya kedaluwarsa, klik **Kirim undangan** di baris
    akunnya. Tautan baru dikirim dan tautan lama tidak berlaku lagi.
-6. Untuk mencabut akses, klik **Ubah**, matikan **Aktif**, lalu simpan. Untuk memulihkan akses,
-   nyalakan lagi.
+6. Untuk mengubah nama atau telepon, klik **Ubah**. Administrator juga dapat mengubah **Email**,
+   alamat yang dipakai pembeli untuk masuk; setelah itu klik **Kirim undangan** atau **Atur kata
+   sandi**. Untuk mencabut akses, matikan **Aktif**, lalu simpan. Untuk memulihkan akses, nyalakan
+   lagi.
 7. Bila email undangan tidak sampai ke pembeli, administrator dapat mengatur kata sandinya sendiri:
    klik **Atur kata sandi** di baris akunnya, ketik kata sandi baru (minimal 12 karakter) atau klik
    ikon **Sarankan kata sandi**, lalu klik ikon mata untuk melihatnya. Klik **Atur kata sandi**.
    Serahkan kata sandi itu kepada pembeli secara pribadi; pembeli dapat menggantinya di profilnya.
+8. Untuk menghapus akun yang salah dibuat (alamat keliru, akun ganda), klik **Hapus** di baris
+   akunnya, lalu konfirmasi.
 
 ### Layar
 
@@ -75,13 +79,17 @@ Kolom daftar: **Pelanggan**, **Nama**, **Email**, **Diundang**, **Masuk terakhir
 - Tautan undangan berlaku **60 menit** dan hanya bisa dipakai sekali.
 - Undangan ditolak bila pelanggan tidak aktif, email tidak valid, atau email sudah memiliki akun
   portal. Undangan juga tidak bisa dikirim ke akun yang dinonaktifkan; aktifkan dulu.
-- Setelah dibuat, pelanggan dan email akun tidak bisa diubah; yang bisa diubah hanya nama, telepon
-  dan status aktif.
+- Setelah dibuat, pelanggan akun tidak bisa diubah; untuk memindahkan pembeli ke pelanggan lain,
+  hapus akunnya dan undang lagi. Email hanya dapat diubah oleh administrator, dan alamat yang sudah
+  dipakai akun lain ditolak. Tautan undangan lama tidak berlaku lagi setelah email diubah.
+- Akun yang pernah memesan atau mengajukan klaim di portal tidak dapat dihapus, agar dokumennya
+  tetap mencatat siapa yang membuatnya; nonaktifkan akun itu. **Hapus** tampil bagi pemegang hak
+  Hapus di **Akun Pembeli**.
 - Staf yang dibatasi cabang hanya melihat dan mengundang pembeli dari pelanggan di cabangnya.
 - Pembeli yang akunnya atau pelanggannya dinonaktifkan saat sedang masuk akan dikeluarkan pada
   klik berikutnya, dengan pesan "Akses portal Anda dinonaktifkan."
-- Setiap pembukaan akses, undangan, pencabutan, reset dan pengaturan kata sandi tercatat di log
-  aktivitas, tanpa kata sandinya.
+- Setiap pembukaan akses, undangan, pencabutan, perubahan email, penghapusan, reset dan pengaturan
+  kata sandi tercatat di log aktivitas, tanpa kata sandinya.
 
 ### Siapa diberi tahu
 

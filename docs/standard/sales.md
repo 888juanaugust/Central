@@ -966,7 +966,7 @@ Menu key `client__buyer-accounts` · module `central-portal`
 
 **Filters:** Customer · Active
 
-**Actions:** Edit · Send invitation · Set password
+**Actions:** Edit · Send invitation · Set password · Delete
 
 ### Form
 

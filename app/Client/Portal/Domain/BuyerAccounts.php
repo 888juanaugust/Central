@@ -12,6 +12,7 @@ use App\Domain\Shared\Locales;
 use App\Models\Sales\Customer;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
@@ -98,6 +99,50 @@ final class BuyerAccounts
         }
 
         return implode('', $chars);
+    }
+
+    /**
+     * The login address is an administrator's to change, as a staff login's is: whoever changes it could sign in as
+     * the buyer. Earlier set-password links stop working; "Send invitation" sends one to the new address.
+     */
+    public function changeEmail(CustomerUser $buyer, string $email, User $actor): void
+    {
+        $email = mb_strtolower(trim($email));
+        if ($email === $buyer->email) {
+            return;
+        }
+        if (! $actor->isAdministrator()) {
+            throw new RuntimeException(__("Only an administrator changes a buyer's email."));
+        }
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new RuntimeException(__('A valid email address is needed; the invitation goes there.'));
+        }
+        if (CustomerUser::query()->where('email', $email)->whereKeyNot($buyer->id)->exists()) {
+            throw new RuntimeException(__(':email already has a portal account.', ['email' => $email]));
+        }
+
+        $before = $buyer->email;
+        Password::broker('customer_users')->getRepository()->delete($buyer);
+        $buyer->forceFill(['email' => $email, 'remember_token' => Str::random(60)])->saveQuietly();
+        Auditor::log('portal_email_changed', $buyer, null, ['before' => $before, 'after' => $email, 'by' => $actor->name]);
+    }
+
+    /**
+     * A buyer who never ordered nor filed a claim may be erased: an invitation to a wrong address, a duplicate. One on
+     * the record of an order or a claim stays, so the document keeps who placed it; deactivate that one instead.
+     */
+    public function delete(CustomerUser $buyer, User $actor): void
+    {
+        if (DB::table('sales_orders')->where('placed_by_customer_user_id', $buyer->id)->exists()
+            || DB::table('return_claims')->where('customer_user_id', $buyer->id)->exists()) {
+            throw new RuntimeException(__(':email placed orders or filed claims in the portal; deactivate the account instead.', ['email' => $buyer->email]));
+        }
+
+        DB::transaction(function () use ($buyer, $actor): void {
+            Password::broker('customer_users')->getRepository()->delete($buyer);
+            Auditor::log('portal_access_deleted', $buyer, null, ['email' => $buyer->email, 'name' => $buyer->name, 'customer' => $buyer->customer?->name, 'by' => $actor->name]);
+            $buyer->delete();
+        });
     }
 
     public function deactivate(CustomerUser $buyer, User $actor): void

@@ -419,10 +419,33 @@
 .fi-badge.fi-color-info    { background: var(--ae-info-bg);    color: var(--ae-info-fg); }
 .fi-badge.fi-color-primary { background: var(--ae-accent-soft); color: var(--ae-accent); }
 
-/* A count is not a status: the dot stays off counts on tabs and filter triggers. */
+/* A count is not a status: the dot stays off counts on tabs, filter triggers and bells. */
 .fi-tabs-item .fi-badge.fi-color::before,
-.fi-icon-btn-badge-ctn .fi-badge.fi-color::before {
+.fi-icon-btn-badge-ctn .fi-badge.fi-color::before,
+.ae-notifications-count.fi-color::before {
     content: none;
+}
+
+/* A bell's count is a round mark, not a pill on a white plate: the plate goes, a ring of the
+   canvas parts the circle from the icon under it. The user menu's Notifications count matches. */
+.fi-icon-btn > .fi-icon-btn-badge-ctn {
+    background: transparent;
+    border-radius: var(--ae-radius-full);
+}
+
+.fi-icon-btn-badge-ctn .fi-badge,
+.ae-notifications-count {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--ae-radius-full);
+    font-size: 11px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+}
+
+.fi-icon-btn-badge-ctn .fi-badge {
+    box-shadow: 0 0 0 2px var(--ae-canvas);
 }
 
 /* ---------- Buttons ---------- */
@@ -1273,10 +1296,6 @@ html.ae-framed .fi-main {
     border-radius: 9999px;
     background: var(--ae-accent);
     box-shadow: 0 0 0 2px var(--ae-canvas);
-}
-
-.ae-notifications-count {
-    font-variant-numeric: tabular-nums;
 }
 
 .ae-approvals {

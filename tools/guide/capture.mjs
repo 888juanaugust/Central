@@ -38,8 +38,9 @@ $exchange = App\\Models\\Sales\\InvoiceExchange::query()->orderBy('id')->first()
 $pengantar = App\\Models\\Company\\PrintLayout::query()->where('name', 'Surat Pengantar')->value('id');
 $import = App\\Client\\Models\\PriceListImport::query()->where('status', 'parsed')->value('id');
 $claimable = App\\Models\\Sales\\SalesInvoice::query()->where('customer_id', $customer)->orderByDesc('trans_date')->value('id');
+$employee = App\\Models\\Company\\Employee::query()->has('salaryComponents')->orderBy('name')->value('id');
 echo 'GUIDE_JSON:'.json_encode([
-  'customer' => $customer, 'item' => $item, 'awaiting' => $awaiting, 'import' => $import, 'claimable' => $claimable,
+  'customer' => $customer, 'item' => $item, 'awaiting' => $awaiting, 'import' => $import, 'claimable' => $claimable, 'employee' => $employee,
   'suratJalan' => App\\Domain\\Printing\\PrintJob::url($delivery),
   'suratPengantar' => App\\Domain\\Printing\\PrintJob::url($delivery, $pengantar),
   'faktur' => App\\Domain\\Printing\\PrintJob::url($invoice),
@@ -105,6 +106,8 @@ const shots = [
     ['neraca', 'keuangan', '/admin/report/balance-sheet'],
     ['buku-besar', 'keuangan', '/admin/report/general-ledger'],
     ['katalog-laporan', 'keuangan', '/admin/report/report'],
+    ['karyawan-gaji', 'keuangan', `/admin/company/employee/${ids.employee}/edit`, { height: 1200, frameClicks: ['[role=tab]:has-text("Gaji bulanan")'] }],
+    ['pencatatan-gaji', 'keuangan', '/admin/cash-bank/employee-payment/create', { height: 1300, frameClicks: ['button:has-text("Desember"), [role=combobox]:has-text("Desember"), .fi-select-input-btn:has-text("Desember")', '[role=option]:has-text("November")', 'button:has-text("Hitung penggajian")', '.fi-modal-window button:has-text("Konfirmasi")'], settle: 1500 }],
     ['laporan-penjual', 'keuangan', '/admin/report/unpaid-invoices-by-salesperson', { height: 1100 }],
     ['laporan-riwayat-po', 'keuangan', '/admin/report/purchase-order-history'],
     ['penjualan-saya', 'sales', '/admin/report/my-sales', { height: 1100 }],

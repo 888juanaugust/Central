@@ -1,12 +1,13 @@
 # 17. Keuangan dan pembukuan
 
 Bab ini untuk Keuangan (contoh: Rina Kartika) dan Pemilik (contoh: Hendra Wijaya). Isinya kas dan
-bank, jurnal umum dan pencatatan beban, tutup bulan dan tutup tahun, aset tetap, pajak, serta
-laporan.
+bank, jurnal umum dan pencatatan beban, tutup bulan dan tutup tahun, aset tetap, pajak, laporan,
+serta penggajian.
 
 Grup Keuangan memegang seluruh layar **Kas & Bank**, **Buku Besar**, **Aset Tetap**, **Pajak** dan
 **Laporan**, ditambah **Proses Akhir Bulan**, faktur dan penerimaan penjualan, faktur dan pembayaran
-pembelian, klaim pelunasan dan klaim biaya, serta **Syarat Pembayaran** dan kode **Pajak**. Keuangan
+pembelian, klaim pelunasan dan klaim biaya, **Syarat Pembayaran** dan kode **Pajak**, serta
+**Karyawan** dan **Gaji/Tunjangan** untuk penggajian. Keuangan
 membaca (tanpa mengubah) seluruh layar persediaan (Barang & Jasa, Gudang, Satuan, Kategori dan Merek
 Barang, Barang per Gudang, Stok Minimum, Pemenuhan Pesanan, Permintaan dan Pemindahan Barang,
 Penyesuaian Persediaan, Stok Opname), Penawaran Penjualan, Retur Pembelian, Kategori Pemasok,
@@ -415,9 +416,79 @@ Beberapa laporan yang paling sering dipakai:
 
 - Tidak ada angka laporan yang disimpan. Semua dihitung dari jurnal dan buku stok setiap kali
   laporan dibuka.
-- Piutang pelanggan di semua laporan menua sejak hari pesanannya disetujui, bukan sejak tanggal
-  faktur. Faktur tanpa pesanan menua sejak tanggalnya sendiri.
+- Piutang pelanggan di semua laporan menua sejak hari barangnya diterima pelanggan (tanggal surat
+  jalan), bukan sejak tanggal faktur. Barang yang keluar bersama fakturnya menua sejak tanggal faktur.
 - Pengguna yang dibatasi cabang hanya menjalankan laporan untuk salah satu cabangnya, tidak untuk
   semua cabang.
 - Tombol **Ekspor ke Excel** hanya tampil bagi pengguna dengan hak khusus **Ekspor daftar dan
   laporan**.
+
+## UC 17.8 — Menggaji karyawan
+
+| | |
+|---|---|
+| **Aktor** | Keuangan |
+| **Pemicu** | Akhir bulan, atau karyawan baru masuk, pindah atau keluar |
+| **Prasyarat** | Modul penggajian menyala (Preferensi → Fitur); akun gaji di Preferensi → Akun sudah benar |
+| **Hasil** | Gaji, BPJS dan PPh Pasal 21 sebulan tercatat sebagai jurnal, dibayar dari Kas & Bank, dan bukti potongnya siap diekspor ke Coretax |
+
+### Langkah
+
+Data karyawan (sekali, lalu bila berubah):
+
+1. Buka **Perusahaan**, lalu **Karyawan**, dan buat atau buka karyawan.
+2. Isi **Data pribadi** (nama, **Nomor KTP (NIK)**, kontak) dan **Kepegawaian** (**ID karyawan**,
+   jabatan, **Tanggal masuk**, cabang). **Tanggal keluar** menghentikan penggajian sesudah bulan
+   itu, dan pada bulan itu pajak setahun dihitung.
+3. Tab **PPh**: nyalakan **Potong PPh Pasal 21**, lalu isi **NPWP**, **Status kepegawaian** dan
+   **Status penghasilan tidak kena pajak (PTKP)**. Untuk karyawan yang masuk di tengah tahun dari
+   pemberi kerja lain, isi penghasilan neto dan pajak yang sudah dipotong di sana.
+4. Tab **Gaji bulanan**: tambahkan komponen yang **Dibayar setiap bulan** dengan jumlahnya, dan
+   pilih kepesertaan BPJS Kesehatan, BPJS Ketenagakerjaan dan Jaminan Pensiun serta tarif JKK.
+5. Tab **Rekening gaji**: bank, nomor rekening dan nama pemilik rekening. Simpan.
+
+Komponen gaji: **Perusahaan** → **Gaji/Tunjangan** memuat komponen (gaji pokok, lembur, THR, BPJS
+yang dibayar perusahaan) dengan jenis dan akun bebannya.
+
+Penggajian bulanan:
+
+1. Buka **Buku Besar**, lalu **Pencatatan Gaji**, dan klik buat baru.
+2. Pilih **Jenis pembayaran** **Bulanan**, **Bulan periode** dan **Tahun periode**, lalu isi
+   **Tanggal** dan **Jatuh tempo**.
+3. Di tab **Karyawan**, klik **Hitung penggajian** dan konfirmasi. Sistem mengisi baris setiap
+   karyawan aktif dari tab **Gaji bulanan**-nya, menambahkan BPJS, dan menghitung PPh Pasal 21.
+   Baris tetap bisa diubah; sesudah mengubah, klik **Hitung ulang pajak**. Untuk pembayaran
+   **Non-bulanan** (misalnya THR), klik **Ambil semua karyawan aktif** dan isi jumlahnya sendiri.
+4. Periksa **Neto yang dibayar**, lalu simpan. Jurnalnya: beban gaji dan BPJS di debit, utang gaji,
+   utang PPh dan utang BPJS di kredit.
+5. Untuk membayar, klik **Bayar** di baris pencatatan pada daftar. Pembayaran Kas & Bank terbuka
+   dengan satu baris yang melunasi sisa gaji; pilih kas atau bank, lalu simpan.
+
+Bukti potong:
+
+1. Buka **Laporan**, lalu **SPT PPh Ps.21**. Pilih **Bulan** dan **Tahun**; daftar menampilkan bruto,
+   kategori TER, tarif dan PPh setiap karyawan. Klik **Ekspor bukti potong bulanan (Coretax XML)**
+   untuk berkas yang diimpor ke Coretax.
+2. Setelah Desember, atau setelah karyawan keluar, buka **Bukti Potong PPh Ps.21**, pilih **Tahun**,
+   lalu **Cetak A1** per karyawan atau **Ekspor bukti potong A1 (Coretax XML)**. **Ekspor
+   sebelumnya** menyimpan setiap berkas yang pernah dibuat.
+
+### Layar
+
+![Gambar: Karyawan, tab Gaji bulanan dengan komponen dan kepesertaan BPJS](img/karyawan-gaji.jpg)
+
+![Gambar: Pencatatan Gaji November sesudah Hitung penggajian, dengan PPh Pasal 21 per karyawan](img/pencatatan-gaji.jpg)
+
+### Aturan & penolakan
+
+- Januari sampai November memotong tarif efektif bulanan (TER, PMK 168/2023) sesuai kategori PTKP
+  dari bruto sebulan. Desember, atau bulan karyawan keluar, menghitung pajak setahun dengan tarif
+  Pasal 17 dan memotong selisihnya.
+- Sistem tidak menambah 20 % untuk karyawan tanpa NPWP. Sejak 2024 NIK penduduk berlaku sebagai
+  NPWP; aturan ini menunggu konfirmasi akuntan.
+- NIK, NPWP dan nomor rekening karyawan disimpan terenkripsi. Ekspor data pribadi karyawan butuh hak
+  khusus **Ekspor daftar dan laporan**.
+- Pencatatan gaji adalah dokumen: penguncian bulan yang ditutup berlaku, dan pencatatan yang sudah
+  dibayar tidak dapat diubah atau dihapus sebelum pembayarannya dihapus.
+- Karyawan yang terhubung dengan login Sales tetap menjadi penjual. Aktif atau tidaknya mengikuti
+  login itu.

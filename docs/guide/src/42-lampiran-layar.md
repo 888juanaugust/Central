@@ -6,8 +6,8 @@ grup, dalam urutan menu yang sama dengan halaman `docs/standard/`. Nama Indonesi
 tampil bila bahasa pengguna English. Tanda bintang (\*) menandai layar milik Central (kunci
 `client__…`). Rincian setiap field dan kolom ada di `docs/standard/`.
 
-Kolom Catatan menyebut keadaan di instalasi Central: layar dari modul yang dimatikan (penggajian,
-departemen, proyek) dan layar yang mengikuti preferensi tidak tampil di menu, tetapi tetap ada di
+Kolom Catatan menyebut keadaan di instalasi Central: layar dari modul yang dimatikan (departemen,
+proyek) dan layar yang mengikuti preferensi tidak tampil di menu, tetapi tetap ada di
 kode. Layanan vendor dari menu standar yang tidak direproduksi (`isReplicated() = false`) tidak
 dicantumkan.
 
@@ -23,7 +23,7 @@ dicantumkan.
 | Syarat Pembayaran | Payment Terms | Termin jatuh tempo dan diskon pembayaran awal | |
 | Ekspedisi | Shipping Methods | Ekspedisi pengiriman, dipilih di pesanan dan saat Deliver | |
 | FOB | FOB Terms | Syarat FOB | |
-| Gaji/Tunjangan | Salary Components | Komponen gaji | Modul penggajian mati |
+| Gaji/Tunjangan | Salary Components | Komponen gaji | |
 | Karyawan | Employees | Karyawan, termasuk salesman pada dokumen dan komisi | |
 | Transaksi Berulang | Recurring Transactions | Dokumen yang dibuat terjadwal oleh `erp:recurring` | |
 | Proses Akhir Bulan | Month-end Process | Menutup bulan berurutan; membuka kembali butuh hak khusus | |
@@ -42,7 +42,7 @@ dicantumkan.
 |---|---|---|---|
 | Akun Perkiraan | Chart of Accounts | Pohon akun dan saldo awal | |
 | Pencatatan Beban | Expense Accruals | Beban ke akun mana pun dengan pajak dan cabang per baris | |
-| Pencatatan Gaji | Payroll Entries | Penggajian per karyawan dan komponen | Modul penggajian mati |
+| Pencatatan Gaji | Payroll Entries | Penggajian per karyawan dan komponen | |
 | Jurnal Umum | Journal Vouchers | Jurnal manual yang harus seimbang | |
 | Monitor Anggaran | Budget Monitor | Anggaran dibanding realisasi | |
 | Transfer Anggaran | Budget Transfers | Memindahkan anggaran antar akun dan bulan | |
@@ -160,8 +160,8 @@ dicantumkan.
 | Analisis Produk\* | Product Analytics | Paling laku, paling jarang diambil, tidak pernah terjual, stok tertua, paling banyak diretur, perputaran | |
 | Daftar Laporan | Report Catalogue | Katalog laporan (neraca, laba rugi, buku besar, umur piutang dan utang, laporan per penjual, laporan pembelian, dan lainnya), dihitung saat dibuka, ekspor Excel | |
 | SPT PPN / PPNBM | VAT Return | Rekap pajak keluaran dan masukan per masa | |
-| SPT PPh Ps.21 | Income Tax Art. 21 Return | Penggajian sebulan dan ekspor BPMP | Modul penggajian mati |
-| Bukti Potong PPh Ps.21 | Withholding Slips | Bukti potong A1 per karyawan | Modul penggajian mati |
+| SPT PPh Ps.21 | Income Tax Art. 21 Return | Penggajian sebulan dan ekspor BPMP | |
+| Bukti Potong PPh Ps.21 | Withholding Slips | Bukti potong A1 per karyawan | |
 
 ## Pengaturan
 

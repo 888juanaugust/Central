@@ -110,7 +110,7 @@ class EmployeeResource extends MasterResource
                             MoneyInput::make('previous_tax')->label(__('Tax withheld by that employer'))->prefix(Format::symbol())->default(0),
                         ]),
                 ]),
-                Tab::make(__('Pay'))
+                Tab::make(__('Monthly pay'))
                     ->visible(fn () => app(ModuleRegistry::class)->isEnabled('payroll'))
                     ->schema([
                         Repeater::make('salaryComponents')->label(__('Paid every month'))

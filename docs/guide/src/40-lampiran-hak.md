@@ -39,8 +39,10 @@ milik Central.
 | Cabang | ALL | — | — | — | — | READ |
 | Pajak (kode pajak) | ALL | — | — | — | — | ALL |
 | Syarat Pembayaran | ALL | — | — | — | — | ALL |
+| Karyawan | ALL | — | — | — | — | ALL |
+| Gaji/Tunjangan | ALL | — | — | — | — | ALL |
 
-Hanya Administrator: Mata Uang, Departemen, Proyek, Ekspedisi, FOB, Gaji/Tunjangan, Karyawan,
+Hanya Administrator: Mata Uang, Departemen, Proyek, Ekspedisi, FOB,
 Transaksi Berulang, Transaksi Favorit, Log Aktifitas, dan Situs web\*.
 
 ## Buku Besar

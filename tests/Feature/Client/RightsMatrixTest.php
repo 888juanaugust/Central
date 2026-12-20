@@ -102,8 +102,23 @@ class RightsMatrixTest extends TestCase
         // Reading is all: stock work stays with Purchasing, prices with Purchasing and the Owner, requests with the Owner.
         $this->assertEqualsCanonicalizing(['view', 'print'], $this->rights(CentralGroups::FINANCE, CentralScreen::Authorizations));
         $this->assertNotContains(HakKhusus::SeeCost->value, $this->special(CentralGroups::FINANCE));
-        $this->assertSame([], $this->rights(CentralGroups::FINANCE, MenuKey::Employees), 'Karyawan stays with the Owner');
         $this->assertSame([], $this->rights(CentralGroups::FINANCE, CentralScreen::OrderApprovals));
+    }
+
+    public function test_finance_keeps_the_employees_and_runs_the_pay(): void
+    {
+        $all = ['view', 'create', 'update', 'delete', 'print'];
+        $this->assertEqualsCanonicalizing($all, $this->rights(CentralGroups::FINANCE, MenuKey::Employees), 'Karyawan is Finance\'s');
+        $this->assertEqualsCanonicalizing($all, $this->rights(CentralGroups::FINANCE, MenuKey::SalaryComponents), 'Gaji/Tunjangan is Finance\'s');
+        $this->assertEqualsCanonicalizing($all, $this->rights(CentralGroups::FINANCE, MenuKey::PayrollEntries));
+        $this->assertContains('view', $this->rights(CentralGroups::FINANCE, MenuKey::IncomeTaxArt21Return));
+        $this->assertContains('view', $this->rights(CentralGroups::FINANCE, MenuKey::WithholdingSlips));
+
+        foreach ([CentralGroups::SALES, CentralGroups::MARKETING, CentralGroups::PURCHASING, CentralGroups::WAREHOUSE] as $role) {
+            foreach ([MenuKey::Employees, MenuKey::SalaryComponents, MenuKey::PayrollEntries] as $screen) {
+                $this->assertSame([], $this->rights($role, $screen), "{$role} has no right on {$screen->value}");
+            }
+        }
     }
 
     public function test_a_group_the_owner_reshaped_survives_a_reseed(): void

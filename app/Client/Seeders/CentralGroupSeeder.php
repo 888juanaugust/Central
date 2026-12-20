@@ -88,6 +88,9 @@ class CentralGroupSeeder extends Seeder
         // What Finance reads beside its own work (the Drive's "Fitur Keuangan"): stock, the catalogue, quotations,
         // purchase returns and the price masters. Reading only: stock work is Purchasing's, prices Purchasing's and the Owner's.
         $financeRead = [MenuKey::ItemsAndServices, MenuKey::Warehouses, MenuKey::Units, MenuKey::ItemCategories, MenuKey::ItemBrands, MenuKey::StockByWarehouse, MenuKey::MinimumStock, MenuKey::OrderFulfilment, MenuKey::PurchaseRequisitions, MenuKey::ItemTransfers, MenuKey::InventoryAdjustments, MenuKey::StockOpnameOrders, MenuKey::StockOpnameResults, MenuKey::SalesQuotations, MenuKey::PurchaseReturns, MenuKey::VendorCategories, MenuKey::PriceCategories, MenuKey::PriceAndDiscountAdjustments, CentralScreen::PriceList, CentralScreen::CustomerPrices, MenuKey::Branches];
+        // Payroll is Finance's: the employees and their pay components. The payroll entries (General Ledger) and the
+        // Art. 21 return and slips (Reports) come with the groups Finance holds whole.
+        $payroll = [MenuKey::Employees, MenuKey::SalaryComponents];
         $salesRead = [MenuKey::DeliveryOrders, MenuKey::SalesInvoices, MenuKey::SalesReceipts, MenuKey::SalesReturns, MenuKey::ItemsAndServices, MenuKey::StockByWarehouse, MenuKey::OrderFulfilment, MenuKey::PriceCategories, MenuKey::SalesTargets, MenuKey::SalesmanCommissions, CentralScreen::PriceList, CentralScreen::CustomerPrices, CentralScreen::CustomerTypes, CentralScreen::BuyerAccounts, CentralScreen::ProductAnalytics, CentralScreen::MySales, CentralScreen::Authorizations, MenuKey::Calendar, MenuKey::Contacts];
 
         return [
@@ -114,7 +117,7 @@ class CentralGroupSeeder extends Seeder
                 [],
             ],
             CentralGroups::FINANCE => [
-                $this->grant([...$this->byModule(Modul::CashBank, Modul::GeneralLedger, Modul::Tax, Modul::Reports, Modul::FixedAssets), MenuKey::MonthEndProcess, MenuKey::SalesReceipts, MenuKey::SalesInvoices, MenuKey::SalesDownPayments, MenuKey::InvoiceExchanges, MenuKey::PurchaseInvoices, MenuKey::PurchasePayments, MenuKey::PurchaseDownPayments, MenuKey::PaymentOrders, MenuKey::ExpenseAccruals, MenuKey::SalesTargets, MenuKey::SalesmanCommissions, CentralScreen::SettlementClaims, CentralScreen::ExpenseClaims, CentralScreen::Collections, CentralScreen::BuyerAccounts, CentralScreen::CustomerTypes, MenuKey::PaymentTerms, MenuKey::TaxCodes], self::ALL)
+                $this->grant([...$this->byModule(Modul::CashBank, Modul::GeneralLedger, Modul::Tax, Modul::Reports, Modul::FixedAssets), MenuKey::MonthEndProcess, MenuKey::SalesReceipts, MenuKey::SalesInvoices, MenuKey::SalesDownPayments, MenuKey::InvoiceExchanges, MenuKey::PurchaseInvoices, MenuKey::PurchasePayments, MenuKey::PurchaseDownPayments, MenuKey::PaymentOrders, MenuKey::ExpenseAccruals, MenuKey::SalesTargets, MenuKey::SalesmanCommissions, CentralScreen::SettlementClaims, CentralScreen::ExpenseClaims, CentralScreen::Collections, CentralScreen::BuyerAccounts, CentralScreen::CustomerTypes, MenuKey::PaymentTerms, MenuKey::TaxCodes, ...$payroll], self::ALL)
                     + $this->grant([MenuKey::Customers], self::WORK)
                     + $this->grant([MenuKey::Vendors, MenuKey::SalesOrders, MenuKey::PurchaseOrders, MenuKey::DeliveryOrders, MenuKey::GoodsReceipts, MenuKey::SalesReturns, MenuKey::Calendar, MenuKey::Contacts, CentralScreen::Teams, CentralScreen::DeliveryWatch, CentralScreen::ProductAnalytics, CentralScreen::DamagedGoods, CentralScreen::YearEnd, CentralScreen::Authorizations, ...$financeRead], self::READ),
                 [HakKhusus::SeeCreditData, HakKhusus::OverrideCreditLimit, HakKhusus::ExportData],

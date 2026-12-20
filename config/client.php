@@ -54,11 +54,12 @@ return [
 
     // Optional modules Central starts with, by module key, when erp:install
     // is not told --enable or --disable. Sales extras (check-ins, commissions,
-    // targets) are part of the credit-sales operation; payroll, departments
-    // and projects are not.
+    // targets) are part of the credit-sales operation; payroll is Keuangan's
+    // (employees, the monthly pay, the Art. 21 forms); departments and
+    // projects are not used.
     'features' => [
         'sales-extras' => true,
-        'payroll' => false,
+        'payroll' => true,
         'departments' => false,
         'projects' => false,
     ],

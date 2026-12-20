@@ -80,7 +80,7 @@ kiri ruang kerja (lihat bab 10). Anda hanya melihat layar yang boleh Anda buka.
 | Laporan | Daftar Laporan (antara lain neraca, buku besar dan umur piutang), SPT PPN / PPNBM, Analisis Produk |
 
 Modul tambahan penjualan (Check In, Komisi Penjual, Target Penjualan), aset tetap, pajak,
-persetujuan transaksi dan anggaran menyala. Penggajian, departemen dan proyek tidak dipakai.
+persetujuan transaksi, anggaran dan penggajian menyala. Departemen dan proyek tidak dipakai.
 
 ## Yang ditambahkan Central
 

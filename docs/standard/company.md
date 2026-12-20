@@ -360,7 +360,7 @@ Menu key `company__employee` · module `company`
 | Net income from an earlier employer this year | `previous_income` | number |  |
 | Tax withheld by that employer | `previous_tax` | number |  |
 
-#### Tab: Pay
+#### Tab: Monthly pay
 
 **Line grid "Paid every month":** Component · Amount
 

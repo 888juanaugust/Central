@@ -187,6 +187,19 @@ its plates use the Setup tile tint. Inner pages open on the same dark card, shor
 sink follows the home's; legal pages and sign-in keep the plain heading. A split card (the FAQ, the About profile)
 pairs white with the Setup tint and holds real content on both halves, never a drawing alone to fill a corner.
 
+What the site adds to the tokens, each for a measured reason (`--site-*`, in `site.css`):
+
+- **Link text** is `--site-link`: the accent's strong shade in light, the accent in dark. The accent itself reads
+  4.46:1 on the canvas, short of the 4.5:1 a link needs; the strong shade reads 6.4:1 there.
+- **A rule on the canvas** is `--site-rule` (the tab strip's line). The line token is made for white and does not
+  show on the canvas (1.02:1): the footer, the portal list and the legal heading use the rule.
+- **On a dark band** the second action is an outline with the rail's hover as its fill, so the primary leads; the
+  band's edge is its own colour a step lighter, never the card edge; the focus ring is white, as it is on the
+  accent band, where the accent ring cannot be seen.
+- **On the accent** secondary text is white at 90% (4.8:1) and a badge is the accent's strong shade.
+- **The header** marks the page you are on as the workspace marks its active tab: ink over a 2px accent line.
+- **A text link** answers a thumb's width above and below its line; its arrow travels on hover, the words stay.
+
 ---
 
 ## 2. Layout and placement

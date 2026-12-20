@@ -98,7 +98,7 @@
 
             <div class="site-nav__actions">
                 {{-- One link, to the other language: a toggle showing the language you are reading is a button that does nothing. --}}
-                <a href="{{ route('site.language', $other) }}" hreflang="{{ $other }}" lang="{{ $other }}" class="site-nav__lang" aria-label="{{ __('Switch language') }}">{{ strtoupper($other) }}</a>
+                <a href="{{ route('site.language', $other) }}" hreflang="{{ $other }}" class="site-nav__lang" aria-label="{{ strtoupper($other) }}, {{ __('Switch language') }}">{{ strtoupper($other) }}</a>
                 <a href="{{ route('site.sign_in') }}" class="site-btn site-btn--primary site-btn--sm">{{ __('Sign in') }}</a>
                 <button type="button" class="site-nav__burger" aria-expanded="false" aria-controls="site-menu" aria-label="{{ __('Open menu') }}" data-site-menu-button data-label-open="{{ __('Open menu') }}" data-label-close="{{ __('Close menu') }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
@@ -110,7 +110,7 @@
             @foreach ($headerMenu as $route => $label)
                 <a href="{{ route($route) }}" @class(['site-menu__link', 'is-current' => request()->routeIs($route)])>{{ $label }}</a>
             @endforeach
-            <a href="{{ route('site.language', $other) }}" hreflang="{{ $other }}" lang="{{ $other }}" class="site-menu__link">{{ __('Read this site in :language', ['language' => \App\Domain\Shared\Locales::names()[$other]]) }}</a>
+            <a href="{{ route('site.language', $other) }}" hreflang="{{ $other }}" class="site-menu__link">{{ __('Read this site in :language', ['language' => \App\Domain\Shared\Locales::names()[$other]]) }}</a>
         </div>
     </header>
 

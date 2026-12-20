@@ -32,3 +32,6 @@ yarn-error.log
 
 # The user guide build scratch (tools/guide/build.mjs)
 /docs/guide/.build/
+
+# A code-search tool's cache and local settings
+/.serena/

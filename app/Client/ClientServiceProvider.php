@@ -21,6 +21,9 @@ use App\Client\Site\Http\SiteLocale;
 use App\Client\Site\SiteSettings;
 use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\Contracts\Prices;
+use Filament\Facades\Filament;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
@@ -91,6 +94,13 @@ class ClientServiceProvider extends ServiceProvider
     {
         // Every sign-in attempt on either guard is audited and logged for the security watch.
         Event::subscribe(RecordsAuthEvents::class);
+
+        // One bell in the staff topbar, the approvals; the reminders open from the user menu, under Profile.
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::USER_MENU_PROFILE_AFTER,
+            fn (): string => Filament::getCurrentPanel()?->getId() === 'admin' && Filament::getCurrentPanel()->hasDatabaseNotifications()
+                ? view('client.shell.notifications-item')->render() : '',
+        );
 
         // The public site (sub-project 5), registered once the application has
         // booted, after the base's routes/web.php. The base sends "/" to the panel

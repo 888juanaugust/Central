@@ -1250,6 +1250,35 @@ html.ae-framed .fi-main {
     gap: 8px;
 }
 
+/* One bell in the topbar: the approvals. The reminders' own button stays in the DOM, out of sight
+   and out of the tab order, so its component still loads, polls and owns the slide-over; the user
+   menu's Notifications item opens it, and the avatar carries a dot while one is unread. */
+.fi-topbar .fi-topbar-database-notifications-btn {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.fi-topbar .fi-user-menu-trigger {
+    position: relative;
+}
+
+.fi-topbar:has(.fi-topbar-database-notifications-btn .fi-icon-btn-badge-ctn) .fi-user-menu-trigger::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: var(--ae-accent);
+    box-shadow: 0 0 0 2px var(--ae-canvas);
+}
+
+.ae-notifications-count {
+    font-variant-numeric: tabular-nums;
+}
+
 .ae-approvals {
     display: flex;
     min-width: 40px;

@@ -200,6 +200,13 @@ What the site adds to the tokens, each for a measured reason (`--site-*`, in `si
 - **The header** marks the page you are on as the workspace marks its active tab: ink over a 2px accent line.
 - **A text link** answers a thumb's width above and below its line; its arrow travels on hover, the words stay.
 
+The home's hero is the one loud moment of the site, and the only place the type scale goes past a page heading:
+the title runs to 5.5rem (tracking -0.04em, line height 1), and from 64rem the band fills the first screen
+(36rem to 44rem, leaving the next card showing under it) in a poster's order, the title at the top, the words and
+the actions at the foot. The bearing is the picture: wider than the words' column, its centre just under the
+band's bottom edge and right of the middle, so its upper half rises into the band and never crosses the text; a
+phone shows the same arc under the words. Nothing else on the page is raised to answer it.
+
 ---
 
 ## 2. Layout and placement

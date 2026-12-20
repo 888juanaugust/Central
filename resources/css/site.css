@@ -601,8 +601,12 @@
         vector-effect: non-scaling-stroke;
     }
 
-    /* Hero: the workspace's rail colour as one card, a bearing as the picture. */
+    /*
+     * Hero: the workspace's rail colour as one card, and the page's loudest moment. The title stands at the top of
+     * the type scale; the bearing is the picture, most of its upper half rising from the band's bottom edge.
+     */
     .site-hero {
+        --site-hero-bearing: clamp(40rem, 62vw, 64rem);
         position: relative;
         overflow: hidden;
         margin: 1rem auto 0;
@@ -638,15 +642,15 @@
     }
     .site-hero__title {
         max-width: 15ch;
-        font-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
+        font-size: clamp(2.25rem, 1.1rem + 5.4vw, 5.5rem);
         font-weight: 600;
-        letter-spacing: -0.035em;
-        line-height: 1.04;
+        letter-spacing: -0.04em;
+        line-height: 1;
         text-wrap: balance;
     }
     .site-hero__lede {
-        margin-top: 1.25rem;
-        max-width: 36rem;
+        margin-top: 1.5rem;
+        max-width: 28rem;
         font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem);
         color: var(--ae-rail-icon);
         text-wrap: pretty;
@@ -657,10 +661,11 @@
         gap: 0.625rem;
         margin-top: 2rem;
     }
+    /* A phone stacks the band: the words, then the bearing's upper half, off the right and bottom edges. */
     .site-hero__drawing {
         display: block;
-        width: 22rem;
-        margin: -1rem -7rem -6rem auto;
+        width: 30rem;
+        margin: 0.5rem -9rem -16.5rem auto;
         color: var(--ae-rail-icon);
         stroke: currentColor;
         stroke-width: 1.5;
@@ -670,21 +675,29 @@
         stroke: var(--site-band-accent);
     }
     @media (min-width: 64rem) {
+        /* The band fills the first screen and leaves the next card showing under it. */
         .site-hero {
             display: grid;
-            min-height: 36rem;
+            min-height: clamp(36rem, 100svh - 7rem, 44rem);
         }
+        /* A poster's order: the title at the top, the words and the actions at the foot, whatever height the screen gives. */
         .site-hero__body {
-            align-self: center;
-            padding-right: 46%;
+            display: flex;
+            flex-direction: column;
         }
+        .site-hero__title {
+            margin-bottom: 1.5rem;
+        }
+        .site-hero__lede {
+            margin-top: auto;
+        }
+        /* Its centre sits just under the band's bottom edge, right of the middle: the words keep the left, clear of its rings. */
         .site-hero__drawing {
             position: absolute;
-            top: 50%;
-            right: -9rem;
-            width: 42rem;
+            left: calc(78% - var(--site-hero-bearing) / 2);
+            bottom: calc(var(--site-hero-bearing) * -0.58);
+            width: var(--site-hero-bearing);
             margin: 0;
-            transform: translateY(-54%);
         }
     }
 

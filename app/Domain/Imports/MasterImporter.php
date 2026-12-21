@@ -10,6 +10,7 @@ use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
 use App\Domain\Access\MenuKey;
 use App\Domain\Audit\Auditor;
+use App\Domain\Imports\Contracts\RowImport;
 use App\Domain\Numbering\NumberGenerator;
 use App\Domain\Numbering\TransactionType;
 use App\Domain\Shared\Money;
@@ -32,7 +33,9 @@ use RuntimeException;
  * Loads customers, vendors and items from a spreadsheet or CSV whose first
  * row names the columns (the template this class also writes). A row with
  * a number updates that record; without one, a new record is numbered from
- * the series. Rows that fail are reported, the rest are imported.
+ * the series. Rows that fail are reported, the rest are imported. A kind
+ * the company binds as "imports.<kind>" (a RowImport) is read its own way:
+ * its columns, its headings, its rows.
  */
 final class MasterImporter
 {
@@ -43,6 +46,10 @@ final class MasterImporter
     /** @return list<string> the template's column names */
     public static function columns(string $kind): array
     {
+        if (($custom = self::custom($kind)) !== null) {
+            return $custom->columns();
+        }
+
         return match ($kind) {
             'customers' => ['number', 'name', 'phone', 'email', 'bill_street', 'bill_city', 'bill_province', 'bill_zip_code', 'wp_number', 'wp_name', 'price_category', 'payment_term', 'credit_limit', 'notes'],
             'vendors' => ['number', 'name', 'phone', 'email', 'bill_street', 'bill_city', 'bill_province', 'bill_zip_code', 'wp_number', 'wp_name', 'payment_term', 'notes'],
@@ -54,7 +61,7 @@ final class MasterImporter
     /** The template as CSV text: the header row and one example. */
     public static function template(string $kind): string
     {
-        $example = match ($kind) {
+        $example = self::custom($kind)?->example() ?? match ($kind) {
             'customers' => ['', 'Acme Trading', '021-555123', 'acme@example.test', 'Jl. Raya 1', 'Jakarta', 'DKI Jakarta', '12345', '01.234.567.8-901.000', 'Acme Trading Ltd', 'Default', 'Net 30', '25000000', ''],
             'vendors' => ['', 'Contoso Supplies', '021-555999', 'sales@contoso.test', 'Jl. Industri 9', 'Bekasi', 'Jawa Barat', '17510', '02.345.678.9-012.000', 'Contoso Supplies', 'Net 30', ''],
             'items' => ['', 'Widget Alpha 1234', 'inventory', 'Spare Parts', 'Alpha', 'PCS', '150000', '100000', '10', '', '', ''],
@@ -70,15 +77,26 @@ final class MasterImporter
         return $csv;
     }
 
+    /** What the import screen says about the file. */
+    public static function hint(string $kind): string
+    {
+        return self::custom($kind)?->hint()
+            ?? __('The first row names the columns, as in the template. A row with a number updates that record; without one, a new record is numbered from the series.');
+    }
+
     /** @return array{created: int, updated: int, errors: list<string>} */
     public function import(string $kind, string $path, ?int $userId = null): array
     {
         $columns = self::columns($kind);
+        $custom = self::custom($kind);
         $rows = $this->rows($path);
         if ($rows === []) {
             throw new RuntimeException(__('The file holds no rows under a header.'));
         }
-        $header = array_map(fn ($c) => strtolower(trim((string) $c)), array_shift($rows));
+        $headings = array_shift($rows);
+        $header = $custom !== null
+            ? array_map(fn ($c) => $custom->column((string) $c) ?? '', $headings)
+            : array_map(fn ($c) => strtolower(trim((string) $c)), $headings);
         $missing = array_diff(['name'], $header);
         if ($missing !== []) {
             throw new RuntimeException(__('The header needs a "name" column; see the template.'));
@@ -86,9 +104,10 @@ final class MasterImporter
 
         $result = ['created' => 0, 'updated' => 0, 'errors' => []];
         foreach ($rows as $i => $cells) {
-            $row = array_fill_keys($columns, '');
+            // A company's own import sees only the columns the file has; two headings for one column keep the one filled.
+            $row = $custom !== null ? [] : array_fill_keys($columns, '');
             foreach ($header as $k => $name) {
-                if (in_array($name, $columns, true)) {
+                if (in_array($name, $columns, true) && ($row[$name] ?? '') === '') {
                     $row[$name] = isset($cells[$k]) ? trim((string) $cells[$k]) : '';
                 }
             }
@@ -96,8 +115,8 @@ final class MasterImporter
                 continue;
             }
             try {
-                DB::transaction(function () use ($kind, $row, $userId, &$result): void {
-                    $outcome = match ($kind) {
+                DB::transaction(function () use ($kind, $custom, $row, $userId, &$result): void {
+                    $outcome = $custom?->save($row, $userId) ?? match ($kind) {
                         'customers' => $this->customer($row, $userId),
                         'vendors' => $this->vendor($row, $userId),
                         'items' => $this->item($row, $userId),
@@ -105,7 +124,7 @@ final class MasterImporter
                     $result[$outcome]++;
                 });
             } catch (\Throwable $e) {
-                $result['errors'][] = 'Row '.($i + 2).' ('.($row['name'] ?: '?').'): '.$e->getMessage();
+                $result['errors'][] = __('Row :row (:name)', ['row' => $i + 2, 'name' => ($row['name'] ?? '') ?: '?']).': '.$e->getMessage();
             }
         }
         Auditor::log('imported', null, $kind, ['created' => $result['created'], 'updated' => $result['updated'], 'errors' => count($result['errors'])]);
@@ -224,6 +243,12 @@ final class MasterImporter
     private function branch(): ?int
     {
         return (auth()->user() !== null ? Branch::defaultFor(auth()->user()) : Branch::default())?->id;
+    }
+
+    /** The company's own reading of a kind, when it binds one. */
+    private static function custom(string $kind): ?RowImport
+    {
+        return app()->bound('imports.'.$kind) ? app('imports.'.$kind) : null;
     }
 
     /** @return list<array<int, mixed>> */

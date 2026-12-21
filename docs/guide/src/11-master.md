@@ -290,3 +290,69 @@ untuk melengkapi dan mengoreksi.
   akun. Nonaktifkan akun lama dulu." Mengikat akun memindahkan pengguna itu ke cabang gudangnya.
 - Pengguna yang dibatasi pada cabang tertentu hanya melihat dan mencatat dokumen cabang itu.
 - Cabang atau gudang yang sudah dipakai tidak bisa dihapus; matikan **Aktif**.
+
+## UC 11.6 — Mengimpor pelanggan
+
+| | |
+|---|---|
+| **Aktor** | Pemegang hak Buat di layar Pelanggan (Sales, Marketing, Keuangan, Owner) |
+| **Pemicu** | Banyak pelanggan masuk sekaligus: data dari sistem lama, atau daftar dari tim |
+| **Prasyarat** | Cabang, jenis pelanggan, kategori, syarat pembayaran, penjual dan gudang yang disebut di berkas sudah ada |
+| **Hasil** | Pelanggan baru dibuat dan pelanggan lama dilengkapi; ringkasan dibuat/diperbarui dan setiap baris yang ditolak beserta alasannya |
+
+### Langkah
+
+1. Buka kelompok **Penjualan**, ubin **Pelanggan**, lalu klik **Unduh templat**. Templat memuat
+   semua isian formulir pelanggan dalam urutan formulir, dengan satu baris contoh.
+2. Isi satu baris per pelanggan. Berkas ekspor sistem lain boleh dipakai langsung: judul kolom
+   seperti **Nama**, **No. Pelanggan**, **Telepon**, **HP**, **Alamat**, **Kota**, **Kode Pos**,
+   **NPWP**, **Syarat Pembayaran**, **Batas Kredit**, **Batas Umur Piutang**, **Gudang** dan
+   **Catatan** dikenali, besar-kecil huruf dan tanda baca tidak berpengaruh. Kolom yang tidak
+   dikenali (misalnya **Saldo**) dilewati.
+3. Simpan sebagai CSV (pemisah koma, titik koma atau tab) atau XLSX.
+4. Klik **Impor**, pilih berkasnya, lalu klik **Kirim**. Sistem menampilkan jumlah pelanggan yang
+   dibuat dan diperbarui, dan daftar baris yang ditolak dengan nomor baris, kolom dan nilainya.
+5. Perbaiki baris yang ditolak di berkas, lalu impor lagi berkas yang sama. Baris yang sudah masuk
+   hanya diperbarui, tidak digandakan.
+6. Minta Owner menetapkan tim pelanggan baru di **Tim Pelanggan** (UC 11.3).
+
+### Aturan & penolakan
+
+- **Nomor.** Baris yang nomornya sudah ada memperbarui pelanggan itu. Nomor yang belum dipakai
+  disimpan apa adanya, jadi nomor dari sistem lama tetap berlaku. Baris tanpa nomor diberi nomor
+  berikutnya dari seri yang belum dipakai pelanggan lain.
+- **Sel kosong tidak menghapus.** Saat memperbarui, hanya sel yang berisi yang mengubah data; kolom
+  yang tidak ada di berkas dan sel kosong membiarkan nilai lama. Untuk mengosongkan isian, ubah di
+  formulir.
+- **Pelanggan baru** mendapat nilai bawaan formulir untuk kolom yang kosong: cabang bawaan Anda,
+  aktif, kategori, kategori penjualan dan syarat pembayaran bawaan, alamat kirim dan alamat pajak
+  sama dengan alamat penagihan, kode negara IDN.
+- **Kontak.** Satu baris memuat satu kontak (**contact_name**, jabatan, email, ponsel, ulang tahun).
+  Kontak dicari lagi menurut namanya. Baris kedua dengan nomor pelanggan yang sama menambah kontak
+  berikutnya. Ulang tahun ditulis 17/04/1985, 17-04-1985 atau 1985-04-17. Kolom kontak tanpa
+  **contact_name** ditolak.
+- **Alamat pengiriman lainnya** (**other_address**) ditambahkan sekali; impor ulang tidak
+  menggandakannya.
+- **Isian yang dicari menurut nama**: kategori, jenis pelanggan (kode atau nama), kategori
+  penjualan dan diskon, penjual (nomor atau nama), gudang bawaan, pelanggan induk (nomor atau nama)
+  dan cabang (kode atau nama). Bila tidak ada: "Data … belum ada; tambahkan dulu atau kosongkan
+  kolomnya." Bila ada dua yang bernama sama, pakai kode atau nomornya.
+- **Syarat pembayaran** dicari menurut nama. Bila tidak ketemu, jumlah hari ("30", "30 Hari")
+  memilih satu-satunya syarat aktif dengan jatuh tempo itu tanpa diskon bayar cepat.
+- **Jenis pelanggan** menyalin syarat jenisnya dan menimpa kolom kategori penjualan, syarat
+  pembayaran dan batas umur piutang di baris yang sama, seperti di formulir (UC 11.2).
+- **Batas kredit** 0 mematikan blokir menurut nilai; **credit_days** 0 mematikan blokir menurut
+  umur. **parent_customer** mengalihkan batas kredit ke pelanggan induk. Ketiga kolom ini
+  memerlukan hak Lihat data kredit pelanggan.
+- **Ya/tidak** (aktif, harga termasuk pajak) ditulis ya/tidak, yes/no, 1/0 atau aktif/nonaktif.
+  **wp_type** ditulis npwp, nik, passport atau other; nomor NPWP tanpa jenis dianggap NPWP.
+- **Data kunci menunggu Owner** seperti di formulir (UC 11.1): bila selain Owner mengubah nama,
+  NPWP, cabang, jenis, kategori harga, syarat pembayaran, batas kredit, penjual atau aktif lewat
+  impor, isian itu tetap pada nilai lamanya dan permintaannya masuk ke **Permintaan Otorisasi**.
+- Memperbarui pelanggan memerlukan hak Ubah dan cabang pelanggan itu. Cabang di berkas harus
+  cabang tempat Anda bekerja.
+- Satu baris adalah satu kesatuan: bila satu selnya salah, tidak ada bagian baris itu yang
+  tersimpan.
+- Tim pelanggan, saldo awal, akun per pelanggan dan mata uang tidak diimpor. Tim diatur di **Tim
+  Pelanggan**, saldo awal di tab **Saldo awal** formulir.
+- Berkas yang diunggah dihapus setelah dibaca; setiap impor tercatat di Log Aktifitas.

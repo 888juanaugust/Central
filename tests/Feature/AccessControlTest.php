@@ -297,21 +297,23 @@ class AccessControlTest extends TestCase
         $this->actingAsAdmin();
         $customer = $this->sampleCustomer(['credit_limit_amount' => 10_000_000, 'credit_limit_amount_enabled' => true]);
         $csv = tempnam(sys_get_temp_dir(), 'imp').'.csv';
-        $write = function (array $row) use ($csv): void {
+        // Every template column, blank but those given.
+        $write = function (array $cells) use ($csv): void {
+            $columns = MasterImporter::columns('customers');
             $out = fopen($csv, 'w');
-            fputcsv($out, MasterImporter::columns('customers'), ',', '"', '\\');
-            fputcsv($out, $row, ',', '"', '\\');
+            fputcsv($out, $columns, ',', '"', '\\');
+            fputcsv($out, array_map(fn (string $column) => $cells[$column] ?? '', $columns), ',', '"', '\\');
             fclose($out);
         };
 
         $this->creditBlindSales(); // creates and updates customers, no "see credit data"
-        $write([$customer->number, 'Acme Trading', '', '', '', '', '', '', '', '', '', '', '999999999', '']);
+        $write(['number' => $customer->number, 'name' => 'Acme Trading', 'credit_limit' => '999999999']);
         $result = app(MasterImporter::class)->import('customers', $csv);
         $this->assertSame(0, $result['updated']);
         $this->assertStringContainsString('see credit data', $result['errors'][0]);
         $this->assertSame(10_000_000, (int) $customer->fresh()->credit_limit_amount);
 
-        $write([$customer->number, 'Acme Trading Renamed', '', '', '', '', '', '', '', '', '', '', '', '']);
+        $write(['number' => $customer->number, 'name' => 'Acme Trading Renamed']);
         $this->assertSame(1, app(MasterImporter::class)->import('customers', $csv)['updated'], 'without the column, the row goes through');
         $this->assertSame(10_000_000, (int) $customer->fresh()->credit_limit_amount);
         @unlink($csv);

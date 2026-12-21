@@ -40,7 +40,7 @@ class ListCustomers extends ListRecords
                         ->directory('imports')
                         ->required()
                         ->storeFileNamesIn('file_name')
-                        ->helperText(__('The first row names the columns, as in the template. A row with a number updates that record; without one, a new record is numbered from the series.')),
+                        ->helperText(fn () => MasterImporter::hint('customers')),
                 ])
                 ->action(function (array $data): void {
                     $path = Storage::disk('local')->path($data['file']);

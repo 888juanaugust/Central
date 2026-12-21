@@ -47,6 +47,10 @@ final class MasterImportActions
                 ])
                 ->action(function (array $data, ListRecords $livewire) use ($kind): void {
                     $path = Storage::disk('local')->path($data['file']);
+                    // A report of some ten thousand items takes minutes, not the request's usual seconds.
+                    set_time_limit(max(900, (int) ini_get('max_execution_time')));
+                    // It holds the sheet twice (to recognise its layout, then to read it): near 100 MB for such a report.
+                    self::raiseMemoryLimit(512 * 1024 * 1024);
 
                     try {
                         $result = app(MasterImporter::class)->import($kind, $path);
@@ -82,5 +86,24 @@ final class MasterImportActions
         }
 
         return implode('<br>', array_map(fn (string $line) => e($line), $shown));
+    }
+
+    /** Raises PHP's memory limit to at least $bytes for this request; an unlimited or higher limit stays. */
+    private static function raiseMemoryLimit(int $bytes): void
+    {
+        $limit = trim((string) ini_get('memory_limit'));
+        if ($limit === '-1') {
+            return;
+        }
+        $value = (int) $limit;
+        $current = match (strtolower(substr($limit, -1))) {
+            'g' => $value * 1024 ** 3,
+            'm' => $value * 1024 ** 2,
+            'k' => $value * 1024,
+            default => $value,
+        };
+        if ($current < $bytes) {
+            ini_set('memory_limit', (string) $bytes);
+        }
     }
 }

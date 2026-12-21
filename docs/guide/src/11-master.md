@@ -189,9 +189,10 @@ Bila penetapan ditolak, sistem menampilkan "Tidak bisa ditetapkan" dengan alasan
 | **Prasyarat** | Merek, kategori dan satuan (PCS, SET, CTN) sudah ada |
 | **Hasil** | Barang tersimpan dengan satuan dasar dan satuan kemasan yang benar |
 
-Sebagian besar barang dibuat dan diperbarui otomatis saat daftar harga diterbitkan (bab 12): nama,
-merek, kategori, nomor part, mobil, tipe produk dan isi karton mengikuti berkas. Layar ini dipakai
-untuk melengkapi dan mengoreksi.
+Sebagian besar barang dibuat otomatis saat daftar harga diterbitkan (bab 12) atau diimpor (UC
+11.8): nama, merek, kategori, nomor part, mobil, tipe produk dan isi karton barang baru mengikuti
+berkas. Barang yang sudah ada hanya mendapat harga baru dari daftar harga; datanya tetap. Layar ini
+dipakai untuk melengkapi dan mengoreksi.
 
 ### Langkah
 
@@ -225,9 +226,9 @@ untuk melengkapi dan mengoreksi.
   dasar. Buku stok selalu dalam satuan dasar. Contoh: 2 CTN dengan rasio 12 tercatat sebagai 24 PCS.
 - Jumlah dalam satuan dasar selalu dihitung sistem dari data barang, termasuk untuk pesanan dari
   portal.
-- Saat daftar harga diterbitkan, satuan CTN dibuat atau rasionya disesuaikan dengan QTY_PER_CTN
-  bila nilainya lebih dari 1. Satuan dasar ditentukan sekali, saat barang pertama kali dibuat dari
-  berkas.
+- Saat daftar harga membuat barang baru, satuan CTN dibuat dengan rasio QTY_PER_CTN bila nilainya
+  lebih dari 1. Satuan dasar ditentukan sekali, saat barang pertama kali dibuat dari berkas. Rasio
+  karton barang yang sudah ada diubah di formulirnya.
 - Stok awal hanya bisa diisi oleh pemegang hak Lihat HPP dan margin barang.
 - Barang yang sudah dipakai di dokumen atau buku stok tidak bisa dihapus; matikan **Aktif**.
 - **Data kunci menunggu Owner.** Bila selain Owner mengubah kode, nama, satuan dasar, merek, kategori,
@@ -379,8 +380,8 @@ untuk melengkapi dan mengoreksi.
   Pelanggan**, saldo awal di tab **Saldo awal** formulir.
 - Berkas yang diunggah dihapus setelah dibaca; setiap impor tercatat di Log Aktifitas dengan
   jumlah yang ditambahkan, yang sudah ada dan yang ditolak.
-- Pemasok (**Pembelian → Pemasok**) dan barang (**Persediaan → Barang**) diimpor dengan cara yang
-  sama: unduh templat, isi, klik **Impor**. Baris yang nomornya (atau, tanpa nomor, namanya) sudah
+- Pemasok (**Pembelian → Pemasok**) dan barang (**Persediaan → Barang & Jasa**, UC 11.8) diimpor
+  dengan cara yang sama: unduh templat, isi, klik **Impor**. Baris yang nomornya (atau, tanpa nomor, namanya) sudah
   ada tidak diimpor dan tercantum di pemberitahuan **… sudah ada, tidak diimpor**.
 
 ## UC 11.7 — Mengimpor karyawan
@@ -431,3 +432,55 @@ untuk melengkapi dan mengoreksi.
   KTP dan NPWP paling panjang 30 karakter, rekening 50.
 - Satu baris adalah satu kesatuan: bila satu selnya salah, tidak ada bagian baris itu yang
   tersimpan.
+
+## UC 11.8 — Mengimpor barang
+
+| | |
+|---|---|
+| **Aktor** | Pemegang hak Buat di layar Barang & Jasa (Pembelian, Owner) |
+| **Pemicu** | Barang baru dimasukkan sekaligus: templat yang diisi, atau laporan stok per gudang dari sistem sebelumnya |
+| **Prasyarat** | Merek, kategori dan satuan yang disebut di templat sudah ada. Untuk laporan stok: hak Buat di layar Merek Barang, supaya merek baru ditambahkan |
+| **Hasil** | Barang baru ditambahkan dengan harga jualnya sendiri; barang yang sudah ada tidak diubah. Pemberitahuan yang sama seperti impor pelanggan |
+
+### Langkah
+
+1. Buka kelompok **Persediaan**, ubin **Barang & Jasa**.
+2. Pilih berkasnya:
+   - **templat**: klik **Unduh templat**, isi satu baris per barang (**number**, **name**, merek,
+     kategori, satuan, harga jual), simpan sebagai XLSX atau CSV; atau
+   - **laporan stok per gudang (Kuantitas Barang per Gudang)** dari sistem sebelumnya, apa adanya,
+     tanpa diubah.
+3. Klik **Impor**, pilih berkasnya, lalu klik **Kirim**. Sistem mengenali sendiri laporan stok dari
+   baris judulnya (**Kode Barang** dan **Nama Barang**). Laporan sekitar sepuluh ribu barang
+   memerlukan beberapa menit; biarkan tab terbuka sampai pemberitahuan muncul.
+4. Baca pemberitahuannya seperti di UC 11.6, langkah 4, dan tutup setiap pemberitahuan setelah
+   dibaca.
+5. Masukkan stok awal lewat **Penyesuaian Persediaan** (bab 16) bersama biayanya, lalu lengkapi
+   kategori, nomor part dan isi karton di formulir barang (UC 11.4).
+
+### Cara laporan stok dibaca oleh impor barang
+
+- **Kode Barang** menjadi kode barang, utuh (termasuk tanda *, spasi dan garis miring). **Nama
+  Barang** menjadi nama barang.
+- **Kategori Barang**, yang hanya tertulis di baris pertama setiap kelompok, menjadi **merek** semua
+  baris kelompok itu. Merek dicocokkan tanpa memperhatikan besar-kecil huruf; merek yang belum ada
+  ditambahkan. Tanpa hak Buat di layar Merek Barang, baris dengan merek baru ditolak.
+- Harga jual adalah satu-satunya **Def. Hrg. Jual** yang bukan nol di gudang mana pun, dibulatkan
+  ke rupiah. Barang tanpa harga di semua gudang tetap diimpor tanpa harga jual.
+- Satuan dasar selalu PCS. Kategori, nomor part dan isi karton tidak ada di laporan.
+- **Kuantitas tidak dibaca**, dan tidak ada versi daftar harga yang ditulis.
+
+### Aturan & penolakan
+
+- **Impor hanya menambah.** Baris yang kodenya sudah ada (besar-kecil huruf tidak berpengaruh), atau
+  muncul lagi di baris berikutnya berkas yang sama, tidak diimpor; barang itu tetap seperti semula,
+  termasuk harganya.
+- Baris laporan tanpa **Kode Barang** atau **Nama Barang**, atau dengan harga berbeda antar-gudang,
+  ditolak dengan nomor barisnya.
+- **Impor barang atau daftar harga?** Impor barang memberi setiap barang baru harga jualnya sendiri,
+  tanpa riwayat versi dan tanpa rem pengaman. Bila katalog itu harus menjadi daftar harga yang
+  berlaku, dengan peninjauan perbedaan, rem dan riwayat versi, unggah laporan yang sama di **Daftar
+  Harga** dengan format **Laporan stok per gudang** (UC 12.1). Harga dari versi daftar harga selalu
+  didahulukan dari harga jual di data barang.
+- Berkas yang diunggah dihapus setelah dibaca; setiap impor tercatat di Log Aktifitas dengan
+  jumlahnya dan nama pembaca laporan stok.

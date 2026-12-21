@@ -6,6 +6,7 @@ namespace App\Client;
 
 use App\Client\Domain\Debt\AcceptanceAging;
 use App\Client\Domain\Imports\EmployeeImport;
+use App\Client\Domain\Imports\StockReportItems;
 use App\Client\Domain\Ops\Alerts\NullSender;
 use App\Client\Domain\Ops\Alerts\WhatsAppSender;
 use App\Client\Domain\Ops\Backup\BackupCipher;
@@ -92,6 +93,8 @@ class ClientServiceProvider extends ServiceProvider
         $this->app->bind(AgingDate::class, AcceptanceAging::class); // an invoice ages from the delivery of its goods
         // Employees import in the layout of the previous system's employee list (Karyawan → Import).
         $this->app->bind('imports.employees', EmployeeImport::class);
+        // The items import also reads the previous system's stock report per warehouse as it stands.
+        $this->app->tag([StockReportItems::class], 'imports.layouts.items');
     }
 
     public function boot(): void

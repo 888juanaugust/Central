@@ -7,6 +7,7 @@ namespace App\Domain\Imports;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
 use App\Domain\Audit\Auditor;
+use App\Domain\Imports\Contracts\ImportLayout;
 use App\Domain\Imports\Contracts\RowImport;
 use App\Domain\Numbering\NumberGenerator;
 use App\Domain\Numbering\TransactionType;
@@ -38,6 +39,9 @@ use RuntimeException;
  * reported, the rest are imported. A kind the company binds as
  * "imports.<kind>" (a RowImport) is read its own way: its columns, its
  * headings, its rows; a company may bind a kind the base does not hold.
+ * A layout tagged "imports.layouts.<kind>" (an ImportLayout) that recognises
+ * the file reads it instead of the template's header: a report another
+ * system prints imports as it stands.
  */
 final class MasterImporter
 {
@@ -106,11 +110,13 @@ final class MasterImporter
         return [self::columns($kind), $example];
     }
 
-    /** What the import screen says about the file. */
+    /** What the import screen says about the file, then about each other layout the kind reads. */
     public static function hint(string $kind): string
     {
-        return self::custom($kind)?->hint()
+        $hint = self::custom($kind)?->hint()
             ?? __('The first row names the columns, as in the template. An import only adds: a row whose number is already on file (or, without a number, whose name is) is left out and listed, the record as it was. A new number is kept; a row without one is numbered from the series.');
+
+        return implode(' ', [$hint, ...array_map(fn (ImportLayout $layout) => $layout->hint(), self::layouts($kind))]);
     }
 
     /** @return array{created: int, duplicates: list<string>, errors: list<string>} */
@@ -122,31 +128,27 @@ final class MasterImporter
         if ($rows === []) {
             throw new RuntimeException(__('The file holds no rows under a header.'));
         }
-        $headings = array_shift($rows);
-        $header = $custom !== null
-            ? array_map(fn ($c) => $custom->column((string) $c) ?? '', $headings)
-            : array_map(fn ($c) => strtolower(trim((string) $c)), $headings);
-        $missing = array_diff(['name'], $header);
-        if ($missing !== []) {
-            throw new RuntimeException(__('The header needs a "name" column; see the template.'));
+        // Another layout the kind reads (a report another system prints), else the template's.
+        $layout = null;
+        foreach (self::layouts($kind) as $candidate) {
+            if ($candidate->recognises($rows)) {
+                $layout = $candidate;
+                break;
+            }
         }
+        $records = $layout !== null ? $layout->read($path, $userId) : $this->records($rows, $columns, $custom);
 
         $result = ['created' => 0, 'duplicates' => [], 'errors' => []];
         $seen = []; // the numbers this file has added, by the row that added them
-        foreach ($rows as $i => $cells) {
-            // A company's own import sees only the columns the file has; two headings for one column keep the one filled.
-            $row = $custom !== null ? [] : array_fill_keys($columns, '');
-            foreach ($header as $k => $name) {
-                if (in_array($name, $columns, true) && ($row[$name] ?? '') === '') {
-                    $row[$name] = isset($cells[$k]) ? trim((string) $cells[$k]) : '';
-                }
-            }
-            if (implode('', array_map('strval', $row)) === '') {
-                continue;
-            }
-            $label = __('Row :row (:name)', ['row' => $i + 2, 'name' => ($row['name'] ?? '') ?: '?']);
+        foreach ($records as $record) {
+            // A company's own import sees only the columns the file has.
+            $row = $custom !== null ? $record['values'] : array_merge(array_fill_keys($columns, ''), array_intersect_key($record['values'], array_flip($columns)));
+            $label = __('Row :row (:name)', ['row' => $record['row'], 'name' => ($row['name'] ?? '') ?: '?']);
             $number = mb_strtolower(trim((string) ($row['number'] ?? '')));
             try {
+                if ($record['refused'] !== null) {
+                    throw new RuntimeException($record['refused']);
+                }
                 if ($number !== '' && isset($seen[$number])) {
                     throw new DuplicateRow(__(':number appears earlier in this file, at row :row; not imported.', ['number' => $row['number'], 'row' => $seen[$number]]));
                 }
@@ -159,7 +161,7 @@ final class MasterImporter
                 });
                 $result['created']++;
                 if ($number !== '') {
-                    $seen[$number] = $i + 2;
+                    $seen[$number] = $record['row'];
                 }
             } catch (DuplicateRow $e) {
                 $result['duplicates'][] = $label.': '.$e->getMessage();
@@ -167,9 +169,50 @@ final class MasterImporter
                 $result['errors'][] = $label.': '.$e->getMessage();
             }
         }
-        Auditor::log('imported', null, $kind, ['created' => $result['created'], 'duplicates' => count($result['duplicates']), 'errors' => count($result['errors'])]);
+        Auditor::log('imported', null, $kind, ['created' => $result['created'], 'duplicates' => count($result['duplicates']), 'errors' => count($result['errors'])]
+            + ($layout !== null ? ['layout' => class_basename($layout)] : []));
 
         return $result;
+    }
+
+    /**
+     * The template's records: the first row names the columns, each later row not blank is one.
+     *
+     * @param  list<array<int, mixed>>  $rows
+     * @param  list<string>  $columns
+     * @return list<array{row: int, values: array<string, string>, refused: null}>
+     */
+    private function records(array $rows, array $columns, ?RowImport $custom): array
+    {
+        $headings = array_shift($rows);
+        $header = $custom !== null
+            ? array_map(fn ($c) => $custom->column((string) $c) ?? '', $headings)
+            : array_map(fn ($c) => strtolower(trim((string) $c)), $headings);
+        if (! in_array('name', $header, true)) {
+            throw new RuntimeException(__('The header needs a "name" column; see the template.'));
+        }
+
+        $records = [];
+        foreach ($rows as $i => $cells) {
+            // Two headings for one column keep the one filled.
+            $values = [];
+            foreach ($header as $k => $name) {
+                if (in_array($name, $columns, true) && ($values[$name] ?? '') === '') {
+                    $values[$name] = isset($cells[$k]) ? trim((string) $cells[$k]) : '';
+                }
+            }
+            if (implode('', $values) !== '') {
+                $records[] = ['row' => $i + 2, 'values' => $values, 'refused' => null];
+            }
+        }
+
+        return $records;
+    }
+
+    /** @return list<ImportLayout> the other layouts a kind reads, as the company tags them */
+    private static function layouts(string $kind): array
+    {
+        return array_values(iterator_to_array(app()->tagged('imports.layouts.'.$kind), false));
     }
 
     private function customer(array $row, ?int $userId): void

@@ -325,7 +325,8 @@ selling price the one non-zero "Def. Hrg. Jual"; its quantities are never read (
 a cost, through an adjustment). A published list only adds items: one already in Barang takes the
 file's price in the new version and keeps its own data (name, brand, category, part number,
 carton). The master imports (customers, vendors, items, employees) only add too: a record on file
-is listed as a duplicate, never changed.
+is listed as a duplicate, never changed. The items import also reads the stock report as it is,
+without a price list version: each new item takes the file's price as its own selling price.
 
 ## Priorities
 

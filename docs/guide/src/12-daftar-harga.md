@@ -105,6 +105,9 @@ Laporan **Kuantitas Barang per Gudang** dari sistem sebelumnya dibaca sebagai da
   berlaku, dan barang baru dibuat dengan satuan PCS tanpa kategori. Lengkapi di formulir barang.
 - Laporan sekitar sepuluh ribu barang diproses beberapa menit; menerbitkannya memerlukan sekitar
   satu menit.
+- Laporan yang sama juga bisa diimpor di **Barang & Jasa → Impor** (UC 11.8): barang baru mendapat
+  harga jualnya sendiri, tanpa versi daftar harga, peninjauan perbedaan atau rem pengaman. Pilih
+  Daftar Harga bila harga itu harus menjadi daftar harga yang berlaku.
 
 Berkas format perusahaan dibaca dari sheet pertama saja. Baris judulnya harus persis 12 kolom dalam
 urutan yang benar (lihat UC 12.3). AKTIF berisi Y atau N; kosong dibaca Y.

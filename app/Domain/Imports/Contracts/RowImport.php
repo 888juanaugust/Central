@@ -15,6 +15,9 @@ interface RowImport
     /** @return list<string> the template's columns, in order */
     public function columns(): array;
 
+    /** @return list<string> the template's heading row, one heading per column (each read back as its column) */
+    public function header(): array;
+
     /** @return list<string> the template's example row, one cell per column */
     public function example(): array;
 

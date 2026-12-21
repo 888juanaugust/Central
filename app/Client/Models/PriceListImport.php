@@ -29,6 +29,9 @@ class PriceListImport extends Model implements HasAuditReference
 
     public const SUPPLIER = 'supplier';
 
+    /** The previous system's stock report per warehouse: items and their selling price, the quantities left out. */
+    public const STOCK = 'stock';
+
     protected $guarded = [];
 
     protected function casts(): array
@@ -60,6 +63,25 @@ class PriceListImport extends Model implements HasAuditReference
     public function isCanonical(): bool
     {
         return $this->format === self::CANONICAL;
+    }
+
+    /** @return array<string, string> each format and what the upload form calls it */
+    public static function formats(): array
+    {
+        return [
+            self::CANONICAL => __('The company\'s format (what Export writes)'),
+            self::SUPPLIER => __('The supplier\'s raw workbook'),
+            self::STOCK => __('The stock report per warehouse (Kuantitas Barang per Gudang)'),
+        ];
+    }
+
+    public function formatLabel(): string
+    {
+        return match ($this->format) {
+            self::SUPPLIER => __('supplier workbook'),
+            self::STOCK => __('stock report'),
+            default => __('company format'),
+        };
     }
 
     public function brakeTripped(): bool

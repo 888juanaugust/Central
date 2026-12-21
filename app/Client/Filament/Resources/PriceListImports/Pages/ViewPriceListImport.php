@@ -51,6 +51,8 @@ class ViewPriceListImport extends ViewRecord
                         ->visible(fn () => $this->record->brakeTripped()),
                 ])
                 ->action(function (array $data): void {
+                    // A first list of ten thousand items (the stock report) takes a minute or two to write.
+                    set_time_limit(max(600, (int) ini_get('max_execution_time')));
                     try {
                         $version = app(PriceListPublisher::class)->publish($this->record, auth()->user(), $data['effective_from'], $data['acknowledgement'] ?? null);
                         Notification::make()->title(__('Price list version #:id published', ['id' => $version->id]))->success()->send();

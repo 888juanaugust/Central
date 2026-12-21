@@ -32,43 +32,73 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Central's customer import: every field of the customer form, read under
- * the template's column names or the headings of another system's export
- * (Nama, Kota, NPWP, Batas kredit…).
+ * Central's customer import: every field of the customer form. The template
+ * is the customer list as the previous system exports it (Daftar Pelanggan,
+ * its headings in its order, then the fields only Central keeps), so that
+ * export imports as it stands: its other columns (No., Saldo, Akun…) are
+ * passed over, "-" is a blank cell, [Semua Cabang] is every branch and
+ * Kantor Pusat the head office, C.O.D the 0-day term. Field names and other
+ * headings (Nama, Kota, NPWP, Batas kredit…) read too.
  *
- * A row whose number exists updates that customer with the cells that hold
- * something: a column the file leaves out, or a blank cell, changes nothing,
- * and a field is cleared on the form. A number not yet used is kept, as the
- * form's "enter the number by hand" keeps it; a row without one is numbered
- * from the series. A contact person and another delivery address are found
- * again by name and by text, so a second row for the same customer adds the
- * next one. The form's rules hold: key data waits for the Owner
- * (KeyDataGuard), a customer type copies its terms over the row's, the
- * credit columns take "see credit data", and a branch must be the user's.
+ * A row whose ID Pelanggan exists updates that customer with the cells that
+ * hold something: a column the file leaves out, or a blank cell, changes
+ * nothing, and a field is cleared on the form. An ID not yet used is kept,
+ * as the form's "enter the number by hand" keeps it; a row without one is
+ * numbered from the series. A contact person and another delivery address
+ * are found again by name and by text, so a second row for the same customer
+ * adds the next one. A customer category or price category the list has not
+ * seen is added, by a user who may add one on its screen. The form's rules
+ * hold: key data waits for the Owner (KeyDataGuard), a customer type copies
+ * its terms over the row's, the credit columns take "see credit data", and a
+ * branch must be the user's.
  */
 final class CustomerImport implements RowImport
 {
-    /** The template's columns, grouped as the form groups them. */
+    /**
+     * The template's columns: first those of the company's customer list as the previous system
+     * exports it (Daftar Pelanggan), in its order, then the fields only Central keeps.
+     */
     private const COLUMNS = [
-        'number', 'name', 'category', 'work_phone', 'mobile_phone', 'whatsapp', 'email', 'fax', 'website', 'branch', 'active',
-        'bill_street', 'bill_city', 'bill_province', 'bill_zip_code', 'bill_country',
-        'contact_name', 'contact_position', 'contact_email', 'contact_mobile', 'contact_birthday',
-        'ship_street', 'ship_city', 'ship_province', 'ship_zip_code', 'ship_country', 'other_address',
-        'customer_type', 'price_category', 'discount_category', 'salesperson', 'payment_term', 'default_discount', 'invoice_description',
-        'prices_include_tax', 'wp_type', 'wp_number', 'wp_name', 'nitku', 'country_tax_code', 'transaction_type', 'tax_invoice_email',
-        'tax_street', 'tax_city', 'tax_province', 'tax_zip_code', 'tax_country',
-        'credit_limit', 'credit_days', 'parent_customer', 'default_warehouse', 'notes',
+        'number', 'name', 'category', 'contact_name', 'work_phone', 'mobile_phone', 'email', 'fax', 'website', 'notes',
+        'bill_street', 'bill_city', 'bill_province', 'bill_country', 'bill_zip_code', 'ship_street', 'branch',
+        'price_category', 'discount_category', 'payment_term', 'salesperson', 'default_discount', 'invoice_description',
+        'prices_include_tax', 'wp_type', 'wp_number', 'wp_name', 'nitku', 'transaction_type', 'tax_street',
+        'credit_days', 'credit_limit', 'default_warehouse',
+        'whatsapp', 'active', 'customer_type', 'contact_position', 'contact_email', 'contact_mobile', 'contact_birthday',
+        'ship_city', 'ship_province', 'ship_zip_code', 'ship_country', 'other_address',
+        'tax_city', 'tax_province', 'tax_zip_code', 'tax_country', 'country_tax_code', 'tax_invoice_email', 'parent_customer',
+    ];
+
+    /** The template's heading of each column: the export's own words, then Central's in the same voice. */
+    private const HEADINGS = [
+        'number' => 'ID Pelanggan', 'name' => 'Nama', 'category' => 'Kategori', 'contact_name' => 'Kontak',
+        'work_phone' => 'No. Telp. Bisnis', 'mobile_phone' => 'Handphone', 'email' => 'Email', 'fax' => 'Faximili', 'website' => 'Website',
+        'notes' => 'Catatan', 'bill_street' => 'Alamat Penagihan', 'bill_city' => 'Kota', 'bill_province' => 'Provinsi', 'bill_country' => 'Negara',
+        'bill_zip_code' => 'Kode Pos', 'ship_street' => 'Alamat Pengiriman', 'branch' => 'Dipakai di Cabang',
+        'price_category' => 'Kategori Harga', 'discount_category' => 'Kategori Diskon', 'payment_term' => 'Syarat Pembayaran',
+        'salesperson' => 'Default Penjual', 'default_discount' => 'Default Diskon (%)', 'invoice_description' => 'Default Deskripsi',
+        'prices_include_tax' => 'Default Total Faktur sudah termasuk Pajak', 'wp_type' => 'Tipe Wajib Pajak', 'wp_number' => 'Nomor Wajib Pajak',
+        'wp_name' => 'Nama Wajib Pajak', 'nitku' => 'NITKU', 'transaction_type' => 'Jenis Dokumen', 'tax_street' => 'Alamat (Pajak)',
+        'credit_days' => 'Nilai Umur Piutang (hari)', 'credit_limit' => 'Jumlah Limit Piutang', 'default_warehouse' => 'Gudang Default',
+        'whatsapp' => 'WhatsApp', 'active' => 'Aktif', 'customer_type' => 'Jenis Pelanggan',
+        'contact_position' => 'Jabatan Kontak', 'contact_email' => 'Email Kontak', 'contact_mobile' => 'HP Kontak', 'contact_birthday' => 'Ulang Tahun Kontak',
+        'ship_city' => 'Kota Pengiriman', 'ship_province' => 'Provinsi Pengiriman', 'ship_zip_code' => 'Kode Pos Pengiriman', 'ship_country' => 'Negara Pengiriman',
+        'other_address' => 'Alamat Pengiriman Lain',
+        'tax_city' => 'Kota (Pajak)', 'tax_province' => 'Provinsi (Pajak)', 'tax_zip_code' => 'Kode Pos (Pajak)', 'tax_country' => 'Negara (Pajak)',
+        'country_tax_code' => 'Kode Negara', 'tax_invoice_email' => 'Email Faktur Pajak', 'parent_customer' => 'Pelanggan Induk',
     ];
 
     /** Other headings a column is read under: the form's labels in both languages and the words of other systems' exports. */
     private const ALIASES = [
-        'number' => ['no', 'nomor', 'no pelanggan', 'nomor pelanggan', 'kode', 'kode pelanggan', 'id pelanggan', 'customer id', 'customer no', 'customer number', 'customer code', 'code'],
+        // Not "No.": the export's first column only counts the rows.
+        'number' => ['no pelanggan', 'nomor pelanggan', 'kode', 'kode pelanggan', 'id pelanggan', 'customer id', 'customer no', 'customer number', 'customer code', 'code'],
         'name' => ['nama', 'nama pelanggan', 'pelanggan', 'customer name', 'customer'],
         'category' => ['kategori', 'kategori pelanggan', 'customer category'],
         'work_phone' => ['phone', 'telepon', 'telp', 'tlp', 'no telepon', 'no telp', 'telepon kantor', 'telepon bisnis', 'business phone'],
@@ -149,16 +179,21 @@ final class CustomerImport implements RowImport
         return self::COLUMNS;
     }
 
+    public function header(): array
+    {
+        return array_map(fn (string $column) => self::HEADINGS[$column], self::COLUMNS);
+    }
+
     public function example(): array
     {
         $example = [
-            'name' => 'Acme Motor Parts', 'work_phone' => '031-5551234', 'mobile_phone' => '0812-3456-7890', 'whatsapp' => '0812-3456-7890',
-            'email' => 'acme@example.test', 'active' => 'yes',
-            'bill_street' => 'Jl. Raya Darmo 1', 'bill_city' => 'Surabaya', 'bill_province' => 'Jawa Timur', 'bill_zip_code' => '60241', 'bill_country' => 'Indonesia',
-            'contact_name' => 'Budi Santoso', 'contact_position' => 'Pemilik', 'contact_email' => 'budi@example.test', 'contact_mobile' => '0812-3456-7890', 'contact_birthday' => '1985-04-17',
-            'customer_type' => 'Bengkel', 'default_discount' => '0',
-            'wp_type' => 'npwp', 'wp_number' => '0123456789012345', 'wp_name' => 'Acme Motor Parts', 'country_tax_code' => 'IDN', 'transaction_type' => 'tax_invoice',
-            'credit_limit' => '25000000',
+            'name' => 'ACME MOTOR PARTS', 'contact_name' => 'BUDI SANTOSO', 'work_phone' => '031-5551234', 'mobile_phone' => '0812 3456 7890',
+            'email' => 'acme@example.test', 'bill_street' => 'JL. RAYA DARMO 1', 'bill_city' => 'SURABAYA', 'bill_province' => 'JAWA TIMUR',
+            'bill_country' => 'INDONESIA', 'bill_zip_code' => '60241', 'ship_street' => 'JL. RAYA DARMO 1 - SURABAYA', 'branch' => 'Kantor Pusat',
+            'price_category' => '-', 'discount_category' => '-', 'payment_term' => 'net 30', 'prices_include_tax' => 'YA',
+            'wp_type' => 'NPWP', 'wp_number' => '0123456789012345', 'wp_name' => 'ACME MOTOR PARTS', 'transaction_type' => 'CTAS_INVOICE',
+            'credit_days' => '150', 'credit_limit' => '25000000', 'whatsapp' => '0812 3456 7890', 'active' => 'YA', 'customer_type' => 'Bengkel',
+            'contact_position' => 'Pemilik', 'contact_birthday' => '17/04/1985', 'country_tax_code' => 'IDN',
         ];
 
         return array_map(fn (string $column) => $example[$column] ?? '', self::COLUMNS);
@@ -169,7 +204,7 @@ final class CustomerImport implements RowImport
         if ($this->headings === null) {
             $this->headings = [];
             foreach (self::COLUMNS as $column) {
-                foreach ([$column, ...(self::ALIASES[$column] ?? [])] as $name) {
+                foreach ([$column, self::HEADINGS[$column], ...(self::ALIASES[$column] ?? [])] as $name) {
                     $this->headings[self::normal($name)] ??= $column;
                 }
             }
@@ -178,19 +213,21 @@ final class CustomerImport implements RowImport
         return $this->headings[self::normal($heading)] ?? null;
     }
 
-    /** @return array<string, list<string>> every heading read, by column; for the tests */
+    /** @return array<string, list<string>> every heading read, by column (the template's first); for the tests */
     public static function aliases(): array
     {
-        return self::ALIASES;
+        return array_map(fn (string $column) => [self::HEADINGS[$column], ...(self::ALIASES[$column] ?? [])], array_combine(self::COLUMNS, self::COLUMNS));
     }
 
     public function hint(): string
     {
-        return __('The first row names the columns: the template\'s, or the headings of another system\'s export (Nama, Kota, NPWP, Batas kredit…). A row whose number exists updates that customer with the cells that hold something; a new number is kept, and a row without one is numbered from the series.');
+        return __('The template is the customer list as the previous system exports it (Daftar Pelanggan), so that export imports as it is; columns Central does not keep are passed over. A row whose ID Pelanggan exists updates that customer with the cells that hold something ("-" is blank); a new ID is kept, and a row without one is numbered from the series.');
     }
 
     public function save(array $row, ?int $userId): string
     {
+        // The export writes "-" for nothing chosen.
+        $row = array_map(fn (string $cell) => $cell === '-' ? '' : $cell, $row);
         $filled = fn (string $column): bool => ($row[$column] ?? '') !== '';
         if (! $filled('name')) {
             throw new RuntimeException(__('":field" is required.', ['field' => 'name']));
@@ -216,14 +253,16 @@ final class CustomerImport implements RowImport
             }
         }
         if ($filled('category')) {
-            $customer->category_id = $this->find(CustomerCategory::query(), $row['category'], __('customer category'));
+            $customer->category_id = $this->findOrAdd(CustomerCategory::class, $row['category'], __('customer category'), MenuKey::CustomerCategories, $user);
         }
+        $everyBranch = false;
         if ($filled('branch')) {
-            $branch = $this->find(Branch::query(), $row['branch'], __('branch'), ['code', 'name']);
+            $branch = $this->branch($row['branch']);
             if ($user !== null && ! BranchLimit::allows($user, $branch)) {
                 throw new RuntimeException(__('You are not assigned to that branch.'));
             }
             $customer->branch_id = $branch;
+            $everyBranch = $branch === null;
         }
         if ($filled('active')) {
             $customer->is_active = $this->yes($row['active'], 'active');
@@ -232,10 +271,10 @@ final class CustomerImport implements RowImport
             $customer->customer_type_id = $this->find(CustomerType::query()->where('is_active', true), $row['customer_type'], __('customer type'), ['code', 'name']);
         }
         if ($filled('price_category')) {
-            $customer->price_category_id = $this->find(PriceCategory::query(), $row['price_category'], __('price category'));
+            $customer->price_category_id = $this->findOrAdd(PriceCategory::class, $row['price_category'], __('price category'), MenuKey::PriceCategories, $user);
         }
         if ($filled('discount_category')) {
-            $customer->discount_price_category_id = $this->find(PriceCategory::query(), $row['discount_category'], __('discount category'));
+            $customer->discount_price_category_id = $this->findOrAdd(PriceCategory::class, $row['discount_category'], __('discount category'), MenuKey::PriceCategories, $user);
         }
         if ($filled('salesperson')) {
             $customer->salesman_id = $this->find(Employee::query()->salesmen(), $row['salesperson'], __('salesperson'), ['number', 'name']);
@@ -271,6 +310,9 @@ final class CustomerImport implements RowImport
         if ($creating) {
             $customer->number = $number !== '' ? $this->fit('customers', 'number', $number, 'number') : $this->nextNumber($userId);
             $this->defaults($customer, $user);
+            if ($everyBranch) {
+                $customer->branch_id = null; // "[Semua Cabang]": used in every branch
+            }
         }
         $customer->save();
         $this->contact($customer, $row);
@@ -404,6 +446,16 @@ final class CustomerImport implements RowImport
      */
     private function find(Builder $query, string $value, string $what, array $columns = ['name']): int
     {
+        return $this->lookup($query, $value, $what, $columns) ?? throw $this->missing($what, $value);
+    }
+
+    /**
+     * Like find, but null when nothing reads as the cell.
+     *
+     * @param  list<string>  $columns
+     */
+    private function lookup(Builder $query, string $value, string $what, array $columns = ['name']): ?int
+    {
         foreach ($columns as $column) {
             $ids = (clone $query)->whereRaw('lower('.$column.') = ?', [mb_strtolower($value)])->limit(2)->pluck($query->getModel()->getQualifiedKeyName());
             if ($ids->count() > 1) {
@@ -414,19 +466,63 @@ final class CustomerImport implements RowImport
             }
         }
 
-        throw new RuntimeException(__('The :what ":name" does not exist; add it first or leave the column blank.', ['what' => $what, 'name' => $value]));
+        return null;
     }
 
-    /** A term by name; else, from a number of days ("30", "30 Hari", "n/30"), the one active term due then without an early-payment discount. */
+    private function missing(string $what, string $value): RuntimeException
+    {
+        return new RuntimeException(__('The :what ":name" does not exist; add it first or leave the column blank.', ['what' => $what, 'name' => $value]));
+    }
+
+    /**
+     * A category found by name, or added when the user may add one on its screen: the export's
+     * categories (regions, price levels) come in with the customers that name them. Audited as
+     * a record of its own.
+     *
+     * @param  class-string<Model>  $model
+     */
+    private function findOrAdd(string $model, string $value, string $what, MenuKey $screen, ?User $user): int
+    {
+        $id = $this->lookup($model::query(), $value, $what);
+        if ($id !== null) {
+            return $id;
+        }
+        if ($user !== null && ! app(HakAkses::class)->allows($user, $screen, Hak::Create)) {
+            throw $this->missing($what, $value);
+        }
+
+        return (int) $model::query()->create(['name' => $this->fit((new $model)->getTable(), 'name', $value, $what)])->getKey();
+    }
+
+    /** A branch by code or name; "[Semua Cabang]" is every branch (none), and "Kantor Pusat" the default branch unless one is called so. */
+    private function branch(string $value): ?int
+    {
+        $read = self::normal($value);
+        if (in_array($read, ['semua cabang', 'all branches'], true)) {
+            return null;
+        }
+        $id = $this->lookup(Branch::query(), $value, __('branch'), ['code', 'name']);
+        if ($id === null && in_array($read, ['kantor pusat', 'pusat', 'head office'], true)) {
+            $id = Branch::query()->where('is_default', true)->value('id');
+        }
+
+        return $id ?? throw $this->missing(__('branch'), $value);
+    }
+
+    /**
+     * A term by name; else, from a number of days ("30", "30 Hari", "n/30") or cash on delivery
+     * ("C.O.D", 0 days), the one active term due then without an early-payment discount.
+     */
     private function paymentTerm(string $value): int
     {
         try {
             return $this->find(PaymentTerm::query(), $value, __('payment term'));
         } catch (RuntimeException $notFound) {
-            if (preg_match('/^\D*(\d+)\D*$/', $value, $m) !== 1) {
+            $days = str_replace(' ', '', self::normal($value)) === 'cod' ? 0 : (preg_match('/^\D*(\d+)\D*$/', $value, $m) === 1 ? (int) $m[1] : null);
+            if ($days === null) {
                 throw $notFound;
             }
-            $ids = PaymentTerm::query()->where('is_active', true)->where('due_days', (int) $m[1])
+            $ids = PaymentTerm::query()->where('is_active', true)->where('due_days', $days)
                 ->where(fn (Builder $q) => $q->whereNull('discount_percent')->orWhere('discount_percent', 0))
                 ->limit(2)->pluck('id');
             if ($ids->count() !== 1) {
@@ -473,7 +569,18 @@ final class CustomerImport implements RowImport
 
     private function documentCode(string $value): TaxDocumentCode
     {
-        $read = self::normal($value);
+        // The export writes Coretax's names: DIGUNGGUNG, CTAS_INVOICE.
+        $read = (string) preg_replace('/^ctas /', '', self::normal($value));
+        $named = match ($read) {
+            'digunggung' => TaxDocumentCode::Aggregated,
+            'invoice', 'faktur', 'faktur pajak' => TaxDocumentCode::TaxInvoice,
+            'dokumen tertentu', 'dokumen lain' => TaxDocumentCode::SpecificDocument,
+            'ekspor' => TaxDocumentCode::Export,
+            default => null,
+        };
+        if ($named !== null) {
+            return $named;
+        }
         foreach (TaxDocumentCode::forCustomers() as $code) {
             if (self::normal($code->value) === $read) {
                 return $code;

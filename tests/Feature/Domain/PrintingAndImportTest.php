@@ -74,7 +74,7 @@ class PrintingAndImportTest extends TestCase
     public function test_customers_and_items_import_from_the_template_and_bad_rows_are_reported_not_imported(): void
     {
         $template = MasterImporter::template('customers');
-        $this->assertStringStartsWith('number,name,', $template);
+        $this->assertCount(count(MasterImporter::columns('customers')), str_getcsv(strtok($template, "\n")), 'one heading per column');
         $csv = tempnam(sys_get_temp_dir(), 'imp').'.csv';
         file_put_contents($csv, implode("\n", [
             'number,name,phone,email,bill_city,wp_number,payment_term,credit_limit',

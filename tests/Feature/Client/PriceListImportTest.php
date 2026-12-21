@@ -13,6 +13,7 @@ use App\Client\Models\PriceListItem;
 use App\Client\Models\PriceListVersion;
 use App\Models\Company\AuditLog;
 use App\Models\Inventory\Item;
+use App\Models\Inventory\StockMovement;
 use App\Models\User;
 use DomainException;
 use Illuminate\Support\Carbon;
@@ -173,6 +174,65 @@ class PriceListImportTest extends TestCase
         $this->assertSame(120_000, $item->sell_price);
         $this->assertSame(1, Item::query()->where('number', 'A1')->count());
         $this->assertNotNull(AuditLog::query()->where('action', 'price_list_published')->where('document_id', $second->id)->first());
+    }
+
+    public function test_the_stock_report_per_warehouse_brings_the_items_and_their_selling_price_and_leaves_the_quantities(): void
+    {
+        $this->published([$this->supplierRow('OLD-1', 90_000, qty: 20, description: 'Old name', merk: 'OSBORN')]);
+        $import = $this->import($this->stockReport([
+            ['ACME', 'OLD-1', 'TIE ROD END (45046-09260)', [0, 95_000, 0, 95_000]],
+            [null, 'XB-100*', 'BALL JOINT UPPER', [0, 0, 280_000, 0]],
+            [null, 'xb 200 r/l', 'BALL JOINT LOWER R/L', [150_000]],
+            ['Umum', 'XB-300/A', 'RACK END', [0, 0, 0, 4_063_024.8]],
+            [null, 'XB-400', 'NO PRICE YET', [0, 0, 0, 0]],
+            [null, 'XB-500', 'TWO PRICES', [100_000, 0, 0, 110_000]],
+            [null, 'XB-600', $long = 'ALTERNATOR ASSY '.str_repeat('NHR-55, NKR-55 E2 PS77, ', 7).'(12V)', [0, 0, 0, 1_250_000]],
+        ]), PriceListImport::STOCK);
+
+        $this->assertSame(PriceListImport::PARSED, $import->status, (string) $import->parse_error);
+        $this->assertSame(7, $import->row_count, 'the banner, the heading and the row under it are passed over');
+        $this->assertSame(2, $import->blocker_count);
+        $this->assertSame(0, $import->note_count, 'no note, so no item notes are written');
+        $rows = $import->rows()->orderBy('id')->get()->keyBy('kode');
+        $this->assertSame(['OLD-1', 'XB-100*', 'XB 200 R/L', 'XB-300/A', 'XB-400', 'XB-500', 'XB-600'], $rows->keys()->all(), 'the code is kept whole');
+        $this->assertSame(['ACME', 'ACME', 'ACME', 'UMUM', 'UMUM', 'UMUM', 'UMUM'], $rows->pluck('merk')->values()->all(), 'Kategori Barang carries down as the brand');
+        $this->assertSame([95_000, 280_000, 150_000, 4_063_025], $rows->take(4)->pluck('harga')->map(fn ($h) => (int) $h)->values()->all());
+        $this->assertSame(['harga_nol'], array_column($rows['XB-400']->issues, 'code'));
+        $this->assertSame(['harga_ganda'], array_column($rows['XB-500']->issues, 'code'));
+        $this->assertNull($rows['OLD-1']->qty_per_ctn);
+        $this->assertNull($rows['OLD-1']->kategori);
+
+        $version = app(PriceListPublisher::class)->publish($import, $this->owner, null, 'test');
+        $old = Item::query()->where('number', 'OLD-1')->sole();
+        $this->assertSame(['TIE ROD END (45046-09260)', 'ACME', 'HYDRAULIC PART', 'PN-1'], [$old->name, $old->brand->name, $old->category->name, $old->part_number], 'what the report does not hold stays');
+        $this->assertSame(95_000, $old->sell_price);
+        $line = PriceListItem::query()->where('version_id', $version->id)->where('item_id', $old->id)->sole();
+        $this->assertSame([95_000, 20], [$line->price, (int) $line->qty_per_ctn], 'the carton carries from the list in force');
+        $this->assertSame('20.000000', $old->units()->first()->ratio);
+
+        $new = Item::query()->where('number', 'XB-100*')->sole();
+        $this->assertSame(['BALL JOINT UPPER', 'ACME', 'PCS', 280_000], [$new->name, $new->brand->name, $new->unit1->name, $new->sell_price]);
+        $this->assertNull($new->category_id);
+        $this->assertSame(0, $new->units()->count(), 'no carton the report does not name');
+        $this->assertSame(1, (int) PriceListItem::query()->where('version_id', $version->id)->where('item_id', $new->id)->value('qty_per_ctn'));
+        $this->assertSame('UMUM', Item::query()->where('number', 'XB-300/A')->sole()->brand->name);
+        $this->assertFalse(Item::query()->whereIn('number', ['XB-400', 'XB-500'])->exists());
+        $this->assertGreaterThan(120, mb_strlen($long));
+        $this->assertSame($long, Item::query()->where('number', 'XB-600')->sole()->name, 'a name longer than the audit log\'s reference');
+        $this->assertSame(0, StockMovement::query()->count(), 'no stock comes in from a price list');
+    }
+
+    public function test_a_file_without_the_stock_reports_heading_row_fails_with_the_reason(): void
+    {
+        try {
+            $this->import($this->supplierWorkbook([$this->supplierRow('A1')]), PriceListImport::STOCK);
+            $this->fail('the job rethrows so the queue records the failure');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('Kode Barang', $e->getMessage());
+        }
+        $import = PriceListImport::query()->sole();
+        $this->assertSame(PriceListImport::FAILED, $import->status);
+        $this->assertStringContainsString('Kode Barang', (string) $import->parse_error);
     }
 
     public function test_blocker_rows_are_never_published(): void

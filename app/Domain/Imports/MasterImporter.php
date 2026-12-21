@@ -27,6 +27,9 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use RuntimeException;
 
 /**
@@ -61,20 +64,47 @@ final class MasterImporter
     /** The template as CSV text: the header row and one example. */
     public static function template(string $kind): string
     {
-        $example = self::custom($kind)?->example() ?? match ($kind) {
-            'customers' => ['', 'Acme Trading', '021-555123', 'acme@example.test', 'Jl. Raya 1', 'Jakarta', 'DKI Jakarta', '12345', '01.234.567.8-901.000', 'Acme Trading Ltd', 'Default', 'Net 30', '25000000', ''],
-            'vendors' => ['', 'Contoso Supplies', '021-555999', 'sales@contoso.test', 'Jl. Industri 9', 'Bekasi', 'Jawa Barat', '17510', '02.345.678.9-012.000', 'Contoso Supplies', 'Net 30', ''],
-            'items' => ['', 'Widget Alpha 1234', 'inventory', 'Spare Parts', 'Alpha', 'PCS', '150000', '100000', '10', '', '', ''],
-            default => [],
-        };
         $out = fopen('php://memory', 'r+');
-        fputcsv($out, self::columns($kind), ',', '"', '\\');
-        fputcsv($out, $example, ',', '"', '\\');
+        foreach (self::templateRows($kind) as $row) {
+            fputcsv($out, $row, ',', '"', '\\');
+        }
         rewind($out);
         $csv = stream_get_contents($out) ?: '';
         fclose($out);
 
         return $csv;
+    }
+
+    /** The template as an Excel workbook (.xlsx) at a temporary path, every cell as text: the header row in bold and one example. */
+    public static function workbook(string $kind): string
+    {
+        $path = (tempnam(sys_get_temp_dir(), 'tpl') ?: sys_get_temp_dir().'/tpl'.uniqid()).'.xlsx';
+        $writer = new XlsxWriter;
+        $writer->openToFile($path);
+        [$header, $example] = self::templateRows($kind);
+        $writer->addRow(Row::fromValues($header, (new Style)->setFontBold()));
+        $writer->addRow(Row::fromValues($example));
+        $writer->close();
+
+        return $path;
+    }
+
+    /** @return array{0: list<string>, 1: list<string>} the header row (a company's own headings when it binds the kind) and one example */
+    private static function templateRows(string $kind): array
+    {
+        $custom = self::custom($kind);
+        if ($custom !== null) {
+            return [$custom->header(), $custom->example()];
+        }
+
+        $example = match ($kind) {
+            'customers' => ['', 'Acme Trading', '021-555123', 'acme@example.test', 'Jl. Raya 1', 'Jakarta', 'DKI Jakarta', '12345', '01.234.567.8-901.000', 'Acme Trading Ltd', 'Default', 'Net 30', '25000000', ''],
+            'vendors' => ['', 'Contoso Supplies', '021-555999', 'sales@contoso.test', 'Jl. Industri 9', 'Bekasi', 'Jawa Barat', '17510', '02.345.678.9-012.000', 'Contoso Supplies', 'Net 30', ''],
+            'items' => ['', 'Widget Alpha 1234', 'inventory', 'Spare Parts', 'Alpha', 'PCS', '150000', '100000', '10', '', '', ''],
+            default => [],
+        };
+
+        return [self::columns($kind), $example];
     }
 
     /** What the import screen says about the file. */

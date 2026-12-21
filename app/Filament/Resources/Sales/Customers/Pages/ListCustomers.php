@@ -26,7 +26,8 @@ class ListCustomers extends ListRecords
                 ->label(__('Download template'))
                 ->icon('heroicon-m-document-arrow-down')
                 ->color('gray')
-                ->action(fn () => response()->streamDownload(fn () => print (MasterImporter::template('customers')), 'customers-template.csv', ['Content-Type' => 'text/csv'])),
+                // A workbook, as the company's own exports are: a CSV with commas opens as one column in an Indonesian Excel.
+                ->action(fn () => response()->download(MasterImporter::workbook('customers'), 'daftar-pelanggan-template.xlsx')->deleteFileAfterSend()),
             Action::make('import')
                 ->label(__('Import'))
                 ->icon('heroicon-m-arrow-up-tray')

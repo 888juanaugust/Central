@@ -29,6 +29,12 @@ use Illuminate\Support\Facades\DB;
  */
 final class PriceListPublisher
 {
+    /** @var array<string, int> brand and category ids by name, for the length of one publish */
+    private array $brands = [];
+
+    /** @var array<string, int> */
+    private array $categories = [];
+
     public function publish(PriceListImport $import, User $approver, DateTimeInterface|string|null $effectiveFrom = null, ?string $acknowledgement = null, ?string $note = null): PriceListVersion
     {
         if ($import->status !== PriceListImport::PARSED) {
@@ -38,6 +44,7 @@ final class PriceListPublisher
             throw new DomainException(__('Large changes need a second confirmation: :reasons', ['reasons' => implode(' ', (array) ($import->diff['brake_reasons'] ?? []))]));
         }
         $effectiveFrom = Carbon::parse($effectiveFrom ?? $import->effective_from ?? today())->toDateString();
+        $this->brands = $this->categories = [];
 
         return DB::transaction(function () use ($import, $approver, $effectiveFrom, $acknowledgement, $note): PriceListVersion {
             $current = PriceListVersion::current();
@@ -51,11 +58,13 @@ final class PriceListPublisher
             $fromFile = 0;
             $units = $this->units();
             $named = [];
-            $import->rows()->where('status', '!=', PriceListImportRow::BLOCKER)->orderBy('id')->chunkById(500, function ($rows) use ($version, $units, &$fromFile, &$named): void {
+            $import->rows()->where('status', '!=', PriceListImportRow::BLOCKER)->orderBy('id')->chunkById(500, function ($rows) use ($version, $current, $units, &$fromFile, &$named): void {
+                // A file without cartons (the stock report) keeps each item's carton from the list in force.
+                $cartons = $current === null ? [] : $current->items()->whereIn('item_id', Item::query()->whereIn('number', $rows->pluck('kode')->filter())->select('id'))->pluck('qty_per_ctn', 'item_id')->all();
                 foreach ($rows as $row) {
                     $item = $this->upsertItem($row, $units);
                     $row->forceFill(['item_id' => $item->id])->saveQuietly();
-                    PriceListItem::query()->create(['version_id' => $version->id, 'item_id' => $item->id, 'price' => (int) $row->harga, 'qty_per_ctn' => $row->qty_per_ctn ?? 1, 'is_active' => (bool) $row->aktif]);
+                    PriceListItem::query()->create(['version_id' => $version->id, 'item_id' => $item->id, 'price' => (int) $row->harga, 'qty_per_ctn' => $row->qty_per_ctn ?? $cartons[$item->id] ?? 1, 'is_active' => (bool) $row->aktif]);
                     $item->forceFill(['sell_price' => (int) $row->harga])->saveQuietly(); // the cache of the list price
                     $named[$item->id] = true;
                     $fromFile++;
@@ -109,8 +118,8 @@ final class PriceListPublisher
     {
         $descriptive = array_filter([
             'name' => $row->description,
-            'brand_id' => $row->merk ? $this->brand($row->merk)->id : null,
-            'category_id' => $row->kategori ? $this->category($row->kategori)->id : null,
+            'brand_id' => $row->merk ? $this->brands[$row->merk] ??= $this->brand($row->merk)->id : null,
+            'category_id' => $row->kategori ? $this->categories[$row->kategori] ??= $this->category($row->kategori)->id : null,
             'part_number' => $row->part_number,
             'vehicle' => $row->mobil,
             'product_type' => $row->tipe_produk,

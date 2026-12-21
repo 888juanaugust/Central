@@ -17,7 +17,7 @@
     <x-filament::section>
         <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
             <div><dt class="text-gray-500">{{ __('Status') }}</dt><dd><x-filament::badge :color="match ($record->status) { PriceListImport::PUBLISHED => 'success', PriceListImport::FAILED => 'danger', PriceListImport::PARSED => 'warning', default => 'gray' }">{{ PriceListImportResource::statusLabel($record->status) }}</x-filament::badge></dd></div>
-            <div><dt class="text-gray-500">{{ __('Format') }}</dt><dd>{{ $record->isCanonical() ? __('company format') : __('supplier workbook') }}</dd></div>
+            <div><dt class="text-gray-500">{{ __('Format') }}</dt><dd>{{ $record->formatLabel() }}</dd></div>
             <div><dt class="text-gray-500">{{ __('Rows') }}</dt><dd class="ae-money">{{ Format::number($record->row_count) }} · {{ __(':n blocked', ['n' => $record->blocker_count]) }} · {{ __(':n annotated', ['n' => $record->note_count]) }}</dd></div>
             <div><dt class="text-gray-500">{{ __('Uploaded') }}</dt><dd>{{ $record->uploadedBy?->name ?? '—' }} · {{ Format::dateTime($record->created_at) }}</dd></div>
             <div><dt class="text-gray-500">{{ __('Effective from') }}</dt><dd>{{ $record->effective_from ? Format::date($record->effective_from) : '—' }}{{ $record->is_full_replacement ? ' · '.__('full replacement') : '' }}</dd></div>
@@ -66,6 +66,25 @@
                 </table>
             </x-filament::section>
         @endif
+    @endif
+
+    @if (($diff['existing_items'] ?? 0) > 0 && $record->status !== PriceListImport::PUBLISHED)
+        <x-filament::section :heading="__(':count items already in Barang', ['count' => Format::number((int) $diff['existing_items'])])" :description="__('The new version takes their price from the file; their name, brand, category, part number and carton stay as they are in Barang.')" collapsible collapsed>
+            <table class="w-full text-sm">
+                <thead><tr class="text-left"><th class="py-1 pe-3">{{ __('Sheet · row') }}</th><th class="py-1 pe-3">{{ __('KODE') }}</th><th class="py-1 pe-3">{{ __('In the file') }}</th><th class="py-1 text-end">{{ __('Price') }}</th></tr></thead>
+                <tbody>
+                    @foreach ($this->existingItems() as $row)
+                        <tr class="border-t border-gray-100 align-top dark:border-white/5">
+                            <td class="py-1 pe-3 whitespace-nowrap text-gray-500">{{ $row->sheet ?? '—' }} · {{ $row->row_number }}</td>
+                            <td class="py-1 pe-3 font-mono">{{ $row->kode }}</td>
+                            <td class="py-1 pe-3">{{ $row->description ?? '—' }}</td>
+                            <td class="py-1 text-end ae-money">{{ Format::number((int) $row->harga) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            @if ((int) $diff['existing_items'] > 200)<p class="mt-2 text-sm text-gray-500">{{ __('The first 200 are shown.') }}</p>@endif
+        </x-filament::section>
     @endif
 
     @if ($this->blockers()->isNotEmpty())

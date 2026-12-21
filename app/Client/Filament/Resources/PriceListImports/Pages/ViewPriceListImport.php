@@ -13,6 +13,7 @@ use App\Client\Models\PriceListImportRow;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
+use App\Models\Inventory\Item;
 use DomainException;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -94,6 +95,14 @@ class ViewPriceListImport extends ViewRecord
     public static function mayDecide(): bool
     {
         return app(HakAkses::class)->allows(auth()->user(), CentralScreen::PriceList, Hak::Update);
+    }
+
+    /** @return Collection<int, PriceListImportRow> the rows whose KODE Barang holds already, with that item */
+    public function existingItems(): Collection
+    {
+        return $this->record->rows()->where('status', '!=', PriceListImportRow::BLOCKER)
+            ->whereIn('kode', Item::query()->select('number'))
+            ->orderBy('id')->limit(200)->get();
     }
 
     /** @return Collection<int, PriceListImportRow> */

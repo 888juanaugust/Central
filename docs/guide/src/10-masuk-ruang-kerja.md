@@ -161,6 +161,9 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
   Setiap kali masuk (juga setelah berganti akun), ruang kerja dimulai dari Dasbor saja. Isian yang
   belum disimpan tidak ikut diingat; simpan pekerjaan Anda sebelum memuat ulang.
 - Tautan ke sebuah layar dari email atau bookmark selalu terbuka sebagai tab di dalam ruang kerja.
+- Pemberitahuan di pojok layar (misalnya "Disimpan", hasil impor, penolakan) tetap tampil sampai
+  Anda menutupnya dengan tanda ×; tidak ada yang hilang sendiri saat Anda sedang membaca bagian
+  lain.
 - Lonceng **Menunggu persetujuan Anda** hanya memuat dokumen yang boleh Anda setujui dan boleh Anda
   buka, paling baru di atas, sampai sepuluh baris. Isinya diperbarui setiap menit. Bila kosong:
   "Tidak ada yang menunggu persetujuan Anda."

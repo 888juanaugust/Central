@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Imports\Contracts;
 
+use App\Domain\Imports\DuplicateRow;
+
 /**
  * A kind of master record a company imports its own way: the template's
  * columns and example row, the headings it reads (its own words and those
@@ -28,10 +30,12 @@ interface RowImport
     public function hint(): string;
 
     /**
-     * Saves one row. It holds only the columns the file has, trimmed.
+     * Saves one row as a new record. It holds only the columns the file has, trimmed. An import
+     * only adds: a row naming a record on file throws DuplicateRow, and the record stays as it is.
      *
      * @param  array<string, string>  $row
-     * @return 'created'|'updated'
+     *
+     * @throws DuplicateRow
      */
-    public function save(array $row, ?int $userId): string;
+    public function save(array $row, ?int $userId): void;
 }

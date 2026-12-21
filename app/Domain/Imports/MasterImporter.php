@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Imports;
 
-use App\Domain\Access\BranchLimit;
-use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
-use App\Domain\Access\MenuKey;
 use App\Domain\Audit\Auditor;
 use App\Domain\Imports\Contracts\RowImport;
 use App\Domain\Numbering\NumberGenerator;
@@ -25,7 +22,6 @@ use App\Models\Sales\Customer;
 use App\Models\Sales\PriceCategory;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
@@ -34,11 +30,14 @@ use RuntimeException;
 
 /**
  * Loads customers, vendors and items from a spreadsheet or CSV whose first
- * row names the columns (the template this class also writes). A row with
- * a number updates that record; without one, a new record is numbered from
- * the series. Rows that fail are reported, the rest are imported. A kind
- * the company binds as "imports.<kind>" (a RowImport) is read its own way:
- * its columns, its headings, its rows.
+ * row names the columns (the template this class also writes). An import
+ * only adds: a row whose number is already on file (or, without a number,
+ * whose name is), or whose number an earlier row of the file named, is left
+ * out and listed as a duplicate, the record on file as it was. A new number
+ * is kept; a row without one is numbered from the series. Rows that fail are
+ * reported, the rest are imported. A kind the company binds as
+ * "imports.<kind>" (a RowImport) is read its own way: its columns, its
+ * headings, its rows; a company may bind a kind the base does not hold.
  */
 final class MasterImporter
 {
@@ -111,10 +110,10 @@ final class MasterImporter
     public static function hint(string $kind): string
     {
         return self::custom($kind)?->hint()
-            ?? __('The first row names the columns, as in the template. A row with a number updates that record; without one, a new record is numbered from the series.');
+            ?? __('The first row names the columns, as in the template. An import only adds: a row whose number is already on file (or, without a number, whose name is) is left out and listed, the record as it was. A new number is kept; a row without one is numbered from the series.');
     }
 
-    /** @return array{created: int, updated: int, errors: list<string>} */
+    /** @return array{created: int, duplicates: list<string>, errors: list<string>} */
     public function import(string $kind, string $path, ?int $userId = null): array
     {
         $columns = self::columns($kind);
@@ -132,7 +131,8 @@ final class MasterImporter
             throw new RuntimeException(__('The header needs a "name" column; see the template.'));
         }
 
-        $result = ['created' => 0, 'updated' => 0, 'errors' => []];
+        $result = ['created' => 0, 'duplicates' => [], 'errors' => []];
+        $seen = []; // the numbers this file has added, by the row that added them
         foreach ($rows as $i => $cells) {
             // A company's own import sees only the columns the file has; two headings for one column keep the one filled.
             $row = $custom !== null ? [] : array_fill_keys($columns, '');
@@ -144,28 +144,38 @@ final class MasterImporter
             if (implode('', array_map('strval', $row)) === '') {
                 continue;
             }
+            $label = __('Row :row (:name)', ['row' => $i + 2, 'name' => ($row['name'] ?? '') ?: '?']);
+            $number = mb_strtolower(trim((string) ($row['number'] ?? '')));
             try {
-                DB::transaction(function () use ($kind, $custom, $row, $userId, &$result): void {
-                    $outcome = $custom?->save($row, $userId) ?? match ($kind) {
+                if ($number !== '' && isset($seen[$number])) {
+                    throw new DuplicateRow(__(':number appears earlier in this file, at row :row; not imported.', ['number' => $row['number'], 'row' => $seen[$number]]));
+                }
+                DB::transaction(function () use ($kind, $custom, $row, $userId): void {
+                    $custom !== null ? $custom->save($row, $userId) : match ($kind) {
                         'customers' => $this->customer($row, $userId),
                         'vendors' => $this->vendor($row, $userId),
                         'items' => $this->item($row, $userId),
                     };
-                    $result[$outcome]++;
                 });
+                $result['created']++;
+                if ($number !== '') {
+                    $seen[$number] = $i + 2;
+                }
+            } catch (DuplicateRow $e) {
+                $result['duplicates'][] = $label.': '.$e->getMessage();
             } catch (\Throwable $e) {
-                $result['errors'][] = __('Row :row (:name)', ['row' => $i + 2, 'name' => ($row['name'] ?? '') ?: '?']).': '.$e->getMessage();
+                $result['errors'][] = $label.': '.$e->getMessage();
             }
         }
-        Auditor::log('imported', null, $kind, ['created' => $result['created'], 'updated' => $result['updated'], 'errors' => count($result['errors'])]);
+        Auditor::log('imported', null, $kind, ['created' => $result['created'], 'duplicates' => count($result['duplicates']), 'errors' => count($result['errors'])]);
 
         return $result;
     }
 
-    private function customer(array $row, ?int $userId): string
+    private function customer(array $row, ?int $userId): void
     {
         $this->require($row, ['name']);
-        $existing = $row['number'] !== '' ? Customer::query()->where('number', $row['number'])->first() : null;
+        DuplicateRow::check(Customer::query(), $row['number'], $row['name']);
         $data = [
             'name' => $row['name'], 'work_phone' => $row['phone'] ?: null, 'email' => $row['email'] ?: null,
             'bill_street' => $row['bill_street'] ?: null, 'bill_city' => $row['bill_city'] ?: null, 'bill_province' => $row['bill_province'] ?: null, 'bill_zip_code' => $row['bill_zip_code'] ?: null,
@@ -178,42 +188,26 @@ final class MasterImporter
             $data['credit_limit_amount_enabled'] = true;
             $data['credit_limit_amount'] = $this->money($row['credit_limit']);
         }
-        if ($existing) {
-            $this->assertMayUpdate($existing, MenuKey::Customers);
-            $existing->update($data);
-
-            return 'updated';
-        }
-        Customer::query()->create($data + ['number' => $this->number(TransactionType::Customer, $userId), 'branch_id' => $this->branch(), 'is_active' => true]);
-
-        return 'created';
+        Customer::query()->create($data + ['number' => $this->number(TransactionType::Customer, $row, $userId), 'branch_id' => $this->branch(), 'is_active' => true]);
     }
 
-    private function vendor(array $row, ?int $userId): string
+    private function vendor(array $row, ?int $userId): void
     {
         $this->require($row, ['name']);
-        $existing = $row['number'] !== '' ? Vendor::query()->where('number', $row['number'])->first() : null;
+        DuplicateRow::check(Vendor::query(), $row['number'], $row['name']);
         $data = [
             'name' => $row['name'], 'work_phone' => $row['phone'] ?: null, 'email' => $row['email'] ?: null,
             'bill_street' => $row['bill_street'] ?: null, 'bill_city' => $row['bill_city'] ?: null, 'bill_province' => $row['bill_province'] ?: null, 'bill_zip_code' => $row['bill_zip_code'] ?: null,
             'wp_number' => $row['wp_number'] ?: null, 'wp_name' => $row['wp_name'] ?: null, 'wp_type' => $row['wp_number'] ? 'npwp' : null, 'notes' => $row['notes'] ?: null,
             'payment_term_id' => $this->lookup(PaymentTerm::class, $row['payment_term'] ?? '', 'payment term') ?? PaymentTerm::default()?->id,
         ];
-        if ($existing) {
-            $this->assertMayUpdate($existing, MenuKey::Vendors);
-            $existing->update($data);
-
-            return 'updated';
-        }
-        Vendor::query()->create($data + ['number' => $this->number(TransactionType::Vendor, $userId), 'branch_id' => $this->branch(), 'is_active' => true]);
-
-        return 'created';
+        Vendor::query()->create($data + ['number' => $this->number(TransactionType::Vendor, $row, $userId), 'branch_id' => $this->branch(), 'is_active' => true]);
     }
 
-    private function item(array $row, ?int $userId): string
+    private function item(array $row, ?int $userId): void
     {
         $this->require($row, ['name']);
-        $existing = $row['number'] !== '' ? Item::query()->where('number', $row['number'])->first() : null;
+        DuplicateRow::check(Item::query(), $row['number'], $row['name']);
         $unit = $row['unit'] !== '' ? Unit::query()->where('name', $row['unit'])->first() : Unit::query()->orderBy('id')->first();
         if ($unit === null) {
             throw new RuntimeException(__('Unit ":unit" is not on the Units screen.', ['unit' => $row['unit']]));
@@ -235,31 +229,7 @@ final class MasterImporter
             $this->assertSpecial(HakKhusus::SeeCost, __('A purchase price takes the "see cost" right.'));
             $data['purchase_price'] = $this->money($row['purchase_price']);
         }
-        if ($existing) {
-            $this->assertMayUpdate($existing, MenuKey::ItemsAndServices);
-            $existing->update($data);
-
-            return 'updated';
-        }
-        Item::query()->create($data + ['number' => $this->number(TransactionType::Item, $userId), 'is_active' => true]);
-
-        return 'created';
-    }
-
-    /** Changing a record that exists takes the update right on its screen, and a branch the user may use. */
-    private function assertMayUpdate(Model $existing, MenuKey $screen): void
-    {
-        $user = auth()->user();
-        if ($user === null) {
-            return; // the console
-        }
-        if (! app(HakAkses::class)->allows($user, $screen, Hak::Update)) {
-            throw new RuntimeException(__(':number exists; changing it takes the update right.', ['number' => $existing->getAttribute('number')]));
-        }
-        $branch = $existing->getAttribute('branch_id');
-        if (! BranchLimit::allows($user, $branch !== null ? (int) $branch : null)) {
-            throw new RuntimeException(__('You are not assigned to that branch.'));
-        }
+        Item::query()->create($data + ['number' => $this->number(TransactionType::Item, $row, $userId), 'is_active' => true]);
     }
 
     private function assertSpecial(HakKhusus $right, string $message): void
@@ -314,8 +284,12 @@ final class MasterImporter
         }
     }
 
-    private function number(TransactionType $type, ?int $userId): string
+    /** The row's own number, kept as the form's "enter the number by hand" keeps it; else the series' next. */
+    private function number(TransactionType $type, array $row, ?int $userId): string
     {
+        if ($row['number'] !== '') {
+            return $row['number'];
+        }
         $user = $userId ? User::query()->find($userId) : auth()->user();
         $series = $this->numbers->defaultSeries($type, $user) ?? throw new RuntimeException(__('No number series for :type.', ['type' => $type->getLabel()]));
 

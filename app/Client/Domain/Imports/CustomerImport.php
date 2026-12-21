@@ -6,18 +6,17 @@ namespace App\Client\Domain\Imports;
 
 use App\Client\Models\CustomerType;
 use App\Domain\Access\BranchLimit;
-use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
 use App\Domain\Access\MenuKey;
 use App\Domain\Imports\Contracts\RowImport;
+use App\Domain\Imports\DuplicateRow;
 use App\Domain\Numbering\NumberGenerator;
 use App\Domain\Numbering\TransactionType;
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Shared\Enums\TaxDocumentCode;
 use App\Domain\Shared\Enums\WpType;
-use App\Domain\Shared\Locales;
 use App\Domain\Shared\Money;
 use App\Models\Company\Branch;
 use App\Models\Company\Employee;
@@ -29,12 +28,7 @@ use App\Models\Sales\CustomerCategory;
 use App\Models\Sales\CustomerContact;
 use App\Models\Sales\PriceCategory;
 use App\Models\User;
-use Carbon\CarbonImmutable;
-use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -47,20 +41,20 @@ use RuntimeException;
  * Kantor Pusat the head office, C.O.D the 0-day term. Field names and other
  * headings (Nama, Kota, NPWP, Batas kredit…) read too.
  *
- * A row whose ID Pelanggan exists updates that customer with the cells that
- * hold something: a column the file leaves out, or a blank cell, changes
- * nothing, and a field is cleared on the form. An ID not yet used is kept,
- * as the form's "enter the number by hand" keeps it; a row without one is
- * numbered from the series. A contact person and another delivery address
- * are found again by name and by text, so a second row for the same customer
- * adds the next one. A customer category or price category the list has not
- * seen is added, by a user who may add one on its screen. The form's rules
- * hold: key data waits for the Owner (KeyDataGuard), a customer type copies
+ * An import only adds. A row whose ID Pelanggan is already on file (or,
+ * without an ID, whose name is) is not imported and is listed as a
+ * duplicate: the customer stays as it is, and a change to it is made on its
+ * form. An ID not yet used is kept, as the form's "enter the number by hand"
+ * keeps it; a row without one is numbered from the series. A customer
+ * category or price category the list has not seen is added, by a user who
+ * may add one on its screen. The form's rules hold: a customer type copies
  * its terms over the row's, the credit columns take "see credit data", and a
  * branch must be the user's.
  */
 final class CustomerImport implements RowImport
 {
+    use ReadsImportCells;
+
     /**
      * The template's columns: first those of the company's customer list as the previous system
      * exports it (Daftar Pelanggan), in its order, then the fields only Central keeps.
@@ -169,9 +163,6 @@ final class CustomerImport implements RowImport
     /** @var array<string, string>|null normalised heading → column */
     private ?array $headings = null;
 
-    /** @var array<string, array<string, int|null>> table → column → longest text it holds */
-    private array $lengths = [];
-
     public function __construct(private readonly NumberGenerator $numbers) {}
 
     public function columns(): array
@@ -221,10 +212,10 @@ final class CustomerImport implements RowImport
 
     public function hint(): string
     {
-        return __('The template is the customer list as the previous system exports it (Daftar Pelanggan), so that export imports as it is; columns Central does not keep are passed over. A row whose ID Pelanggan exists updates that customer with the cells that hold something ("-" is blank); a new ID is kept, and a row without one is numbered from the series.');
+        return __('The template is the customer list as the previous system exports it (Daftar Pelanggan), so that export imports as it is; columns Central does not keep are passed over. An import only adds: a row whose ID Pelanggan is already on file (or, without an ID, whose name is) is left out and listed, the customer as it was. A new ID is kept, a row without one is numbered from the series, and "-" is a blank cell.');
     }
 
-    public function save(array $row, ?int $userId): string
+    public function save(array $row, ?int $userId): void
     {
         // The export writes "-" for nothing chosen.
         $row = array_map(fn (string $cell) => $cell === '-' ? '' : $cell, $row);
@@ -239,13 +230,8 @@ final class CustomerImport implements RowImport
         }
         $user = auth()->user();
         $number = $row['number'] ?? '';
-        $customer = $number !== '' ? Customer::query()->where('number', $number)->first() : null;
-        $creating = $customer === null;
-        if ($creating) {
-            $customer = new Customer;
-        } else {
-            $this->assertMayUpdate($customer, $user);
-        }
+        DuplicateRow::check(Customer::query(), $number, $row['name']);
+        $customer = new Customer;
 
         foreach (self::TEXT as $column => $attribute) {
             if ($filled($column)) {
@@ -290,7 +276,7 @@ final class CustomerImport implements RowImport
         }
         if ($filled('wp_type')) {
             $customer->wp_type = $this->wpType($row['wp_type']);
-        } elseif ($filled('wp_number') && $customer->wp_type === null) {
+        } elseif ($filled('wp_number')) {
             $customer->wp_type = WpType::Npwp;
         }
         if ($filled('transaction_type')) {
@@ -307,18 +293,14 @@ final class CustomerImport implements RowImport
             $customer->default_warehouse_id = $this->find(Warehouse::query()->where('is_active', true), $row['default_warehouse'], __('warehouse'));
         }
 
-        if ($creating) {
-            $customer->number = $number !== '' ? $this->fit('customers', 'number', $number, 'number') : $this->nextNumber($userId);
-            $this->defaults($customer, $user);
-            if ($everyBranch) {
-                $customer->branch_id = null; // "[Semua Cabang]": used in every branch
-            }
+        $customer->number = $number !== '' ? $this->fit('customers', 'number', $number, 'number') : $this->nextNumber(TransactionType::Customer, Customer::class, $userId);
+        $this->defaults($customer, $user);
+        if ($everyBranch) {
+            $customer->branch_id = null; // "[Semua Cabang]": used in every branch
         }
         $customer->save();
         $this->contact($customer, $row);
         $this->otherAddress($customer, $row['other_address'] ?? '');
-
-        return $creating ? 'created' : 'updated';
     }
 
     /** The credit limit, by amount and by age, or the parent customer whose limit is shared: "see credit data" only. */
@@ -331,8 +313,7 @@ final class CustomerImport implements RowImport
             throw new RuntimeException(__('A credit limit takes the "see credit data" right.'));
         }
         if ($filled('parent_customer')) {
-            $query = Customer::query()->when($customer->exists, fn (Builder $q) => $q->whereKeyNot($customer->getKey()));
-            $customer->parent_customer_id = $this->find($query, $row['parent_customer'], __('parent customer'), ['number', 'name']);
+            $customer->parent_customer_id = $this->find(Customer::query(), $row['parent_customer'], __('parent customer'), ['number', 'name']);
             $customer->credit_limit_mode = 'parent';
         } else {
             $customer->credit_limit_mode = 'per_customer';
@@ -382,7 +363,7 @@ final class CustomerImport implements RowImport
         }
     }
 
-    /** One contact person a row: found again by name, its other cells fill what they hold. */
+    /** The row's contact person, when it names one. */
     private function contact(Customer $customer, array $row): void
     {
         $fields = ['contact_position' => 'position', 'contact_email' => 'email', 'contact_mobile' => 'mobile_phone', 'contact_birthday' => 'birth_date'];
@@ -396,12 +377,7 @@ final class CustomerImport implements RowImport
 
             return;
         }
-        $contact = CustomerContact::query()->where('customer_id', $customer->id)->whereRaw('lower(name) = ?', [mb_strtolower($name)])->first()
-            ?? new CustomerContact([
-                'customer_id' => $customer->id,
-                'name' => $this->fit('customer_contacts', 'name', $name, 'contact_name'),
-                'sort' => (int) CustomerContact::query()->where('customer_id', $customer->id)->max('sort') + 1,
-            ]);
+        $contact = new CustomerContact(['customer_id' => $customer->id, 'name' => $this->fit('customer_contacts', 'name', $name, 'contact_name'), 'sort' => 1]);
         foreach ($fields as $column => $attribute) {
             $value = $row[$column] ?? '';
             if ($value === '') {
@@ -412,101 +388,12 @@ final class CustomerImport implements RowImport
         $contact->save();
     }
 
-    /** Another delivery address, added once. */
+    /** Another delivery address, when the row gives one. */
     private function otherAddress(Customer $customer, string $text): void
     {
-        if ($text === '') {
-            return;
+        if ($text !== '') {
+            CustomerAddress::query()->create(['customer_id' => $customer->id, 'address' => $text, 'sort' => 1]);
         }
-        $addresses = CustomerAddress::query()->where('customer_id', $customer->id);
-        if ((clone $addresses)->whereRaw('lower(trim(address)) = ?', [mb_strtolower($text)])->exists()) {
-            return;
-        }
-        CustomerAddress::query()->create(['customer_id' => $customer->id, 'address' => $text, 'sort' => (int) (clone $addresses)->max('sort') + 1]);
-    }
-
-    /** Changing a customer that exists takes the update right on Customers, and its branch. */
-    private function assertMayUpdate(Customer $customer, ?User $user): void
-    {
-        if ($user === null) {
-            return; // the console
-        }
-        if (! app(HakAkses::class)->allows($user, MenuKey::Customers, Hak::Update)) {
-            throw new RuntimeException(__(':number exists; changing it takes the update right.', ['number' => $customer->number]));
-        }
-        if (! BranchLimit::allows($user, $customer->branch_id !== null ? (int) $customer->branch_id : null)) {
-            throw new RuntimeException(__('You are not assigned to that branch.'));
-        }
-    }
-
-    /**
-     * The one record whose column reads as the cell, case aside; the columns are tried in turn (a code before a name).
-     *
-     * @param  list<string>  $columns
-     */
-    private function find(Builder $query, string $value, string $what, array $columns = ['name']): int
-    {
-        return $this->lookup($query, $value, $what, $columns) ?? throw $this->missing($what, $value);
-    }
-
-    /**
-     * Like find, but null when nothing reads as the cell.
-     *
-     * @param  list<string>  $columns
-     */
-    private function lookup(Builder $query, string $value, string $what, array $columns = ['name']): ?int
-    {
-        foreach ($columns as $column) {
-            $ids = (clone $query)->whereRaw('lower('.$column.') = ?', [mb_strtolower($value)])->limit(2)->pluck($query->getModel()->getQualifiedKeyName());
-            if ($ids->count() > 1) {
-                throw new RuntimeException(__('More than one :what reads ":name"; use its code or number.', ['what' => $what, 'name' => $value]));
-            }
-            if ($ids->count() === 1) {
-                return (int) $ids->first();
-            }
-        }
-
-        return null;
-    }
-
-    private function missing(string $what, string $value): RuntimeException
-    {
-        return new RuntimeException(__('The :what ":name" does not exist; add it first or leave the column blank.', ['what' => $what, 'name' => $value]));
-    }
-
-    /**
-     * A category found by name, or added when the user may add one on its screen: the export's
-     * categories (regions, price levels) come in with the customers that name them. Audited as
-     * a record of its own.
-     *
-     * @param  class-string<Model>  $model
-     */
-    private function findOrAdd(string $model, string $value, string $what, MenuKey $screen, ?User $user): int
-    {
-        $id = $this->lookup($model::query(), $value, $what);
-        if ($id !== null) {
-            return $id;
-        }
-        if ($user !== null && ! app(HakAkses::class)->allows($user, $screen, Hak::Create)) {
-            throw $this->missing($what, $value);
-        }
-
-        return (int) $model::query()->create(['name' => $this->fit((new $model)->getTable(), 'name', $value, $what)])->getKey();
-    }
-
-    /** A branch by code or name; "[Semua Cabang]" is every branch (none), and "Kantor Pusat" the default branch unless one is called so. */
-    private function branch(string $value): ?int
-    {
-        $read = self::normal($value);
-        if (in_array($read, ['semua cabang', 'all branches'], true)) {
-            return null;
-        }
-        $id = $this->lookup(Branch::query(), $value, __('branch'), ['code', 'name']);
-        if ($id === null && in_array($read, ['kantor pusat', 'pusat', 'head office'], true)) {
-            $id = Branch::query()->where('is_default', true)->value('id');
-        }
-
-        return $id ?? throw $this->missing(__('branch'), $value);
     }
 
     /**
@@ -531,15 +418,6 @@ final class CustomerImport implements RowImport
 
             return (int) $ids->first();
         }
-    }
-
-    private function yes(string $value, string $column): bool
-    {
-        return match (self::normal($value)) {
-            'y', 'ya', 'yes', '1', 'true', 'aktif', 'active', 'benar' => true,
-            'n', 'tidak', 'no', '0', 'false', 'non aktif', 'nonaktif', 'tidak aktif', 'inactive', 'salah' => false,
-            default => throw new RuntimeException(__('":value" in :column is not yes or no.', ['value' => $value, 'column' => $column])),
-        };
     }
 
     private function percent(string $value, string $column): string
@@ -591,80 +469,10 @@ final class CustomerImport implements RowImport
             ?? throw new RuntimeException(__('":value" in :column is not a transaction type of a customer.', ['value' => $value, 'column' => 'transaction_type']));
     }
 
-    /**
-     * The case whose label, in English or Indonesian, reads as the cell.
-     *
-     * @template T of \BackedEnum
-     *
-     * @param  list<T>  $cases
-     * @return T|null
-     */
-    private function byLabel(array $cases, string $read): ?\BackedEnum
-    {
-        foreach ($cases as $case) {
-            foreach (['en', 'id'] as $locale) {
-                if (self::normal(Locales::using($locale, fn () => $case->getLabel())) === $read) {
-                    return $case;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /** A birth date as a workbook gives it (Y-m-d) or as people write it (17/04/1985, 17-04-1985, 17.04.1985). */
+    /** A birth date as a workbook gives it (Y-m-d) or as people write it (17/04/1985, 17-04-1985, 17.04.1985), never ahead of today. */
     private function birthday(string $value): string
     {
-        foreach (['Y-m-d', 'd/m/Y', 'd-m-Y', 'd.m.Y'] as $format) {
-            $date = DateTimeImmutable::createFromFormat('!'.$format, $value);
-            $errors = DateTimeImmutable::getLastErrors();
-            if ($date !== false && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))) {
-                if (CarbonImmutable::instance($date)->isAfter(CarbonImmutable::today())) {
-                    break;
-                }
-
-                return $date->format('Y-m-d');
-            }
-        }
-
-        throw new RuntimeException(__('":value" in :column is not a date of birth (17/04/1985).', ['value' => $value, 'column' => 'contact_birthday']));
-    }
-
-    /** The cell, refused when longer than the column holds. */
-    private function fit(string $table, string $attribute, string $value, string $column): string
-    {
-        $this->lengths[$table] ??= collect(Schema::getColumns($table))
-            ->mapWithKeys(fn (array $c) => [$c['name'] => preg_match('/\((\d+)\)/', (string) $c['type'], $m) === 1 ? (int) $m[1] : null])
-            ->all();
-        $limit = $this->lengths[$table][$attribute] ?? null;
-        if ($limit !== null && mb_strlen($value) > $limit) {
-            throw new RuntimeException(__(':column holds at most :max characters.', ['column' => $column, 'max' => $limit]));
-        }
-
-        return $value;
-    }
-
-    /** The series' next number that no customer holds. */
-    private function nextNumber(?int $userId): string
-    {
-        $user = $userId ? User::query()->find($userId) : auth()->user();
-        $series = $this->numbers->defaultSeries(TransactionType::Customer, $user)
-            ?? throw new RuntimeException(__('No number series for :type.', ['type' => TransactionType::Customer->getLabel()]));
-
-        // A number typed by hand (an old system's, kept) may sit where the series runs: it is passed over.
-        for ($try = 0; $try < 1000; $try++) {
-            $number = $this->numbers->next($series, CarbonImmutable::today());
-            if (! Customer::query()->where('number', $number)->exists()) {
-                return $number;
-            }
-        }
-
-        throw new RuntimeException(__('The customer number series has no free number near its counter; move the counter on the numbering screen.'));
-    }
-
-    /** A heading or a word as it is compared: lower case, letters and digits, single spaces. */
-    private static function normal(string $text): string
-    {
-        return trim((string) preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii($text))));
+        return $this->date($value)
+            ?? throw new RuntimeException(__('":value" in :column is not a date of birth (17/04/1985).', ['value' => $value, 'column' => 'contact_birthday']));
     }
 }

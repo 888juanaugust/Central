@@ -6,6 +6,7 @@ use App\Client\Domain\PriceList\CanonicalFileParser;
 use App\Client\Domain\PriceList\PriceListExporter;
 use App\Client\Domain\PriceList\PriceListImporter;
 use App\Client\Domain\PriceList\PriceListPublisher;
+use App\Client\Filament\Resources\PriceListImports\Pages\ViewPriceListImport;
 use App\Client\Jobs\ParsePriceListImport;
 use App\Client\Models\PriceListImport;
 use App\Client\Models\PriceListImportRow;
@@ -169,9 +170,11 @@ class PriceListImportTest extends TestCase
         $this->assertSame(PriceListVersion::SUPERSEDED, $first->fresh()->status);
         $this->assertSame($second->id, PriceListVersion::current()->id);
         $item->refresh();
-        $this->assertSame('Brake pad set', $item->name, 'descriptive fields follow the file');
-        $this->assertSame('24.000000', $item->units()->first()->ratio);
-        $this->assertSame(120_000, $item->sell_price);
+        $this->assertSame('Brake pad', $item->name, 'an item in Barang keeps its data: the list only adds');
+        $this->assertSame('OSBORN', $item->brand->name);
+        $this->assertSame('12.000000', $item->units()->first()->ratio, 'and its carton');
+        $this->assertSame(1, $item->units()->count());
+        $this->assertSame(120_000, $item->sell_price, 'the price is the new version\'s');
         $this->assertSame(1, Item::query()->where('number', 'A1')->count());
         $this->assertNotNull(AuditLog::query()->where('action', 'price_list_published')->where('document_id', $second->id)->first());
     }
@@ -202,9 +205,14 @@ class PriceListImportTest extends TestCase
         $this->assertNull($rows['OLD-1']->qty_per_ctn);
         $this->assertNull($rows['OLD-1']->kategori);
 
+        $this->assertSame(1, $import->diff['existing_items'], 'the review counts the items Barang holds already');
+        $page = new ViewPriceListImport;
+        $page->record = $import;
+        $this->assertSame(['OLD-1'], $page->existingItems()->pluck('kode')->all(), 'and lists them');
+
         $version = app(PriceListPublisher::class)->publish($import, $this->owner, null, 'test');
         $old = Item::query()->where('number', 'OLD-1')->sole();
-        $this->assertSame(['TIE ROD END (45046-09260)', 'ACME', 'HYDRAULIC PART', 'PN-1'], [$old->name, $old->brand->name, $old->category->name, $old->part_number], 'what the report does not hold stays');
+        $this->assertSame(['Old name', 'OSBORN', 'HYDRAULIC PART', 'PN-1'], [$old->name, $old->brand->name, $old->category->name, $old->part_number], 'an item in Barang keeps its data');
         $this->assertSame(95_000, $old->sell_price);
         $line = PriceListItem::query()->where('version_id', $version->id)->where('item_id', $old->id)->sole();
         $this->assertSame([95_000, 20], [$line->price, (int) $line->qty_per_ctn], 'the carton carries from the list in force');

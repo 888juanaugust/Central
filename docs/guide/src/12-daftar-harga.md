@@ -101,9 +101,8 @@ Laporan **Kuantitas Barang per Gudang** dari sistem sebelumnya dibaca sebagai da
   harga di semua gudang, atau dengan harga berbeda antar-gudang, diblokir.
 - **Kuantitas tidak dibaca.** Stok masuk bersama biayanya lewat penyesuaian stok, bukan dari daftar
   harga.
-- Kategori barang, nomor part dan isi karton tidak ada di laporan: barang yang sudah ada tetap
-  memakai nilainya, karton dibawa dari versi yang berlaku, dan barang baru dibuat dengan satuan PCS
-  tanpa kategori. Lengkapi di formulir barang atau lewat ekspor-impor format perusahaan.
+- Kategori barang, nomor part dan isi karton tidak ada di laporan: karton dibawa dari versi yang
+  berlaku, dan barang baru dibuat dengan satuan PCS tanpa kategori. Lengkapi di formulir barang.
 - Laporan sekitar sepuluh ribu barang diproses beberapa menit; menerbitkannya memerlukan sekitar
   satu menit.
 
@@ -152,6 +151,9 @@ urutan yang benar (lihat UC 12.3). AKTIF berisi Y atau N; kosong dibaca Y.
 6. Buka **Baris diblokir** (Sheet · baris, KODE, Masalah). Baris ini tidak pernah diterbitkan.
    Perbaiki berkasnya dan unggah lagi, atau terbitkan tanpa baris itu.
 7. Buka **Baris beranotasi**. Baris ini diterbitkan apa adanya dan catatannya ikut ke barang.
+   Buka juga **… barang sudah ada di Barang** (sampai 200 KODE dengan nama di berkas dan harganya):
+   versi baru memakai harga dari berkas, tetapi nama, merek, kategori, nomor part dan karton barang
+   itu tetap seperti di **Barang**.
 8. Putuskan:
    - Klik **Publikasikan sebagai versi berikutnya**. Periksa **Berlaku mulai**. Bila rem aktif, isi
      **Konfirmasi kedua**: tulis apa yang Anda periksa dan dengan siapa. Klik **Kirim**. Sistem
@@ -193,9 +195,11 @@ urutan yang benar (lihat UC 12.3). AKTIF berisi Y atau N; kosong dibaca Y.
   ditinjau atau Gagal bisa dibuang; yang sudah terbit tidak.
 - Rem pengaman tanpa konfirmasi kedua ditolak: "Perubahan besar butuh konfirmasi kedua: …".
   Konfirmasi itu dicatat bersama angkanya.
-- Barang yang disebut berkas dibuat bila belum ada (diberi nomor sesuai KODE dan nama sesuai
-  DESCRIPTION), atau diperbarui nama, merek, kategori, nomor part, mobil dan tipe produknya. Status
-  aktif barang yang sudah ada tidak diubah.
+- Daftar harga hanya menambah barang. Barang yang disebut berkas dibuat bila belum ada (diberi
+  nomor sesuai KODE, nama sesuai DESCRIPTION, merek, kategori, nomor part, mobil, tipe produk dan
+  satuan karton dari berkas). Barang yang sudah ada mendapat harga dari berkas di versi baru, tetapi
+  datanya tidak diubah: nama, merek, kategori, nomor part, mobil, tipe produk, karton dan status
+  aktifnya tetap. Mengubahnya dilakukan di formulir barang.
 - Barang yang tidak disebut berkas tetap dengan harganya di versi baru. Hanya bila **Berkas ini
   mengganti seluruh daftar** dicentang, barang itu dinonaktifkan.
 - Versi yang berlaku pada suatu tanggal adalah versi terbit terakhir yang **Berlaku mulai**-nya pada

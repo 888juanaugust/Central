@@ -81,13 +81,13 @@ class CustomerImportTest extends TestCase
 
         // The example row imports as it stands, and so does the downloaded workbook.
         file_put_contents($this->file, MasterImporter::template('customers'));
-        $this->assertSame(['created' => 1, 'updated' => 0, 'errors' => []], app(MasterImporter::class)->import('customers', $this->file));
+        $this->assertSame(['created' => 1, 'duplicates' => [], 'errors' => []], app(MasterImporter::class)->import('customers', $this->file));
         $workbook = MasterImporter::workbook('customers');
         $rows = SpreadsheetReader::rows($workbook);
         $this->assertSame($import->header(), $rows[0]);
         $this->assertSame('0123456789012345', $rows[1][array_search('wp_number', $import->columns(), true)], 'the tax ID stays text');
         Customer::query()->where('name', 'ACME MOTOR PARTS')->delete();
-        $this->assertSame(['created' => 1, 'updated' => 0, 'errors' => []], app(MasterImporter::class)->import('customers', $workbook));
+        $this->assertSame(['created' => 1, 'duplicates' => [], 'errors' => []], app(MasterImporter::class)->import('customers', $workbook));
         @unlink($workbook);
     }
 
@@ -133,7 +133,7 @@ class CustomerImportTest extends TestCase
 
         $result = app(MasterImporter::class)->import('customers', $path);
         @unlink($path);
-        $this->assertSame(['created' => 3, 'updated' => 0, 'errors' => []], $result);
+        $this->assertSame(['created' => 3, 'duplicates' => [], 'errors' => []], $result);
 
         $first = Customer::query()->where('number', 'PCX-001')->firstOrFail();
         $this->assertSame('BENGKEL CONTOH JAYA', $first->name);
@@ -183,7 +183,7 @@ class CustomerImportTest extends TestCase
             'OLD-001;Bengkel Sinar;Bengkel Mobil;031-555;0812-1;0812-2;sinar@example.test;SBY;Jl. Kenjeran 5;Surabaya;Jawa Timur;60134;Indonesia;Hadi;Pemilik;17/04/1985;Jl. Gudang 9;Sidoarjo;Bengkel;Andi Penjual;Net 14;2,5;Ya;NPWP;0123456789012345;CV Sinar;0123456789012345000000;Faktur pajak;0;;Gudang Surabaya;Pelanggan lama;1.250.000',
             'OLD-002;Toko Terang;;;;;;;Jl. Pasar 1;Malang;;;;;;;;;;;30 Hari;;Tidak;;;;;;Rp 50.000.000;150 hari;;;',
         ]);
-        $this->assertSame(['created' => 2, 'updated' => 0, 'errors' => []], $result);
+        $this->assertSame(['created' => 2, 'duplicates' => [], 'errors' => []], $result);
 
         $sinar = Customer::query()->where('number', 'OLD-001')->firstOrFail();
         $this->assertSame('Bengkel Sinar', $sinar->name);
@@ -224,33 +224,51 @@ class CustomerImportTest extends TestCase
         $this->assertSame(0, $terang->contacts()->count());
     }
 
-    public function test_a_row_for_a_customer_that_exists_fills_only_the_cells_that_hold_something_and_adds_the_next_contact_once(): void
+    public function test_an_import_only_adds_and_lists_a_row_already_on_file_leaving_that_customer_as_it_was(): void
     {
         $this->customer->forceFill(['email' => 'acme@example.test', 'work_phone' => '021-1', 'notes' => 'keep me'])->saveQuietly();
-        $before = Customer::query()->count();
+        $acmeBefore = $this->customer->fresh()->getAttributes();
         $lines = [
             'number,name,email,bill_city,contact_name,contact_mobile,other_address,parent_customer',
-            "{$this->customer->number},Acme Trading,,Bekasi,Siti,0813-9,\"Gudang belakang, Jl. Raya 2\",",
-            "{$this->customer->number},Acme Trading,,,Rudi,,\"Gudang belakang, Jl. Raya 2\",",
+            "{$this->customer->number},Acme Trading,new@example.test,Bekasi,Siti,0813-9,\"Gudang belakang, Jl. Raya 2\",",
+            'NEW-1,Sinar Baru,,Bekasi,Rudi,0813-1,"Gudang belakang, Jl. Raya 2",',
+            'new-1,Sinar Baru Lagi,,,,,,',
+            ',acme trading,,,,,,',
         ];
 
-        $this->assertSame(['created' => 0, 'updated' => 2, 'errors' => []], $this->import($lines));
-        $this->assertSame(['created' => 0, 'updated' => 2, 'errors' => []], $this->import($lines), 'run twice');
+        $result = $this->import($lines);
+        $this->assertSame(1, $result['created']);
+        $this->assertSame([], $result['errors']);
+        $this->assertSame([
+            "Row 2 (Acme Trading): Already on file as {$this->customer->number} Acme Trading; not imported.",
+            'Row 4 (Sinar Baru Lagi): new-1 appears earlier in this file, at row 3; not imported.',
+            "Row 5 (acme trading): Already on file as {$this->customer->number} Acme Trading; not imported.",
+        ], $result['duplicates'], 'by ID, by a repeat in the file, and by name when the row has no ID');
+        $this->assertSame($acmeBefore, $this->customer->fresh()->getAttributes(), 'the customer on file stays as it was');
+        $this->assertSame(0, CustomerContact::query()->where('customer_id', $this->customer->id)->where('name', 'Siti')->count());
 
-        $acme = $this->customer->fresh();
-        $this->assertSame($before, Customer::query()->count());
-        $this->assertSame(['acme@example.test', '021-1', 'keep me', 'Bekasi'], [$acme->email, $acme->work_phone, $acme->notes, $acme->bill_city], 'blank cells and missing columns change nothing');
-        $this->assertSame(['Siti', 'Rudi'], CustomerContact::query()->where('customer_id', $acme->id)->orderBy('sort')->pluck('name')->all());
-        $this->assertSame('0813-9', CustomerContact::query()->where('name', 'Siti')->value('mobile_phone'));
-        $this->assertSame(1, CustomerAddress::query()->where('customer_id', $acme->id)->count());
+        $sinar = Customer::query()->where('number', 'NEW-1')->firstOrFail();
+        $this->assertSame(['Sinar Baru', 'Bekasi'], [$sinar->name, $sinar->bill_city]);
+        $this->assertSame(['Rudi'], CustomerContact::query()->where('customer_id', $sinar->id)->pluck('name')->all());
+        $this->assertSame('0813-1', CustomerContact::query()->where('customer_id', $sinar->id)->value('mobile_phone'));
+        $this->assertSame(1, CustomerAddress::query()->where('customer_id', $sinar->id)->count());
 
-        // A parent customer shares its limit; the customer cannot be its own.
+        $count = Customer::query()->count();
+        $again = $this->import($lines);
+        $this->assertSame(0, $again['created'], 'run twice, nothing is added twice');
+        $this->assertCount(4, $again['duplicates']);
+        $this->assertStringContainsString('Already on file as NEW-1 Sinar Baru', $again['duplicates'][1]);
+        $this->assertSame($count, Customer::query()->count());
+        $this->assertSame(1, CustomerContact::query()->where('customer_id', $sinar->id)->count());
+
+        // A parent customer shares its limit; a row cannot name itself, as it is not on file yet.
         $this->sampleCustomer(['number' => 'C-00002', 'name' => 'Acme Group']);
-        $result = $this->import(['number,name,parent_customer', "{$this->customer->number},Acme Trading,Acme Group", 'C-00002,Acme Group,C-00002']);
-        $this->assertSame(1, $result['updated']);
-        $this->assertStringContainsString('parent customer "C-00002" does not exist', $result['errors'][0]);
-        $this->assertSame('parent', $this->customer->fresh()->credit_limit_mode);
-        $this->assertSame(Customer::query()->where('number', 'C-00002')->value('id'), $this->customer->fresh()->parent_customer_id);
+        $result = $this->import(['number,name,parent_customer', 'NEW-2,Acme Store,C-00002', 'NEW-3,Self Parent,NEW-3']);
+        $this->assertSame(1, $result['created']);
+        $this->assertStringContainsString('parent customer "NEW-3" does not exist', $result['errors'][0]);
+        $store = Customer::query()->where('number', 'NEW-2')->firstOrFail();
+        $this->assertSame('parent', $store->credit_limit_mode);
+        $this->assertSame(Customer::query()->where('number', 'C-00002')->value('id'), $store->parent_customer_id);
     }
 
     public function test_a_bad_cell_is_reported_with_its_row_and_nothing_of_that_row_is_kept(): void
@@ -291,7 +309,7 @@ class CustomerImportTest extends TestCase
         $this->assertSame(0, CustomerContact::query()->where('name', 'Ani')->count(), 'the contact went with its row');
     }
 
-    public function test_the_credit_columns_the_branch_and_key_data_follow_the_users_rights(): void
+    public function test_the_credit_columns_and_the_branch_follow_the_users_rights_and_a_customer_on_file_stays(): void
     {
         // A Sales login whose group has lost "see credit data".
         CentralGroups::claim(CentralGroups::SALES)->syncSpecialRights([]);
@@ -317,15 +335,16 @@ class CustomerImportTest extends TestCase
         $this->assertFalse(CustomerCategory::query()->where('name', 'PULAU BARU')->exists());
         $this->assertFalse(PriceCategory::query()->where('name', 'LEVEL BARU')->exists());
 
-        // A name is key data: it waits for the Owner, the phone saves.
+        // A row for a customer on file changes nothing, whoever imports it: a change is made on the form.
+        $before = $this->customer->fresh()->getAttributes();
         $result = $this->import(['number,name,work_phone', "{$this->customer->number},Acme Renamed,021-999"]);
-        $this->assertSame(['created' => 0, 'updated' => 1, 'errors' => []], $result);
-        $this->assertSame(['Acme Trading', '021-999'], [$this->customer->fresh()->name, $this->customer->fresh()->work_phone]);
-        $this->assertSame(1, AuthorizationRequest::query()->where('subject_id', $this->customer->id)->count());
+        $this->assertSame(0, $result['created']);
+        $this->assertCount(1, $result['duplicates']);
+        $this->assertSame($before, $this->customer->fresh()->getAttributes());
+        $this->assertSame(0, AuthorizationRequest::query()->where('subject_id', $this->customer->id)->count(), 'nothing to ask the Owner');
 
-        // The Owner's own change is the Owner's decision.
         $this->actingAs($this->owner);
-        $this->assertSame(1, $this->import(['nama,no pelanggan', "Acme Renamed,{$this->customer->number}"])['updated']);
-        $this->assertSame('Acme Renamed', $this->customer->fresh()->name);
+        $this->assertCount(1, $this->import(['nama,no pelanggan', "Acme Renamed,{$this->customer->number}"])['duplicates']);
+        $this->assertSame('Acme Trading', $this->customer->fresh()->name);
     }
 }

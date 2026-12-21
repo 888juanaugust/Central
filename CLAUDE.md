@@ -322,7 +322,10 @@ category as a title row, split `KODE` cells, double `QTY/CTN`): map columns by p
 route blockers to review, import notes with an annotation. The previous system's stock report per
 warehouse (Kuantitas Barang per Gudang) is a third upload format: Kategori Barang is the brand, the
 selling price the one non-zero "Def. Hrg. Jual"; its quantities are never read (stock comes in with
-a cost, through an adjustment).
+a cost, through an adjustment). A published list only adds items: one already in Barang takes the
+file's price in the new version and keeps its own data (name, brand, category, part number,
+carton). The master imports (customers, vendors, items, employees) only add too: a record on file
+is listed as a duplicate, never changed.
 
 ## Priorities
 

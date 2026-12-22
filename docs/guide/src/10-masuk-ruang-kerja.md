@@ -32,7 +32,7 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
    **Autentikasi dua faktor (2FA)**, pada **Aplikasi authenticator**, klik **Aktifkan**. Pindai kode
    QR dengan aplikasi authenticator, masukkan kode yang muncul, lalu simpan kode pemulihan di tempat
    yang aman. Kode pemulihan hanya ditampilkan sekali.
-8. Ruang kerja terbuka dengan tab **Dasbor** di depan.
+8. Ruang kerja terbuka dengan tab **Dashboard** di depan.
 
 ### Layar
 
@@ -118,7 +118,7 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
 
 ### Langkah
 
-1. Lihat rel gelap di sisi kiri. Ikon paling atas (rumah) membuka **Dasbor**. Di bawahnya ada ikon
+1. Lihat rel gelap di sisi kiri. Ikon paling atas (rumah) membuka **Dashboard**. Di bawahnya ada ikon
    setiap kelompok layar. Arahkan kursor ke ikon untuk melihat namanya.
 2. Klik ikon kelompok. Menu ubin terbuka dengan nama kelompok sebagai judul. Warna ubin menunjukkan
    jenis layarnya:
@@ -134,7 +134,7 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
    punya perubahan yang belum disimpan, sistem bertanya "Tab ini memiliki perubahan yang belum
    disimpan. Tetap tutup?"
 7. Paling banyak 10 tab terbuka bersamaan. Membuka layar kesebelas menutup tab yang paling lama
-   tidak dipakai (tidak pernah Dasbor, tab yang sedang tampil, atau tab dengan perubahan yang belum
+   tidak dipakai (tidak pernah Dashboard, tab yang sedang tampil, atau tab dengan perubahan yang belum
    disimpan), lalu muncul pemberitahuan "Paling banyak 10 tab terbuka, jadi "…" ditutup." Bila semua
    tab lain masih punya perubahan yang belum disimpan, layar baru tidak dibuka sampai salah satu
    disimpan atau ditutup.
@@ -154,11 +154,11 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
 
 ### Aturan & penolakan
 
-- Tab **Dasbor** selalu menjadi tab pertama dan tidak bisa ditutup. Bagi pengguna yang boleh
-  membaca laporan seluruh perusahaan dan tidak dibatasi cabang, Dasbor menampilkan **Penjualan bulan
+- Tab **Dashboard** selalu menjadi tab pertama dan tidak bisa ditutup. Bagi pengguna yang boleh
+  membaca laporan seluruh perusahaan dan tidak dibatasi cabang, Dashboard menampilkan **Penjualan bulan
   ini**, **Piutang belum lunas**, **Utang belum lunas** dan **Kas dan bank**.
 - Daftar tab yang terbuka diingat browser selama Anda masuk dan dibuka lagi saat halaman dimuat ulang.
-  Setiap kali masuk (juga setelah berganti akun), ruang kerja dimulai dari Dasbor saja. Isian yang
+  Setiap kali masuk (juga setelah berganti akun), ruang kerja dimulai dari Dashboard saja. Isian yang
   belum disimpan tidak ikut diingat; simpan pekerjaan Anda sebelum memuat ulang.
 - Tautan ke sebuah layar dari email atau bookmark selalu terbuka sebagai tab di dalam ruang kerja.
 - Pemberitahuan di pojok layar (misalnya "Disimpan", hasil impor, penolakan) tetap tampil sampai

@@ -21,7 +21,7 @@ class IndonesianTranslationTest extends TestCase
 {
     /** Strings that read the same in Indonesian. */
     private const SAME = ['Total', 'Status', 'Email', 'FOB', 'NPWP', 'NIK', 'PTKP', 'TER', 'PKP', 'DPP', 'NSFP', 'KLU', 'Coretax PDF', 'Subtotal', 'Debit', 'Rate', 'Administrator', 'Operator', 'Data', 'Bank', 'Giro', 'PDF', 'Excel', 'Memo', 'Filter', 'Transfer', 'Online', 'Item',
-        'Info', 'Final', 'Agenda', 'Minimum', 'WhatsApp', 'Virtual account', 'Check-in', 'Letter', 'Format', 'Reset', 'Posting', 'UPC / barcode', 'JKK :rate%', 'JKM :rate%', ':number :refusal', 'PO :number'];
+        'Info', 'Final', 'Agenda', 'Minimum', 'WhatsApp', 'Virtual account', 'Check-in', 'Letter', 'Format', 'Reset', 'Posting', 'UPC / barcode', 'JKK :rate%', 'JKM :rate%', ':number :refusal', 'PO :number', 'Dashboard', 'Template'];
 
     /** @return array<string, true> every key the code passes to __(), as tools/i18n/extract-strings.mjs collects them */
     private function keys(): array

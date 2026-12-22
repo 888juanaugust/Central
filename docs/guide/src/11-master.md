@@ -303,7 +303,7 @@ dipakai untuk melengkapi dan mengoreksi.
 
 ### Langkah
 
-1. Buka kelompok **Penjualan**, ubin **Pelanggan**, lalu klik **Unduh templat**. Templat adalah
+1. Buka kelompok **Penjualan**, ubin **Pelanggan**, lalu klik **Unduh template**. Template adalah
    buku kerja Excel (.xlsx) dengan susunan **Daftar Pelanggan** hasil ekspor sistem sebelumnya:
    judul kolomnya sama dan urutannya sama (**ID Pelanggan**, **Nama**, **Kategori**, **Kontak**,
    **No. Telp. Bisnis** … **Gudang Default**), lalu isian yang hanya ada di Central (**WhatsApp**,
@@ -381,7 +381,7 @@ dipakai untuk melengkapi dan mengoreksi.
 - Berkas yang diunggah dihapus setelah dibaca; setiap impor tercatat di Log Aktifitas dengan
   jumlah yang ditambahkan, yang sudah ada dan yang ditolak.
 - Pemasok (**Pembelian → Pemasok**) dan barang (**Persediaan → Barang & Jasa**, UC 11.8) diimpor
-  dengan cara yang sama: unduh templat, isi, klik **Impor**. Baris yang nomornya (atau, tanpa nomor, namanya) sudah
+  dengan cara yang sama: unduh template, isi, klik **Impor**. Baris yang nomornya (atau, tanpa nomor, namanya) sudah
   ada tidak diimpor dan tercantum di pemberitahuan **… sudah ada, tidak diimpor**.
 
 ## UC 11.7 — Mengimpor karyawan
@@ -395,7 +395,7 @@ dipakai untuk melengkapi dan mengoreksi.
 
 ### Langkah
 
-1. Buka kelompok **Perusahaan**, ubin **Karyawan**, lalu klik **Unduh templat**. Templat adalah
+1. Buka kelompok **Perusahaan**, ubin **Karyawan**, lalu klik **Unduh template**. Template adalah
    buku kerja Excel dengan kolom berurutan: **No.**, **Nama Lengkap**, **Sapaan**, **Posisi
    Jabatan**, **Email**, **Handphone**, **No. Telp. Bisnis**, **No. Telp. Rumah**, **No.
    WhatsApp**, **Kewarganegaraan**, **ID Karyawan**, **Tgl Masuk**, **No. KTP**, **Cabang**,
@@ -438,15 +438,15 @@ dipakai untuk melengkapi dan mengoreksi.
 | | |
 |---|---|
 | **Aktor** | Pemegang hak Buat di layar Barang & Jasa (Pembelian, Owner) |
-| **Pemicu** | Barang baru dimasukkan sekaligus: templat yang diisi, atau laporan stok per gudang dari sistem sebelumnya |
-| **Prasyarat** | Merek, kategori dan satuan yang disebut di templat sudah ada. Untuk laporan stok: hak Buat di layar Merek Barang, supaya merek baru ditambahkan |
+| **Pemicu** | Barang baru dimasukkan sekaligus: template yang diisi, atau laporan stok per gudang dari sistem sebelumnya |
+| **Prasyarat** | Merek, kategori dan satuan yang disebut di template sudah ada. Untuk laporan stok: hak Buat di layar Merek Barang, supaya merek baru ditambahkan |
 | **Hasil** | Barang baru ditambahkan dengan harga jualnya sendiri; barang yang sudah ada tidak diubah. Pemberitahuan yang sama seperti impor pelanggan |
 
 ### Langkah
 
 1. Buka kelompok **Persediaan**, ubin **Barang & Jasa**.
 2. Pilih berkasnya:
-   - **templat**: klik **Unduh templat**, isi satu baris per barang (**number**, **name**, merek,
+   - **template**: klik **Unduh template**, isi satu baris per barang (**number**, **name**, merek,
      kategori, satuan, harga jual), simpan sebagai XLSX atau CSV; atau
    - **laporan stok per gudang (Kuantitas Barang per Gudang)** dari sistem sebelumnya, apa adanya,
      tanpa diubah.

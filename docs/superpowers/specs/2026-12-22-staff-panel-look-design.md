@@ -54,7 +54,8 @@ the photo. No name, icon, wording or asset of that product is used.
   question, the tab list coming back after a reload, a deep link reopening inside the
   workspace, a link to another screen opening a new tab. All of it stays.
 - The layout of the buyer portal and the public site. They take the new colours and corners
-  through the shared tokens and nothing else.
+  through the shared tokens and nothing else. The portal's layout was taken up later, in
+  `2026-12-23-portal-look-design.md`.
 - Shortcuts a user arranges for themselves. Version one uses a list per role.
 - New notification types, real-time push, or anything on CLAUDE.md's "Not in v1" list.
 - Two worklists CLAUDE.md names for the admin home that have no data source today: receipts

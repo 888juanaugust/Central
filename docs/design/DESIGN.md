@@ -323,6 +323,32 @@ phone shows the same arc under the words. Nothing else on the page is raised to 
 - Page header: title (and one-line context such as period or warehouse) on the left, actions on the right. Max one primary button per page, placed rightmost.
 - Content max width: full width for list and report pages; 1100px for create/edit forms.
 
+### The buyer portal
+
+The portal is Filament's own layout drawn with the shell's parts (`resources/css/filament/portal/theme.css`, every rule
+under `.fi-panel-portal`). It is not the workspace: no tabs, no frames, no module view, no bell and no waiting column,
+and the page scrolls as one while the band and the bar stay.
+
+- **Shared with the workspace**, on the same tokens: the menu (224px, 56px folded, 40px rows, the trading name beside
+  the mark, Home set apart, "Collapse menu" at the foot), the 124px band with the 56px bar on it, the breadcrumb, the
+  search as a field in the band, the buyer's name over their company (from 768px wide), and the sheet with its inset,
+  corners, edge and shade. The breadcrumb reads home, section, page or document; Filament's breadcrumbs over the heading
+  are off, because the bar says the same.
+- **The menu's count.** The cart's count is drawn like a tile's count. Folded, it stands at the icon's shoulder.
+- **The sheet's order**: the aging banner when it applies, in its warning or danger colours; the credit strip as three
+  cards in a row (a 12px muted label over a 20px figure); the page's heading, on the left with its actions; then the
+  page's cards, 16px apart. The content is at most 1280px wide.
+- **The catalogue** sets its columns 8px in and pins "Add to cart" to the right edge from 640px wide, so the button is
+  in view while the other columns scroll under it.
+- **Narrow windows** (< 1024px): the menu is Filament's drawer at 280px, opened from a 44px button before the page's
+  name, and the bar keeps only the last part of the breadcrumb. **On a phone** free credit has a line of its own, the
+  other two figures share the next, and a wide table scrolls sideways inside its card.
+- **Folding** moves the menu, the bar and the sheet together over 250ms; a page that loads folded does not travel.
+  Under reduced motion nothing does. On paper the page is white, without the band, the bar and the menu.
+- The sign-in, password and profile pages have no menu and no bar, and keep Filament's simple layout.
+
+`npm run smoke:portal` drives all of it in Chromium.
+
 ### Navigation groups (standard module map)
 
 1. **Dashboard**

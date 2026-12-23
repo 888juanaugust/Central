@@ -153,7 +153,8 @@ other screens as new tabs and reports the tab's title. Form tabs stand down the 
 icons; a base form tab name has its icon in `App\Filament\Support\SideTabIcons`, a Central
 tab sets `->icon()` itself (`ShellMenuTest` fails otherwise). `npm run smoke:shell` drives
 the shell in Chromium. The buyer portal and the public site are built from the same
-tokens and typeface; they are not the workspace.
+tokens and typeface; they are not the workspace. The portal carries the menu, the band and the
+sheet on Filament's own layout (`resources/css/filament/portal/theme.css`, `npm run smoke:portal`).
 
 **UI work uses the design skills in `.claude/skills/`**: `impeccable`,
 `make-interfaces-feel-better`, `transitions-dev`, `transitions-polish` and the eight

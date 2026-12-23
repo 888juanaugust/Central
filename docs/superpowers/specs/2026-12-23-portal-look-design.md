@@ -119,7 +119,9 @@ for real:
 2. **The buyer's name and company** beside the avatar, with the staff bar's classes: the
    buyer's name over the customer's name.
 3. **The trading name beside the mark** at the top of the menu: the short name alone
-   ("Javaindo"); the longer "· Portal" form stays as the page title and the mark's label.
+   ("Javaindo"); the longer "· Portal" form stays as the page title, and as the mark's label
+   where the mark stands without its name (the sign-in and password pages); in the menu the
+   name shown beside the mark is its name.
 4. **"Collapse menu"** at the foot of the menu, folding and unfolding Filament's own sidebar;
    Filament's fold buttons in the bar are hidden on wide windows. The button's name stays the
    same in both states and its pressed state says which one it is in, as the staff menu's does.

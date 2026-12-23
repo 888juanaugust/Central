@@ -352,7 +352,7 @@ persetujuan Anda.) Setiap pengingat dikirim juga lewat email dalam bahasa perusa
 Notifikasi:
 
 1. Klik avatar Anda di kanan atas, lalu **Notifikasi**.
-2. Klik **Terbuka** pada notifikasi untuk langsung membuka layar yang dimaksud.
+2. Klik **Lihat** pada notifikasi untuk langsung membuka layar yang dimaksud.
 
 Kalender:
 

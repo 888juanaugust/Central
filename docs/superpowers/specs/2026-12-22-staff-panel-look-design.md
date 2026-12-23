@@ -263,8 +263,8 @@ module's name (opens that module's menu), then the screen's name, with a drawn c
 between. It follows the active tab; a tab whose page is not a menu screen (the profile, say)
 shows its title alone. Right, as today: the global search (a 280px field on
 `--ae-band-field` with a `--ae-band-edge` border), the approvals bell with its count on
-`--ae-danger-fill`, the notifications bell, the user's name over their role, the avatar that
-opens the user menu. The focus ring on the band is `--ae-on-band`.
+`--ae-danger-fill` (the bar's one bell), the user's name over their role, the avatar that
+opens the user menu, where the reminders are. The focus ring on the band is `--ae-on-band`.
 
 **The sheet.** Starts under the bar, 16px in from the menu and from the right edge, runs to
 the bottom of the window. Canvas ground, top corners `--ae-radius`, a 1px ring of

@@ -285,9 +285,10 @@ phone shows the same arc under the words. Nothing else on the page is raised to 
   The active row (the open module's, else the one the tab in front belongs to) is accent text on the soft accent.
   Folded, it is 56px of icons whose names show in a tooltip; the browser remembers the choice.
 - **Band and bar.** `--ae-band` fills the top 124px of the window. The bar is its first 56px: the global search (a
-  280px field on `--ae-band-field` with a `--ae-band-edge` edge), the notifications bell, the approvals bell (the
-  documents waiting for this user's approval, each opening as a tab), the user's name over their role (access groups,
-  or Administrator; from 768px wide) and the avatar that opens the user menu. First text on the band is `--ae-on-band`,
+  280px field on `--ae-band-field` with a `--ae-band-edge` edge), one bell, the approvals (the documents waiting for
+  this user's approval, each opening as a tab, with their count), the user's name over their role (access groups, or
+  Administrator; from 768px wide) and the avatar that opens the user menu. The reminders open from the user menu's
+  Notifications, which shows how many are unread; meanwhile the avatar carries a dot. First text on the band is `--ae-on-band`,
   second text and icons at rest `--ae-on-band-muted`, a count `--ae-danger-fill`. Every focus ring on the band is 2px
   of `--ae-on-band`, 2px off the control.
 - **Sheet.** The content lies on the band as one sheet: from the bar's bottom edge to the foot of the window, 16px in

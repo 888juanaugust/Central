@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
  * Drives the workspace shell in Chromium and fails on the first broken
- * behaviour: the bar, the band, the sheet and the tabs have their sizes, a
- * tab's close button stands beside the tab and not in it, the tab in front is
- * brought into view when ten do not fit, the menu folds, stays folded after a reload and folds without
- * browser storage too, on a phone it is a drawer that keeps the focus, a
+ * behaviour: the bar, the band, the sheet and the tabs have their sizes, the
+ * bar holds one bell, a tab's close button stands beside the tab and not in
+ * it, the tab in front is brought into view when ten do not fit, the menu
+ * folds, stays folded after a reload and folds without browser storage too, on
+ * a phone it is a drawer that keeps the focus, a
  * module's view filters its tiles and gives the focus back, tiles open tabs, a
  * tab keeps what was typed while another tab or a module's view is in front, no
  * tile's name spills out in Indonesian, the tab list survives a reload, a deep
@@ -132,6 +133,17 @@ try {
     check(sheet.left === menu.right + 16 && sheet.right === 1440 - 16 && sheet.bottom === 900, `the sheet stands 16px in from the menu and from the window's edge (${sheet.left - menu.right}, ${1440 - sheet.right})`);
     const [search, user] = [await box('.fi-topbar .fi-global-search-ctn'), await box('.fi-user-menu-trigger')];
     check(search.width === 280 && user.right === sheet.right, `the search is 280px wide and the bar ends with the sheet (${search.width}, ${user.right})`);
+    const bells = await page.evaluate(() => {
+        const shown = [...document.querySelectorAll('.fi-topbar .fi-icon-btn')].filter((node) => node.checkVisibility({ visibilityProperty: true }));
+        const count = document.querySelector('.ae-approvals .fi-icon-btn-badge-ctn .fi-badge');
+        return {
+            approvals: shown.map((node) => node.closest('.ae-approvals') !== null),
+            at: shown[0]?.getBoundingClientRect().left,
+            corner: count === null ? null : parseFloat(getComputedStyle(count).borderTopLeftRadius),
+        };
+    });
+    check(bells.approvals.join() === 'true' && bells.at >= search.right && bells.at < user.left, `the bar holds one bell, the approvals, between the search and the user menu (${bells.approvals.length})`);
+    check(bells.corner === null || bells.corner <= 5, `the bell's count is not round (${bells.corner === null ? 'nothing waits for approval' : bells.corner + 'px'})`);
     const [row, tab, closer] = [await box('.ae-tabstrip'), await box('.ae-tab'), await box('.ae-tab.is-active .ae-tab-close')];
     check(row.height === 50 && tab.height === 32 && closer.width >= 24 && closer.height >= 24, `the tab row is 50px tall, a tab 32px, and its close button at least 24px each way (${row.height}, ${tab.height}, ${closer.width}×${closer.height})`);
     const band = await page.evaluate(() => {

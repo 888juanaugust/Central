@@ -1223,7 +1223,7 @@ html.ae-side-folded {
     padding-inline-end: var(--ae-sheet-inset);
 }
 
-.fi-body:has(.ae-workspace) .fi-topbar :is(.ae-menu-btn, .fi-user-menu-trigger, .ae-approvals .fi-icon-btn, .fi-topbar-database-notifications-btn):focus-visible {
+.fi-body:has(.ae-workspace) .fi-topbar :is(.ae-menu-btn, .fi-user-menu-trigger, .ae-approvals .fi-icon-btn):focus-visible {
     outline: 2px solid var(--ae-on-band);
     outline-offset: 2px;
     --tw-ring-shadow: 0 0 #0000;
@@ -1264,13 +1264,13 @@ html.ae-side-folded {
     color: var(--ae-on-band-muted);
 }
 
-/* The two bells, side by side without overlapping, and the count at a bell's shoulder. */
-.fi-body:has(.ae-workspace) .fi-topbar :is(.ae-approvals .fi-icon-btn, .fi-topbar-database-notifications-btn) {
+/* The bell, clear of the field beside it, and the count at its shoulder. */
+.fi-body:has(.ae-workspace) .fi-topbar .ae-approvals .fi-icon-btn {
     margin: 0;
     color: var(--ae-on-band-muted);
 }
 
-.fi-body:has(.ae-workspace) .fi-topbar :is(.ae-approvals .fi-icon-btn, .fi-topbar-database-notifications-btn):hover {
+.fi-body:has(.ae-workspace) .fi-topbar .ae-approvals .fi-icon-btn:hover {
     background: var(--ae-band-field);
     color: var(--ae-on-band);
 }
@@ -1294,6 +1294,12 @@ html.ae-side-folded {
 
 .fi-body:has(.ae-workspace) .fi-topbar .fi-user-avatar[src^='data:image/svg'] {
     mix-blend-mode: screen;
+}
+
+/* The user menu's rows touch, so their ring is drawn inside them. */
+.fi-user-menu :is(.fi-dropdown-list-item, .fi-theme-switcher-btn):focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: -2px;
 }
 
 /* The sheet: a strip of tabs over one live frame per open screen, lying on the band. */
@@ -1773,6 +1779,11 @@ html.ae-framed .fi-main {
     position: absolute;
     visibility: hidden;
     pointer-events: none;
+}
+
+/* What is left of it in the bar takes no room: this undoes the gap beside it. */
+.fi-topbar-end > .fi-no-database {
+    margin-inline-start: -8px;
 }
 
 .fi-topbar .fi-user-menu-trigger {

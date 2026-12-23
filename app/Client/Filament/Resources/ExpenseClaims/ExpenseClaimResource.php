@@ -85,7 +85,7 @@ class ExpenseClaimResource extends ErpResource
                     ClaimStatus::REJECTED => ClaimStatus::label(ClaimStatus::REJECTED),
                 ])->default(ClaimStatus::FILED),
             ])
-            ->recordActions([ViewAction::make()->label(__('Open'))])
+            ->recordActions([ViewAction::make()->label(__('Open claim'))])
             ->emptyStateHeading(__('No expense claims'))
             ->emptyStateDescription(__('A sales user files what they spent; Finance verifies it into a cash payment.'));
     }

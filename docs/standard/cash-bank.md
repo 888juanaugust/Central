@@ -37,7 +37,7 @@ Menu key `client__expense-claims` · module `central-claims`
 
 **Filters:** Status
 
-**Actions:** Open
+**Actions:** Open claim
 
 ### Form
 

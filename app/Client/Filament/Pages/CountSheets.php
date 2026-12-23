@@ -111,7 +111,7 @@ class CountSheets extends ErpPage implements HasTable
                             Notification::make()->title(__('Cannot approve'))->body($e->getMessage())->danger()->persistent()->send();
                         }
                     }),
-                Action::make('open')->label(__('Open'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->visible(fn () => ! WarehouseScope::of(auth()->user()))
+                Action::make('open')->label(__('Open count sheet'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->visible(fn () => ! WarehouseScope::of(auth()->user()))
                     ->url(fn (StockOpnameResult $r) => StockOpnameResultResource::getUrl('edit', ['record' => $r]))->openUrlInNewTab(),
             ])
             ->emptyStateHeading(__('No count sheet is waiting'));

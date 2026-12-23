@@ -79,7 +79,7 @@ class OrderApprovals extends ErpPage implements HasTable
             ])
             ->defaultSort('trans_date')
             ->recordActions([
-                Action::make('open')->label(__('Open'))->icon('heroicon-m-arrow-top-right-on-square')->color('gray')
+                Action::make('open')->label(__('Open order'))->icon('heroicon-m-arrow-top-right-on-square')->color('gray')
                     ->url(fn (SalesOrder $record) => SalesOrderResource::getUrl('edit', ['record' => $record])),
                 $this->approveAction(),
                 ApprovalActions::reject(),

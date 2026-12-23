@@ -8,6 +8,8 @@ use App\Client\Portal\Filament\Resources\Invoices\Pages\ListInvoices;
 use App\Client\Portal\Filament\Resources\Invoices\Pages\ViewInvoice;
 use App\Client\Portal\Filament\Resources\Orders\Pages\ListOrders;
 use App\Client\Portal\Filament\Resources\Orders\Pages\ViewOrder;
+use App\Client\Portal\Filament\Widgets\LastOrders;
+use App\Client\Portal\Filament\Widgets\OpenInvoices;
 use App\Client\Portal\Filament\Widgets\ReorderLastOrder;
 use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Pengaturan\Preferensi;
@@ -84,6 +86,17 @@ class PortalScreensTest extends TestCase
         Livewire::test(ListInvoices::class)->assertOk()->assertSee($this->invoice->number)->assertDontSee($this->foreignInvoice->number)->assertSee('days late');
         Livewire::test(ViewInvoice::class, ['record' => $this->invoice->getRouteKey()])->assertOk()->assertSee('Rp 111.000');
         $this->get('/portal/invoices/'.$this->foreignInvoice->getRouteKey())->assertNotFound();
+    }
+
+    public function test_the_links_that_open_a_document_say_what_they_open_in_indonesian(): void
+    {
+        app()->setLocale('id');
+
+        Livewire::test(ListOrders::class)->assertSee('Buka pesanan')->assertDontSee('Terbuka');
+        Livewire::test(LastOrders::class)->assertSee('Buka pesanan')->assertDontSee('Terbuka');
+        Livewire::test(OpenInvoices::class)->assertSee('Buka faktur')->assertDontSee('Terbuka');
+        // "Terbuka" stays on the Invoices list: it is the filter's name.
+        Livewire::test(ListInvoices::class)->assertSee('Buka faktur')->assertSee('Terbuka');
     }
 
     public function test_the_aging_banner_tells_the_notice_then_the_freeze(): void

@@ -115,7 +115,7 @@ class ReturnClaimResource extends ErpResource
                     ClaimStatus::REJECTED => ClaimStatus::label(ClaimStatus::REJECTED),
                 ])->default(ClaimStatus::FILED),
             ])
-            ->recordActions([ViewAction::make()->label(__('Open'))])
+            ->recordActions([ViewAction::make()->label(__('Open claim'))])
             ->emptyStateHeading(__('No return claims'))
             ->emptyStateDescription(__('The sales seat files which goods come back; Inventory verifies the claim into a sales return.'));
     }

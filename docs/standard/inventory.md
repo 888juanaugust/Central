@@ -61,7 +61,7 @@ Menu key `client__count-sheets` · module `central-warehouse`
 
 **Filters:** Status
 
-**Actions:** Count · Approve · Open
+**Actions:** Count · Approve · Open count sheet
 
 ## Damaged Goods
 

@@ -22,21 +22,25 @@ All values are CSS custom properties. `theme.css` defines them; components only 
 
 | Token | Value | Use |
 |---|---|---|
-| `--ae-canvas` | `#e3e7f2` | Page background behind cards (layered look) |
+| `--ae-canvas` | `#f3f4fb` | Page background behind cards (layered look) |
 | `--ae-surface` | `#ffffff` | Cards, sidebar, table, modal, dropdown |
-| `--ae-surface-sunken` | `#f6f6f3` | Table header row, read-only fields, code blocks |
-| `--ae-ink` | `#1d2433` | Primary text, headings, numbers |
-| `--ae-muted` | `#5d6475` | Labels, helper text, secondary column text (4.7:1 on the canvas, 5.9:1 on white) |
-| `--ae-placeholder` | `#6b7280` | Input placeholders (4.8:1 on white) |
-| `--ae-line` | `#e9e4da` | Dividers, table row lines |
-| `--ae-card-edge` | `#f2efe9` | 1px card border (very faint, warm) |
-| `--ae-input-edge` | `#d1d0ce` | Input border at rest |
-| `--ae-accent` | `#2f5bea` | Primary buttons, active nav, links, focus |
-| `--ae-accent-strong` | accent mixed 84% with black | Primary button hover |
+| `--ae-surface-sunken` | `#f6f7fc` | Table header row, read-only fields, code blocks |
+| `--ae-ink` | `#232a4d` | Primary text, headings, numbers |
+| `--ae-ink-2` | `#434b6e` | Menu items, tile labels |
+| `--ae-muted` | `#606889` | Labels, helper text, secondary column text (5.0:1 on the canvas, 5.5:1 on white) |
+| `--ae-placeholder` | `#666e8f` | Input placeholders (5.0:1 on white) |
+| `--ae-line` | `#e4e7f3` | Dividers, table row lines |
+| `--ae-card-edge` | `#e8eaf5` | 1px card border (very faint) |
+| `--ae-input-edge` | `#d0d5e8` | Input border at rest |
+| `--ae-rule` | `#d5daea` | A rule drawn on the canvas: the tab strip's line |
+| `--ae-accent` | `#4064d0` | Active nav, links, focus |
+| `--ae-accent-fill` | `#4467d3` | Primary button fill (white text 5.1:1) |
+| `--ae-accent-strong` | `#3655b8` | Primary button under the pointer |
 | `--ae-on-accent` | `#ffffff` | Text and icons on an accent or danger fill |
-| `--ae-accent-soft` | `#e6ebfc` | Active nav background, active tab, row hover, selected chips |
-| `--ae-focus-ring` | `#dae1fb` | 3px soft ring around a focused input (with its accent border) |
-| `--ae-backdrop` | `rgb(15 18 25 / .35)` | Behind modals and slide-overs |
+| `--ae-accent-soft` | `#e8edfc` | Active nav background, active tab, row hover, selected chips |
+| `--ae-focus-ring` | `#d3dcf8` | 3px soft ring around a focused input (with its accent border) |
+| `--ae-backdrop` | `rgb(20 26 70 / .35)` | Behind modals and slide-overs |
+| `--ae-danger-fill` | `#c8454b` | The count on the bell, destructive buttons |
 
 A client's `primary` colour in `config/client.php` replaces `--ae-accent` (and the soft, focus and info
 colours derived from it) as well as Filament's palette.
@@ -48,24 +52,55 @@ Status colors (badge background / text). These are separate from the accent; nev
 | Success | `#e4f6ea` | `#166534` | Paid, Received, Posted, In stock |
 | Warning | `#fff2d4` | `#8a5a00` | Unpaid, Partial, Low stock, Pending approval |
 | Danger | `#fde7e7` | `#a11d1d` | Overdue, Rejected, Out of stock, Void |
-| Neutral | `#eef0f4` | `#4b5563` | Draft, Cancelled, Archived |
-| Info | `#e6ebfc` | `#2f5bea` | Sent, Processing, In transit |
+| Neutral | `#eceef6` | `#4a5273` | Draft, Cancelled, Archived |
+| Info | `#e8edfc` | `#4064d0` | Sent, Processing, In transit |
 
 Trend text: up `#15803d`, down `#b42318`.
+
+### The band
+
+The navy band and what stands on it. The values differ by theme; both are listed here.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--ae-band` | `#3a4582` | `#262d5e` | The band's ground |
+| `--ae-on-band` | `#ffffff` | `#ffffff` | Text and icons on the band; the 2px keyboard ring |
+| `--ae-on-band-muted` | `#dbe0f7` | `#c3caeb` | Second text and icons at rest on the band |
+| `--ae-band-field` | `rgb(255 255 255 / .13)` | `rgb(255 255 255 / .09)` | A field or a hovered button on the band |
+| `--ae-band-edge` | `rgb(255 255 255 / .2)` | `rgb(255 255 255 / .14)` | An edge drawn on the band |
+| `--ae-sheet-edge` | `rgb(35 42 77 / .06)` | `rgb(255 255 255 / .07)` | The edge of the content sheet |
+| `--ae-sheet-shade` | `rgb(20 26 70 / .4)` | `rgb(0 0 0 / .55)` | The sheet's shadow over the band |
+| `--ae-tab-edge` | `#c0cdf3` | `#3d4c82` | The border of the active tab |
+
+### Icon hues
+
+Ten hues, each a glyph colour (`--ae-hue-<name>`) and a soft ground (`--ae-hue-<name>-soft`). A glyph
+on its ground is 3:1 or better in both themes.
+
+| Hue | Light glyph / ground | Dark glyph / ground |
+|---|---|---|
+| teal | `#0a7f9c` / `#d3eef4` | `#7fd0e0` / `#143842` |
+| orange | `#b85d12` / `#fbe3cf` | `#f0b88c` / `#3d2816` |
+| violet | `#5f4dd6` / `#e3dffb` | `#b3a8f2` / `#2a2558` |
+| green | `#0a7f62` / `#d0efe5` | `#86d6bf` / `#143a30` |
+| pink | `#c73a66` / `#fbdbe5` | `#f0a3bb` / `#401f2c` |
+| blue | `#1863bd` / `#d6e7fb` | `#92bdf2` / `#16304f` |
+| amber | `#946300` / `#f8e9c4` | `#e6c574` / `#3a2e10` |
+| indigo | `#5466c9` / `#dfe3f8` | `#aab4ee` / `#252b52` |
+| red | `#c93d3a` / `#fbdcdb` | `#f0a09e` / `#40201f` |
+| purple | `#8a3fd3` / `#eddcfb` | `#cfa6f3` / `#34214f` |
 
 ### Workspace shell and module tiles
 
 | Token | Value | Use |
 |---|---|---|
 | `--ae-rail-width` | `56px` | The icon rail on the left |
-| `--ae-rail-bg` | `--ae-ink` | Rail background |
-| `--ae-rail-icon` | `#c3cbdc` | Rail icons at rest |
-| `--ae-rail-icon-active` | `#ffffff` | Rail icon open, hovered or focused; the 2px keyboard ring |
-| `--ae-rail-hover` | `rgb(255 255 255 / .12)` | Rail button background when open or hovered |
 | `--ae-topbar-height` | `56px` | Topbar of the workspace |
 | `--ae-tabstrip-height` | `38px` | Strip of open screens under the topbar |
-| `--ae-tabstrip-line` | `#cbd2e0` | The strip's bottom line; the active tab's 2px accent underline sits on it |
 | `--ae-side-tabs-width` | `48px` | Column of icon tabs at the left of a form |
+
+The rail takes the band's tokens, and the strip's bottom line is `--ae-rule`, with the active tab's
+2px accent underline sitting on it.
 
 Tiles in a module menu are coloured by what the screen is for (`MenuKey::kind()`):
 
@@ -79,29 +114,31 @@ Tiles in a module menu are coloured by what the screen is for (`MenuKey::kind()`
 
 Light is the default. Each user picks Light, Dark or System in the user menu (Filament's theme switcher);
 the choice is kept in the browser and every open workspace tab follows at once. Printed documents stay
-white. Every text and badge pair below meets WCAG AA (6:1 or better).
+white. Every text and badge pair below meets WCAG AA (4.5:1 or better).
 
 Dark is quiet on purpose: neutrals do the work, and colour keeps its roles (action, selection, status, kind)
-at about 60% of the light theme's chroma, so nothing glows on the dark canvas. Same hues, never neon.
+in softer tones, so nothing glows on the dark canvas. Same hues, never neon. The band and the icon hues
+have their dark values in the tables above.
 
 | Token | Value | Note |
 |---|---|---|
-| `--ae-canvas` | `#0f1219` | |
-| `--ae-surface` | `#171b25` | |
-| `--ae-surface-sunken` | `#1d2230` | |
-| `--ae-ink` | `#e7eaf2` | |
-| `--ae-muted` | `#9aa3b5` | 6.3:1 or better on every surface |
-| `--ae-placeholder` | `#8a93a6` | |
-| `--ae-line` / `--ae-card-edge` / `--ae-input-edge` | `#262c3a` / `#232937` / `#343b4d` | |
-| `--ae-accent` | `#97afee` | Text, links, active tab and focus |
-| `--ae-accent-fill` | `#435fa7` | Primary button fill (white text 6.1:1); in light it is the accent |
-| `--ae-accent-soft` / `--ae-focus-ring` | `#21293e` / `#2f3c5d` | |
-| `--ae-danger-fill` | `#8d3936` | Danger buttons (light: `#a11d1d`) |
-| `--ae-rail-bg` | `#0b0e14` | The rail stays dark in both themes (light: `#1d2433`) |
-| `--ae-tabstrip-line` | `#2a3142` | |
+| `--ae-canvas` | `#0f1222` | |
+| `--ae-surface` | `#171b31` | |
+| `--ae-surface-sunken` | `#1c2139` | |
+| `--ae-ink` / `--ae-ink-2` | `#e9ecf8` / `#c9cfe6` | |
+| `--ae-muted` | `#9aa3c4` | 6.3:1 or better on every surface |
+| `--ae-placeholder` | `#8c95b5` | |
+| `--ae-line` / `--ae-card-edge` / `--ae-input-edge` | `#272d49` / `#242a45` / `#363d5e` | |
+| `--ae-rule` | `#2c3352` | |
+| `--ae-accent` | `#a3b8f5` | Text, links, active tab and focus |
+| `--ae-accent-fill` | `#4a66c4` | Primary button fill (white text 5.3:1) |
+| `--ae-accent-strong` | `#516dc9` | Under the pointer: lighter in dark, where light is darker |
+| `--ae-accent-soft` / `--ae-focus-ring` | `#222b4c` / `#303e6d` | |
+| `--ae-backdrop` | `rgb(0 0 0 / .55)` | |
+| `--ae-danger-fill` | `#b04a48` | The count on the bell, destructive buttons |
 
 Status badges (background / text): success `#18291c` / `#94cea3`, warning `#302414` / `#e5c287`, danger
-`#331d1c` / `#e9a29f`, neutral `#232937` / `#c0c7d4`, info `#1f2638` / `#a6b9ec`. Tiles keep their kind as a
+`#331d1c` / `#e9a29f`, neutral `#252b47` / `#c2c9de`, info `#222b4c` / `#a3b8f5`. Tiles keep their kind as a
 tint and an icon colour, not a colour block: setup `#1a1e29` / `#2c3242` / `#a3b6e8`, work `#172119` /
 `#28372c` / `#94c6a0`, tool `#1f1c28` / `#343041` / `#baafe0`. Shadows are black-based.
 
@@ -146,9 +183,9 @@ Base radius `--ae-radius: 14px`. Derived sizes keep shapes nested correctly:
 
 | Token | Value | Use |
 |---|---|---|
-| `--ae-shadow-card` | `0 1px 1px rgb(20 30 60 / .04), 0 12px 28px -8px rgb(20 30 60 / .14)` | Cards, table container, floating sidebar |
-| `--ae-shadow-pop` | `0 4px 8px rgb(20 30 60 / .06), 0 24px 48px -12px rgb(20 30 60 / .22)` | Dropdowns, modals, slide-overs |
-| `--ae-shadow-btn` | `inset 0 1px 0 rgb(255 255 255 / .2), 0 2px 6px rgb(47 91 234 / .35)` | Primary button only |
+| `--ae-shadow-card` | `0 1px 1px rgb(35 42 77 / .04), 0 12px 28px -8px rgb(35 42 77 / .14)` | Cards, table container, floating sidebar |
+| `--ae-shadow-pop` | `0 4px 8px rgb(35 42 77 / .06), 0 24px 48px -12px rgb(35 42 77 / .22)` | Dropdowns, modals, slide-overs |
+| `--ae-shadow-btn` | `inset 0 1px 0 rgb(255 255 255 / .2), 0 2px 6px rgb(64 100 208 / .35)` | Primary button only |
 
 Every card = white surface + 1px `--ae-card-edge` border + `--ae-shadow-card`. Nothing else gets a shadow.
 

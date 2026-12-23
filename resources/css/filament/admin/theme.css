@@ -15,24 +15,60 @@
 
 :root {
     /* Color, light (the default) */
-    --ae-canvas: #e3e7f2;
+    --ae-canvas: #f3f4fb;
     --ae-surface: #ffffff;
-    --ae-surface-sunken: #f6f6f3;
-    --ae-ink: #1d2433;
-    /* 4.7:1 on the canvas, 5.9:1 on white: muted text sits on both. */
-    --ae-muted: #5d6475;
-    --ae-placeholder: #6b7280;
-    --ae-line: #e9e4da;
-    --ae-card-edge: #f2efe9;
-    --ae-input-edge: #d1d0ce;
-    --ae-accent: #2f5bea;
+    --ae-surface-sunken: #f6f7fc;
+    --ae-ink: #232a4d;
+    /* Menu items and tile labels. */
+    --ae-ink-2: #434b6e;
+    /* 5.0:1 on the canvas, 5.5:1 on white: muted text sits on both. */
+    --ae-muted: #606889;
+    --ae-placeholder: #666e8f;
+    --ae-line: #e4e7f3;
+    --ae-card-edge: #e8eaf5;
+    --ae-input-edge: #d0d5e8;
+    /* A rule drawn on the canvas, where the line token (made for white) does not show. */
+    --ae-rule: #d5daea;
+    --ae-accent: #4064d0;
     /* The fill of a primary button; in dark mode a deeper blue than the accent text so white text reads on it. */
-    --ae-accent-fill: var(--ae-accent);
-    --ae-accent-strong: color-mix(in oklab, var(--ae-accent-fill) 84%, black);
+    --ae-accent-fill: #4467d3;
+    --ae-accent-strong: #3655b8;
     --ae-on-accent: #ffffff;
-    --ae-accent-soft: #e6ebfc;
-    --ae-focus-ring: #dae1fb;
-    --ae-backdrop: rgb(15 18 25 / 0.35);
+    --ae-accent-soft: #e8edfc;
+    --ae-focus-ring: #d3dcf8;
+    --ae-backdrop: rgb(20 26 70 / 0.35);
+
+    /* The navy band, what stands on it, and the sheet and tabs that meet it. */
+    --ae-band: #3a4582;
+    --ae-on-band: #ffffff;
+    --ae-on-band-muted: #dbe0f7;
+    --ae-band-field: rgb(255 255 255 / 0.13);
+    --ae-band-edge: rgb(255 255 255 / 0.2);
+    --ae-sheet-edge: rgb(35 42 77 / 0.06);
+    --ae-sheet-shade: rgb(20 26 70 / 0.4);
+    --ae-tab-edge: #c0cdf3;
+
+    /* Icon hues: a glyph colour and its soft ground. */
+    --ae-hue-teal: #0a7f9c;
+    --ae-hue-teal-soft: #d3eef4;
+    --ae-hue-orange: #b85d12;
+    --ae-hue-orange-soft: #fbe3cf;
+    --ae-hue-violet: #5f4dd6;
+    --ae-hue-violet-soft: #e3dffb;
+    --ae-hue-green: #0a7f62;
+    --ae-hue-green-soft: #d0efe5;
+    --ae-hue-pink: #c73a66;
+    --ae-hue-pink-soft: #fbdbe5;
+    --ae-hue-blue: #1863bd;
+    --ae-hue-blue-soft: #d6e7fb;
+    --ae-hue-amber: #946300;
+    --ae-hue-amber-soft: #f8e9c4;
+    --ae-hue-indigo: #5466c9;
+    --ae-hue-indigo-soft: #dfe3f8;
+    --ae-hue-red: #c93d3a;
+    --ae-hue-red-soft: #fbdcdb;
+    --ae-hue-purple: #8a3fd3;
+    --ae-hue-purple-soft: #eddcfb;
 
     /* Status badges: background / text */
     --ae-success-bg: #e4f6ea;
@@ -41,11 +77,11 @@
     --ae-warning-fg: #8a5a00;
     --ae-danger-bg: #fde7e7;
     --ae-danger-fg: #a11d1d;
-    --ae-neutral-bg: #eef0f4;
-    --ae-neutral-fg: #4b5563;
-    --ae-info-bg: #e6ebfc;
-    --ae-info-fg: #2f5bea;
-    --ae-danger-fill: #a11d1d;
+    --ae-neutral-bg: #eceef6;
+    --ae-neutral-fg: #4a5273;
+    --ae-info-bg: #e8edfc;
+    --ae-info-fg: #4064d0;
+    --ae-danger-fill: #c8454b;
     --ae-trend-up: #15803d;
     --ae-trend-down: #b42318;
 
@@ -54,9 +90,9 @@
     --ae-radius-md: 10px;
     --ae-radius-sm: 8px;
     --ae-radius-full: 999px;
-    --ae-shadow-card: 0 1px 1px rgb(20 30 60 / 0.04), 0 12px 28px -8px rgb(20 30 60 / 0.14);
-    --ae-shadow-pop: 0 4px 8px rgb(20 30 60 / 0.06), 0 24px 48px -12px rgb(20 30 60 / 0.22);
-    --ae-shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 6px rgb(47 91 234 / 0.35);
+    --ae-shadow-card: 0 1px 1px rgb(35 42 77 / 0.04), 0 12px 28px -8px rgb(35 42 77 / 0.14);
+    --ae-shadow-pop: 0 4px 8px rgb(35 42 77 / 0.06), 0 24px 48px -12px rgb(35 42 77 / 0.22);
+    --ae-shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 6px rgb(64 100 208 / 0.35);
 
     /* Spacing (comfortable density, 4px grid) */
     --ae-pad-page: 22px;
@@ -66,14 +102,8 @@
 
     /* Workspace shell */
     --ae-rail-width: 56px;
-    /* The rail stays dark in both themes. */
-    --ae-rail-bg: #1d2433;
-    --ae-rail-icon: #c3cbdc;
-    --ae-rail-icon-active: #ffffff;
-    --ae-rail-hover: rgb(255 255 255 / 0.12);
     --ae-topbar-height: 56px;
     --ae-tabstrip-height: 38px;
-    --ae-tabstrip-line: #cbd2e0;
     --ae-side-tabs-width: 48px;
 
     /* Tiles of the module menu, by what the screen is for */
@@ -131,20 +161,53 @@
  */
 .dark {
     color-scheme: dark;
-    --ae-canvas: #0f1219;
-    --ae-surface: #171b25;
-    --ae-surface-sunken: #1d2230;
-    --ae-ink: #e7eaf2;
-    --ae-muted: #9aa3b5;
-    --ae-placeholder: #8a93a6;
-    --ae-line: #262c3a;
-    --ae-card-edge: #232937;
-    --ae-input-edge: #343b4d;
-    --ae-accent: #97afee;
-    --ae-accent-fill: #435fa7;
-    --ae-accent-soft: #21293e;
-    --ae-focus-ring: #2f3c5d;
+    --ae-canvas: #0f1222;
+    --ae-surface: #171b31;
+    --ae-surface-sunken: #1c2139;
+    --ae-ink: #e9ecf8;
+    --ae-ink-2: #c9cfe6;
+    --ae-muted: #9aa3c4;
+    --ae-placeholder: #8c95b5;
+    --ae-line: #272d49;
+    --ae-card-edge: #242a45;
+    --ae-input-edge: #363d5e;
+    --ae-rule: #2c3352;
+    --ae-accent: #a3b8f5;
+    --ae-accent-fill: #4a66c4;
+    --ae-accent-strong: #516dc9;
+    --ae-accent-soft: #222b4c;
+    --ae-focus-ring: #303e6d;
     --ae-backdrop: rgb(0 0 0 / 0.55);
+
+    --ae-band: #262d5e;
+    --ae-on-band: #ffffff;
+    --ae-on-band-muted: #c3caeb;
+    --ae-band-field: rgb(255 255 255 / 0.09);
+    --ae-band-edge: rgb(255 255 255 / 0.14);
+    --ae-sheet-edge: rgb(255 255 255 / 0.07);
+    --ae-sheet-shade: rgb(0 0 0 / 0.55);
+    --ae-tab-edge: #3d4c82;
+
+    --ae-hue-teal: #7fd0e0;
+    --ae-hue-teal-soft: #143842;
+    --ae-hue-orange: #f0b88c;
+    --ae-hue-orange-soft: #3d2816;
+    --ae-hue-violet: #b3a8f2;
+    --ae-hue-violet-soft: #2a2558;
+    --ae-hue-green: #86d6bf;
+    --ae-hue-green-soft: #143a30;
+    --ae-hue-pink: #f0a3bb;
+    --ae-hue-pink-soft: #401f2c;
+    --ae-hue-blue: #92bdf2;
+    --ae-hue-blue-soft: #16304f;
+    --ae-hue-amber: #e6c574;
+    --ae-hue-amber-soft: #3a2e10;
+    --ae-hue-indigo: #aab4ee;
+    --ae-hue-indigo-soft: #252b52;
+    --ae-hue-red: #f0a09e;
+    --ae-hue-red-soft: #40201f;
+    --ae-hue-purple: #cfa6f3;
+    --ae-hue-purple-soft: #34214f;
 
     --ae-success-bg: #18291c;
     --ae-success-fg: #94cea3;
@@ -152,20 +215,17 @@
     --ae-warning-fg: #e5c287;
     --ae-danger-bg: #331d1c;
     --ae-danger-fg: #e9a29f;
-    --ae-danger-fill: #8d3936;
-    --ae-neutral-bg: #232937;
-    --ae-neutral-fg: #c0c7d4;
-    --ae-info-bg: #1f2638;
-    --ae-info-fg: #a6b9ec;
+    --ae-danger-fill: #b04a48;
+    --ae-neutral-bg: #252b47;
+    --ae-neutral-fg: #c2c9de;
+    --ae-info-bg: #222b4c;
+    --ae-info-fg: #a3b8f5;
     --ae-trend-up: #82c393;
     --ae-trend-down: #df8a84;
 
     --ae-shadow-card: 0 1px 1px rgb(0 0 0 / 0.3), 0 12px 28px -8px rgb(0 0 0 / 0.5);
     --ae-shadow-pop: 0 4px 8px rgb(0 0 0 / 0.35), 0 24px 48px -12px rgb(0 0 0 / 0.6);
     --ae-shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 6px rgb(0 0 0 / 0.4);
-
-    --ae-rail-bg: #0b0e14;
-    --ae-tabstrip-line: #2a3142;
 
     /* Tiles keep their kind as a tint and an icon colour, not a full colour block. */
     --ae-tile-setup-bg: #1a1e29;
@@ -183,9 +243,9 @@
      * pickers…) from its gray palette: point the darkest grays at the tokens so
      * every surface is one family.
      */
-    --gray-950: #0f1219;
-    --gray-900: #171b25;
-    --gray-800: #1d2230;
+    --gray-950: #0f1222;
+    --gray-900: #171b31;
+    --gray-800: #1c2139;
 
     /*
      * Filament's own coloured text, links, row actions and buttons use these
@@ -808,7 +868,7 @@
     width: var(--ae-rail-width);
     height: 100%;
     padding-block: 12px;
-    background: var(--ae-rail-bg);
+    background: var(--ae-band);
     overflow-y: auto;
 }
 
@@ -819,7 +879,7 @@
     width: 40px;
     height: 40px;
     border-radius: var(--ae-radius-md);
-    color: var(--ae-rail-icon);
+    color: var(--ae-on-band-muted);
     transition-property: background-color, color, scale;
     transition-duration: var(--duration-quick);
     transition-timing-function: var(--ease-out);
@@ -828,14 +888,14 @@
 .ae-rail-btn:hover,
 .ae-rail-btn:focus-visible,
 .ae-rail-btn.is-open {
-    background: var(--ae-rail-hover);
-    color: var(--ae-rail-icon-active);
+    background: var(--ae-band-field);
+    color: var(--ae-on-band);
     outline: none;
 }
 
 /* Keyboard focus is a ring, not just a lighter square: the rail is dark. */
 .ae-rail-btn:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--ae-rail-icon-active);
+    box-shadow: inset 0 0 0 2px var(--ae-on-band);
 }
 
 .ae-rail-btn:active {
@@ -856,7 +916,7 @@
     width: 24px;
     height: 1px;
     margin-block: 4px;
-    background: var(--ae-rail-hover);
+    background: var(--ae-band-field);
 }
 
 /*
@@ -1103,7 +1163,7 @@
     height: var(--ae-tabstrip-height);
     padding-inline: 12px;
     overflow-x: auto;
-    box-shadow: inset 0 -1px 0 var(--ae-tabstrip-line);
+    box-shadow: inset 0 -1px 0 var(--ae-rule);
 }
 
 .ae-tab {
@@ -1123,7 +1183,7 @@
 
 .ae-tab:hover {
     color: var(--ae-ink);
-    box-shadow: inset 0 -2px 0 var(--ae-tabstrip-line);
+    box-shadow: inset 0 -2px 0 var(--ae-rule);
 }
 
 .ae-tab:focus-visible {
@@ -1212,8 +1272,8 @@ html.ae-framed .fi-main {
 .ae-bars-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ae-bars-row { display: grid; grid-template-columns: 120px 1fr 90px; align-items: center; gap: 10px; font-size: 12px; }
 .ae-bars-label { font-family: var(--font-mono, ui-monospace, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ae-bars-track { height: 10px; border-radius: 5px; background: var(--ae-rail-hover, #e5e7eb); overflow: hidden; }
-.ae-bars-fill { display: block; height: 100%; border-radius: 5px; background: var(--ae-accent-fill, #2f5bea); transition: width var(--ae-dur-slow, 320ms) var(--ae-ease-out, ease-out); }
+.ae-bars-track { height: 10px; border-radius: 5px; background: var(--ae-neutral-bg); overflow: hidden; }
+.ae-bars-fill { display: block; height: 100%; border-radius: 5px; background: var(--ae-accent-fill); transition: width var(--ae-dur-slow, 320ms) var(--ae-ease-out, ease-out); }
 .ae-bars-value { text-align: right; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .ae-bars-fill { transition: none; } }
 

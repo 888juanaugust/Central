@@ -35,11 +35,13 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Livewire\Livewire;
 
 /**
  * The buyer portal: a second panel at /portal for the company's customers,
@@ -143,9 +145,20 @@ class PortalPanelProvider extends PanelProvider
             ->authMiddleware([Authenticate::class], isPersistent: true);
     }
 
-    /** A signed-in buyer on a page with the menu and the bar: not the sign-in, password or profile pages. */
+    /**
+     * A signed-in buyer on a page with the menu and the bar: not the sign-in, password or profile pages. A component
+     * updating on its own asks on Livewire's route, so the answer comes from the route of the page it stands on.
+     */
     private static function hasShell(): bool
     {
-        return auth('customer')->user() instanceof CustomerUser && ! request()->routeIs('filament.'.self::ID.'.auth.*');
+        if (! auth('customer')->user() instanceof CustomerUser) {
+            return false;
+        }
+
+        $page = Livewire::isLivewireRequest()
+            ? rescue(fn () => Route::getRoutes()->match(Request::create('/'.ltrim(Livewire::originalPath(), '/'))), null, false)
+            : request()->route();
+
+        return ! $page?->named('filament.'.self::ID.'.auth.*');
     }
 }

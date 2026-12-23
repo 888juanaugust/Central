@@ -18,6 +18,7 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use Illuminate\Testing\TestResponse;
+use Livewire\Livewire;
 use Tests\Feature\Client\Support\Buyer;
 use Tests\Feature\Client\Support\OrderFlow;
 use Tests\TestCase;
@@ -60,6 +61,8 @@ class PortalShellTest extends TestCase
         $xpath = $this->page($this->get('/portal')->assertOk());
 
         $this->assertSame(__('Where you are'), $this->one($xpath, '//nav['.$this->is('ae-crumb').']')->getAttribute('aria-label'));
+        // A later update of the top bar is not the page's own request: the browser must leave the crumb as it is.
+        $this->assertTrue($this->one($xpath, '//nav['.$this->is('ae-crumb').']')->hasAttribute('wire:ignore'));
         $home = $this->one($xpath, '//nav//a['.$this->is('ae-crumb-home').']');
         $this->assertSame('page', $home->getAttribute('aria-current'));
         $this->assertSame(Home::getNavigationLabel(), $home->getAttribute('aria-label'));
@@ -153,6 +156,22 @@ class PortalShellTest extends TestCase
         }
     }
 
+    public function test_the_profile_page_gets_no_shell_parts_when_its_components_update(): void
+    {
+        // The header's user menu is a component of its own, and it is what would take the buyer's name and company.
+        $this->assertStringNotContainsString('ae-user-id', $this->update('/portal/profile', 'SimpleUserMenu'));
+        // The page draws no mark today (Filament's profile page has none); it must not grow the named one either.
+        $this->assertStringNotContainsString('ae-brand-name', $this->update('/portal/profile', 'EditPortalProfile', ['data.password' => 'a-new-password']));
+    }
+
+    public function test_the_menu_keeps_its_name_and_fold_control_when_it_updates_on_its_own(): void
+    {
+        $html = $this->update('/portal/orders', 'Sidebar', calls: [['method' => 'refresh', 'params' => [], 'path' => '']]);
+
+        $this->assertStringContainsString('ae-brand-name', $html);
+        $this->assertStringContainsString('ae-side-fold', $html);
+    }
+
     public function test_the_staff_panel_does_not_get_the_portals_parts(): void
     {
         $this->actingAsStaff($this->owner);
@@ -163,6 +182,28 @@ class PortalShellTest extends TestCase
         $this->assertCount(0, $xpath->query('//button[@class="ae-side-fold"]'));
         $this->assertCount(0, $xpath->query('//a['.$this->is('ae-crumb-home').']'));
         $this->assertCount(0, $xpath->query('//span['.$this->is('ae-user-name').' and normalize-space()="'.$this->buyer->name.'"]'));
+    }
+
+    /**
+     * A component of a page updating on its own, as the browser sends it: to Livewire's route, not the page's, with the
+     * snapshot the page was drawn with.
+     *
+     * @param  array<string, mixed>  $updates
+     * @param  list<array<string, mixed>>  $calls
+     * @return string the component's new HTML
+     */
+    private function update(string $path, string $component, array $updates = [], array $calls = []): string
+    {
+        preg_match_all('/wire:snapshot="([^"]+)"/', (string) $this->get($path)->assertOk()->getContent(), $found);
+        $snapshots = array_values(array_filter(
+            array_map(fn (string $snapshot): string => html_entity_decode($snapshot, ENT_QUOTES), $found[1]),
+            fn (string $snapshot): bool => str_contains(json_decode($snapshot, true)['memo']['name'], $component),
+        ));
+        $this->assertCount(1, $snapshots, $component.': '.implode(', ', array_map(fn (string $s): string => json_decode(html_entity_decode($s, ENT_QUOTES), true)['memo']['name'], $found[1])));
+
+        return $this->postJson(Livewire::getUpdateUri(), ['components' => [['snapshot' => $snapshots[0], 'updates' => $updates, 'calls' => $calls]]], ['X-Livewire' => 'true'])
+            ->assertOk()
+            ->json('components.0.effects.html');
     }
 
     private function assertOpenedDocument(string $url, string $section, string $index, string $number): void

@@ -722,6 +722,42 @@
     box-shadow: var(--ae-shadow-pop), 0 0 0 1px var(--ae-card-edge);
 }
 
+/* The search's results: the same panel as a dropdown, under a sunken category heading, with a ring on the row in focus. */
+.fi-global-search-results-ctn {
+    border-radius: var(--ae-radius-md);
+    background: var(--ae-surface);
+    box-shadow: var(--ae-shadow-pop), 0 0 0 1px var(--ae-card-edge);
+}
+
+.fi-global-search-result-group-header {
+    border-color: var(--ae-line);
+    background: var(--ae-surface-sunken);
+    color: var(--ae-ink);
+}
+
+.fi-global-search-results > *,
+.fi-global-search-result-group-results > * {
+    border-color: var(--ae-line);
+}
+
+.fi-global-search-result:is(:hover, :focus-within) {
+    background: var(--ae-surface-sunken);
+}
+
+.fi-global-search-result-link:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: -2px;
+}
+
+.fi-global-search-result-heading {
+    color: var(--ae-ink);
+}
+
+.fi-global-search-result-detail,
+.fi-global-search-no-results-message {
+    color: var(--ae-muted);
+}
+
 /* The sign-in card and the other simple pages sit on the same surface as every card. */
 .fi-simple-main {
     background: var(--ae-surface);

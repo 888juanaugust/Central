@@ -7,6 +7,7 @@ use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Shared\Format;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Workspace;
+use App\Filament\Shell\ScreenSearch;
 use App\Filament\Support\InitialsAvatar;
 use App\Filament\Support\SafeDelete;
 use App\Filament\Support\SideTabIcons;
@@ -187,6 +188,8 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
             ->databaseTransactions()
+            // The bar's search finds a screen by its name, before the records.
+            ->globalSearch(ScreenSearch::class)
             ->unsavedChangesAlerts()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

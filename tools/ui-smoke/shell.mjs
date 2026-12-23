@@ -9,7 +9,8 @@
  * a phone it is a drawer that keeps the focus, a
  * module's view filters its tiles and gives the focus back, tiles open tabs, a
  * tab keeps what was typed while another tab or a module's view is in front, no
- * tile's name spills out in Indonesian, the tab list survives a reload, a deep
+ * tile's name spills out in Indonesian, the bar's search names a screen first and
+ * opens it as a tab, the tab list survives a reload, a deep
  * link opens as a tab, a link to another screen inside a tab opens a new tab,
  * closing a tab with unsaved changes asks first, Cancel on a tab's first page
  * stays in the tab, an eleventh screen closes the tab used least recently (never
@@ -423,6 +424,17 @@ try {
     await signIn();
     await page.waitForTimeout(1000);
     check((await tabs()).join() === 'Dashboard', 'a new sign-in starts from the dashboard alone');
+
+    // The bar's search: a screen by part of its name, listed first, and it opens as a tab.
+    const dropdown = page.locator('.fi-global-search-results-ctn');
+    await page.locator('.fi-global-search-field input').pressSequentially('sales inv');
+    await dropdown.locator('.fi-global-search-result-link').first().waitFor({ state: 'visible', timeout: 15000 });
+    const category = (await dropdown.locator('.fi-global-search-result-group-header').first().textContent()).trim();
+    await dropdown.locator('.fi-global-search-result-link', { has: page.getByRole('heading', { name: 'Sales Invoices', exact: true }) }).first().click();
+    await page.waitForTimeout(2500);
+    check(category === 'Screens' && (await tabs()).join() === 'Dashboard,Sales Invoices' && await page.locator('.ae-tab.is-active').innerText() === 'Sales Invoices'
+        && new URL(page.url()).pathname === '/admin' && !(await dropdown.isVisible()), 'the search names screens first, and a chosen screen opens as a tab while the results close');
+    await page.evaluate(() => window.aeShell.home());
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(500);

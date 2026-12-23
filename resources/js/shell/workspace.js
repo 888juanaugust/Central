@@ -136,9 +136,18 @@ window.aeWorkspace = function (cfg) {
                 tab.used = Date.now();
                 this.active = id;
                 this.openGroup = null;
+                this.leaveSearch();
                 this.save();
                 this.announce();
                 this.reveal();
+            }
+        },
+
+        // The search's results close when the focus leaves it. A result chosen there opens as a tab, which
+        // cancels the navigation that would otherwise have closed them.
+        leaveSearch() {
+            if (document.activeElement?.closest('.fi-global-search')) {
+                document.activeElement.blur();
             }
         },
 

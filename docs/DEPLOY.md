@@ -190,13 +190,17 @@ bash deploy/deploy.sh
 
 Then, with the Owner signed in, Company → Companies → New company adds each other company
 (or `php artisan central:create-company <slug> --name="PT …"`), and its Staff tab assigns the
-logins. A company's files live under `storage/app/companies/<slug>/` and
+logins. Customers are shared: a new company starts with every customer of the home company and
+the terms behind them, and every later change reaches every company. A company created before
+customers were shared, or one that missed some, is brought level with `php artisan
+central:share-customers --into=<slug>`; it refuses a company holding customers of its own. A company's files live under `storage/app/companies/<slug>/` and
 `storage/app/public/companies/<slug>/` (the first company keeps today's folders); the nightly
 backup archives every company's kept files and `central:restore --files` puts each back in its
 own folder. Commands
 take `--in-company=<slug>` (default: the home company); `php artisan central:each-company
 "<command>"` runs one in every company. The cron entry for `schedule:run` stays as it is: it
-runs each company's tasks, and the server's own (heartbeat, health sweep, nightly dump) once.
+runs each company's tasks, and the server's own (heartbeat, health sweep, nightly dump) and the
+birthday mail once.
 
 ## 8. After every deploy
 

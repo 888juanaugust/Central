@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Client\Companies;
 
 use App\Client\Domain\Authorization\Authorizations;
+use App\Client\Domain\Companies\Company;
 use App\Client\Domain\Customers\CustomerTypeTerms;
 use App\Client\Domain\Customers\Mirroring;
 use App\Client\Domain\Notify\Notify;
@@ -195,7 +196,7 @@ final class SharedCustomersTest extends TestCase
     {
         $this->prepareOrderFlow();
         app(TeamAssigner::class)->assign($this->customer, $this->sales, $this->marketing, $this->owner);
-        $other = \App\Client\Domain\Companies\Company::bySlug('other');
+        $other = Company::bySlug('other');
         foreach ([$this->sales, $this->marketing, $this->owner] as $user) {
             DB::table('shared.company_user')->insertOrIgnore(['company_id' => $other->id, 'user_id' => $user->id, 'created_at' => now()]);
         }

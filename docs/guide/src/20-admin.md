@@ -595,8 +595,9 @@ persetujuan Owner, dan tampil di tabel **Faktur penjualan yang menunggu Owner** 
 | **Prasyarat** | Akun administrator. Layar ini hanya untuk administrator, apa pun hak grupnya |
 | **Hasil** | Perusahaan punya pembukuan sendiri, dan hanya staf yang ditugaskan bisa membukanya |
 
-Setiap perusahaan punya pembukuan sendiri: barang, pelanggan, stok, dokumen, jurnal, preferensi dan
-berkasnya. Akun staf hanya satu untuk semua perusahaan. Situs publik dan portal pembeli selalu milik
+Setiap perusahaan punya pembukuan sendiri: barang, stok, dokumen, jurnal, preferensi dan berkasnya.
+Pelanggan sama di semua perusahaan (UC 11.1), dan kreditnya dihitung gabungan (UC 15.3). Akun staf
+hanya satu untuk semua perusahaan. Situs publik dan portal pembeli selalu milik
 perusahaan utama (Javaindo).
 
 ### Langkah
@@ -607,6 +608,8 @@ perusahaan utama (Javaindo).
    dan angka, tidak dapat diubah setelah dibuat), **NPWP**, bulan awal tahun buku, dan centang
    **Modul opsional** yang dipakai. Klik **Buat**. Perusahaan disiapkan seperti pemasangan pertama:
    mata uang dasar, data bawaan dan grup akses Central; prosesnya memerlukan sedikit waktu.
+   Perusahaan baru langsung memuat setiap pelanggan perusahaan utama beserta kategori, jenis,
+   kategori harga dan diskon, serta syarat pembayarannya.
 3. Untuk mengubah perusahaan, klik **Ubah**. Di tab **Perusahaan**, ubah nama, logo, atau
    **Aktif untuk bekerja** (perusahaan utama selalu aktif).
 4. Di tab **Staf**, centang akun yang boleh masuk ke perusahaan itu, lalu klik **Simpan**.

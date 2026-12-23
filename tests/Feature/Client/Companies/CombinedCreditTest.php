@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Client\Companies;
 
+use App\Client\Portal\Domain\CreditStrip;
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Sales\CreditCheck;
-use App\Client\Portal\Domain\CreditStrip;
 use App\Filament\Support\CustomerFields;
 use App\Models\Sales\Customer;
 use Illuminate\Support\Facades\DB;

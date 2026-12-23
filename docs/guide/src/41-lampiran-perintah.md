@@ -18,6 +18,7 @@ utama. Jadwal menjalankan tugas setiap modul sekali per perusahaan aktif; tugas 
 | `central:backup` | Dump basis data, enkripsi dump dan berkas di `storage/app/private`, simpan ke `BACKUP_DISK`, baca kembali dan dekripsi untuk verifikasi, lalu pangkas (14 harian, 12 bulanan, tidak pernah yang terbaru) | `--note=` catatan pada run ini; `--no-prune` jangan memangkas | 0 berhasil, 1 gagal |
 | `central:adopt-companies` | Sekali, saat pembaruan ke beberapa perusahaan: basis data satu perusahaan menjadi perusahaan pertama (Javaindo) dalam skemanya sendiri, setelah cadangan | `--slug=` nama singkat (bawaan `javaindo`); `--name=`; `--if-needed` diam bila tidak ada yang perlu dipindah; `--without-backup` | 0 berhasil, 1 gagal |
 | `central:create-company` | Membuat perusahaan baru dengan pembukuan sendiri, seperti layar Perusahaan | `slug`; `--name=`; `--tax-id=`; `--fiscal-year-start=`; `--enable=*`; `--disable=*` | 0 berhasil, 1 gagal |
+| `central:share-customers` | Menyamakan pelanggan dan syarat di belakangnya dengan perusahaan utama; menolak perusahaan yang punya pelanggan sendiri | `--from=`; `--into=*` | 0 berhasil, 1 bila ada yang ditolak |
 | `central:each-company` | Menjalankan satu perintah di setiap perusahaan aktif secara bergantian | `"perintah dan opsinya"` | 0 bila semua berhasil |
 | `central:backup-key` | Mencetak `BACKUP_ENCRYPTION_KEY` baru | (tidak ada) | 0 |
 | `central:restore` | Memulihkan basis data dari cadangan terenkripsi | `--run=` baris `backup_runs` yang dipakai (bawaan: terverifikasi terbaru); `--into=` pulihkan ke basis data ini, bukan basis data hidup (buat dulu dengan `createdb`), untuk latihan; `--files` ikut membongkar berkas arsip ke `storage/app/private`; `--force` tanpa konfirmasi, wajib untuk basis data hidup | 0 berhasil |
@@ -104,7 +105,7 @@ selama modul pemiliknya menyala. Waktu dalam zona waktu aplikasi, `Asia/Jakarta`
 | 06.00 setiap hari | `0 6 * * *` | `erp:recurring` | `company` |
 | 06.30 setiap hari | `30 6 * * *` | `central:delivery-watch` | `central-orders` |
 | 06.40 setiap hari | `40 6 * * *` | `central:salespeople` | `central-salespeople` |
-| 07.00 setiap hari | `0 7 * * *` | `central:birthdays` | `central-customers` |
+| 07.00 setiap hari | `0 7 * * *` | `central:birthdays` (sekali, di perusahaan utama) | `central-customers` |
 | 07.30 setiap hari | `30 7 * * *` | `central:books-reminder` | `central-books` |
 | 08.00 setiap hari | `0 8 * * *` | `central:count-reminders` | `central-warehouse` |
 | 17.30 Senin sampai Sabtu | `30 17 * * 1-6` | `central:opname-sheets` (jam dari `stock.daily_sheet_at`) | `central-warehouse` |

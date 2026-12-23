@@ -64,6 +64,20 @@ must live once goes in `SharedSchema` and `app/Client/database/shared/`. Tests r
 `test`, with `other` beside it for isolation (`openCompany()`). Spec:
 `docs/superpowers/specs/2026-12-23-several-companies-design.md`.
 
+**Customers are shared; credit is combined.** A customer is one record in every company: the same
+id (shared sequences) and number, with its contacts and addresses. `CustomerMirror`
+(`app/Client/Domain/Customers`) writes every save and delete of a customer to the other companies
+in the same transaction, matching links to each company's own masters by business key
+(`CompanyMasters`); a quiet save (`saveQuietly`) of a customer must call `push()` itself.
+`TermsMirror` keeps the masters behind the terms alike (customer categories and types, price and
+discount categories, payment terms). A customer used by any company is not deleted. A new company
+starts with every customer (`CustomerCopy`, `central:share-customers`); `Mirroring::paused()` keeps
+an install's seeding to its own company. Portal logins, price rules and collection contacts stay
+per company. A seat counts only where its holder has the role. `CreditCheck` adds up every active
+company's figures through `CreditScope` (Central's `CompaniesCreditScope`, reading each with
+`CompanyContext::readIn`); never look up or save another company's document through the open
+company's models (its id belongs to another record here).
+
 A base file is edited only where the layer cannot reach, and the edit is named in the
 sub-project's spec: `config/auth.php` (a second guard), `app/Filament/Modul.php` (a new
 group), `App\Domain\Numbering\TransactionType` and `PatternToken` (new document types, a

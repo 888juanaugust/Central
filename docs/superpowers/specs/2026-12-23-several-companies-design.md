@@ -252,6 +252,31 @@ As built in part 1 (each a seam the layer binds, or a line the layer cannot reac
   search path; "Logo" reads the same in both languages.
 - `tests/Feature/Client/Ops/SecurityWatchTest.php`: the watch is scheduled once per company.
 
+As built in part 2 (shared customers, combined credit):
+- `App\Domain\Sales\CreditCheck` and its seam `App\Domain\Sales\CreditScope`: the figures add up
+  every set of books the scope counts (the base: the open company's; Central binds
+  `CompaniesCreditScope`, which reads each other active company with only its tables on the search
+  path, `CompanyContext::readIn`). `exposureByCompany()` names the debt held elsewhere (the base:
+  none). An order left out of the open orders is the open company's only.
+- `App\Filament\Support\CustomerFields::exposureSummary`: names the companies holding debt.
+- Built otherwise than written above, each the Owner's to confirm:
+  - The one customer series is kept as counters moving together: each create moves every
+    company's customer series of the same format up to the source's counter, in the same
+    transaction; a number already used in another company is refused on the number field. No
+    shared counter table, so `NumberGenerator` stays as it is.
+  - A link with no match takes the company's default only where a new customer form has one
+    (category, price category, payment term) or the company marks one (branch, base currency);
+    the rest are left empty. The receiving company's activity log notes each (`customer_mirrored`).
+  - The masters behind the terms (customer categories and types, price and discount categories,
+    payment terms) are mirrored on save, found by the key they had before it; each company keeps
+    its own defaults, and deletes are not mirrored.
+  - A seat counts only where its holder is in the matching role, in every company, the home
+    company included.
+  - `central:birthdays` runs once, in the home company: every company holds the same contacts.
+  - Debt notices stay per company: each company notices its own aged invoice.
+  - `central:share-customers` brings companies level with the home company; it refuses a company
+    holding customers of its own (an id or a number the source holds otherwise).
+
 ### Tests
 - Isolation: an item, vendor, document and setting made in company A are not found, listed, counted,
   exported or reachable by URL in company B; a job dispatched in A runs in A; a scheduled task runs

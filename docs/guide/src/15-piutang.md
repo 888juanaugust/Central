@@ -170,6 +170,18 @@ bisa disetujui lagi.
 > **Perhatian** — Pembayaran sebagian tidak mengangkat pembekuan. Yang dihitung adalah umur faktur
 > tertua yang belum lunas.
 
+### Kredit gabungan beberapa perusahaan
+
+Bila Central memegang beberapa perusahaan, pemeriksaan kredit menjumlahkan piutang, pesanan terbuka
+dan faktur tertua pelanggan di setiap perusahaan yang aktif. Hari pemberitahuan dan hari beku tetap
+milik perusahaan yang sedang dibuka.
+
+- Faktur berumur lebih dari 150 hari di satu perusahaan membekukan pelanggan di semua perusahaan.
+  Pembekuan terangkat begitu faktur itu lunas di perusahaannya.
+- **Persetujuan Pesanan**, baris kredit di formulir pesanan dan strip kredit portal menyebut
+  perusahaan yang memegang utang, misalnya "Termasuk Rp 2.000.000 di PT Contoh Dua".
+- Pemberitahuan utang tetap dikirim oleh perusahaan yang fakturnya menua, sekali per faktur.
+
 ## UC 15.4 — Meja penagihan
 
 | | |

@@ -57,7 +57,7 @@ final class ClaimsSection extends ListedSection
                 }
                 $rows[] = new WaitingRow(
                     party: $claim->customer?->name ?? $claim->filedBy?->name ?? '',
-                    number: $claim->auditReference(),
+                    number: self::number($claim),
                     amount: $hasAmount ? (int) $claim->amount : null,
                     at: $claim->created_at,
                     url: self::url($resource, $claim),
@@ -68,6 +68,14 @@ final class ClaimsSection extends ListedSection
         usort($rows, fn (WaitingRow $a, WaitingRow $b): int => $b->at <=> $a->at);
 
         return $rows;
+    }
+
+    /** The invoice a settlement or return claim is about, else the claim's own id: the party holds the name. */
+    private static function number(Claim $claim): string
+    {
+        $invoice = $claim instanceof ExpenseClaim ? null : $claim->invoice?->number;
+
+        return $invoice ?? '#'.$claim->getKey();
     }
 
     /**

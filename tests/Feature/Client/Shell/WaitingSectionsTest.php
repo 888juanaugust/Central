@@ -12,6 +12,7 @@ use App\Client\Filament\Pages\OrderApprovals;
 use App\Client\Filament\Resources\ExpenseClaims\ExpenseClaimResource;
 use App\Client\Filament\Resources\ReturnClaims\ReturnClaimResource;
 use App\Client\Filament\Resources\SettlementClaims\SettlementClaimResource;
+use App\Client\Models\ExpenseClaim;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
@@ -139,14 +140,14 @@ class WaitingSectionsTest extends TestCase
         $claim = $this->settlementClaimFiledBy($this->sales);
 
         $this->assertSame(['claims'], $this->sectionKeys($this->finance));
-        $this->assertSame($claim->auditReference(), $this->rows($this->finance, 'claims')[0]->number);
+        $this->assertSame($claim->invoice->number, $this->rows($this->finance, 'claims')[0]->number);
         $this->assertSame(CentralScreen::SettlementClaims->value, $this->rows($this->finance, 'claims')[0]->screen);
         $this->assertNotContains('claims', $this->sectionKeys($this->sales), 'the filer, who also has no right to verify');
 
         $own = $this->settlementClaimFiledBy($this->owner);
         $numbers = array_map(fn (WaitingRow $row) => $row->number, $this->rows($this->owner, 'claims'));
-        $this->assertContains($claim->auditReference(), $numbers);
-        $this->assertNotContains($own->auditReference(), $numbers, 'two keys, the Owner included');
+        $this->assertContains($claim->invoice->number, $numbers);
+        $this->assertNotContains($own->invoice->number, $numbers, 'two keys, the Owner included');
     }
 
     public function test_the_three_kinds_of_claim_stand_newest_first_each_with_its_party_amount_and_page(): void
@@ -169,7 +170,7 @@ class WaitingSectionsTest extends TestCase
         $this->assertCount(6, $section['rows']);
         foreach (array_reverse($filed) as $i => [$claim, $resource, $screen, $party, $amount]) {
             $row = $section['rows'][$i];
-            $this->assertSame($claim->fresh()->auditReference(), $row->number);
+            $this->assertSame($claim instanceof ExpenseClaim ? '#'.$claim->id : $claim->invoice->number, $row->number, 'the document alone: the party holds the name');
             $this->assertSame($screen->value, $row->screen);
             $this->assertSame($party, $row->party);
             $this->assertSame($amount, $row->amount);
@@ -185,7 +186,7 @@ class WaitingSectionsTest extends TestCase
         $rows = $this->rows($this->inventory, 'claims');
 
         $this->assertCount(1, $rows);
-        $this->assertSame($claim->auditReference(), $rows[0]->number);
+        $this->assertSame($claim->invoice->number, $rows[0]->number);
         $this->assertNull($rows[0]->amount);
     }
 

@@ -95,7 +95,8 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            'search_path' => 'public',
+            // Several companies: the shared schema until a company is opened (App\Client\Domain\Companies).
+            'search_path' => 'shared',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 

@@ -2,11 +2,16 @@
 
 namespace Tests;
 
+use App\Client\Domain\Companies\Company;
+use App\Client\Domain\Companies\CompanyContext;
+use App\Client\Domain\Companies\SharedSchema;
 use App\Domain\Shared\Format;
 use App\Models\User;
 use App\Modules\ModuleRegistry;
 use Database\Seeders\Demo\DemoCompanySeeder;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Tests\Support\Fixtures;
 
@@ -19,6 +24,36 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
         Format::forgetSymbol();
+    }
+
+    /**
+     * Once per run: the shared schema and two companies, `test` (the home
+     * company, open in every test) and `other` (for isolation tests), each
+     * migrated and empty. Each test then runs in a transaction, as before.
+     */
+    protected function refreshTestDatabase(): void
+    {
+        if (! RefreshDatabaseState::$migrated) {
+            $this->artisan('migrate:fresh', $this->migrateFreshUsing());
+            foreach ([['test', 'Test Company', true], ['other', 'Other Company', false]] as [$slug, $name, $home]) {
+                $company = Company::query()->create(['slug' => $slug, 'name' => $name, 'schema' => SharedSchema::companySchema($slug), 'is_home' => $home, 'sort' => $home ? 0 : 1, 'storage_root' => $home ? null : 'companies/'.$slug]);
+                $this->app->make('migrator')->migrateCompany($company);
+            }
+            $this->app[Kernel::class]->setArtisan(null);
+            RefreshDatabaseState::$migrated = true;
+        }
+
+        $this->openCompany('test');
+        $this->beginDatabaseTransaction();
+    }
+
+    /** Open one of the test companies (`test`, `other`) for what follows. */
+    protected function openCompany(string $slug): Company
+    {
+        $company = Company::query()->where('slug', $slug)->firstOrFail();
+        $this->app->make(CompanyContext::class)->open($company);
+
+        return $company;
     }
 
     /** The demo company on top of the defaults: brands, categories, customers, vendors, items with opening stock. */

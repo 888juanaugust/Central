@@ -124,8 +124,8 @@ class IndonesianTranslationTest extends TestCase
         $id = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/lang/id.json'), true, flags: JSON_THROW_ON_ERROR);
         $english = array_filter($id, fn (string $value, string $key) => $value !== $key && ! in_array($key, self::SAME, true), ARRAY_FILTER_USE_BOTH);
         // Seeded records (the chart of accounts, the "General" category, the "Default" series) are data the company renames.
-        foreach (DB::select("select table_name, column_name from information_schema.columns where table_schema = current_schema() and column_name in ('name', 'description') and data_type in ('character varying', 'text')") as $column) {
-            foreach (DB::table($column->table_name)->distinct()->pluck($column->column_name) as $stored) {
+        foreach (DB::select("select table_schema, table_name, column_name from information_schema.columns where table_schema = any (current_schemas(false)) and column_name in ('name', 'description') and data_type in ('character varying', 'text')") as $column) {
+            foreach (DB::table($column->table_schema.'.'.$column->table_name)->distinct()->pluck($column->column_name) as $stored) {
                 unset($english[(string) $stored]);
             }
         }

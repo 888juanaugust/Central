@@ -23,9 +23,11 @@ use App\Client\Site\Http\SiteLocale;
 use App\Client\Site\SiteSettings;
 use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\Contracts\Prices;
+use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentView;
+use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
@@ -101,6 +103,12 @@ class ClientServiceProvider extends ServiceProvider
     {
         // Every notification stays on screen until it is closed: none fades while someone reads elsewhere.
         Notification::configureUsing(fn (Notification $notification) => $notification->persistent());
+
+        // A table's filter button shows how many filters are on. Its name says so too: what a screen reader
+        // announces and what speech input answers to holds the number on the button.
+        Table::configureUsing(fn (Table $table) => $table->filtersTriggerAction(
+            fn (Action $action): Action => $action->label(fn (): string => __('Filter, :count active', ['count' => $table->getActiveFiltersCount()])),
+        ));
 
         // Every sign-in attempt on either guard is audited and logged for the security watch.
         Event::subscribe(RecordsAuthEvents::class);

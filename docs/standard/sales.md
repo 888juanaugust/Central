@@ -72,7 +72,7 @@ Menu key `client__order-approvals` · module `central-orders`
 
 **Columns:** Customer · Order No. · Date · Branch · Total · Free credit · Price · Stock
 
-**Actions:** Open order · Approve · Reject
+**Actions:** Approve · Reject · Open order
 
 ## Delivery Watch
 

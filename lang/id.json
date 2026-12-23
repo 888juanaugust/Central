@@ -1179,6 +1179,7 @@
     "Giro :number cannot bounce before it was received.": "Giro :number tidak dapat ditolak sebelum diterima.",
     "Giro :number cannot clear before it was received.": "Giro :number tidak dapat cair sebelum diterima.",
     "Giro :number cleared": "Giro :number cair",
+    "Giro :number for :amount leaves giros receivable/payable for the bank on that day.": "Giro :number senilai :amount berpindah dari piutang/utang giro ke bank pada hari itu.",
     "Giro :number is :status; only an outstanding giro bounces.": "Giro :number berstatus :status; hanya giro beredar yang dapat ditolak.",
     "Giro :number is :status; only an outstanding giro clears.": "Giro :number berstatus :status; hanya giro beredar yang dapat cair.",
     "Giro bounced": "Giro tolak",

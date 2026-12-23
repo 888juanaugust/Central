@@ -48,6 +48,12 @@ class TranslationGuardTest extends TestCase
                     $offences[] = "{$rel}:{$line} {$lit}";
                 }
             }
+            // ->modalDescription(fn ($record) => 'Giro '.$record->number.' for …'): a sentence joined from pieces never reaches the translator.
+            foreach ($this->findAll($src, "/->(?:{$methods})\\(\\s*(?:static\\s+)?fn\\s*\\([^()]*\\)(?:\\s*:\\s*\\??\\w+)?\\s*=>\\s*(".self::SQ.'|'.self::DQ.')\\s*\\./') as [$lit, $line]) {
+                if (self::isLabelish(self::written($lit))) {
+                    $offences[] = "{$rel}:{$line} {$lit}. … (joined from pieces: one __() with :placeholders, by hand)";
+                }
+            }
             $makes = implode('|', self::MAKES);
             foreach ($this->findAll($src, "/(?:{$makes})::make\\(\\s*(".self::SQ.')/') as [$lit, $line]) {
                 if (self::isLabelish(self::inner($lit))) {
@@ -109,7 +115,7 @@ class TranslationGuardTest extends TestCase
             }
         }
 
-        $this->assertSame([], $offences, "Inline UI strings not wrapped in __(); run node tools/i18n/wrap-literals.mjs (it leaves a double-quoted literal with a backslash alone: wrap that one by hand):\n".implode("\n", $offences));
+        $this->assertSame([], $offences, "Inline UI strings not wrapped in __(); run node tools/i18n/wrap-literals.mjs (it leaves a double-quoted literal with a backslash, and a sentence joined from pieces, alone: wrap those by hand):\n".implode("\n", $offences));
     }
 
     private static function inner(string $lit): string

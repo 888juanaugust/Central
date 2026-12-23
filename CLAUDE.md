@@ -50,6 +50,20 @@ under `app/Client` and is registered in `config/client.php`:
 | `app/Client/ClientServiceProvider.php` | Boots last: bindings that replace a base service (a `PriceResolver` subclass, say), extra blockers or ledger writers through `App\Modules\ModuleContext`, a second panel |
 | `tests/Feature/Client/` | Central's tests |
 
+**Several companies.** One Central keeps several companies (Javaindo first), each with books of
+its own in a PostgreSQL schema `company_<slug>`; logins, sessions, the queue and the cache tables
+live once in `shared`, and the registry is `shared.companies` / `shared.company_user`
+(`app/Client/Domain/Companies`). `CompanyContext` opens a company: the search path
+(`"company_x", shared`), the cache prefix, the `local` and `public` disk roots and what a request
+remembered. Staff choose a company after signing in (`OpenCompany`, the Choose company page,
+"Switch company" in the profile menu); the public site and the buyer portal always open the home
+company. Queued jobs carry their company, every command takes `--in-company=<slug>` (default: the
+home company) and the schedule runs each module's tasks once per company. A migration is written
+as before and runs in every company (`migrate` does shared, then each company); a table that
+must live once goes in `SharedSchema` and `app/Client/database/shared/`. Tests run in company
+`test`, with `other` beside it for isolation (`openCompany()`). Spec:
+`docs/superpowers/specs/2026-12-23-several-companies-design.md`.
+
 A base file is edited only where the layer cannot reach, and the edit is named in the
 sub-project's spec: `config/auth.php` (a second guard), `app/Filament/Modul.php` (a new
 group), `App\Domain\Numbering\TransactionType` and `PatternToken` (new document types, a

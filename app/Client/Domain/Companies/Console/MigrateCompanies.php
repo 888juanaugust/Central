@@ -7,8 +7,10 @@ namespace App\Client\Domain\Companies\Console;
 use App\Client\Domain\Companies\Company;
 use App\Client\Domain\Companies\CompanyMigrator;
 use App\Client\Domain\Companies\ConsoleCompany;
+use App\Client\Domain\Companies\SharedSchema;
 use Illuminate\Database\Console\Migrations\MigrateCommand;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
 
 /**
  * `php artisan migrate` for several companies: the shared schema first, then
@@ -23,6 +25,11 @@ final class MigrateCompanies extends MigrateCommand
         $migrator = $this->migrator;
 
         $migrator->usingConnection($this->option('database'), function () use ($migrator): void {
+            // A database still keeping one company in `public` is adopted first; migrating it would
+            // start an empty shared schema beside it and the adoption would then refuse.
+            if (Schema::hasTable('public.users') && ! Schema::hasTable(SharedSchema::NAME.'.companies')) {
+                throw new RuntimeException(__('This database keeps one company in the public schema. Run php artisan central:adopt-companies first (docs/DEPLOY.md, "Several companies").'));
+            }
             $migrator->inSchema(null, function (): void {
                 $this->components->info(__('Shared schema'));
                 $this->migrateHere(seed: false);
@@ -34,7 +41,7 @@ final class MigrateCompanies extends MigrateCommand
             $slug = $this->option(ConsoleCompany::OPTION);
             $companies = Company::query()->when($slug, fn ($query) => $query->where('slug', $slug))->orderByDesc('is_home')->orderBy('sort')->orderBy('id')->get();
             if ($slug && $companies->isEmpty()) {
-                throw new \InvalidArgumentException("No company has the slug {$slug}.");
+                throw new \InvalidArgumentException(__('No company has the slug :slug.', ['slug' => $slug]));
             }
             foreach ($companies as $company) {
                 $migrator->inSchema($company->schema, function () use ($company): void {

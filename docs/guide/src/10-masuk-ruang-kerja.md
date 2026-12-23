@@ -32,7 +32,15 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
    **Autentikasi dua faktor (2FA)**, pada **Aplikasi authenticator**, klik **Aktifkan**. Pindai kode
    QR dengan aplikasi authenticator, masukkan kode yang muncul, lalu simpan kode pemulihan di tempat
    yang aman. Kode pemulihan hanya ditampilkan sekali.
-8. Ruang kerja terbuka dengan tab **Dashboard** di depan.
+8. Bila akun Anda ditugaskan ke lebih dari satu perusahaan, halaman **Pilih perusahaan** terbuka:
+   satu kartu per perusahaan, dengan grup akses Anda di sana. Klik perusahaan tempat Anda bekerja.
+   Akun yang ditugaskan ke satu perusahaan langsung masuk; akun yang belum ditugaskan ke perusahaan
+   mana pun melihat pesan untuk meminta Pemilik menugaskannya, dan hanya bisa keluar.
+9. Ruang kerja terbuka dengan tab **Dashboard** di depan. Di bilah atas, di samping logo, tertulis
+   nama perusahaan yang sedang dibuka. Untuk pindah perusahaan, buka menu profil dan klik
+   **Ganti perusahaan** (di atas **Keluar**); tab yang terbuka tidak ikut pindah. Halaman yang masih
+   terbuka dari perusahaan lain tidak menyimpan apa pun: halaman itu dimuat ulang ke perusahaan
+   yang sedang dibuka.
 
 ### Layar
 

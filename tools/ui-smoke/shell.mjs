@@ -48,6 +48,12 @@ async function signIn() {
     await page.fill('input[type=password]', password);
     await page.click('button[type=submit]');
     await page.waitForURL((url) => !url.pathname.endsWith('/login'), { timeout: 20000 });
+    // Several companies: a login that may enter more than one chooses; the smoke works in the first.
+    await page.waitForLoadState('networkidle');
+    if (new URL(page.url()).pathname.endsWith('/choose-company')) {
+        await page.locator('.ae-choose-card').first().click();
+        await page.waitForURL((url) => !url.pathname.endsWith('/choose-company'), { timeout: 20000 });
+    }
 }
 
 try {

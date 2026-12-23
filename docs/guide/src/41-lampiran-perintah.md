@@ -5,6 +5,10 @@ Semua perintah dijalankan dari `/srv/central` sebagai pengguna `central`, dengan
 `app/Console/Commands`, dan dari metode `schedule()` setiap modul. `php artisan list` dan
 `php artisan schedule:list` menampilkan keadaan yang sebenarnya di server.
 
+Setiap perintah bekerja di satu perusahaan: `--in-company=<nama singkat>`, bawaannya perusahaan
+utama. Jadwal menjalankan tugas setiap modul sekali per perusahaan aktif; tugas server sendiri
+(heartbeat, `central:health`, `central:backup`) sekali saja, di perusahaan utama.
+
 ## Perintah Central
 
 ### Operasi
@@ -12,6 +16,9 @@ Semua perintah dijalankan dari `/srv/central` sebagai pengguna `central`, dengan
 | Perintah | Fungsi | Opsi | Kode keluar |
 |---|---|---|---|
 | `central:backup` | Dump basis data, enkripsi dump dan berkas di `storage/app/private`, simpan ke `BACKUP_DISK`, baca kembali dan dekripsi untuk verifikasi, lalu pangkas (14 harian, 12 bulanan, tidak pernah yang terbaru) | `--note=` catatan pada run ini; `--no-prune` jangan memangkas | 0 berhasil, 1 gagal |
+| `central:adopt-companies` | Sekali, saat pembaruan ke beberapa perusahaan: basis data satu perusahaan menjadi perusahaan pertama (Javaindo) dalam skemanya sendiri, setelah cadangan | `--slug=` nama singkat (bawaan `javaindo`); `--name=`; `--if-needed` diam bila tidak ada yang perlu dipindah; `--without-backup` | 0 berhasil, 1 gagal |
+| `central:create-company` | Membuat perusahaan baru dengan pembukuan sendiri, seperti layar Perusahaan | `slug`; `--name=`; `--tax-id=`; `--fiscal-year-start=`; `--enable=*`; `--disable=*` | 0 berhasil, 1 gagal |
+| `central:each-company` | Menjalankan satu perintah di setiap perusahaan aktif secara bergantian | `"perintah dan opsinya"` | 0 bila semua berhasil |
 | `central:backup-key` | Mencetak `BACKUP_ENCRYPTION_KEY` baru | (tidak ada) | 0 |
 | `central:restore` | Memulihkan basis data dari cadangan terenkripsi | `--run=` baris `backup_runs` yang dipakai (bawaan: terverifikasi terbaru); `--into=` pulihkan ke basis data ini, bukan basis data hidup (buat dulu dengan `createdb`), untuk latihan; `--files` ikut membongkar berkas arsip ke `storage/app/private`; `--force` tanpa konfirmasi, wajib untuk basis data hidup | 0 berhasil |
 | `central:health` | Memeriksa PostgreSQL, Redis, antrean, job gagal, heartbeat scheduler, umur cadangan dan disk | `--alert` kirim email ke administrator saat ada yang kritis, sekali per insiden | 0 sehat, 1 peringatan, 2 kritis |

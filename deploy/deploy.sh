@@ -82,6 +82,11 @@ if [ ! -s public/build/manifest.json ]; then
     exit 1
 fi
 
+# Several companies: a database still in the single-company layout becomes the
+# first company, once, after a backup (docs/DEPLOY.md, "Several companies").
+# Nothing happens on a database that is already adopted or new.
+php artisan central:adopt-companies --if-needed --slug="${CENTRAL_FIRST_COMPANY:-javaindo}"
+
 php artisan migrate --force
 
 # public/storage -> storage/app/public, for the site's images. Idempotent.

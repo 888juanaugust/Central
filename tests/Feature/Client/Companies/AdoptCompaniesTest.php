@@ -69,4 +69,23 @@ final class AdoptCompaniesTest extends TestCase
 
         app(AdoptLegacySchema::class)->run('public', 'shared', 'company_again', 'again', 'Again');
     }
+
+    public function test_if_needed_does_nothing_on_a_database_already_adopted(): void
+    {
+        $this->artisan('central:adopt-companies', ['--if-needed' => true])
+            ->expectsOutputToContain('Nothing to adopt')
+            ->assertSuccessful();
+    }
+
+    public function test_migrate_waits_for_the_adoption(): void
+    {
+        // A database from before several companies: logins in public, no company registered.
+        DB::statement('create table public.users (id bigint)');
+        DB::statement('alter table shared.companies rename to companies_away');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Run php artisan central:adopt-companies first');
+
+        $this->artisan('migrate');
+    }
 }

@@ -585,3 +585,39 @@ persetujuan Owner, dan tampil di tabel **Faktur penjualan yang menunggu Owner** 
 - Perubahan oleh Owner sendiri langsung tersimpan tanpa permintaan.
 - Nilai yang diminta, termasuk NPWP, disimpan terenkripsi; Log Aktivitas hanya mencatat nama isiannya.
 
+
+## UC 20.11 — Mengelola perusahaan dan stafnya
+
+| | |
+|---|---|
+| **Aktor** | Owner (administrator) |
+| **Pemicu** | Perusahaan baru mulai memakai Central, atau seorang staf mulai atau berhenti bekerja di sebuah perusahaan |
+| **Prasyarat** | Akun administrator. Layar ini hanya untuk administrator, apa pun hak grupnya |
+| **Hasil** | Perusahaan punya pembukuan sendiri, dan hanya staf yang ditugaskan bisa membukanya |
+
+Setiap perusahaan punya pembukuan sendiri: barang, pelanggan, stok, dokumen, jurnal, preferensi dan
+berkasnya. Akun staf hanya satu untuk semua perusahaan. Situs publik dan portal pembeli selalu milik
+perusahaan utama (Javaindo).
+
+### Langkah
+
+1. Buka **Perusahaan**, lalu **Perusahaan**. Tabel memuat setiap perusahaan dengan jumlah stafnya;
+   perusahaan utama bertanda "Perusahaan utama: situs publik dan portal pembeli".
+2. Untuk menambah perusahaan, klik **Perusahaan baru**. Isi **Nama**, **Nama singkat** (huruf kecil
+   dan angka, tidak dapat diubah setelah dibuat), **NPWP**, bulan awal tahun buku, dan centang
+   **Modul opsional** yang dipakai. Klik **Buat**. Perusahaan disiapkan seperti pemasangan pertama:
+   mata uang dasar, data bawaan dan grup akses Central; prosesnya memerlukan sedikit waktu.
+3. Untuk mengubah perusahaan, klik **Ubah**. Di tab **Perusahaan**, ubah nama, logo, atau
+   **Aktif untuk bekerja** (perusahaan utama selalu aktif).
+4. Di tab **Staf**, centang akun yang boleh masuk ke perusahaan itu, lalu klik **Simpan**.
+   Administrator selalu masuk ke setiap perusahaan.
+5. Grup akses, cabang dan gudang staf diatur per perusahaan: buka perusahaan itu (menu profil,
+   **Ganti perusahaan**), lalu layar **Pengguna** (UC 20.1). Akun yang dibuat di layar Pengguna
+   langsung ditugaskan ke perusahaan yang sedang dibuka.
+
+### Aturan & penolakan
+
+- Setiap penugasan dan pencabutan tercatat di log aktivitas perusahaan yang bersangkutan. Akun yang
+  dicabut tetap bernama di riwayatnya.
+- Perusahaan yang dinonaktifkan tidak ditawarkan di halaman **Pilih perusahaan**; pembukuannya tetap.
+- Nama singkat yang sudah dipakai atau tidak sesuai aturan ditolak.

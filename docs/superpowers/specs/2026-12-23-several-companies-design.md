@@ -231,6 +231,24 @@ books in one transaction. The portal stays Javaindo's until then.
   add a second company.
 - `deploy/deploy.sh` and `docs/DEPLOY.md`: the adopt step and the per-company migrate and schedule.
 
+As built in part 1 (each a seam the layer binds, or a line the layer cannot reach):
+- `App\Providers\AppServiceProvider`: the schedule loop moved into `App\Modules\ModuleSchedule`
+  (Central binds `CompanySchedule`), and `App\Domain\Setup\Contracts\InstallTarget` bound to
+  `SingleInstallTarget` (Central binds `CompanyInstallTarget`).
+- `App\Domain\Setup\Installer`: `install()` migrates, asks the install target where to write, then
+  calls `installCompany()`; preferences and modules are read anew after the target opens a
+  company. `InstallOptions` gains `companySlug`, `erp:install` gains `--slug`.
+- `App\Filament\Resources\Settings\Users\UserResource`: its query goes through
+  `App\Domain\Access\UserListScope` (Central binds `CompanyUserScope`).
+- `App\Providers\Filament\AdminPanelProvider`: `OpenCompany` in the middleware (persistent too),
+  the choice page's route, the "Switch company" user-menu item. The topbar name is a render hook
+  from the layer.
+- `bootstrap/app.php`: `OpenCompany` in the priority list before `EndInactiveSessions`, and in the
+  `web` group.
+- `tests/Feature/IndonesianTranslationTest.php`: stored names are read from every schema on the
+  search path; "Logo" reads the same in both languages.
+- `tests/Feature/Client/Ops/SecurityWatchTest.php`: the watch is scheduled once per company.
+
 ### Tests
 - Isolation: an item, vendor, document and setting made in company A are not found, listed, counted,
   exported or reachable by URL in company B; a job dispatched in A runs in A; a scheduled task runs

@@ -12,6 +12,7 @@ use App\Domain\Audit\Auditor;
 use App\Models\Company\Branch;
 use App\Models\Sales\Customer;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -24,6 +25,9 @@ use RuntimeException;
  */
 final class TeamAssigner
 {
+    /** @var array<string, string> a seat's column => the role its holder must have where it counts */
+    private const SEATS = ['sales_user_id' => CentralGroups::SALES, 'marketing_user_id' => CentralGroups::MARKETING];
+
     public function assign(Customer $customer, ?User $sales, ?User $marketing, User $actor): void
     {
         if (! $actor->isAdministrator()) {
@@ -62,16 +66,81 @@ final class TeamAssigner
         });
     }
 
-    /** Whether the user sits on this customer's team: its sales seat or its marketing seat. */
-    public static function holdsSeat(?User $user, Customer $customer): bool
+    /**
+     * The seats that count for the user in the open company: the sales seat
+     * as a member of Sales here, the marketing seat as a member of Marketing
+     * here. A customer's seats are shared by every company; a seat is held
+     * only where its holder works in that role.
+     *
+     * @return list<string> the customer columns
+     */
+    public static function seatColumns(?User $user): array
     {
-        return $user !== null && $user->is_active && in_array($user->id, array_map('intval', array_filter([$customer->sales_user_id, $customer->marketing_user_id])), true);
+        if ($user === null || ! $user->is_active) {
+            return [];
+        }
+        $columns = [];
+        foreach (self::SEATS as $column => $role) {
+            if (CentralGroups::isMember($user, $role)) {
+                $columns[] = $column;
+            }
+        }
+
+        return $columns;
     }
 
-    /** Whether the user may approve this customer's orders: the owner, or the customer's marketing seat. */
+    /** Whether the user sits on this customer's team here: its sales seat or its marketing seat, in that role. */
+    public static function holdsSeat(?User $user, Customer $customer): bool
+    {
+        foreach (self::seatColumns($user) as $column) {
+            if ($customer->{$column} !== null && (int) $customer->{$column} === $user->id) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Whether the user may approve this customer's orders here: the owner, or the customer's marketing seat as Marketing here. */
     public static function holdsApprovalSeat(?User $user, Customer $customer): bool
     {
-        return $user !== null && $user->is_active && ($user->isAdministrator() || ($customer->marketing_user_id !== null && (int) $customer->marketing_user_id === $user->id));
+        if ($user === null || ! $user->is_active) {
+            return false;
+        }
+
+        return $user->isAdministrator() || ($customer->marketing_user_id !== null && (int) $customer->marketing_user_id === $user->id && CentralGroups::isMember($user, CentralGroups::MARKETING));
+    }
+
+    /**
+     * Narrows a customer query to the customers whose seat the user holds here.
+     *
+     * @param  Builder<Customer>  $customers
+     * @return Builder<Customer>
+     */
+    public static function whereSeat(Builder $customers, User $user): Builder
+    {
+        $columns = self::seatColumns($user);
+
+        return $customers->where(function (Builder $q) use ($columns, $user): void {
+            $q->whereRaw('1 = 0');
+            foreach ($columns as $column) {
+                $q->orWhere($column, $user->id);
+            }
+        });
+    }
+
+    /** @return list<int> the logins holding the customer's seats here, each in its role here */
+    public static function seatHolderIds(Customer $customer): array
+    {
+        $ids = [];
+        foreach (self::SEATS as $column => $role) {
+            $holder = $customer->{$column} !== null ? User::query()->find($customer->{$column}) : null;
+            if ($holder !== null && $holder->is_active && CentralGroups::isMember($holder, $role)) {
+                $ids[] = (int) $holder->id;
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 
     private function assertActive(User $user): void

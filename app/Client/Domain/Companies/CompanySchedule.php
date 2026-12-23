@@ -18,12 +18,13 @@ use Throwable;
  * command run with `--in-company=<slug>`, each callback run with the company open,
  * each with its own overlap lock and its own module switch. What watches the
  * server rather than a company's books (the heartbeat, the health sweep, the
- * nightly dump of the whole database) runs once, in the home company.
+ * nightly dump of the whole database) runs once, in the home company; so does
+ * the birthday mail, since every company holds the same customer contacts.
  */
 final class CompanySchedule extends ModuleSchedule
 {
-    /** Tasks of the server, not of a company: a command's name, or a callback's name. */
-    public const ONCE = ['central:backup', 'central:health', 'ops-heartbeat'];
+    /** Tasks run once, not per company: a command's name, or a callback's name. */
+    public const ONCE = ['central:backup', 'central:health', 'ops-heartbeat', 'central:birthdays'];
 
     public function __construct(private readonly CompanyContext $context) {}
 

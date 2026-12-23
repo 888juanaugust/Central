@@ -7,6 +7,7 @@ namespace Tests\Feature\Client\Companies;
 use App\Client\Domain\Authorization\Authorizations;
 use App\Client\Domain\Customers\CustomerTypeTerms;
 use App\Client\Domain\Customers\Mirroring;
+use App\Client\Domain\Notify\Notify;
 use App\Client\Domain\Sales\SalesPeople;
 use App\Client\Domain\Teams\TeamAssigner;
 use App\Client\Models\AuthorizationRequest;
@@ -188,6 +189,27 @@ final class SharedCustomersTest extends TestCase
 
         $this->artisan('central:share-customers')->assertFailed();
         $this->assertSame('Sendiri', $this->inOther(999_001)->name);
+    }
+
+    public function test_a_seat_counts_only_where_its_holder_has_the_role(): void
+    {
+        $this->prepareOrderFlow();
+        app(TeamAssigner::class)->assign($this->customer, $this->sales, $this->marketing, $this->owner);
+        $other = \App\Client\Domain\Companies\Company::bySlug('other');
+        foreach ([$this->sales, $this->marketing, $this->owner] as $user) {
+            DB::table('shared.company_user')->insertOrIgnore(['company_id' => $other->id, 'user_id' => $user->id, 'created_at' => now()]);
+        }
+        $this->assertTrue(TeamAssigner::holdsApprovalSeat($this->marketing, $this->customer));
+        $this->assertTrue(TeamAssigner::holdsSeat($this->sales, $this->customer));
+        $this->assertCount(2, app(Notify::class)->team($this->customer));
+
+        $this->openCompany('other');
+        $there = Customer::query()->findOrFail($this->customer->id);
+        $this->assertSame($this->marketing->id, (int) $there->marketing_user_id, 'the seat itself is shared');
+        $this->assertFalse(TeamAssigner::holdsApprovalSeat($this->marketing->fresh(), $there), 'no Marketing role in this company: the seat does not approve here');
+        $this->assertFalse(TeamAssigner::holdsSeat($this->sales->fresh(), $there));
+        $this->assertTrue(TeamAssigner::holdsApprovalSeat($this->owner->fresh(), $there), 'the Owner approves anywhere');
+        $this->assertCount(0, app(Notify::class)->team($there), 'nobody here is told as its team');
     }
 
     public function test_two_companies_never_give_one_number_twice(): void

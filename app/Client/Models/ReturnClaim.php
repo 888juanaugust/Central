@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Models;
 
 use App\Client\Access\CentralGroups;
+use App\Client\Domain\Teams\TeamAssigner;
 use App\Domain\Access\BranchLimit;
 use App\Models\Inventory\Warehouse;
 use App\Models\Sales\Customer;
@@ -64,7 +65,7 @@ class ReturnClaim extends Claim
         }
         BranchLimit::apply($query, $user);
         if (CentralGroups::isMember($user, CentralGroups::SALES) || CentralGroups::isMember($user, CentralGroups::MARKETING)) {
-            $query->whereHas('customer', fn (Builder $c) => $c->where('sales_user_id', $user->id)->orWhere('marketing_user_id', $user->id));
+            $query->whereHas('customer', fn (Builder $c) => TeamAssigner::whereSeat($c, $user));
         }
 
         return $query;

@@ -107,7 +107,7 @@ class SettlementClaimResource extends ErpResource
         $user = auth()->user();
         $query = BranchLimit::apply(Customer::query()->where('is_active', true)->orderBy('name'), $user);
         if ($user !== null && ! $user->isAdministrator()) {
-            $query->where(fn (Builder $q) => $q->where('sales_user_id', $user->id)->orWhere('marketing_user_id', $user->id));
+            TeamAssigner::whereSeat($query, $user);
         }
 
         return $query->get();

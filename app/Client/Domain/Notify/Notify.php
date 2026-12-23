@@ -7,6 +7,7 @@ namespace App\Client\Domain\Notify;
 use App\Client\Access\CentralGroups;
 use App\Client\Domain\Companies\CompanyContext;
 use App\Client\Domain\Companies\SharedSchema;
+use App\Client\Domain\Teams\TeamAssigner;
 use App\Domain\Shared\Locales;
 use App\Models\Sales\Customer;
 use App\Models\User;
@@ -33,10 +34,10 @@ final class Notify
             ->orderBy('name')->get();
     }
 
-    /** The customer's sales and marketing seats, active. @return Collection<int, User> */
+    /** The customer's sales and marketing seats, active, each holding its role in this company. @return Collection<int, User> */
     public function team(Customer $customer): Collection
     {
-        return $this->inCompany(User::query()->where('is_active', true)->whereKey(array_filter([$customer->sales_user_id, $customer->marketing_user_id])))->get();
+        return $this->inCompany(User::query()->where('is_active', true)->whereKey(TeamAssigner::seatHolderIds($customer)))->get();
     }
 
     /** The active members of a role. @return Collection<int, User> */

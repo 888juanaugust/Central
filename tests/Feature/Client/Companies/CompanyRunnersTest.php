@@ -85,7 +85,7 @@ final class CompanyRunnersTest extends TestCase
     {
         $events = collect(app(Schedule::class)->events());
 
-        foreach (['central:backup', 'central:health'] as $command) {
+        foreach (['central:backup', 'central:health', 'central:birthdays'] as $command) {
             $found = $events->filter(fn ($event) => str_contains((string) $event->command, $command))->values();
             $this->assertCount(1, $found, $command);
             $this->assertStringEndsWith('--in-company=test', (string) $found[0]->command);

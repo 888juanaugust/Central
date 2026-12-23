@@ -57,6 +57,10 @@ finish() {
         echo "Deploy failed (exit $code)."
         if $FIRST; then
             :
+        elif $ADOPTING; then
+            echo "Adopting the database into several companies failed: nothing was moved, and the new"
+            echo "code cannot serve the old layout, so the maintenance page STAYS up. Read the error"
+            echo "above (a failed backup, a bad CENTRAL_FIRST_COMPANY), fix it and run deploy.sh again."
         elif canServe; then
             echo "The code on disk still serves: the site is back up."
             php artisan up || true
@@ -68,6 +72,7 @@ finish() {
     fi
     exit "$code"
 }
+ADOPTING=false
 trap finish EXIT
 
 git pull --ff-only
@@ -85,7 +90,9 @@ fi
 # Several companies: a database still in the single-company layout becomes the
 # first company, once, after a backup (docs/DEPLOY.md, "Several companies").
 # Nothing happens on a database that is already adopted or new.
+ADOPTING=true
 php artisan central:adopt-companies --if-needed --slug="${CENTRAL_FIRST_COMPANY:-javaindo}"
+ADOPTING=false
 
 php artisan migrate --force
 

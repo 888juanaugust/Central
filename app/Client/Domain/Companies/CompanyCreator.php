@@ -41,13 +41,18 @@ final class CompanyCreator
             'is_active' => true,
             'is_home' => $home,
         ]);
-        app('migrator')->migrateCompany($company, ['pretend' => false]);
+        $this->context->run($company, fn () => app('migrator')->migrateCompany($company, ['pretend' => false]));
 
         return $company;
     }
 
     public function create(string $slug, InstallOptions $options, ?User $by = null): Company
     {
+        // Every migration and the install's seeders, in one go: more than a web request's usual limit.
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(600);
+        }
+
         return DB::transaction(function () use ($slug, $options, $by): Company {
             $company = $this->register($slug, $options->company);
             $this->context->run($company, function () use ($company, $options, $by): void {

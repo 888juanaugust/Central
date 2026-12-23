@@ -6,6 +6,7 @@ namespace App\Client\Http;
 
 use App\Client\Domain\Companies\Company;
 use App\Client\Domain\Companies\CompanyContext;
+use App\Client\Domain\Companies\CompanyMemo;
 use App\Client\Domain\Companies\StaffCompanies;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,12 +15,13 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Opens the company a request works in, before anything reads a company's
  * table. On the staff panel: the company the signed-in login chose (the only
- * one it is assigned to, chosen for it), else, on the sign-in and choice
- * pages, the home company, and on any other screen a redirect to the choice
- * page. The buyer portal and the public site (`OpenCompany:home`): always the
- * home company, Javaindo's. Any other web route (a signed photo link, the
- * Livewire endpoint before a page's own middleware replays): the company a
- * staff session chose, else the home company.
+ * one it is assigned to is chosen for it). With none chosen, the home company
+ * serves the sign-in pages, the choice page and signing out; any other screen
+ * (the profile included) redirects to the choice page. The buyer portal and
+ * the public site (`OpenCompany:home`): always the home company, Javaindo's.
+ * Any other web route (a signed photo link, the Livewire endpoint before a
+ * page's own middleware replays): the company a staff session chose, else the
+ * home company.
  */
 final class OpenCompany
 {
@@ -56,10 +58,16 @@ final class OpenCompany
         }
         if ($chosen !== null) {
             $this->enter($chosen);
+            if ($request->isMethod('GET') && $request->query(CompanyMemo::RELOADED) !== null) {
+                CompanyMemo::notifyReloaded();
+            }
 
             return $next($request);
         }
 
+        // No company chosen: the home company serves the sign-in pages, the choice page and signing out,
+        // which read none of its books; any other page (the profile, with its search and bell, included)
+        // waits for a choice, so a login reaches no company it is not assigned to.
         $this->enter(Company::home());
         if ($user === null || $this->needsNoCompany($request)) {
             return $next($request);
@@ -108,6 +116,6 @@ final class OpenCompany
     {
         $name = (string) $request->route()?->getName();
 
-        return $name === self::CHOICE_ROUTE || str_starts_with($name, 'filament.admin.auth.');
+        return in_array($name, [self::CHOICE_ROUTE, 'filament.admin.auth.logout'], true);
     }
 }

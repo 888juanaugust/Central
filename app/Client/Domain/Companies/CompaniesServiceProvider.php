@@ -10,6 +10,7 @@ use App\Client\Domain\Companies\Console\EachCompany;
 use App\Client\Domain\Companies\Console\MigrateCompanies;
 use App\Client\Domain\Companies\Console\WipeCompanies;
 use App\Domain\Access\UserListScope;
+use App\Domain\Printing\PrintLinkScope;
 use App\Domain\Setup\Contracts\InstallTarget;
 use App\Models\User;
 use App\Modules\ModuleSchedule;
@@ -33,6 +34,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
+use Livewire\ComponentHookRegistry;
 use Livewire\Livewire;
 
 /**
@@ -59,6 +61,9 @@ final class CompaniesServiceProvider extends ServiceProvider
         $this->app->bind(ModuleSchedule::class, CompanySchedule::class);
         $this->app->bind(InstallTarget::class, CompanyInstallTarget::class);
         $this->app->bind(UserListScope::class, CompanyUserScope::class);
+        $this->app->bind(PrintLinkScope::class, CompanyPrintLinks::class);
+        // A component hook joins before Livewire boots: its registry wires only the hooks it knows by then.
+        ComponentHookRegistry::register(CompanyMemo::class);
 
         // A file uploaded on a form waits on one disk for every company, whichever company its save opens.
         config()->set('filesystems.disks.livewire-tmp', ['driver' => 'local', 'root' => storage_path('app/livewire-tmp'), 'throw' => false]);
@@ -95,7 +100,9 @@ final class CompaniesServiceProvider extends ServiceProvider
         });
 
         // One company at a time per browser: a page of another company runs nothing and reloads.
-        Livewire::componentHook(CompanyMemo::class);
+        Livewire::listen('request', function (array $components): void {
+            CompanyMemo::refuseStale($components);
+        });
 
         // The staff topbar names the open company, where there are several.
         FilamentView::registerRenderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, function (): string|View {

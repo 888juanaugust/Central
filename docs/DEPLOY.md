@@ -170,7 +170,9 @@ from before several companies keeps everything in `public`: the first deploy wit
 makes it the first company, Javaindo, with `php artisan central:adopt-companies --if-needed`
 (in `deploy/deploy.sh`, before `migrate`). The command first takes a backup with
 `central:backup`, then moves every table in one transaction, assigns every login to the
-company and refuses a second run; `migrate` refuses a database that still needs it. To
+company and refuses a second run; `migrate` refuses a database that still needs it. If the
+adoption fails (most often its backup), nothing is moved and the maintenance page stays up:
+fix the cause and run `deploy/deploy.sh` again. To
 rehearse it on a copy first, as `central` in `/srv/central`:
 
 ```bash
@@ -189,7 +191,9 @@ bash deploy/deploy.sh
 Then, with the Owner signed in, Company → Companies → New company adds each other company
 (or `php artisan central:create-company <slug> --name="PT …"`), and its Staff tab assigns the
 logins. A company's files live under `storage/app/companies/<slug>/` and
-`storage/app/public/companies/<slug>/` (the first company keeps today's folders). Commands
+`storage/app/public/companies/<slug>/` (the first company keeps today's folders); the nightly
+backup archives every company's kept files and `central:restore --files` puts each back in its
+own folder. Commands
 take `--in-company=<slug>` (default: the home company); `php artisan central:each-company
 "<command>"` runs one in every company. The cron entry for `schedule:run` stays as it is: it
 runs each company's tasks, and the server's own (heartbeat, health sweep, nightly dump) once.

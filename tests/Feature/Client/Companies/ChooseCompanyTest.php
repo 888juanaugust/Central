@@ -6,6 +6,7 @@ namespace Tests\Feature\Client\Companies;
 
 use App\Client\Domain\Companies\Company;
 use App\Client\Domain\Companies\CompanyContext;
+use App\Client\Domain\Companies\CompanyMemo;
 use App\Client\Filament\Companies\ChooseCompany;
 use App\Client\Http\OpenCompany;
 use App\Models\User;
@@ -133,8 +134,7 @@ final class ChooseCompanyTest extends TestCase
         // Another tab switched the browser to company `other`; this page still belongs to `test`.
         $this->openCompany('other');
         $page->call('choose', $this->company('test')->id)
-            ->assertRedirect()
-            ->assertNotified('This page belonged to another company; it was reloaded.');
+            ->assertRedirect(url('/admin').'?'.CompanyMemo::RELOADED.'=1');
 
         $this->assertNull(session(OpenCompany::SESSION_KEY));
     }

@@ -619,5 +619,11 @@ perusahaan utama (Javaindo).
 
 - Setiap penugasan dan pencabutan tercatat di log aktivitas perusahaan yang bersangkutan. Akun yang
   dicabut tetap bernama di riwayatnya.
+- Akun yang dicabut dari sebuah perusahaan kehilangan perannya di sana: grup akses, kursi gudang,
+  serta hak tambahan dan pencabutan hak miliknya dihapus (tercatat di log), sehingga lonceng dan
+  email perusahaan itu tidak lagi sampai kepadanya. Bila ditugaskan lagi, atur grupnya dari awal.
+- Akun yang belum memilih perusahaan hanya bisa membuka halaman **Pilih perusahaan** dan keluar.
+- Tautan cetak hanya mencetak di perusahaan tempat tautan itu dibuat. Setelah pindah perusahaan,
+  tab cetak yang lama menampilkan pesan untuk pindah kembali, bukan dokumen perusahaan lain.
 - Perusahaan yang dinonaktifkan tidak ditawarkan di halaman **Pilih perusahaan**; pembukuannya tetap.
 - Nama singkat yang sudah dipakai atau tidak sesuai aturan ditolak.

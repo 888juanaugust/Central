@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Domain\Companies\Console;
 
 use App\Client\Domain\Companies\Company;
+use App\Client\Domain\Companies\CompanyContext;
 use App\Client\Domain\Companies\CompanyMigrator;
 use App\Client\Domain\Companies\ConsoleCompany;
 use App\Client\Domain\Companies\SharedSchema;
@@ -43,11 +44,15 @@ final class MigrateCompanies extends MigrateCommand
             if ($slug && $companies->isEmpty()) {
                 throw new \InvalidArgumentException(__('No company has the slug :slug.', ['slug' => $slug]));
             }
+            // Each company migrates and seeds opened, not only on its search path: a migration that
+            // forgets a cached preference, or a seeder that reads the module switches, then touches
+            // that company's cache, files and preferences.
+            $context = app(CompanyContext::class);
             foreach ($companies as $company) {
-                $migrator->inSchema($company->schema, function () use ($company): void {
+                $context->run($company, fn () => $migrator->inSchema($company->schema, function () use ($company): void {
                     $this->components->info($company->name.' ('.$company->schema.')');
                     $this->migrateHere(seed: true);
-                });
+                }));
             }
         });
     }

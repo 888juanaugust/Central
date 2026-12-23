@@ -245,6 +245,9 @@ As built in part 1 (each a seam the layer binds, or a line the layer cannot reac
   from the layer.
 - `bootstrap/app.php`: `OpenCompany` in the priority list before `EndInactiveSessions`, and in the
   `web` group.
+- `App\Domain\Printing\PrintJob` and `App\Http\Controllers\PrintController`: a print link's extra
+  parameters and its refusal go through `App\Domain\Printing\PrintLinkScope` (Central binds
+  `CompanyPrintLinks`: the link names its company and prints only while that company is open).
 - `tests/Feature/IndonesianTranslationTest.php`: stored names are read from every schema on the
   search path; "Logo" reads the same in both languages.
 - `tests/Feature/Client/Ops/SecurityWatchTest.php`: the watch is scheduled once per company.

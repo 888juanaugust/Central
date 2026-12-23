@@ -92,6 +92,12 @@ on its ground is 3:1 or better in both themes.
 | red | `#c93d3a` / `#fbdcdb` | `#f0a09e` / `#40201f` |
 | purple | `#8a3fd3` / `#eddcfb` | `#cfa6f3` / `#34214f` |
 
+### Muted text on a page
+
+A table description and `text-gray-500` in the page body read in `--ae-muted`, on the panel and, by its import, on the
+portal: Filament's gray is 4.1:1 on a hovered or selected row and 3.6:1 on the dark surface. A ground with `bg-white`
+and no dark variant keeps the gray.
+
 ### Workspace shell and module tiles
 
 | Token | Value | Use |
@@ -243,9 +249,6 @@ What the site adds to the tokens, each for a measured reason (`--site-*`, in `si
 - **On the accent** secondary text is white at 94% (4.7:1) and a badge is the accent's strong shade.
 - **The header** marks the page you are on in ink over a 2px accent line.
 - **A text link** answers a thumb's width above and below its line; its arrow travels on hover, the words stay.
-
-The buyer portal takes the panel's theme whole; its own sheet makes `text-gray-500` and table descriptions read in
-`--ae-muted`, because Filament's gray falls under 4.5:1 on the dark surface and on a hovered row.
 
 The home's hero is the one loud moment of the site, and the only place the type scale goes past a page heading:
 the title runs to 5.5rem (tracking -0.04em, line height 1), and from 64rem the band fills the first screen

@@ -440,6 +440,15 @@
     background: var(--ae-accent-soft);
 }
 
+/*
+ * Muted text on a page, in both panels: Filament's gray-500 reads 4.1:1 on a hovered or selected row and 3.6:1 on the
+ * dark surface. A ground that stays white in dark (no dark variant of its own) keeps the gray, which reads on white.
+ */
+.fi-main .fi-ta-text-description,
+.fi-main .text-gray-500:not(.bg-white:not([class*='dark:bg-']), .bg-white:not([class*='dark:bg-']) *) {
+    color: var(--ae-muted);
+}
+
 .fi-ta-row > .fi-ta-cell:first-of-type .fi-ta-text-item-label {
     font-weight: 500;
 }

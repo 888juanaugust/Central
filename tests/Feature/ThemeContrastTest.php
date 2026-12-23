@@ -16,6 +16,7 @@ class ThemeContrastTest extends TestCase
         yield 'muted on canvas' => ['--ae-muted', '--ae-canvas', 4.5];
         yield 'muted on surface' => ['--ae-muted', '--ae-surface', 4.5];
         yield 'muted on sunken' => ['--ae-muted', '--ae-surface-sunken', 4.5];
+        yield 'muted on a hovered or selected row' => ['--ae-muted', '--ae-accent-soft', 4.5];
         yield 'placeholder on surface' => ['--ae-placeholder', '--ae-surface', 4.5];
         yield 'accent on surface' => ['--ae-accent', '--ae-surface', 4.5];
         yield 'accent on canvas' => ['--ae-accent', '--ae-canvas', 4.5];
@@ -48,6 +49,17 @@ class ThemeContrastTest extends TestCase
         foreach (['--ae-rail-bg', '--ae-rail-icon', '--ae-rail-hover', '--ae-tabstrip-line'] as $gone) {
             $this->assertStringNotContainsString($gone, $css);
         }
+    }
+
+    /** Filament's gray-500 falls under 4.5:1 on a hovered row and on the dark surface: that text takes the muted token instead. */
+    public function test_a_table_description_and_grey_page_text_are_muted(): void
+    {
+        $css = (string) preg_replace('~/\*.*?\*/~s', '', (string) file_get_contents(dirname(__DIR__, 2).'/resources/css/filament/admin/theme.css'));
+        preg_match_all('/([^{};]+)\{\s*color:\s*var\(--ae-muted\);\s*\}/', $css, $rules);
+        $selectors = implode(',', $rules[1]);
+
+        $this->assertStringContainsString('.fi-main .fi-ta-text-description', $selectors);
+        $this->assertStringContainsString('.fi-main .text-gray-500', $selectors);
     }
 
     /** The WCAG contrast ratio of two tokens of a theme. */

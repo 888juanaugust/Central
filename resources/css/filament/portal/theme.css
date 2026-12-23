@@ -53,9 +53,3 @@
     background: var(--ae-danger-bg);
     color: var(--ae-danger-fg);
 }
-
-/* The buyer's own pages and table descriptions speak in the muted token: Filament's gray-500 reads 3.6:1 on the dark surface and 4.1:1 on a hovered row. */
-.fi-main .text-gray-500,
-.fi-main .fi-ta-text-description {
-    color: var(--ae-muted);
-}

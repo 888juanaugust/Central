@@ -87,7 +87,7 @@ dengan pesan "Globex Distribution dibekukan: ada faktur yang belum dibayar selam
 - Reservasi tidak pernah kedaluwarsa. Ia dilepas hanya bila barang dikirim, pesanan ditolak, atau
   perubahan pesanan membuka kembali persetujuannya.
 - Tiga puluh hari setelah pesanan disetujui, sistem melaporkan sekali pesanan yang barangnya belum semua
-  keluar kepada semua administrator dan kursi marketing pelanggan, lewat lonceng dan email.
+  keluar kepada semua administrator dan kursi marketing pelanggan, lewat notifikasi di panel dan email.
   Administrator yang memutuskan: menolak atau mengubah pesanan. Tidak ada yang dilepas otomatis.
 
 ## Pesanan dipecah antar gudang

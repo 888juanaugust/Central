@@ -18,16 +18,17 @@ use App\Client\Domain\Pricing\CentralPrices;
 use App\Client\Domain\Stock\Reservations;
 use App\Client\Http\ReturnClaimPhotoController;
 use App\Client\Portal\PortalPanelProvider;
+use App\Client\Shell\RoleShortcuts;
 use App\Client\Site\Http\SiteContentSecurityPolicy;
 use App\Client\Site\Http\SiteLocale;
 use App\Client\Site\SiteSettings;
 use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\Contracts\Prices;
+use App\Filament\Shell\ShortcutSource;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentView;
-use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
@@ -74,6 +75,7 @@ class ClientServiceProvider extends ServiceProvider
         $this->app->bind(BackupCipher::class, fn () => BackupCipher::fromConfig());
         $this->app->bind(DatabaseDumper::class, fn () => DatabaseDumper::fromConfig());
         $this->app->bind(FileArchiver::class, fn () => FileArchiver::fromConfig());
+        $this->app->bind(ShortcutSource::class, RoleShortcuts::class); // the home's shortcuts, by role
         // Every selling line is priced by Central's rules: customer deals, the tier, the list in force.
         $this->app->bind(Prices::class, CentralPrices::class);
         // WhatsApp alerts: the sender for the configured provider, none until one is chosen (sub-project 11).
@@ -104,17 +106,14 @@ class ClientServiceProvider extends ServiceProvider
         // Every notification stays on screen until it is closed: none fades while someone reads elsewhere.
         Notification::configureUsing(fn (Notification $notification) => $notification->persistent());
 
-        // A table's filter button shows how many filters are on, and no number when none is. Its name says the
-        // same: what a screen reader announces and what speech input answers to holds the number on the button.
-        // Filament draws the count whatever it is, so at nought a utility class takes it off the button (both
-        // panels' themes build it: the admin theme scans this folder, and the portal's imports the admin's).
-        Table::configureUsing(fn (Table $table) => $table->filtersTriggerAction(function (Action $action) use ($table): Action {
-            $plain = $action->getLabel();
-
-            return $action
-                ->label(fn (): mixed => ($count = $table->getActiveFiltersCount()) > 0 ? __('Filter, :count active', ['count' => $count]) : $plain)
-                ->extraAttributes(fn (): array => ['class' => $table->getActiveFiltersCount() > 0 ? null : '[&_.fi-icon-btn-badge-ctn]:hidden'], merge: true);
-        }));
+        // A table's filter button carries its count only while a filter is on. Filament draws the count whatever it
+        // is, so at nought a utility class takes it off the button (both panels' themes build it: the admin theme
+        // scans this folder, and the portal's imports the admin's). The button's name stays the base's.
+        Action::configureUsing(function (Action $action): void {
+            if ($action->getName() === 'openFilters') {
+                $action->extraAttributes(fn (Action $action): array => ['class' => ($action->getTable()?->getActiveFiltersCount() ?? 0) > 0 ? null : '[&_.fi-icon-btn-badge-ctn]:hidden'], merge: true);
+            }
+        });
 
         // Every sign-in attempt on either guard is audited and logged for the security watch.
         Event::subscribe(RecordsAuthEvents::class);

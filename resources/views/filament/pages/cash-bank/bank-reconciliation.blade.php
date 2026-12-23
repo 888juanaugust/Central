@@ -22,7 +22,7 @@
                 </div>
                 <div>
                     <div class="text-xs uppercase text-gray-500">{{ __('Difference') }}</div>
-                    <div @class(['text-lg font-semibold tabular-nums', 'text-success-600 dark:text-success-400' => $summary['balanced'], 'text-danger-600 dark:text-danger-400' => ! $summary['balanced']])>{{ $summary['difference'] }}</div>
+                    <div @class(['text-lg font-semibold tabular-nums', 'ae-text-success' => $summary['balanced'], 'ae-text-danger' => ! $summary['balanced']])>{{ $summary['difference'] }}</div>
                 </div>
             </div>
 

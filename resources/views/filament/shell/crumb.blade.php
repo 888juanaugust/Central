@@ -1,7 +1,8 @@
 {{--
     The breadcrumb in the bar: home, the module and the screen of the tab in front. It only follows the workspace's
     ae-shell event, and theme.css shows it on the workspace alone. One part at a time is the current page: home while
-    the dashboard is in front, else the screen's name (or, off the menu, the tab's title).
+    the dashboard is in front, and then the icon has its name beside it, else the screen's name (or, off the menu, the
+    tab's title).
 --}}
 <nav
     class="ae-crumb"
@@ -20,6 +21,7 @@
         <li class="ae-crumb-part">
             <button type="button" class="ae-crumb-home" aria-label="{{ __('Dashboard') }}" aria-current="page" x-bind:aria-current="home ? 'page' : null" x-on:click="window.aeShell?.home()">
                 <x-filament::icon icon="heroicon-m-home" class="ae-crumb-home-icon" />
+                <span class="ae-crumb-home-name" x-show="home">{{ __('Dashboard') }}</span>
             </button>
         </li>
         <li class="ae-crumb-part" x-show="! home && group !== null" x-cloak>

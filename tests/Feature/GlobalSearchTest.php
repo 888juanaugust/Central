@@ -3,8 +3,13 @@
 namespace Tests\Feature;
 
 use App\Client\Access\CentralGroups;
+use App\Domain\Access\MenuKey;
+use App\Domain\Pengaturan\Preferensi;
+use App\Domain\Pengaturan\PreferensiKey;
+use App\Filament\Shell\Menu;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Filament\GlobalSearch\Providers\DefaultGlobalSearchProvider;
 use Filament\Livewire\GlobalSearch;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -52,5 +57,99 @@ class GlobalSearchTest extends TestCase
             ->set('search', 'a')
             ->assertOk()
             ->assertSee('Acme Trading');
+    }
+
+    public function test_a_screen_the_user_may_open_is_found_by_name_before_any_record(): void
+    {
+        $this->actingAsAdmin();
+        $categories = Filament::getGlobalSearchProvider()->getResults('sales inv')->getCategories();
+
+        $this->assertSame(__('Screens'), $categories->keys()->first());
+        $this->assertContains('Sales Invoices', collect($categories->first())->map(fn ($result) => (string) $result->title)->all());
+
+        $result = collect($categories->first())->first(fn ($result): bool => (string) $result->title === 'Sales Invoices');
+        $screen = Menu::index()[MenuKey::SalesInvoices->value];
+        $this->assertSame($screen['url'], $result->url);
+        $this->assertSame([__('Module') => $screen['groupLabel']], $result->details);
+    }
+
+    public function test_the_records_still_follow_the_screens(): void
+    {
+        $this->actingAsAdmin();
+        $categories = Filament::getGlobalSearchProvider()->getResults('sales')->getCategories();
+        $records = app(DefaultGlobalSearchProvider::class)->getResults('sales')->getCategories();
+
+        $this->assertSame([__('Screens'), ...$records->keys()->all()], $categories->keys()->all());
+        $this->assertEquals($records->all(), $categories->except(__('Screens'))->all());
+    }
+
+    public function test_at_most_eight_screens_are_listed_those_starting_with_the_query_first(): void
+    {
+        $this->actingAsAdmin();
+        $labels = collect(Menu::index())->pluck('label');
+        $starting = $labels->filter(fn (string $label): bool => str_starts_with(mb_strtolower($label), 's'));
+        $others = $labels->filter(fn (string $label): bool => mb_stripos($label, 's') > 0);
+        $expected = $starting->concat($others)->take(8)->values()->all();
+
+        $found = Filament::getGlobalSearchProvider()->getResults('  S ')->getCategories()->get(__('Screens'));
+
+        $this->assertCount(8, $found);
+        $this->assertSame($expected, collect($found)->map(fn ($result) => (string) $result->title)->all());
+    }
+
+    public function test_a_blank_query_names_no_screen(): void
+    {
+        $this->actingAsAdmin();
+
+        foreach (['', '   '] as $query) {
+            $this->assertFalse(Filament::getGlobalSearchProvider()->getResults($query)->getCategories()->has(__('Screens')));
+        }
+    }
+
+    public function test_a_screen_the_user_may_not_open_is_not_found(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        CentralGroups::claim(CentralGroups::SALES)->users()->attach($user);
+        $this->actingAs($user);
+        $this->freshRequest();
+        $titles = fn (string $query): array => collect(Filament::getGlobalSearchProvider()->getResults($query)->getCategories()->get(__('Screens'), []))
+            ->map(fn ($result) => (string) $result->title)->all();
+
+        $this->assertContains('Sales Orders', $titles('Sales Ord'), 'a screen of their own is found');
+        $this->assertNotContains('Journal Vouchers', $titles('Journal'));
+    }
+
+    public function test_a_screen_of_a_module_that_is_off_is_not_found(): void
+    {
+        $this->actingAsAdmin();
+        $label = MenuKey::FixedAssets->label();
+        $titles = fn (): array => collect(Filament::getGlobalSearchProvider()->getResults($label)->getCategories()->get(__('Screens'), []))
+            ->map(fn ($result) => (string) $result->title)->all();
+        $this->assertContains($label, $titles());
+
+        app(Preferensi::class)->set(PreferensiKey::FixedAssets, false);
+        $this->freshRequest();
+
+        $this->assertNotContains($label, $titles());
+    }
+
+    public function test_the_query_is_taken_literally(): void
+    {
+        $this->actingAsAdmin();
+        foreach (['%', '_', '.*', '\\'] as $query) {
+            $this->assertFalse(Filament::getGlobalSearchProvider()->getResults($query)->getCategories()->has(__('Screens')), $query);
+        }
+    }
+
+    public function test_a_screen_is_found_by_its_indonesian_name(): void
+    {
+        $this->actingAsAdmin();
+        app()->setLocale('id');
+        $label = MenuKey::SalesInvoices->label();
+        $this->assertStringContainsStringIgnoringCase('faktur', $label);
+
+        $found = Filament::getGlobalSearchProvider()->getResults('faktur')->getCategories()->get(__('Screens'));
+
+        $this->assertContains($label, collect($found)->map(fn ($result) => (string) $result->title)->all());
     }
 }

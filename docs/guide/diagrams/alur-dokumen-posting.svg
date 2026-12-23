@@ -1,55 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-label="Alur dari dokumen ke posting dan cache" font-family="Geist, ui-sans-serif, system-ui, sans-serif"><title>Alur dari dokumen ke posting dan cache</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#5d6475"/></marker></defs>
-<text x="10" y="22" text-anchor="start" font-size="9.5" font-weight="600" fill="#5d6475">Yang diedit orang</text>
-<rect x="10" y="32" width="130" height="34" rx="10" fill="#ffffff" stroke="#cbd2e0" stroke-width="1"/>
-<text x="75.0" y="52.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d2433">Faktur</text>
-<path d="M141,49 L196,150" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="10" y="74" width="130" height="34" rx="10" fill="#ffffff" stroke="#cbd2e0" stroke-width="1"/>
-<text x="75.0" y="94.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d2433">Penerimaan</text>
-<path d="M141,91 L196,150" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="10" y="116" width="130" height="34" rx="10" fill="#ffffff" stroke="#cbd2e0" stroke-width="1"/>
-<text x="75.0" y="136.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d2433">Surat jalan</text>
-<path d="M141,133 L196,150" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="10" y="158" width="130" height="34" rx="10" fill="#ffffff" stroke="#cbd2e0" stroke-width="1"/>
-<text x="75.0" y="178.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d2433">Penyesuaian</text>
-<path d="M141,175 L196,150" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="10" y="200" width="130" height="34" rx="10" fill="#ffffff" stroke="#cbd2e0" stroke-width="1"/>
-<text x="75.0" y="220.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d2433">Jurnal umum</text>
-<path d="M141,217 L196,150" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="198" y="108" width="150" height="84" rx="10" fill="#1d2433" stroke="#1d2433" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-label="Alur dari dokumen ke posting dan cache" font-family="Geist, ui-sans-serif, system-ui, sans-serif"><title>Alur dari dokumen ke posting dan cache</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#606889"/></marker></defs>
+<text x="10" y="22" text-anchor="start" font-size="9.5" font-weight="600" fill="#606889">Yang diedit orang</text>
+<rect x="10" y="32" width="130" height="34" rx="4" fill="#ffffff" stroke="#d5daea" stroke-width="1"/>
+<text x="75.0" y="52.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#232a4d">Faktur</text>
+<path d="M141,49 L196,150" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="10" y="74" width="130" height="34" rx="4" fill="#ffffff" stroke="#d5daea" stroke-width="1"/>
+<text x="75.0" y="94.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#232a4d">Penerimaan</text>
+<path d="M141,91 L196,150" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="10" y="116" width="130" height="34" rx="4" fill="#ffffff" stroke="#d5daea" stroke-width="1"/>
+<text x="75.0" y="136.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#232a4d">Surat jalan</text>
+<path d="M141,133 L196,150" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="10" y="158" width="130" height="34" rx="4" fill="#ffffff" stroke="#d5daea" stroke-width="1"/>
+<text x="75.0" y="178.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#232a4d">Penyesuaian</text>
+<path d="M141,175 L196,150" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="10" y="200" width="130" height="34" rx="4" fill="#ffffff" stroke="#d5daea" stroke-width="1"/>
+<text x="75.0" y="220.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#232a4d">Jurnal umum</text>
+<path d="M141,217 L196,150" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="198" y="108" width="150" height="84" rx="4" fill="#232a4d" stroke="#232a4d" stroke-width="1"/>
 <text x="273.0" y="131.4" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">Layanan posting</text>
-<text x="273.0" y="145.9" text-anchor="middle" font-size="9" fill="#c3cbdc">satu-satunya penulis</text>
-<text x="273.0" y="160.4" text-anchor="middle" font-size="9" fill="#c3cbdc">buku besar; kunci</text>
-<text x="273.0" y="175.0" text-anchor="middle" font-size="9" fill="#c3cbdc">posting_key stabil</text>
-<text x="380" y="22" text-anchor="start" font-size="9.5" font-weight="600" fill="#5d6475">Buku besar (hanya ditulis lapisan posting)</text>
-<rect x="380" y="32" width="170" height="42" rx="10" fill="#eaf0fd" stroke="#bfd0f6" stroke-width="1"/>
-<text x="465.0" y="49.3" text-anchor="middle" font-size="10" font-weight="600" fill="#2f5bea">journal_entries / journal_lines</text>
-<text x="465.0" y="62.5" text-anchor="middle" font-size="8" fill="#5d6475">jurnal berimbang</text>
-<path d="M349,150 L378,53" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="380" y="82" width="170" height="42" rx="10" fill="#eaf0fd" stroke="#bfd0f6" stroke-width="1"/>
-<text x="465.0" y="99.3" text-anchor="middle" font-size="10" font-weight="600" fill="#2f5bea">stock_movements</text>
-<text x="465.0" y="112.5" text-anchor="middle" font-size="8" fill="#5d6475">per gudang, tanggal dokumen</text>
-<path d="M349,150 L378,103" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="380" y="132" width="170" height="42" rx="10" fill="#eaf0fd" stroke="#bfd0f6" stroke-width="1"/>
-<text x="465.0" y="149.3" text-anchor="middle" font-size="10" font-weight="600" fill="#2f5bea">payment_allocations</text>
-<text x="465.0" y="162.5" text-anchor="middle" font-size="8" fill="#5d6475">pelunasan faktur</text>
-<path d="M349,150 L378,153" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="380" y="182" width="170" height="42" rx="10" fill="#eaf0fd" stroke="#bfd0f6" stroke-width="1"/>
-<text x="465.0" y="199.3" text-anchor="middle" font-size="10" font-weight="600" fill="#2f5bea">stock_reservations</text>
-<text x="465.0" y="212.5" text-anchor="middle" font-size="8" fill="#5d6475">dipegang / dilepas / dipakai</text>
-<path d="M349,150 L378,203" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="574" y="60" width="98" height="112" rx="10" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
+<text x="273.0" y="145.9" text-anchor="middle" font-size="9" fill="#dbe0f7">satu-satunya penulis</text>
+<text x="273.0" y="160.4" text-anchor="middle" font-size="9" fill="#dbe0f7">buku besar; kunci</text>
+<text x="273.0" y="175.0" text-anchor="middle" font-size="9" fill="#dbe0f7">posting_key stabil</text>
+<text x="380" y="22" text-anchor="start" font-size="9.5" font-weight="600" fill="#606889">Buku besar (hanya ditulis lapisan posting)</text>
+<rect x="380" y="32" width="170" height="42" rx="4" fill="#e8edfc" stroke="#c0cdf3" stroke-width="1"/>
+<text x="465.0" y="49.3" text-anchor="middle" font-size="10" font-weight="600" fill="#4064d0">journal_entries / journal_lines</text>
+<text x="465.0" y="62.5" text-anchor="middle" font-size="8" fill="#606889">jurnal berimbang</text>
+<path d="M349,150 L378,53" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="380" y="82" width="170" height="42" rx="4" fill="#e8edfc" stroke="#c0cdf3" stroke-width="1"/>
+<text x="465.0" y="99.3" text-anchor="middle" font-size="10" font-weight="600" fill="#4064d0">stock_movements</text>
+<text x="465.0" y="112.5" text-anchor="middle" font-size="8" fill="#606889">per gudang, tanggal dokumen</text>
+<path d="M349,150 L378,103" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="380" y="132" width="170" height="42" rx="4" fill="#e8edfc" stroke="#c0cdf3" stroke-width="1"/>
+<text x="465.0" y="149.3" text-anchor="middle" font-size="10" font-weight="600" fill="#4064d0">payment_allocations</text>
+<text x="465.0" y="162.5" text-anchor="middle" font-size="8" fill="#606889">pelunasan faktur</text>
+<path d="M349,150 L378,153" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="380" y="182" width="170" height="42" rx="4" fill="#e8edfc" stroke="#c0cdf3" stroke-width="1"/>
+<text x="465.0" y="199.3" text-anchor="middle" font-size="10" font-weight="600" fill="#4064d0">stock_reservations</text>
+<text x="465.0" y="212.5" text-anchor="middle" font-size="8" fill="#606889">dipegang / dilepas / dipakai</text>
+<path d="M349,150 L378,203" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="574" y="60" width="98" height="112" rx="4" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
 <text x="623.0" y="85.9" text-anchor="middle" font-size="10" font-weight="600" fill="#6941c6">Kolom cache</text>
-<text x="623.0" y="99.1" text-anchor="middle" font-size="8" fill="#5d6475">stok di tangan,</text>
-<text x="623.0" y="112.3" text-anchor="middle" font-size="8" fill="#5d6475">biaya rata-rata,</text>
-<text x="623.0" y="125.5" text-anchor="middle" font-size="8" fill="#5d6475">jumlah terlunasi:</text>
-<text x="623.0" y="138.7" text-anchor="middle" font-size="8" fill="#5d6475">selalu bisa</text>
-<text x="623.0" y="151.9" text-anchor="middle" font-size="8" fill="#5d6475">dibangun ulang</text>
-<path d="M551,103 L572,110" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="10" y="250" width="338" height="40" rx="10" fill="#f6f6f3" stroke="#e9e4da" stroke-width="1"/>
-<text x="179.0" y="266.3" text-anchor="middle" font-size="10" font-weight="600" fill="#1d2433">audit_logs + document_revisions</text>
-<text x="179.0" y="279.5" text-anchor="middle" font-size="8" fill="#5d6475">setiap ubah atau hapus: sebelum dan sesudah, hanya ditambah</text>
-<path d="M273,193 L273,248" fill="none" stroke="#5d6475" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
-<rect x="380" y="250" width="292" height="40" rx="10" fill="#f6f6f3" stroke="#e9e4da" stroke-width="1"/>
-<text x="526.0" y="266.3" text-anchor="middle" font-size="10" font-weight="600" fill="#1d2433">Laporan membaca buku besar</text>
-<text x="526.0" y="279.5" text-anchor="middle" font-size="8" fill="#5d6475">neraca, laba rugi, buku besar, umur piutang, stok</text>
+<text x="623.0" y="99.1" text-anchor="middle" font-size="8" fill="#606889">stok di tangan,</text>
+<text x="623.0" y="112.3" text-anchor="middle" font-size="8" fill="#606889">biaya rata-rata,</text>
+<text x="623.0" y="125.5" text-anchor="middle" font-size="8" fill="#606889">jumlah terlunasi:</text>
+<text x="623.0" y="138.7" text-anchor="middle" font-size="8" fill="#606889">selalu bisa</text>
+<text x="623.0" y="151.9" text-anchor="middle" font-size="8" fill="#606889">dibangun ulang</text>
+<path d="M551,103 L572,110" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="10" y="250" width="338" height="40" rx="4" fill="#f6f7fc" stroke="#e4e7f3" stroke-width="1"/>
+<text x="179.0" y="266.3" text-anchor="middle" font-size="10" font-weight="600" fill="#232a4d">audit_logs + document_revisions</text>
+<text x="179.0" y="279.5" text-anchor="middle" font-size="8" fill="#606889">setiap ubah atau hapus: sebelum dan sesudah, hanya ditambah</text>
+<path d="M273,193 L273,248" fill="none" stroke="#606889" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+<rect x="380" y="250" width="292" height="40" rx="4" fill="#f6f7fc" stroke="#e4e7f3" stroke-width="1"/>
+<text x="526.0" y="266.3" text-anchor="middle" font-size="10" font-weight="600" fill="#232a4d">Laporan membaca buku besar</text>
+<text x="526.0" y="279.5" text-anchor="middle" font-size="8" fill="#606889">neraca, laba rugi, buku besar, umur piutang, stok</text>
 </svg>

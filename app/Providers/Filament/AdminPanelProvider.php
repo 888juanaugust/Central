@@ -7,6 +7,7 @@ use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Shared\Format;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Workspace;
+use App\Filament\Shell\ScreenSearch;
 use App\Filament\Support\InitialsAvatar;
 use App\Filament\Support\SafeDelete;
 use App\Filament\Support\SideTabIcons;
@@ -17,6 +18,7 @@ use App\Http\Middleware\EndInactiveSessions;
 use App\Http\Middleware\EnforceAccessWindow;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SetLocale;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\ThemeMode;
@@ -34,9 +36,13 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
+use Filament\Tables\Columns\ColorColumn;
+use Filament\Tables\Columns\Column;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\Model;
@@ -105,6 +111,13 @@ class AdminPanelProvider extends PanelProvider
         // private disk) is refused, never read, moved, signed for download or deleted. 20 MB at most.
         FileUpload::configureUsing(fn (FileUpload $upload) => $upload->preventFilePathTampering()->maxSize(20 * 1024));
 
+        // DESIGN.md: in a list of records a cell with nothing to show shows a dash, in both panels. A row that opens its
+        // record makes every cell a link to it, and a link needs text. A report's rows keep their blanks. A column that
+        // sets its own placeholder keeps it; a cell a person types or picks in is left alone (there it is the prompt).
+        foreach ([TextColumn::class, IconColumn::class, ImageColumn::class, ColorColumn::class] as $shown) {
+            $shown::configureUsing(fn (Column $column) => $column->placeholder(fn (Column $column): ?string => self::showsDash($column) ? '—' : null));
+        }
+
         // DESIGN.md: an empty list names the record. A list a search, filter or tab narrowed says so and how to widen it.
         Table::configureUsing(fn (Table $table) => $table
             ->emptyStateHeading(fn (Table $table): ?string => self::listRecords($table) === null ? null : (self::isNarrowed($table)
@@ -115,7 +128,29 @@ class AdminPanelProvider extends PanelProvider
                 : null)
             ->emptyStateIcon(fn (Table $table): ?string => self::listRecords($table) === null ? null : (self::isNarrowed($table)
                 ? 'heroicon-o-magnifying-glass'
-                : 'heroicon-o-inbox')));
+                : 'heroicon-o-inbox'))
+            // The filter button shows a funnel and the count of filters in force, so its name starts with that count:
+            // what a person reads on the button is what a screen reader says and what voice control listens for.
+            ->filtersTriggerAction(fn (Action $action): Action => $action
+                ->label(fn (Action $action): string => __(':count active filter(s)', ['count' => $action->getTable()?->getActiveFiltersCount() ?? 0]))));
+    }
+
+    /**
+     * Whether an empty cell of this column shows a dash: its row is a record, or the cell opens something. The rows a
+     * report works out (a heading, a total, a line with no debit) are neither: there a dash would read as nil.
+     */
+    private static function showsDash(Column $column): bool
+    {
+        $record = $column->getRecord();
+
+        if ($record instanceof Model) {
+            return true;
+        }
+
+        $table = $column->getTable();
+
+        return filled($column->getUrl()) || $column->getAction() !== null
+            || ($record !== null && (filled($table->getRecordUrl($record)) || filled($table->getRecordAction($record))));
     }
 
     /** The list page a table sits on, if it is a resource's list. */
@@ -187,6 +222,8 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
             ->databaseTransactions()
+            // The bar's search finds a screen by its name, before the records.
+            ->globalSearch(ScreenSearch::class)
             ->unsavedChangesAlerts()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -194,10 +231,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Client/Filament/Resources'), for: 'App\Client\Filament\Resources')
             ->discoverPages(in: app_path('Client/Filament/Pages'), for: 'App\Client\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                CompanyPulse::class,
-                AccountWidget::class,
-            ])
+            ->widgets([CompanyPulse::class])
             ->authenticatedRoutes(function (): void {
                 // Behind sign-in and the access window, like every screen; the print page opens only from a signed link.
                 Route::get('/print/{alias}/{id}', PrintController::class)->whereNumber('id')->middleware('signed')->name('print');

@@ -66,6 +66,12 @@ class AuthorizationRequest extends Model implements HasAuditReference
         return $this->status === self::WAITING;
     }
 
+    /** The Owner decides a waiting request, never one they filed. */
+    public function decidableBy(?User $user): bool
+    {
+        return $this->isWaiting() && $user !== null && $user->isAdministrator() && (int) $this->requested_by !== (int) $user->id;
+    }
+
     /** The Owner sees every request; anyone else the requests they filed. */
     public function scopeVisibleTo(Builder $query, ?User $user): Builder
     {

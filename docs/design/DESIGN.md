@@ -121,6 +121,11 @@ processes" (orders, invoices, payments, month-end), "Setup and masters" (custome
 it is one of the ten icon hues, by the screen's place in its module (`App\Filament\Shell\Hue`), the same for every
 user, so that a tile differs from its neighbours. The badge is the hue's soft ground, the icon the hue's glyph colour.
 
+What waits on a tile's screen stands as a count in its top corner, 8px in: 11.5px at weight 600, `--ae-danger-fg` on
+`--ae-danger-bg`, radius 3. Over 99 it reads "99+", and a screen reader hears the whole number with "waiting". A tile
+with nothing waiting shows no count. The home's waiting column counts and hands the counts to the shell
+(`aeShell.counts()`), so the tiles of a module and the shortcuts of the home show the same numbers.
+
 ### Color (dark mode)
 
 Light is the default. Each user picks Light, Dark or System in the user menu (Filament's theme switcher);
@@ -292,8 +297,8 @@ phone shows the same arc under the words. Nothing else on the page is raised to 
 - **Band and bar.** `--ae-band` fills the top 124px of the window. The bar is its first 56px. At its left is the
   breadcrumb: a home icon (opens the dashboard tab), the module's name (opens or closes that module's view) and the
   screen's name, with a drawn chevron between, at 13.5px. It follows the tab in front, also while a module's view is
-  open; on the dashboard it is the home icon alone, and a tab off the menu (the profile) shows its title with no
-  module. The screen's name, weight 600, is the current page in `--ae-on-band`; the parts before it are
+  open; on the dashboard it is the home icon with the word "Dashboard" beside it, and a tab off the menu (the profile)
+  shows its title with no module. The screen's name, weight 600, is the current page in `--ae-on-band`; the parts before it are
   `--ae-on-band-muted` at weight 500. Under 1024px only the last part shows, ending in an ellipsis when too long. At
   its right: the global search (a field up to 280px wide, giving way to the breadcrumb down to 112px, on
   `--ae-band-field` with a `--ae-band-edge` edge), one bell, the approvals (the documents waiting for this user's
@@ -314,7 +319,8 @@ phone shows the same arc under the words. Nothing else on the page is raised to 
 - **Module view.** Choosing a module in the menu opens its screens in the sheet, under the tab row and over the frames,
   which stay mounted: the module's name, the count of its screens, a filter and a close button, then a grid of 114px
   tiles (112px wide or more, 12px apart, two-line names) under the headings of their kinds. No tab is drawn active
-  meanwhile. The filter takes the focus, and Enter opens the first match. Escape, the close button or a second click on
+  meanwhile. A tile whose screen has something waiting for the user carries the count in its corner. The filter takes
+  the focus, and Enter opens the first match. Escape, the close button or a second click on
   the module closes the view and returns the focus; arrow keys move between tiles.
 - **Inside a tab** the page has no bar or menu of its own: page header, then content.
 - **Narrow windows** (< 1024px): the menu is a drawer, opened from the bar's menu button, that keeps the focus until a
@@ -366,7 +372,21 @@ Sections as cards, max width 1100px, 2-column field grid on desktop and 1 column
 
 **D. Dashboard**
 
-Row 1: 4 KPI cards. Row 2: revenue chart (2/3) and top customers or low stock (1/3). Row 3: recent orders table and overdue invoices table side by side.
+The home is the pinned first tab. It fills its frame edge to edge in two columns.
+
+- **Main column**, on the canvas, centred: the greeting with the user's first name (22px, weight 600); one search field,
+  48px tall and up to 600px wide, with an accent button at its end; the shortcuts of the user's role as module tiles,
+  five across at 116px and 12px apart; then the company's figures as four cards in a row, for those who may see them.
+  The search finds screens as well as records. Its results hang under the field, over the shortcuts, under a heading per
+  kind, and each opens as a tab.
+- **"Waiting for you"**, 316px on the surface with a line at its left, as tall as the page. The total stands beside the
+  heading. Each kind of work is a tab with its count: text, with a 2px accent line under the one in view. Under it
+  stand at most five waiting rows and a link to the screen that holds the rest. Overdue invoices follow in a block of
+  their own, outside the total, because they are watched and not decided. With nothing to do, the column says so.
+- The column loads after the page, with plain shapes in the place of its rows. It asks again when its tab comes back in
+  view and its last answer is over a minute old; it never polls.
+- In a frame under 1024px wide the column stands under the main one. The tiles wrap to as many as fit, and the figures
+  stand two by two.
 
 **E. Report page**
 
@@ -399,6 +419,10 @@ White A4, no canvas, no shadows. Company header left, document title and number 
 - Numbers right-aligned, Indonesian format: `18.450.000` (thousands `.`, decimals `,`). Currency in header: "Total (Rp)".
 - Status column uses badges. Row actions appear on hover at the right end.
 - Dates: `17 Okt 2026` in tables, `17/10/2026` in inputs.
+- In a list of records a cell with nothing to show shows a dash (`—`), never a blank: a row that opens its record
+  makes every cell a link, and a link needs text. It is the panel's default for every column that shows a value; a
+  column may say more ("never", "System"). The dash and such a word read in `--ae-muted`. A report's rows (a heading, a
+  total, a line with no debit) keep their blanks: there a dash would read as nil.
 
 ### KPI card
 Label (12px muted) → value (22px bold, tabular) → trend line (12px, green or red, with period: "+12,3% vs Sep").
@@ -416,10 +440,21 @@ Form tabs (lines, other info, other charges, addresses…) stand down the left s
 column of icons, the tab name as a tooltip (`App\Filament\Support\SideTabIcons` holds one icon per tab
 name). Status tabs above a list stay segmented on top. Preferences keeps its tab names visible.
 
+Section tabs in a narrow column (the kinds of work on the home) are plain text over a line: muted at weight 500, ink at
+weight 600 with a 2px accent line when in view, the count muted. They wrap to a second row when the names are long.
+
+### Waiting row
+One link, about 54px tall: a 36px square with the party's initials in `--ae-ink-2` on the soft ground of a hue taken from
+its name, the party over the document number (12px Geist Mono, muted), and at the right the amount over how long it has
+waited (12px, muted). A party too long for the row ends in an ellipsis. A row with no amount or no time leaves it out,
+never a zero. An overdue row has no square, and its days late stand as a chip over the amount. Under the pointer:
+`--ae-surface-sunken`.
+
 ### Badges
 Radius 3, 3px 9px padding, 6px colored dot before label, status colors from section 1. A count (on a tab or a
 filter button) is not a status: no dot. A table's filter button carries its count only while a filter is on: with
-none, the funnel stands bare.
+none, the funnel stands bare. A chip (`.ae-chip`) is a short fact in a row, such as the days an invoice is
+late: 11.5px at weight 600 on a badge's neutral, warning or danger ground, radius 3, no dot.
 
 ### Modals and slide-overs
 Surface white, radius 5, `--ae-shadow-pop`, backdrop `rgb(15 18 25 / .35)` with 2px blur. Destructive confirm: title states the action ("Void invoice INV-0412?"), body states the effect, buttons "Cancel" and "Void invoice".

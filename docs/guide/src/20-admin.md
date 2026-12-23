@@ -327,17 +327,18 @@ Pengaturan lain yang penting sebelum peluncuran:
   kepada para administrator.
 - Setiap perubahan preferensi tercatat dengan nilai lama dan nilai baru.
 
-## UC 20.6 — Memakai lonceng, kalender dan ulang tahun pelanggan
+## UC 20.6 — Memakai notifikasi, kalender dan ulang tahun pelanggan
 
 | | |
 |---|---|
-| **Aktor** | Setiap staf yang menerima pengingat (lonceng); Pemilik, Keuangan, Marketing dan Sales (Kalender) |
+| **Aktor** | Setiap staf yang menerima pengingat (notifikasi); Pemilik, Keuangan, Marketing dan Sales (Kalender) |
 | **Pemicu** | Pengingat terjadwal; perencanaan minggu atau bulan |
 | **Prasyarat** | Untuk ulang tahun: tanggal lahir kontak sudah diisi pada data pelanggan |
 | **Hasil** | Staf tahu apa yang harus dikerjakan hari ini dan apa yang akan jatuh tempo |
 
-**Lonceng** di kanan atas panel menampilkan notifikasi untuk pengguna itu dan diperbarui setiap
-menit. Setiap pengingat dikirim juga lewat email dalam bahasa perusahaan.
+**Notifikasi**, dibuka dari menu avatar di kanan atas, menampilkan pengingat untuk pengguna itu dan
+diperbarui setiap menit. (Lonceng di bagian atas panel hanya untuk dokumen yang menunggu
+persetujuan Anda.) Setiap pengingat dikirim juga lewat email dalam bahasa perusahaan.
 
 | Pengingat | Waktu (WIB) | Penerima |
 |---|---|---|
@@ -348,9 +349,9 @@ menit. Setiap pengingat dikirim juga lewat email dalam bahasa perusahaan.
 
 ### Langkah
 
-Lonceng:
+Notifikasi:
 
-1. Klik ikon lonceng.
+1. Klik avatar Anda di kanan atas, lalu **Notifikasi**.
 2. Klik **Terbuka** pada notifikasi untuk langsung membuka layar yang dimaksud.
 
 Kalender:
@@ -482,7 +483,7 @@ Layar **Operasi** (grup **Pengaturan**) hanya untuk administrator. Isinya empat 
 | **Hasil** | Semua butir hijau: sistem siap dipakai pelanggan |
 
 Layar **Kesiapan Peluncuran** (grup **Pengaturan**) memuat dua kelompok butir. Jumlah butir yang
-belum selesai tampil sebagai angka di menu.
+belum selesai tampil di bagian atas layar.
 
 **Diperiksa sistem** (dihitung ulang setiap kali layar dibuka; tidak bisa dicentang tangan):
 
@@ -540,7 +541,7 @@ belum selesai tampil sebagai angka di menu.
 | | |
 |---|---|
 | **Aktor** | Owner (memutuskan); Sales, Marketing, Pembelian dan Keuangan (meminta dan melihat permintaannya sendiri) |
-| **Pemicu** | Lonceng **… meminta penghapusan …** atau **… meminta perubahan …**, atau faktur yang menunggu Owner |
+| **Pemicu** | Notifikasi **… meminta penghapusan …** atau **… meminta perubahan …**, atau faktur yang menunggu Owner |
 | **Prasyarat** | Hak Lihat pada **Permintaan Otorisasi** (kelompok Perusahaan) |
 | **Hasil** | Faktur dihapus atau data kunci diubah hanya dengan persetujuan Owner, dan setiap keputusan tercatat |
 
@@ -563,7 +564,7 @@ persetujuan Owner, dan tampil di tabel **Faktur penjualan yang menunggu Owner** 
 3. Tabel bawah memuat permintaan, bawaan saringan **Menunggu Owner**. Kolom **Rincian** menulis
    setiap isian **dari** nilai lama **menjadi** nilai baru, lalu **Alasan** dari peminta.
 4. Klik **Setujui** (catatan boleh diisi) atau **Tolak** (alasan wajib).
-5. Peminta menerima lonceng berisi keputusan dan catatannya.
+5. Peminta menerima notifikasi berisi keputusan dan catatannya.
 
 ![Gambar: Layar Permintaan Otorisasi](img/otorisasi.jpg)
 

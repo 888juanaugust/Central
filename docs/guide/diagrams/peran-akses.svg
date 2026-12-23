@@ -1,36 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-label="Peran dan hak akses di Central" font-family="Geist, ui-sans-serif, system-ui, sans-serif"><title>Peran dan hak akses di Central</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#5d6475"/></marker></defs>
-<rect x="10" y="36" width="210" height="70" rx="10" fill="#1d2433" stroke="#1d2433" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-label="Peran dan hak akses di Central" font-family="Geist, ui-sans-serif, system-ui, sans-serif"><title>Peran dan hak akses di Central</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#606889"/></marker></defs>
+<rect x="10" y="36" width="210" height="70" rx="4" fill="#232a4d" stroke="#232a4d" stroke-width="1"/>
 <text x="115.0" y="59.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">Owner (Administrator)</text>
-<text x="115.0" y="74.3" text-anchor="middle" font-size="9.5" fill="#c3cbdc">Semua layar, log aktivitas,</text>
-<text x="115.0" y="89.5" text-anchor="middle" font-size="9.5" fill="#c3cbdc">cabang, staf, tim</text>
-<rect x="235" y="36" width="210" height="70" rx="10" fill="#eaf0fd" stroke="#bfd0f6" stroke-width="1"/>
-<text x="340.0" y="59.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2f5bea">Keuangan</text>
-<text x="340.0" y="74.3" text-anchor="middle" font-size="9.5" fill="#5d6475">Penerimaan, pembayaran, verifikasi</text>
-<text x="340.0" y="89.5" text-anchor="middle" font-size="9.5" fill="#5d6475">klaim, kredit, buku, tutup bulan</text>
-<rect x="460" y="36" width="210" height="70" rx="10" fill="#eaf0fd" stroke="#bfd0f6" stroke-width="1"/>
-<text x="565.0" y="59.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2f5bea">Marketing</text>
-<text x="565.0" y="74.3" text-anchor="middle" font-size="9.5" fill="#5d6475">Global: menyetujui pesanan</text>
-<text x="565.0" y="89.5" text-anchor="middle" font-size="9.5" fill="#5d6475">pelanggannya, mengawasi piutang</text>
-<rect x="10" y="122" width="210" height="70" rx="10" fill="#e7f6ec" stroke="#b7e0c3" stroke-width="1"/>
+<text x="115.0" y="74.3" text-anchor="middle" font-size="9.5" fill="#dbe0f7">Semua layar, log aktivitas,</text>
+<text x="115.0" y="89.5" text-anchor="middle" font-size="9.5" fill="#dbe0f7">cabang, staf, tim</text>
+<rect x="235" y="36" width="210" height="70" rx="4" fill="#e8edfc" stroke="#c0cdf3" stroke-width="1"/>
+<text x="340.0" y="59.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4064d0">Keuangan</text>
+<text x="340.0" y="74.3" text-anchor="middle" font-size="9.5" fill="#606889">Penerimaan, pembayaran, verifikasi</text>
+<text x="340.0" y="89.5" text-anchor="middle" font-size="9.5" fill="#606889">klaim, kredit, buku, tutup bulan</text>
+<rect x="460" y="36" width="210" height="70" rx="4" fill="#e8edfc" stroke="#c0cdf3" stroke-width="1"/>
+<text x="565.0" y="59.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4064d0">Marketing</text>
+<text x="565.0" y="74.3" text-anchor="middle" font-size="9.5" fill="#606889">Global: menyetujui pesanan</text>
+<text x="565.0" y="89.5" text-anchor="middle" font-size="9.5" fill="#606889">pelanggannya, mengawasi piutang</text>
+<rect x="10" y="122" width="210" height="70" rx="4" fill="#e4f6ea" stroke="#b7e0c3" stroke-width="1"/>
 <text x="115.0" y="145.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#166534">Sales</text>
-<text x="115.0" y="160.3" text-anchor="middle" font-size="9.5" fill="#5d6475">Kunjungan, pesanan, klaim</text>
-<text x="115.0" y="175.5" text-anchor="middle" font-size="9.5" fill="#5d6475">pelanggannya sendiri</text>
-<rect x="235" y="122" width="210" height="70" rx="10" fill="#e7f6ec" stroke="#b7e0c3" stroke-width="1"/>
+<text x="115.0" y="160.3" text-anchor="middle" font-size="9.5" fill="#606889">Kunjungan, pesanan, klaim</text>
+<text x="115.0" y="175.5" text-anchor="middle" font-size="9.5" fill="#606889">pelanggannya sendiri</text>
+<rect x="235" y="122" width="210" height="70" rx="4" fill="#e4f6ea" stroke="#b7e0c3" stroke-width="1"/>
 <text x="340.0" y="145.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#166534">Pembelian</text>
-<text x="340.0" y="160.3" text-anchor="middle" font-size="9.5" fill="#5d6475">Stok, katalog, daftar harga,</text>
-<text x="340.0" y="175.5" text-anchor="middle" font-size="9.5" fill="#5d6475">rantai pembelian, retur</text>
-<rect x="460" y="122" width="210" height="70" rx="10" fill="#e7f6ec" stroke="#b7e0c3" stroke-width="1"/>
+<text x="340.0" y="160.3" text-anchor="middle" font-size="9.5" fill="#606889">Stok, katalog, daftar harga,</text>
+<text x="340.0" y="175.5" text-anchor="middle" font-size="9.5" fill="#606889">rantai pembelian, retur</text>
+<rect x="460" y="122" width="210" height="70" rx="4" fill="#e4f6ea" stroke="#b7e0c3" stroke-width="1"/>
 <text x="565.0" y="145.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#166534">Gudang</text>
-<text x="565.0" y="160.3" text-anchor="middle" font-size="9.5" fill="#5d6475">Satu gudang: antrean kirim,</text>
-<text x="565.0" y="175.5" text-anchor="middle" font-size="9.5" fill="#5d6475">pick list, surat jalan</text>
-<text x="10" y="24" text-anchor="start" font-size="9.5" font-weight="500" fill="#5d6475">Panel staf /admin: grup akses memberi lima hak per layar plus hak khusus; pengguna dibatasi cabang dan gudang</text>
-<rect x="10" y="238" width="210" height="62" rx="10" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
+<text x="565.0" y="160.3" text-anchor="middle" font-size="9.5" fill="#606889">Satu gudang: antrean kirim,</text>
+<text x="565.0" y="175.5" text-anchor="middle" font-size="9.5" fill="#606889">pick list, surat jalan</text>
+<text x="10" y="24" text-anchor="start" font-size="9.5" font-weight="500" fill="#606889">Panel staf /admin: grup akses memberi lima hak per layar plus hak khusus; pengguna dibatasi cabang dan gudang</text>
+<rect x="10" y="238" width="210" height="62" rx="4" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
 <text x="115.0" y="257.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#6941c6">Pelanggan</text>
-<text x="115.0" y="272.3" text-anchor="middle" font-size="9.5" fill="#5d6475">Portal /portal saja,</text>
-<text x="115.0" y="287.5" text-anchor="middle" font-size="9.5" fill="#5d6475">login customer_users</text>
-<text x="240" y="252" text-anchor="start" font-size="10" font-weight="600" fill="#1d2433">Aturan keras, berlaku untuk Owner juga:</text>
-<text x="240" y="270" text-anchor="start" font-size="9.5" font-weight="400" fill="#5d6475">• Yang mencatat pembayaran tidak mengubah nilai faktur.</text>
-<text x="240" y="285" text-anchor="start" font-size="9.5" font-weight="400" fill="#5d6475">• Yang dibayar dari penjualan tidak menyetujui kreditnya.</text>
-<text x="240" y="300" text-anchor="start" font-size="9.5" font-weight="400" fill="#5d6475">• Yang mengatur harga tidak menyetujui kredit dan tidak mencatat uang.</text>
-<text x="240" y="315" text-anchor="start" font-size="9.5" font-weight="400" fill="#5d6475">• Yang mengajukan klaim tidak pernah memverifikasinya.</text>
+<text x="115.0" y="272.3" text-anchor="middle" font-size="9.5" fill="#606889">Portal /portal saja,</text>
+<text x="115.0" y="287.5" text-anchor="middle" font-size="9.5" fill="#606889">login customer_users</text>
+<text x="240" y="252" text-anchor="start" font-size="10" font-weight="600" fill="#232a4d">Aturan keras, berlaku untuk Owner juga:</text>
+<text x="240" y="270" text-anchor="start" font-size="9.5" font-weight="400" fill="#606889">• Yang mencatat pembayaran tidak mengubah nilai faktur.</text>
+<text x="240" y="285" text-anchor="start" font-size="9.5" font-weight="400" fill="#606889">• Yang dibayar dari penjualan tidak menyetujui kreditnya.</text>
+<text x="240" y="300" text-anchor="start" font-size="9.5" font-weight="400" fill="#606889">• Yang mengatur harga tidak menyetujui kredit dan tidak mencatat uang.</text>
+<text x="240" y="315" text-anchor="start" font-size="9.5" font-weight="400" fill="#606889">• Yang mengajukan klaim tidak pernah memverifikasinya.</text>
 </svg>

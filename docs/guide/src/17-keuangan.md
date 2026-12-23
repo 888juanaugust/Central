@@ -197,7 +197,7 @@ Membuka kembali (Pemilik):
 
 Setiap pagi pukul 07.30 WIB sistem memeriksa bulan berikutnya yang harus ditutup. Bila sudah lewat
 lebih dari sepuluh hari sejak akhir bulan itu, anggota grup Keuangan dan para administrator
-mendapat notifikasi lonceng dan email "Bulan … masih terbuka", sekali untuk setiap bulan.
+mendapat notifikasi di panel dan email "Bulan … masih terbuka", sekali untuk setiap bulan.
 
 ## UC 17.4 — Menutup tahun buku
 

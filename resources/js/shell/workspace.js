@@ -8,7 +8,8 @@
  *
  * A module's screens open as a view over the frames, which stay mounted under
  * it. The workspace owns which module is open; every change of the shell's
- * state goes out as one window event, ae-shell, for the menu and the bar.
+ * state goes out as one window event, ae-shell, for the menu and the bar. A tab
+ * that comes to the front hears of it in its own frame, as ae-tab-shown.
  */
 window.aeWorkspace = function (cfg) {
     var stripState = null; // where the tabs stood before the changes of this tick, while an animation is due
@@ -19,6 +20,7 @@ window.aeWorkspace = function (cfg) {
         tabs: [],
         active: 'dashboard',
         openGroup: null,
+        counts: {}, // menu key → how much waits on that screen, as the home's waiting column tells it
 
         init() {
             var self = this;
@@ -29,6 +31,7 @@ window.aeWorkspace = function (cfg) {
                 home: function () { self.activate('dashboard'); },
                 group: function (key) { self.group(key); },
                 closeGroup: function () { self.closeGroup(); },
+                counts: function (map) { self.counts = Object.assign({}, map); },
             };
 
             this.restore();
@@ -136,9 +139,28 @@ window.aeWorkspace = function (cfg) {
                 tab.used = Date.now();
                 this.active = id;
                 this.openGroup = null;
+                this.leaveSearch();
                 this.save();
                 this.announce();
                 this.reveal();
+                this.tellShown();
+            }
+        },
+
+        // Tells the screen in front that it is in view again. A frame not made yet has nothing to be told.
+        tellShown() {
+            try {
+                this.frameOf(this.active)?.contentWindow.dispatchEvent(new CustomEvent('ae-tab-shown'));
+            } catch (error) {
+                // A frame that cannot be reached (an error page) goes without.
+            }
+        },
+
+        // The search's results close when the focus leaves it. A result chosen there opens as a tab, which
+        // cancels the navigation that would otherwise have closed them.
+        leaveSearch() {
+            if (document.activeElement?.closest('.fi-global-search')) {
+                document.activeElement.blur();
             }
         },
 
@@ -398,6 +420,7 @@ window.aeWorkspace = function (cfg) {
             if (this.active === id) {
                 var next = this.tabs[index] || this.tabs[index - 1] || this.tabs[0];
                 this.active = next ? next.id : 'dashboard';
+                this.tellShown();
             }
 
             this.save();

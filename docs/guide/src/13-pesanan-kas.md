@@ -571,7 +571,7 @@ lewat 30 hari**).
 
 ### Langkah
 
-1. Baca lonceng di panel atau email berjudul **… pesanan diterima 30 hari lalu atau lebih**.
+1. Baca **Notifikasi** (menu avatar) atau email berjudul **… pesanan diterima 30 hari lalu atau lebih**.
 2. Buka **Penjualan → Pantauan Pengiriman** dan saring **Barang** ke **belum terkirim** atau
    **terkirim sebagian**.
 3. Klik **Buka pesanan** dan cari tahu sebabnya bersama gudang dan marketing pelanggan.
@@ -587,7 +587,7 @@ lewat 30 hari**).
 
 ### Siapa diberi tahu
 
-Setiap pagi, semua pesanan yang jatuh hari itu dikirim dalam satu ringkasan, lewat lonceng di panel
+Setiap pagi, semua pesanan yang jatuh hari itu dikirim dalam satu ringkasan, lewat notifikasi di panel
 dan email dalam bahasa perusahaan, kepada setiap administrator aktif dan kursi marketing pelanggan
 masing-masing. Isinya per pesanan: nomor, pelanggan, umur dalam hari, status kirim dengan nomor surat
 jalan, dan gudang yang masih menahan barang. Setiap pesanan dilaporkan sekali saja.

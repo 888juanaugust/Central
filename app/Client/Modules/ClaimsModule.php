@@ -9,7 +9,10 @@ use App\Client\Models\ReturnClaim;
 use App\Client\Models\ReturnClaimLine;
 use App\Client\Models\SettlementClaim;
 use App\Client\Screens\CentralScreen;
+use App\Client\Shell\ClaimsSection;
+use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Modules\BaseModule;
+use App\Modules\ModuleContext;
 
 /**
  * Central's two-key claims: a sales or marketing seat files, somebody else
@@ -31,5 +34,10 @@ final class ClaimsModule extends BaseModule
     public static function morphMap(): array
     {
         return ['settlement_claim' => SettlementClaim::class, 'expense_claim' => ExpenseClaim::class, 'return_claim' => ReturnClaim::class, 'return_claim_line' => ReturnClaimLine::class];
+    }
+
+    public static function boot(ModuleContext $context): void
+    {
+        $context->app->make(WaitingRegistry::class)->register(new ClaimsSection);
     }
 }

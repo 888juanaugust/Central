@@ -472,7 +472,8 @@ second copy of the design system. Edited in place:
   shortcuts and the contract of their source; new in `app/Livewire`: the home's search field
   and the waiting column, with their views; `tools/guide/capture.mjs` (its selectors);
   `resources/views/filament/pages/company/calendar.blade.php` (its two round utility classes);
-  `lang/id.json`.
+  `resources/views/livewire/approvals-waiting.blade.php` (the bell's label names the count its
+  badge shows, for `npm run a11y`); `lang/id.json`.
 
 Central's side: `resources/css/site.css`, `app/Client/Portal/PortalPanelProvider.php`
 (colours), `config/client.php` (`shell.shortcuts`), the waiting sections, the class that

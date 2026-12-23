@@ -35,16 +35,18 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Livewire\Livewire;
 
 /**
  * The buyer portal: a second panel at /portal for the company's customers,
  * on the customer guard, built from the same tokens and typeface as the
- * workspace but not the workspace — a flat sidebar, the buyer's own pages.
+ * workspace but not the workspace — a sidebar, a top bar, the buyer's own pages.
  */
 class PortalPanelProvider extends PanelProvider
 {
@@ -89,7 +91,10 @@ class PortalPanelProvider extends PanelProvider
             ->defaultAvatarProvider(InitialsAvatar::class)
             // Customers see the trading name (Javaindo), never the staff system's.
             ->brandName(fn (): string => Copy::shortName().' · '.__('Portal'))
-            ->brandLogo(fn (): View => AdminPanelProvider::brand(Copy::shortName().' · '.__('Portal')))
+            // The menu shows the trading name beside the mark; the sign-in, password and profile pages show the mark alone.
+            ->brandLogo(fn (): View => self::hasShell()
+                ? AdminPanelProvider::brand(Copy::shortName(), named: true)
+                : AdminPanelProvider::brand(Copy::shortName().' · '.__('Portal')))
             ->brandLogoHeight('1.75rem')
             ->favicon(fn (): string => asset((string) config('client.theme.logo', 'images/logo.svg')))
             ->colors(array_merge([
@@ -121,6 +126,10 @@ class PortalPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::PAGE_START, fn (): View|string => ($buyer = auth('customer')->user()) instanceof CustomerUser && $buyer->customer
                 ? view('client.portal.credit-strip', ['strip' => app(CreditStrip::class)->of($buyer->customer)])
                 : '')
+            // The bar says where the buyer is and who they are; the menu's foot folds it.
+            ->renderHook(PanelsRenderHook::TOPBAR_START, fn (): View|string => self::hasShell() ? view('client.portal.shell.crumb') : '')
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View|string => self::hasShell() ? view('client.portal.shell.user-id') : '')
+            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): View|string => self::hasShell() ? view('client.portal.shell.menu-foot') : '')
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -134,5 +143,22 @@ class PortalPanelProvider extends PanelProvider
             ])
             ->middleware([EndInactiveBuyerSessions::class, PortalLocale::class, PortalBrand::class], isPersistent: true)
             ->authMiddleware([Authenticate::class], isPersistent: true);
+    }
+
+    /**
+     * A signed-in buyer on a page with the menu and the bar: not the sign-in, password or profile pages. A component
+     * updating on its own asks on Livewire's route, so the answer comes from the route of the page it stands on.
+     */
+    private static function hasShell(): bool
+    {
+        if (! auth('customer')->user() instanceof CustomerUser) {
+            return false;
+        }
+
+        $page = Livewire::isLivewireRequest()
+            ? rescue(fn () => Route::getRoutes()->match(Request::create('/'.ltrim(Livewire::originalPath(), '/'))), null, false)
+            : request()->route();
+
+        return ! $page?->named('filament.'.self::ID.'.auth.*');
     }
 }

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Client\Filament\Pages;
 
 use App\Client\Domain\Orders\OrderSplitter;
+use App\Client\Domain\Orders\SeatApproval;
 use App\Client\Domain\Orders\SplitPlan;
 use App\Client\Domain\Pricing\BelowCost;
-use App\Client\Domain\Teams\TeamAssigner;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Access\BranchLimit;
 use App\Domain\Access\HakAkses;
@@ -124,7 +124,7 @@ class OrderApprovals extends ErpPage implements HasTable
             return false;
         }
 
-        return $order->customer === null || $order->customer->marketing_user_id === null || TeamAssigner::holdsApprovalSeat($user, $order->customer);
+        return SeatApproval::holdsSeat($order, $user);
     }
 
     /** @var array<int, SplitPlan> */

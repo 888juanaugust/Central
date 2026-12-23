@@ -69,7 +69,7 @@ base yang benar-benar dilakukan. Ringkasnya:
 | Daftar harga | Seam `Prices` dan `ListPrices` (baru), binding di `AppServiceProvider`, `SalesLinesTab` dan `SellingPriceGuard` membaca seam |
 | Portal pembeli | Guard `customer`, provider dan broker kata sandi di `config/auth.php`; input tema portal di `vite.config.js` |
 | Peran dan jam penerimaan | Seam `AgingDate` dan `InvoiceDateAging`; `CreditCheck`, laporan umur piutang dan kolom umur faktur membaca seam |
-| Cetakan dan lonceng | `PrintController` dan `PdfRenderer` memakai template layout; entri `invoice_exchange` di `Printable`; notifikasi basis data di `AdminPanelProvider`; `CalendarFeed::extend()` |
+| Cetakan dan notifikasi | `PrintController` dan `PdfRenderer` memakai template layout; entri `invoice_exchange` di `Printable`; notifikasi basis data di `AdminPanelProvider`; `CalendarFeed::extend()` |
 | Tim biru | `Auditor::log()` mendapat parameter `?int $userId` opsional |
 | Halaman depan | `AdminPanelProvider::brandName()` membaca `config('client.names.staff')` lebih dulu |
 
@@ -90,7 +90,7 @@ Central melayani tiga jenis pengguna dari satu set pembukuan.
 
 Panel `admin` adalah panel bawaan. Ia menemukan resource dan halaman di `app/Filament` (base) dan
 di `app/Client/Filament` (Central). Panel ini menyediakan faktor kedua lewat aplikasi
-autentikator (TOTP, dengan kode pemulihan), notifikasi basis data yang ditanyakan setiap 60 detik (lonceng), dan rute cetak
+autentikator (TOTP, dengan kode pemulihan), notifikasi basis data yang ditanyakan setiap 60 detik (dibuka dari menu pengguna), dan rute cetak
 `/admin/print/{alias}/{id}` yang hanya terbuka dari tautan bertanda tangan. Middleware persisten
 `EndInactiveSessions` dan `SetLocale` berjalan di setiap permintaan, sedangkan `Authenticate`,
 `EnforceAccessWindow` dan `RequirePasswordChange` menjaga halaman yang membutuhkan login.
@@ -248,7 +248,9 @@ grup ada di Lampiran C.
 
 ### Jenis layar
 
-`ScreenKind` menentukan warna ubin di menu:
+`ScreenKind` menentukan pengelompokan ubin di layar sebuah modul. Kelompoknya berurutan `Work`,
+`Setup`, lalu `Tool`, masing-masing di bawah judulnya. Warna ikon ubin tidak menandai jenis: setiap
+layar punya warnanya sendiri, sama bagi semua pengguna (`App\Filament\Shell\Hue`).
 
 | Jenis | Arti | Contoh |
 |---|---|---|
@@ -261,10 +263,29 @@ grup ada di Lampiran C.
 Halaman beranda panel staf adalah `App\Filament\Pages\Workspace`. Sidebar Filament dimatikan
 (`->navigation(false)`); sebagai gantinya:
 
-- **rel ikon gelap** di kiri berisi sepuluh grup menu;
-- **menu ubin** per grup dibangun oleh `App\Filament\Shell\Menu`: satu ubin untuk setiap layar
-  yang terdaftar, modulnya menyala, dan boleh dilihat pengguna, diwarnai menurut `kind()`;
-- setiap layar dibuka sebagai **tab hidup** di bingkainya sendiri (iframe).
+- **menu modul** di kiri menyebut nama setiap grup menu yang berisi layar bagi pengguna, dengan
+  Pengaturan di kaki menu. Menu bisa diciutkan menjadi ikon (diingat per peramban) dan menjadi laci
+  di bawah 1024 piksel;
+- **bilah atas** di atas pita biru tua memuat jejak (Dashboard, modul, layar), pencarian, lonceng
+  persetujuan, nama pengguna dan menu pengguna;
+- di bawahnya, satu lembar berisi **deretan tab**, dan setiap layar dibuka sebagai **tab hidup** di
+  bingkainya sendiri (iframe);
+- **layar sebuah modul** tampil di lembar itu, di atas bingkai yang tetap terpasang, sehingga isian di
+  tab tidak hilang. Ubinnya dibangun oleh `App\Filament\Shell\Menu`: satu untuk setiap layar yang
+  terdaftar, modulnya menyala, dan boleh dilihat pengguna.
+
+### Dashboard
+
+Tab pertama yang tersemat adalah `App\Filament\Pages\Dashboard`:
+
+- pencarian layar dan data. `App\Filament\Shell\ScreenSearch` membungkus pencarian global Filament,
+  sehingga kotak di bilah atas memberi hasil yang sama;
+- pintasan per peran, dari `config/client.php` (`shell.shortcuts`);
+- angka perusahaan (`CompanyPulse`);
+- kolom **Menunggu Anda**. Base mendaftarkan persetujuan ke `WaitingRegistry`; modul Central
+  mendaftarkan otorisasi, klaim untuk diverifikasi, pesanan yang perlu disiapkan, dan blok faktur
+  lewat jatuh tempo (`app/Client/Shell`). Setiap bagian memakai ulang kueri layarnya, dan Dashboard
+  tidak menulis apa pun.
 
 Layar tidak perlu kode khusus untuk hidup di tab. `resources/js/shell/bridge.js` menyembunyikan
 krom panel di dalam bingkai, membuka tautan ke layar lain sebagai tab baru, dan melaporkan judul
@@ -277,7 +298,7 @@ Tab form berdiri di sisi kiri sebagai ikon. Nama tab base punya ikonnya di
 pada strip tab (`resources/js/workspace-motion.js`, dibundel oleh Vite). `npm run smoke:shell`
 menguji shell di Chromium.
 
-Panel juga punya **lonceng** (notifikasi basis data): pengingat modul seperti pantauan pengiriman,
+Panel juga punya **notifikasi** (basis data, dibuka dari menu pengguna): pengingat modul seperti pantauan pengiriman,
 lembar hitung yang jatuh tempo, ulang tahun dan bulan yang harus ditutup masuk ke sana dan ke
 email. Modul dapat menambahkan jenis peristiwanya sendiri ke Kalender lewat `CalendarFeed::extend()`.
 

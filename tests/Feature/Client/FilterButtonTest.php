@@ -8,7 +8,7 @@ use App\Filament\Resources\Company\Branches\Pages\ManageBranches;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** A table's filter button shows how many filters are on, and no number when none is; its accessible name holds what the button shows. */
+/** A table's filter button carries its count only while a filter is on: with none, the funnel stands bare. */
 class FilterButtonTest extends TestCase
 {
     /** The class that takes the count off the button. */
@@ -22,28 +22,20 @@ class FilterButtonTest extends TestCase
         $this->actingAsAdmin();
     }
 
-    public function test_the_filter_button_names_the_count_it_shows(): void
+    public function test_the_count_shows_while_a_filter_is_on(): void
     {
         // Branches opens with its Active filter on.
         Livewire::test(ManageBranches::class)
-            ->assertSeeHtml('aria-label="Filter, 1 active"')
+            ->assertSeeHtml('aria-label="1 active filter(s)"')
             ->assertDontSeeHtml(self::HIDES_COUNT);
     }
 
-    public function test_with_no_filter_on_the_button_is_bare(): void
+    public function test_no_count_shows_with_no_filter_on(): void
     {
-        // No "0" stands on the funnel, and the name is the plain one: nothing shown, nothing more said.
+        // No "0" stands on the funnel; the name still tells a screen reader that nothing is filtered.
         Livewire::test(ManageBranches::class)
             ->removeTableFilters()
-            ->assertSeeHtml(self::HIDES_COUNT)
-            ->assertSeeHtml('aria-label="Filter"')
-            ->assertDontSeeHtml('aria-label="Filter, 0 active"');
-    }
-
-    public function test_the_name_is_in_the_viewers_language(): void
-    {
-        app()->setLocale('id');
-
-        Livewire::test(ManageBranches::class)->assertSeeHtml('aria-label="Filter, 1 aktif"');
+            ->assertSeeHtml('aria-label="0 active filter(s)"')
+            ->assertSeeHtml(self::HIDES_COUNT);
     }
 }

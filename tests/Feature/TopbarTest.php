@@ -90,7 +90,8 @@ class TopbarTest extends TestCase
 
         Livewire::withoutLazyLoading()->test(ApprovalsWaiting::class)
             ->assertSee('PO-2611-0001')
-            ->assertSee(__('Waiting for your approval'));
+            ->assertSee(__('Waiting for your approval'))
+            ->assertSeeHtml('aria-label="'.e(__(':count waiting for your approval', ['count' => 1])).'"'); // the bell's name starts with the count it shows
     }
 
     public function test_each_of_several_documents_names_its_party_and_since_when_it_waits(): void
@@ -221,7 +222,7 @@ class TopbarTest extends TestCase
 
         $this->actingAs($approver);
         Livewire::withoutLazyLoading()->test(ApprovalsWaiting::class)
-            ->assertSeeHtml('aria-label="'.__('Waiting for your approval: :count', ['count' => 2]).'"')
+            ->assertSeeHtml('aria-label="'.e(__(':count waiting for your approval', ['count' => 2])).'"')
             ->assertDontSeeHtml('aria-label="'.__('Waiting for your approval').'"');
     }
 

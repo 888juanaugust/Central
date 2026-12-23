@@ -5,7 +5,7 @@
                 icon="heroicon-o-bell"
                 color="gray"
                 size="lg"
-                :label="$count > 0 ? __('Waiting for your approval: :count', ['count' => $count]) : __('Waiting for your approval')"
+                :label="$count > 0 ? __(':count waiting for your approval', ['count' => $count]) : __('Waiting for your approval')"
                 :badge="$count > 0 ? $count : null"
                 badge-color="danger"
             />

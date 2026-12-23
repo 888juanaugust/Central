@@ -18,6 +18,7 @@ use App\Http\Middleware\EndInactiveSessions;
 use App\Http\Middleware\EnforceAccessWindow;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SetLocale;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\ThemeMode;
@@ -35,6 +36,11 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
+use Filament\Tables\Columns\ColorColumn;
+use Filament\Tables\Columns\Column;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -105,6 +111,13 @@ class AdminPanelProvider extends PanelProvider
         // private disk) is refused, never read, moved, signed for download or deleted. 20 MB at most.
         FileUpload::configureUsing(fn (FileUpload $upload) => $upload->preventFilePathTampering()->maxSize(20 * 1024));
 
+        // DESIGN.md: in a list of records a cell with nothing to show shows a dash, in both panels. A row that opens its
+        // record makes every cell a link to it, and a link needs text. A report's rows keep their blanks. A column that
+        // sets its own placeholder keeps it; a cell a person types or picks in is left alone (there it is the prompt).
+        foreach ([TextColumn::class, IconColumn::class, ImageColumn::class, ColorColumn::class] as $shown) {
+            $shown::configureUsing(fn (Column $column) => $column->placeholder(fn (Column $column): ?string => self::showsDash($column) ? '—' : null));
+        }
+
         // DESIGN.md: an empty list names the record. A list a search, filter or tab narrowed says so and how to widen it.
         Table::configureUsing(fn (Table $table) => $table
             ->emptyStateHeading(fn (Table $table): ?string => self::listRecords($table) === null ? null : (self::isNarrowed($table)
@@ -115,7 +128,29 @@ class AdminPanelProvider extends PanelProvider
                 : null)
             ->emptyStateIcon(fn (Table $table): ?string => self::listRecords($table) === null ? null : (self::isNarrowed($table)
                 ? 'heroicon-o-magnifying-glass'
-                : 'heroicon-o-inbox')));
+                : 'heroicon-o-inbox'))
+            // The filter button shows a funnel and the count of filters in force, so its name starts with that count:
+            // what a person reads on the button is what a screen reader says and what voice control listens for.
+            ->filtersTriggerAction(fn (Action $action): Action => $action
+                ->label(fn (Action $action): string => __(':count active filter(s)', ['count' => $action->getTable()?->getActiveFiltersCount() ?? 0]))));
+    }
+
+    /**
+     * Whether an empty cell of this column shows a dash: its row is a record, or the cell opens something. The rows a
+     * report works out (a heading, a total, a line with no debit) are neither: there a dash would read as nil.
+     */
+    private static function showsDash(Column $column): bool
+    {
+        $record = $column->getRecord();
+
+        if ($record instanceof Model) {
+            return true;
+        }
+
+        $table = $column->getTable();
+
+        return filled($column->getUrl()) || $column->getAction() !== null
+            || ($record !== null && (filled($table->getRecordUrl($record)) || filled($table->getRecordAction($record))));
     }
 
     /** The list page a table sits on, if it is a resource's list. */

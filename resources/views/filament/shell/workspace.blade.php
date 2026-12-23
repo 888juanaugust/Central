@@ -91,10 +91,7 @@
                         </div>
                         <div class="ae-tiles">
                             @foreach ($kind['tiles'] as $tile)
-                                <a href="{{ $tile['url'] }}" class="ae-tile ae-hue-{{ $tile['hue'] }}" data-key="{{ $tile['key'] }}" data-name="{{ mb_strtolower($tile['label']) }}" x-on:click.prevent="openTile($el)">
-                                    <span class="ae-tile-badge"><x-filament::icon :icon="$tile['solid']" :size="\Filament\Support\Enums\IconSize::Large" class="ae-tile-icon" /></span>
-                                    <span class="ae-tile-label">{{ $tile['label'] }}</span>
-                                </a>
+                                @include('filament.shell.tile', ['inMenu' => true])
                             @endforeach
                         </div>
                     </div>

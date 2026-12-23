@@ -37,7 +37,6 @@ use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\Model;
@@ -197,10 +196,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Client/Filament/Resources'), for: 'App\Client\Filament\Resources')
             ->discoverPages(in: app_path('Client/Filament/Pages'), for: 'App\Client\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                CompanyPulse::class,
-                AccountWidget::class,
-            ])
+            ->widgets([CompanyPulse::class])
             ->authenticatedRoutes(function (): void {
                 // Behind sign-in and the access window, like every screen; the print page opens only from a signed link.
                 Route::get('/print/{alias}/{id}', PrintController::class)->whereNumber('id')->middleware('signed')->name('print');

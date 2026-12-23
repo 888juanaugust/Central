@@ -1314,9 +1314,10 @@ html.ae-side-folded {
 }
 
 .ae-crumb-home {
-    display: grid;
-    place-items: center;
-    width: 32px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 7px;
 }
 
 .ae-crumb-group {
@@ -1675,7 +1676,8 @@ html.ae-side-folded {
     box-shadow: inset 0 0 0 1px var(--ae-accent), 0 0 0 3px var(--ae-focus-ring);
 }
 
-/* The browser's own cross would stand beside the button that closes the view. */
+/* The browser's own cross would stand beside the button that closes the view, or that searches; Escape empties the field. */
+.ae-home-search-field::-webkit-search-cancel-button,
 .ae-modmenu-filter::-webkit-search-cancel-button {
     display: none;
 }
@@ -1738,6 +1740,7 @@ html.ae-side-folded {
 }
 
 .ae-tile {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1796,6 +1799,27 @@ html.ae-side-folded {
     text-wrap: balance;
 }
 
+/* How much waits on the tile's screen, in its corner. */
+.ae-tile-count {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 8px;
+}
+
+.ae-tile-count,
+.ae-wait-total {
+    min-width: 20px;
+    padding: 2px 6px;
+    border-radius: var(--ae-radius-sm);
+    background: var(--ae-danger-bg);
+    color: var(--ae-danger-fg);
+    font-size: 11.5px;
+    line-height: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
 /* A screen's icon colour (App\Filament\Shell\Hue): the badge reads these two. */
 .ae-hue-teal { --hue: var(--ae-hue-teal); --hue-soft: var(--ae-hue-teal-soft); }
 .ae-hue-orange { --hue: var(--ae-hue-orange); --hue-soft: var(--ae-hue-orange-soft); }
@@ -1834,6 +1858,489 @@ html.ae-framed .ae-side {
 
 html.ae-framed .fi-main {
     padding-top: 6px;
+}
+
+/* ---------- The home: a greeting, one search, shortcuts, the figures, and what waits for the user ---------- */
+
+/* It fills its frame edge to edge: the page around it gives up its own padding, gaps and heading. */
+html .fi-main:has(.ae-home) {
+    padding: 0;
+}
+
+.fi-page:has(.ae-home) .fi-page-header-main-ctn {
+    padding: 0;
+    gap: 0;
+}
+
+.ae-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 316px;
+    min-height: calc(100dvh - var(--ae-topbar-height));
+}
+
+html.ae-framed .ae-home {
+    min-height: 100dvh;
+}
+
+.ae-home-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: 44px 32px 40px;
+}
+
+.ae-home-title {
+    max-width: 100%;
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ae-ink);
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.ae-home-search {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 600px;
+    margin-top: 20px;
+}
+
+/* The field and its button are one box, 48px tall; the ring of the field in focus goes around both. */
+.ae-home-search-form {
+    display: flex;
+    height: 48px;
+    border-radius: var(--ae-radius);
+    background: var(--ae-surface);
+    box-shadow: 0 0 0 1px var(--ae-input-edge), var(--ae-shadow-card);
+    transition: box-shadow var(--duration-quick) var(--ease-out);
+}
+
+.ae-home-search-form:has(.ae-home-search-field:focus) {
+    box-shadow: 0 0 0 1px var(--ae-accent), 0 0 0 4px var(--ae-focus-ring);
+}
+
+.ae-home-search-field {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 20px 12px;
+    background: transparent;
+    color: var(--ae-ink);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    outline: none;
+}
+
+.ae-home-search-field::placeholder {
+    color: var(--ae-placeholder);
+    opacity: 1;
+}
+
+.ae-home-search-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 60px;
+    border-radius: 0 var(--ae-radius) var(--ae-radius) 0;
+    background: var(--ae-accent-fill);
+    color: var(--ae-on-accent);
+    transition: background-color var(--duration-quick) var(--ease-out);
+}
+
+.ae-home-search-btn:hover {
+    background: var(--ae-accent-strong);
+}
+
+.ae-home-search-btn:focus-visible,
+.ae-wait-tab:focus-visible,
+.ae-wait-open:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
+}
+
+.ae-home-search-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* The results hang under the field, over the shortcuts, as a dropdown does. */
+.ae-home-results {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 8px);
+    max-height: min(420px, 60dvh);
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: var(--ae-radius);
+    background: var(--ae-surface);
+    box-shadow: var(--ae-shadow-pop), 0 0 0 1px var(--ae-card-edge);
+}
+
+.ae-home-results section + section {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--ae-line);
+}
+
+.ae-home-results-title {
+    padding: 6px 10px 4px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--ae-muted);
+}
+
+.ae-home-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 16px;
+    padding: 8px 10px;
+    border-radius: var(--ae-radius-sm);
+}
+
+.ae-home-result:hover {
+    background: var(--ae-surface-sunken);
+}
+
+.ae-home-result:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: -2px;
+}
+
+.ae-home-result-title {
+    font-weight: 500;
+    color: var(--ae-ink);
+    overflow-wrap: anywhere;
+}
+
+.ae-home-result-details {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ae-muted);
+}
+
+.ae-home-results-none {
+    padding: 10px;
+    color: var(--ae-muted);
+    overflow-wrap: anywhere;
+}
+
+/* Five tiles across, fewer where there is no room for five; a list of fewer than five stands in the middle. */
+.ae-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 116px);
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 628px;
+    margin-top: 36px;
+}
+
+/* The figures are the panel's widget, drawn as four cards in a row, and two by two where a row has no room for them. */
+.ae-home-figures {
+    container: ae-figures / inline-size;
+    width: 100%;
+    max-width: 804px;
+    margin-top: 40px;
+}
+
+.ae-home-figures .fi-wi-stats-overview .fi-section-content.fi-sc-has-gap {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--ae-gap-card);
+}
+
+.ae-home-figures .fi-wi-stats-overview-stat {
+    padding: var(--ae-pad-card);
+}
+
+.ae-home-figures .fi-wi-stats-overview-stat-content {
+    gap: 6px;
+}
+
+.ae-home-figures .fi-wi-stats-overview-stat-value {
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+}
+
+.ae-home-figures .fi-wi-stats-overview-stat-description {
+    font-size: 12px;
+    line-height: 16px;
+}
+
+/* The sign in the words says which way it went; beside two lines of text the arrow has no place to stand. */
+.ae-home-figures .fi-wi-stats-overview-stat-description .fi-icon {
+    display: none;
+}
+
+@container ae-figures (max-width: 719.98px) {
+    .ae-home-figures .fi-wi-stats-overview-stat {
+        padding: 12px;
+    }
+
+    .ae-home-figures .fi-wi-stats-overview-stat-value {
+        font-size: 17px;
+        line-height: 24px;
+    }
+}
+
+@container ae-figures (max-width: 599.98px) {
+    .ae-home-figures .fi-wi-stats-overview .fi-section-content.fi-sc-has-gap {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ae-home-figures .fi-wi-stats-overview-stat-value {
+        font-size: 20px;
+    }
+}
+
+/* What waits: a column on the surface, as tall as the page. */
+.ae-wait {
+    min-width: 0;
+    padding: 20px;
+    border-inline-start: 1px solid var(--ae-line);
+    background: var(--ae-surface);
+}
+
+.ae-wait-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--ae-ink);
+}
+
+.ae-wait-none {
+    margin-top: 12px;
+    color: var(--ae-muted);
+}
+
+.ae-wait-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 18px;
+    margin-top: 8px;
+    border-bottom: 1px solid var(--ae-line);
+}
+
+/* The line of the tab in view lies on the list's own line. */
+.ae-wait-tab {
+    min-height: 34px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    border-radius: var(--ae-radius-sm) var(--ae-radius-sm) 0 0;
+    font-weight: 500;
+    color: var(--ae-muted);
+    text-align: start;
+    transition: color var(--duration-quick) var(--ease-out);
+}
+
+.ae-wait-tab:hover {
+    color: var(--ae-ink);
+}
+
+.ae-wait-tab[aria-selected='true'] {
+    border-bottom-color: var(--ae-accent);
+    color: var(--ae-ink);
+    font-weight: 600;
+}
+
+.ae-wait-tab-count {
+    color: var(--ae-muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.ae-wait-rows {
+    margin-top: 8px;
+}
+
+/* A row reaches 8px past the column's text on both sides, so its ground under the pointer has room. */
+.ae-wait-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 54px;
+    margin-inline: -8px;
+    padding: 8px;
+    border-radius: var(--ae-radius-md);
+    transition: background-color var(--duration-quick) var(--ease-out);
+}
+
+.ae-wait-row:hover {
+    background: var(--ae-surface-sunken);
+}
+
+.ae-wait-row:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
+}
+
+.ae-wait-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ae-radius-md);
+    background: var(--hue-soft);
+    color: var(--ae-ink-2);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ae-wait-what {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.ae-wait-party,
+.ae-wait-number {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ae-wait-party,
+.ae-wait-amount {
+    font-weight: 500;
+    color: var(--ae-ink);
+}
+
+.ae-wait-number,
+.ae-wait-since {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--ae-muted);
+}
+
+/* Set a little tighter, so a whole number fits beside a long time. */
+.ae-wait-number {
+    font-family: 'Geist Mono Variable', ui-monospace, monospace;
+    letter-spacing: -0.02em;
+}
+
+.ae-wait-figures {
+    display: grid;
+    flex: none;
+    justify-items: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ae-wait-screens {
+    display: grid;
+    justify-items: start;
+    margin-top: 6px;
+}
+
+.ae-wait-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    border-radius: var(--ae-radius-sm);
+    font-weight: 600;
+    color: var(--ae-accent);
+}
+
+.ae-wait-open:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ae-wait-open-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+.ae-wait-watch {
+    margin-top: 24px;
+}
+
+.ae-wait-watch-title {
+    font-weight: 600;
+    color: var(--ae-ink);
+}
+
+/* A short fact on a badge's ground, without a badge's dot. */
+.ae-chip {
+    padding: 1px 7px;
+    border-radius: var(--ae-radius-sm);
+    font-size: 11.5px;
+    line-height: 18px;
+    font-weight: 600;
+}
+
+.ae-chip-neutral { background: var(--ae-neutral-bg); color: var(--ae-neutral-fg); }
+.ae-chip-warning { background: var(--ae-warning-bg); color: var(--ae-warning-fg); }
+.ae-chip-danger { background: var(--ae-danger-bg); color: var(--ae-danger-fg); }
+
+/* The rows to come, while the column loads. */
+.ae-wait-skeleton {
+    margin-top: 16px;
+    animation: ae-wait-pulse 1s var(--ease-smooth-out) infinite alternate;
+}
+
+.ae-wait-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 54px;
+}
+
+.ae-wait-skeleton-row > span {
+    height: 36px;
+    border-radius: var(--ae-radius-md);
+    background: var(--ae-neutral-bg);
+}
+
+.ae-wait-skeleton-row > span:first-child {
+    flex: none;
+    width: 36px;
+}
+
+.ae-wait-skeleton-row > span:last-child {
+    flex: 1;
+}
+
+@keyframes ae-wait-pulse {
+    to {
+        opacity: 0.55;
+    }
+}
+
+/* No room for two columns: what waits stands under the main column, its rows as wide as the tiles above. */
+@media (max-width: 1023.98px) {
+    .ae-home {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+
+    .ae-wait {
+        padding-inline: max(20px, calc((100% - 628px) / 2));
+        border-inline-start: 0;
+        border-top: 1px solid var(--ae-line);
+    }
+}
+
+@media (max-width: 639.98px) {
+    .ae-home-main {
+        padding: 28px 14px 32px;
+    }
 }
 
 /* ---------- Product Analytics: the top-ten bars (dataviz tokens, one series) ---------- */
@@ -1897,11 +2404,6 @@ html.ae-framed .fi-main {
 
 .fi-topbar-end {
     gap: 8px;
-}
-
-/* The welcome card greets; signing out is the user menu's. */
-.fi-account-widget .fi-account-widget-logout-form {
-    display: none;
 }
 
 /* One bell in the topbar: the approvals. The reminders' own button stays in the DOM, out of sight
@@ -2098,8 +2600,16 @@ html.ae-framed .fi-main {
     .ae-tab-close,
     .fi-body:has(.ae-side) .fi-topbar,
     .ae-modmenu-enter,
-    .ae-modmenu-leave {
+    .ae-modmenu-leave,
+    .ae-home-search-form,
+    .ae-home-search-btn,
+    .ae-wait-tab,
+    .ae-wait-row {
         transition: none !important;
+    }
+
+    .ae-wait-skeleton {
+        animation: none;
     }
 
     .fi-btn:active,

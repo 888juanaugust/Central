@@ -153,6 +153,57 @@ class WaitingRegistryTest extends TestCase
         $this->assertSame([], $registry->countsByScreen($this->admin));
     }
 
+    public function test_one_reading_gives_sections_watches_total_and_counts_and_asks_each_section_once(): void
+    {
+        $registry = new WaitingRegistry;
+        $registry->register($a = $this->countingSection('a', [$this->row(MenuKey::SalesOrders), $this->row(MenuKey::SalesOrders), $this->row(MenuKey::CheckIns)]));
+        $registry->register($b = $this->countingSection('b', []));
+        $registry->watch($w = $this->countingSection('w', [$this->row(MenuKey::SalesInvoices), $this->row(MenuKey::SalesOrders)]));
+        $registry->watch($this->uncounted([$this->row(MenuKey::PurchaseOrders)]));
+
+        $waiting = $registry->read($this->admin);
+
+        $this->assertSame([1, 1, 1], [$a->asked, $b->asked, $w->asked]);
+        $this->assertEquals($registry->sectionsFor($this->admin), $waiting['sections']);
+        $this->assertEquals($registry->watchesFor($this->admin), $waiting['watches']);
+        $this->assertSame(3, $waiting['total']);
+        $this->assertSame($registry->total($this->admin), $waiting['total']);
+        $this->assertSame([MenuKey::SalesOrders->value => 3, MenuKey::CheckIns->value => 1, MenuKey::SalesInvoices->value => 1], $waiting['counts']);
+        $this->assertSame($registry->countsByScreen($this->admin), $waiting['counts']);
+    }
+
+    public function test_a_watch_that_counts_without_listing_a_row_still_counts_on_its_screen(): void
+    {
+        $registry = new WaitingRegistry;
+        $registry->watch(new class implements WaitingSection
+        {
+            public function key(): string
+            {
+                return 'silent';
+            }
+
+            public function label(): string
+            {
+                return 'Silent';
+            }
+
+            public function rows(User $user, int $limit): array
+            {
+                return [];
+            }
+
+            public function counts(User $user): array
+            {
+                return [MenuKey::SalesInvoices->value => 4];
+            }
+        });
+
+        $waiting = $registry->read($this->admin);
+
+        $this->assertSame([], $waiting['watches']);
+        $this->assertSame([MenuKey::SalesInvoices->value => 4], $waiting['counts']);
+    }
+
     public function test_the_container_holds_one_registry_and_it_lists_the_approvals(): void
     {
         $this->assertSame(app(WaitingRegistry::class), app(WaitingRegistry::class));

@@ -37,6 +37,39 @@ trait WaitingFixtures
         };
     }
 
+    /**
+     * A section that counts how often it is asked for its rows, and whose rows a test may change.
+     *
+     * @param  list<WaitingRow>  $rows
+     */
+    protected function countingSection(string $key, array $rows): ListedSection
+    {
+        return new class($key, $rows) extends ListedSection
+        {
+            public int $asked = 0;
+
+            /** @param  list<WaitingRow>  $rows */
+            public function __construct(private readonly string $key, public array $rows) {}
+
+            public function key(): string
+            {
+                return $this->key;
+            }
+
+            public function label(): string
+            {
+                return 'Section '.$this->key;
+            }
+
+            protected function all(User $user): array
+            {
+                $this->asked++;
+
+                return $this->rows;
+            }
+        };
+    }
+
     protected function row(ScreenKey $screen, string $number = 'DOC-1', string $party = 'Bengkel Contoh', ?int $amount = 150_000): WaitingRow
     {
         return new WaitingRow(

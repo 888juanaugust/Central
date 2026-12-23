@@ -41,6 +41,24 @@ final class WaitingRegistry
         $this->watches[] = $section;
     }
 
+    /**
+     * All the home shows, from one pass: every section and watch is asked once. The total is the sum of the
+     * listed sections' counts; the counts by screen take sections and watches together, also a watch that
+     * counts something without a row to list.
+     *
+     * @return array{sections: list<Listing>, watches: list<Listing>, total: int, counts: array<string, int>}
+     */
+    public function read(User $user, int $limit = 5): array
+    {
+        return SignedInAs::run($user, function () use ($user, $limit): array {
+            $counts = [];
+            $sections = $this->listings($this->sections, $user, $limit, $counts);
+            $watches = $this->listings($this->watches, $user, $limit, $counts);
+
+            return ['sections' => $sections, 'watches' => $watches, 'total' => array_sum(array_column($sections, 'count')), 'counts' => $counts];
+        });
+    }
+
     /** @return list<Listing> */
     public function sectionsFor(User $user, int $limit = 5): array
     {
@@ -73,29 +91,41 @@ final class WaitingRegistry
     {
         $total = [];
         foreach ($sections as $section) {
-            foreach (array_intersect_key(array_filter($section->counts($user)), $index) as $screen => $count) {
-                $total[$screen] = ($total[$screen] ?? 0) + $count;
-            }
+            self::add($total, array_intersect_key(array_filter($section->counts($user)), $index));
         }
 
         return $total;
     }
 
     /**
+     * @param  array<string, int>  $total
+     * @param  array<string, int>  $counts
+     */
+    private static function add(array &$total, array $counts): void
+    {
+        foreach ($counts as $screen => $count) {
+            $total[$screen] = ($total[$screen] ?? 0) + $count;
+        }
+    }
+
+    /**
      * @param  list<WaitingSection>  $sections
+     * @param  array<string, int>  $total  takes every section's counts by screen, listed or not
      * @return list<Listing>
      */
-    private function listings(array $sections, User $user, int $limit): array
+    private function listings(array $sections, User $user, int $limit, array &$total = []): array
     {
         $index = Menu::index();
         $listings = [];
         foreach ($sections as $section) {
-            $all = array_filter($section->counts($user));
+            // A section that lists everything it holds is asked for that once; its counts are those rows'.
+            $listed = $section instanceof ListedSection ? $section->everyRow($user) : null;
+            $all = array_filter($listed === null ? $section->counts($user) : ListedSection::countOf($listed));
             $counts = array_intersect_key($all, $index);
+            self::add($total, $counts);
             // As many more rows are asked for as may be dropped, so the limit is still filled.
-            $asked = $limit + array_sum($all) - array_sum($counts);
             $rows = array_slice(array_values(array_filter(
-                $section->rows($user, $asked),
+                $listed ?? $section->rows($user, $limit + array_sum($all) - array_sum($counts)),
                 fn (WaitingRow $row): bool => isset($index[$row->screen]),
             )), 0, $limit);
             if ($rows === []) {

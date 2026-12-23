@@ -10,7 +10,9 @@
  * module's view filters its tiles and gives the focus back, tiles open tabs, a
  * tab keeps what was typed while another tab or a module's view is in front, no
  * tile's name spills out in Indonesian, the bar's search names a screen first and
- * opens it as a tab, the tab list survives a reload, a deep
+ * opens it as a tab, the home greets, finds a screen, opens its shortcuts as
+ * tabs and asks again what waits only after a minute, a tile shows how much
+ * waits on its screen, the tab list survives a reload, a deep
  * link opens as a tab, a link to another screen inside a tab opens a new tab,
  * closing a tab with unsaved changes asks first, Cancel on a tab's first page
  * stays in the tab, an eleventh screen closes the tab used least recently (never
@@ -436,8 +438,48 @@ try {
         && new URL(page.url()).pathname === '/admin' && !(await dropdown.isVisible()), 'the search names screens first, and a chosen screen opens as a tab while the results close');
     await page.evaluate(() => window.aeShell.home());
 
+    // The home: its search and its shortcuts open screens as tabs, and the counts of what waits stand on the tiles.
+    const home = frameFor('/admin/dashboard');
+    const field = home.locator('.ae-home-search-field');
+    const results = home.locator('.ae-home-results');
+    check((await home.locator('.ae-home-title').innerText()).startsWith('Welcome') && await field.isVisible() && await home.locator('.ae-wait[x-data]').isVisible(), 'the dashboard tab greets, has a search field and says what waits');
+    await field.pressSequentially('sales ord');
+    await results.locator('.ae-home-result').first().waitFor({ state: 'visible', timeout: 15000 });
+    await results.locator('.ae-home-result', { has: home.getByText('Sales Orders', { exact: true }) }).first().click();
+    await page.waitForTimeout(2500);
+    check((await tabs()).includes('Sales Orders') && (await page.locator('.ae-tab.is-active').innerText()).trim() === 'Sales Orders', 'a result of the home\'s search opens as a tab');
+    await page.evaluate(() => window.aeShell.home());
+    await page.waitForTimeout(500);
+    check((await field.inputValue()) === '' && (await results.count()) === 0, 'back on the dashboard the search is empty and its results are gone');
+    await home.locator('.ae-shortcuts .ae-tile[data-key="customer__customer"]').click();
+    await page.waitForTimeout(2500);
+    check((await tabs()).includes('Customers') && (await page.locator('.ae-tab.is-active').innerText()).trim() === 'Customers', 'a shortcut opens its screen as a tab');
+
+    let asks = 0;
+    const count = (request) => { if (request.frame() === home && request.method() === 'POST') asks++; };
+    page.on('request', count);
+    await page.evaluate(() => window.aeShell.home());
+    await page.waitForTimeout(800);
+    const soon = asks;
+    await page.evaluate(() => window.aeShell.open('/admin/customer/customer'));
+    await home.evaluate(() => { const now = Date.now; Date.now = () => now() + 61000; });
+    await page.evaluate(() => window.aeShell.home());
+    await page.waitForTimeout(1500);
+    page.off('request', count);
+    check(soon === 0 && asks === 1, `the waiting column asks again when its tab is back in view, but not within a minute (${soon}, ${asks})`);
+
+    await page.evaluate(() => window.aeShell.counts({ 'customer__sales-order': 3, 'customer__sales-invoice': 120 }));
+    await page.click('[data-group-btn="sales"]');
+    await page.waitForTimeout(400);
+    const countOf = (key) => view('sales').locator(`.ae-tile[data-key="${key}"]`).evaluate((tile) => [tile.querySelector('.ae-tile-count [aria-hidden]')?.textContent, tile.querySelector('.ae-tile-count .fi-sr-only')?.textContent].join('/'));
+    const [orders, invoiced] = [await countOf('customer__sales-order'), await countOf('customer__sales-invoice')];
+    check(orders === '3/3 waiting' && invoiced === '99+/120 waiting' && (await view('sales').locator('.ae-tile-count').count()) === 2, `a tile shows how much waits on its screen (${orders}, ${invoiced})`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(500);
+    check(await home.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'on a phone the home does not scroll sideways');
     const drawer = page.locator('.ae-side');
     const focusInDrawer = () => page.evaluate(() => document.activeElement?.closest('.ae-side') !== null);
     check(!(await drawer.isVisible()), 'on a phone the menu is out of the page');

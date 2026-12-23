@@ -12,6 +12,8 @@ class ThemeContrastTest extends TestCase
     public static function pairs(): iterable
     {
         yield 'ink on canvas' => ['--ae-ink', '--ae-canvas', 4.5];
+        yield 'ink on surface' => ['--ae-ink', '--ae-surface', 4.5];
+        yield 'ink on a sunken row' => ['--ae-ink', '--ae-surface-sunken', 4.5];
         yield 'second ink on surface' => ['--ae-ink-2', '--ae-surface', 4.5];
         yield 'muted on canvas' => ['--ae-muted', '--ae-canvas', 4.5];
         yield 'muted on surface' => ['--ae-muted', '--ae-surface', 4.5];
@@ -32,6 +34,7 @@ class ThemeContrastTest extends TestCase
         }
         foreach (['teal', 'orange', 'violet', 'green', 'pink', 'blue', 'amber', 'indigo', 'red', 'purple'] as $hue) {
             yield "{$hue} icon on its ground" => ["--ae-hue-{$hue}", "--ae-hue-{$hue}-soft", 3.0];
+            yield "initials on the {$hue} ground" => ['--ae-ink-2', "--ae-hue-{$hue}-soft", 4.5];
         }
     }
 

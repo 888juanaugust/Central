@@ -67,6 +67,7 @@ class ShellMenuTest extends TestCase
                 $this->assertNotEmpty($tile['icon'], $tile['label'].' has no icon');
                 $this->assertContains($tile['hue'], Hue::NAMES);
                 $this->assertNotEmpty($tile['solid']);
+                $this->assertStringStartsWith('/admin/', Menu::path($tile['url']));
             }
         }
         $this->assertCount(count(Menu::screens()), Menu::paths(), 'every screen has its own path');

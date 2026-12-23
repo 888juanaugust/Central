@@ -1,6 +1,6 @@
 # Staff panel look: a named menu, a navy band, boxed tabs, a softer palette and small corners
 
-Status: proposed (2026-12-22), waiting for the owner's approval. Nothing is built.
+Status: approved by the owner (2026-12-23). The build plan is `docs/superpowers/plans/2026-12-23-staff-panel-look.md`. Nothing is built yet.
 
 Reference pictures (the mockup the owner approved, third round), in
 `docs/superpowers/specs/img/2026-12-22-staff-panel-look/`:

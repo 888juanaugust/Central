@@ -35,6 +35,24 @@ class SiteBandTest extends TestCase
         }
     }
 
+    /** The second action on the band is an outline: its edge is a control's edge and needs 3:1 against the navy. */
+    public function test_the_outline_buttons_edge_shows_on_the_band_in_both_themes(): void
+    {
+        $edge = $this->rule(self::SITE, '.site-hero .site-btn--secondary');
+        $this->assertSame(1, preg_match('/border-color: color-mix\(in srgb, var\((--[a-z-]+)\) (\d+)%, transparent\)/', $edge, $mix), 'The edge is a mix of one token and nothing');
+        [, $token, $percent] = $mix;
+
+        $this->assertSame(1, preg_match('/@media \(prefers-color-scheme: dark\) \{\s*:root \{([^}]*)\}/', $this->css(self::SITE), $dark));
+        preg_match_all('/(--ae-[a-z-]+)\s*:\s*(#[0-9a-f]{6});/i', $dark[1], $declarations, PREG_SET_ORDER);
+        $light = $this->lightTokens(self::SITE);
+
+        foreach (['light' => $light, 'dark' => array_merge($light, array_column($declarations, 2, 1))] as $theme => $tokens) {
+            $band = $this->channels($tokens['--ae-band']);
+            $over = array_map(fn (int $top, int $under): float => $top * $percent / 100 + $under * (1 - $percent / 100), $this->channels($tokens[$token]), $band);
+            $this->assertGreaterThanOrEqual(3.0, ($this->luminance($over) + 0.05) / ($this->luminance($band) + 0.05), $theme);
+        }
+    }
+
     public function test_the_guide_names_no_token_that_went_away(): void
     {
         foreach (self::GONE as $gone) {
@@ -73,6 +91,20 @@ class SiteBandTest extends TestCase
         }
 
         $this->fail("No rule for {$selector} in {$file}");
+    }
+
+    /** @return array{int, int, int} red, green and blue of `#rrggbb` */
+    private function channels(string $hex): array
+    {
+        return array_map(hexdec(...), str_split(ltrim($hex, '#'), 2));
+    }
+
+    /** @param array<int, int|float> $channels */
+    private function luminance(array $channels): float
+    {
+        [$red, $green, $blue] = array_map(fn (int|float $channel): float => $channel / 255 <= 0.04045 ? $channel / 255 / 12.92 : (($channel / 255 + 0.055) / 1.055) ** 2.4, $channels);
+
+        return 0.2126 * $red + 0.7152 * $green + 0.0722 * $blue;
     }
 
     /** A stylesheet without its comments. */

@@ -618,7 +618,7 @@
     }
     /* On a dark band the second action is an outline, the band's field as its hover: a white block would outweigh the primary beside it. */
     .site-hero .site-btn--secondary {
-        border-color: color-mix(in srgb, var(--ae-on-band-muted) 50%, transparent);
+        border-color: color-mix(in srgb, var(--ae-on-band-muted) 55%, transparent);
         background: transparent;
         color: var(--ae-on-band);
     }

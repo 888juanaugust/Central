@@ -17,6 +17,7 @@ use App\Http\Middleware\EndInactiveSessions;
 use App\Http\Middleware\EnforceAccessWindow;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SetLocale;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\ThemeMode;
@@ -114,7 +115,11 @@ class AdminPanelProvider extends PanelProvider
                 : null)
             ->emptyStateIcon(fn (Table $table): ?string => self::listRecords($table) === null ? null : (self::isNarrowed($table)
                 ? 'heroicon-o-magnifying-glass'
-                : 'heroicon-o-inbox')));
+                : 'heroicon-o-inbox'))
+            // The filter button shows a funnel and the count of filters in force, so its name starts with that count:
+            // what a person reads on the button is what a screen reader says and what voice control listens for.
+            ->filtersTriggerAction(fn (Action $action): Action => $action
+                ->label(fn (Action $action): string => __(':count active filter(s)', ['count' => $action->getTable()?->getActiveFiltersCount() ?? 0]))));
     }
 
     /** The list page a table sits on, if it is a resource's list. */

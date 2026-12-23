@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 /**
  * Drives the workspace shell in Chromium and fails on the first broken
- * behaviour: a module's view filters its tiles and gives the focus back, tiles open tabs, a tab keeps what was typed while another tab is
- * or a module's view is in front, no tile's name spills out in Indonesian, the tab list survives a reload, a deep link opens as a tab, a link
- * to another screen inside a tab opens a new tab, closing a tab with unsaved
- * changes asks first, Cancel on a tab's first page stays in the tab, an eleventh screen closes the tab used least recently
- * (never one with unsaved changes) and says so, and a new sign-in starts from
- * the dashboard alone. Screenshots land in storage/app/smoke/shell-*.png.
+ * behaviour: a module's view filters its tiles and gives the focus back, tiles
+ * open tabs, a tab keeps what was typed while another tab or a module's view is
+ * in front, no tile's name spills out in Indonesian, the tab list survives a
+ * reload, a deep link opens as a tab, a link to another screen inside a tab
+ * opens a new tab, closing a tab with unsaved changes asks first, Cancel on a
+ * tab's first page stays in the tab, an eleventh screen closes the tab used
+ * least recently (never one with unsaved changes) and says so, and a new
+ * sign-in starts from the dashboard alone. Screenshots land in
+ * storage/app/smoke/shell-*.png.
  *
  *   php artisan serve --port 8000 &
  *   npm run smoke:shell
@@ -44,25 +47,32 @@ async function openTile(group, key) {
 const view = (group) => page.locator(`.ae-modmenu[data-group="${group}"]`);
 const focusIsOn = (selector) => page.evaluate((wanted) => document.activeElement?.matches(wanted) ?? false, selector);
 
-/** The signed-in user's own language, saved through the profile page the way its form does; answers the one it replaced (null: as the company). */
-async function setLanguage(locale) {
-    await page.goto(`${base}/admin#open=/admin/profile`);
+/** The frame of the signed-in user's profile page, once its form is live. The other tabs go first: reloading them all at once can outlast the wait. */
+async function profileFrame() {
+    await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('ae.tabs')).forEach((key) => localStorage.removeItem(key)));
     await page.reload({ waitUntil: 'networkidle' });
+    await page.evaluate(() => window.aeShell.open('/admin/profile'));
     await page.waitForFunction(() => [...document.querySelectorAll('iframe.ae-frame')].some((frame) => frame.contentWindow.location.pathname.endsWith('/profile') && frame.contentWindow.Livewire?.all().length), null, { timeout: 20000 });
-    const before = await frameFor('/admin/profile').evaluate(async (value) => {
+
+    return frameFor('/admin/profile');
+}
+
+/** The signed-in user's own language (null: as the company). */
+async function ownLanguage() {
+    return (await profileFrame()).evaluate(() => window.Livewire.all().find((component) => component.$wire.data && 'locale' in component.$wire.data).$wire.data.locale ?? null);
+}
+
+/** Saves the signed-in user's own language through the profile page the way its form does, and reopens the workspace in it. */
+async function setLanguage(locale) {
+    await (await profileFrame()).evaluate(async (value) => {
         const profile = window.Livewire.all().find((component) => component.$wire.data && 'locale' in component.$wire.data).$wire;
-        const old = profile.data.locale;
         await profile.set('data.locale', value);
         await profile.save();
-
-        return old ?? null;
     }, locale);
     await page.waitForTimeout(1500);
     await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('ae.tabs')).forEach((key) => localStorage.removeItem(key)));
     await page.goto(`${base}/admin`);
     await page.reload({ waitUntil: 'networkidle' });
-
-    return before;
 }
 
 /** The tile names of a module's view that are cut off sideways or need a third line. */
@@ -205,8 +215,11 @@ try {
     check(new URL(page.url()).pathname === '/admin' && page.frames().some((frame) => /\/customer\/customer$/.test(new URL(frame.url()).pathname)), 'Cancel on a new tab goes to the list inside the tab, not off the workspace');
 
     // Indonesian names are the longest: none may spill out of its tile, down to the narrowest (112px, on a phone).
-    const language = await setLanguage('id');
+    // Whatever fails after the switch, the administrator gets their own language back.
+    const shown = await page.locator('html').getAttribute('lang');
+    const language = await ownLanguage();
     try {
+        await setLanguage('id');
         for (const width of [1440, 1024, 390]) {
             await page.setViewportSize({ width, height: 900 });
             for (const group of ['sales', 'settings']) {
@@ -218,6 +231,7 @@ try {
     } finally {
         await page.setViewportSize({ width: 1440, height: 900 });
         await setLanguage(language);
+        check((await page.locator('html').getAttribute('lang')) === shown, `the administrator's own language is back (${shown})`);
     }
 
     // Fill the strip to its limit, then open one more: the least recently used clean tab gives way, the unsaved form stays.

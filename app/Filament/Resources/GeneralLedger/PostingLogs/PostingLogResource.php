@@ -67,7 +67,7 @@ class PostingLogResource extends ErpResource
             ->filters([
                 SelectFilter::make('document_type')->label(__('Transaction type'))
                     ->options(fn () => collect(array_keys(Relation::morphMap()))->mapWithKeys(fn (string $k) => [$k => Format::documentType($k)])->sort()->all()),
-                TernaryFilter::make('active')->label(__('Active'))->placeholder(__('All'))->trueLabel('Active only')->falseLabel('Superseded only')
+                TernaryFilter::make('active')->label(__('Active'))->placeholder(__('All'))->trueLabel(__('Active only'))->falseLabel(__('Superseded only'))
                     ->queries(
                         true: fn ($query) => $query->whereNull('superseded_at'),
                         false: fn ($query) => $query->whereNotNull('superseded_at'),

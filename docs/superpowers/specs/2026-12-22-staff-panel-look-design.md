@@ -54,7 +54,8 @@ the photo. No name, icon, wording or asset of that product is used.
   question, the tab list coming back after a reload, a deep link reopening inside the
   workspace, a link to another screen opening a new tab. All of it stays.
 - The layout of the buyer portal and the public site. They take the new colours and corners
-  through the shared tokens and nothing else.
+  through the shared tokens and nothing else. The portal's layout was taken up later, in
+  `2026-12-23-portal-look-design.md`.
 - Shortcuts a user arranges for themselves. Version one uses a list per role.
 - New notification types, real-time push, or anything on CLAUDE.md's "Not in v1" list.
 - Two worklists CLAUDE.md names for the admin home that have no data source today: receipts
@@ -451,34 +452,58 @@ freeze, not everything past due.
 The shell and the theme are base files, and the layer cannot restyle them without keeping a
 second copy of the design system. Edited in place:
 
-- `resources/css/filament/admin/theme.css` (tokens, corners, the shell's rules).
-- `resources/views/filament/shell/rail.blade.php`, `workspace.blade.php`, `user-bar.blade.php`,
-  `menu-button.blade.php`, `brand.blade.php`; a new view for the breadcrumb.
-- `resources/js/shell/rail.js`, `workspace.js` (the menu's states, the breadcrumb's data);
-  `bridge.js` only where it names the rail.
-- `app/Filament/Shell/Menu.php` (a tile's hue, the kind groups); new in `app/Filament/Shell`:
-  the hue rule, the waiting section contract and registry, the search provider.
-- `app/Filament/Pages/Dashboard.php` and a view for it; `app/Livewire/ApprovalsWaiting.php`
-  (its items gain the party, the amount, the date and the screen as separate fields; which
-  documents qualify does not change, and the bell reads the same list).
-- `app/Providers/Filament/AdminPanelProvider.php` (colours, the search provider, the
-  breadcrumb's hook, the home's widgets).
-- `docs/design/DESIGN.md`, `docs/guide/guide.css`, `tools/ui-smoke/shell.mjs`.
-- Named by the build plan and added here when the build began (no change to the design):
-  `resources/views/filament/shell/head.blade.php` (the dark rule mixes against the canvas
-  token instead of the old canvas literal); `app/Filament/Pages/Workspace.php` (the data the
-  workspace script is given); `app/Providers/AppServiceProvider.php` (the waiting registry
-  as a singleton, with its Approvals section); new in `app/Filament/Shell`: the home's
-  shortcuts and the contract of their source; new in `app/Livewire`: the home's search field
-  and the waiting column, with their views; `tools/guide/capture.mjs` (its selectors);
-  `resources/views/filament/pages/company/calendar.blade.php` (its two round utility classes);
-  `resources/views/livewire/approvals-waiting.blade.php` (the bell's label names the count its
-  badge shows, for `npm run a11y`); `lang/id.json`.
+- `resources/css/filament/admin/theme.css` (tokens, corners, the rules of the shell and the home).
+- `resources/views/filament/shell`: `workspace.blade.php`, `menu-button.blade.php`,
+  `brand.blade.php` and `head.blade.php` (a client's accent also sets the fill and the strong
+  accent, and the dark rule mixes against the canvas token). `rail.blade.php` is deleted; `side.blade.php` and `side-row.blade.php` (the
+  menu and one row of it) take its place. New: `crumb.blade.php` (the breadcrumb),
+  `tile.blade.php` (the one tile of the modules' views and the shortcuts), `home.blade.php`,
+  `waiting-list.blade.php` and `waiting-row.blade.php` (the rows of the waiting column).
+- `resources/js/shell`: `rail.js` is deleted and `side.js` (the menu's states) takes its place.
+  `workspace.js` holds the module views, the counts on the tiles, the breadcrumb's data and
+  `leaveSearch()`, which takes the focus out of the bar's search when a tab comes to the front, so
+  that its results close. `bridge.js` leaves the links of the menu and of a module's view to the
+  shell, and follows the theme under the key Filament stores it in (`filament:theme:mode`), so an
+  open tab changes with the workspace.
+- `app/Filament/Shell/Menu.php` (a tile's hue, the kind groups, the index of the screens a user
+  may open). New in `app/Filament/Shell`: `Hue`, `ScreenSearch` (the search provider), `Shortcuts`
+  and `ShortcutSource` (the home's shortcuts and the contract of their source), `SignedInAs` (an
+  answer about a user is worked out with that user signed in, since the rights, the menu and the
+  branch limit read the sign-in), and `Waiting/` (the section contract, the row, the registry and
+  the Approvals section).
+- `app/Domain/Access/ScreenKind.php`: its comment only. A kind decides the heading a tile stands
+  under, not its colour.
+- `app/Livewire/ApprovalsWaiting.php`, the bell, whose list the home's Approvals section reads:
+  - An item gives the party, the number, the amount, since when it waits and the screen as fields
+    of their own.
+  - It shows an amount only where the document's own screen shows that figure to whoever may open
+    it. A goods receipt, a delivery and a type the bell does not know show none.
+  - It lists a document only where the query of the document's own screen holds it for the user, so
+    a user limited to some branches is shown nothing of another branch.
+  - `routeUsing()` lets a client send a type of document to another screen than its own, and
+    `decidableUsing()` lets a client narrow whom a type of document waits for. Both shape the list
+    alone; who may approve is still decided by the approval engine and the type's own assertions.
+- `resources/views/livewire/approvals-waiting.blade.php` (the bell's label names the count its
+  badge shows, for `npm run a11y`). New in `app/Livewire`: `HomeSearch` and `WaitingColumn`, with
+  their views in `resources/views/livewire`.
+- `app/Filament/Pages/Dashboard.php` (the home: its greeting and shortcuts) and
+  `app/Filament/Pages/Workspace.php` (the data the workspace script is given).
+- `app/Providers/Filament/AdminPanelProvider.php` (colours, the brand, the search provider, the
+  hooks of the menu and the breadcrumb, the home's widgets) and
+  `app/Providers/AppServiceProvider.php` (the waiting registry as a singleton, with its Approvals
+  section).
+- `resources/views/filament/pages/company/calendar.blade.php` (its two round utility classes).
+- `docs/design/DESIGN.md`, `docs/guide/guide.css`, `tools/guide/capture.mjs` (its selectors),
+  `tools/ui-smoke/shell.mjs`, `tools/ui-smoke/a11y.mjs` (the key the theme is stored under) and
+  `lang/id.json` (every new string, Central's included).
 
-Central's side: `resources/css/site.css`, `app/Client/Portal/PortalPanelProvider.php`
-(colours), `config/client.php` (`shell.shortcuts`), the waiting sections, the class that
-takes over the Fulfilment queue and the rule that sends a waiting sales order to Order
-Approvals, all under `app/Client`; strings in `app/Client/lang/id.json` and `lang/id.json`.
+Central's side: `resources/css/site.css`, `resources/views/client/site/layout.blade.php` (the
+browser's theme colour), `resources/css/filament/portal/theme.css` (the corner token without a
+fallback), `app/Client/Portal/PortalPanelProvider.php` (colours) and `config/client.php`
+(`shell.shortcuts`). Under `app/Client`: the waiting sections, the block of overdue invoices and
+the shortcuts by role; the class that takes over the Fulfilment queue; the rule that sends a
+waiting sales order to Order Approvals; and the rules on who may decide an order, an invoice or an
+authorization request, each one a question that both the list and the refusal ask.
 
 ## Tests
 

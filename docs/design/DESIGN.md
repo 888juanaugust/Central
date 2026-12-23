@@ -328,6 +328,32 @@ phone shows the same arc under the words. Nothing else on the page is raised to 
 - Page header: title (and one-line context such as period or warehouse) on the left, actions on the right. Max one primary button per page, placed rightmost.
 - Content max width: full width for list and report pages; 1100px for create/edit forms.
 
+### The buyer portal
+
+The portal is Filament's own layout drawn with the shell's parts (`resources/css/filament/portal/theme.css`, every rule
+under `.fi-panel-portal`). It is not the workspace: no tabs, no frames, no module view, no bell and no waiting column,
+and the page scrolls as one while the band and the bar stay.
+
+- **Shared with the workspace**, on the same tokens: the menu (224px, 56px folded, 40px rows, the trading name beside
+  the mark, Home set apart, "Collapse menu" at the foot), the 124px band with the 56px bar on it, the breadcrumb, the
+  search as a field in the band, the buyer's name over their company (from 768px wide), and the sheet with its inset,
+  corners, edge and shade. The breadcrumb reads home, section, page or document; Filament's breadcrumbs over the heading
+  are off, because the bar says the same.
+- **The menu's count.** The cart's count is drawn like a tile's count. Folded, it stands at the icon's shoulder.
+- **The sheet's order**: the aging banner when it applies, in its warning or danger colours; the credit strip as three
+  cards in a row (a 12px muted label over a 20px figure); the page's heading, on the left with its actions; then the
+  page's cards, 16px apart (24px on the home page, whose widgets stand in Filament's grid). The content is at most 1280px wide.
+- **The catalogue** sets its columns 8px in and pins "Add to cart" to the right edge from 640px wide, so the button is
+  in view while the other columns scroll under it.
+- **Narrow windows** (< 1024px): the menu is Filament's drawer at 280px, opened from a 44px button before the page's
+  name, and the bar keeps only the last part of the breadcrumb. **On a phone** free credit has a line of its own, the
+  other two figures share the next, and a wide table scrolls sideways inside its card.
+- **Folding** moves the menu, the bar and the sheet together over 250ms; a page that loads folded does not travel.
+  Under reduced motion nothing does. On paper the page is white, without the band, the bar and the menu.
+- The sign-in, password and profile pages have no menu and no bar, and keep Filament's simple layout.
+
+`npm run smoke:portal` drives all of it in Chromium.
+
 ### Navigation groups (standard module map)
 
 1. **Dashboard**
@@ -403,7 +429,7 @@ White A4, no canvas, no shadows. Company header left, document title and number 
 ### Buttons
 - Primary: accent fill, white text, `--ae-shadow-btn`, radius 4, padding 8px 14px, weight 600.
 - Secondary: white fill, 1px `--ae-line` border, ink text.
-- Danger: `#a11d1d` fill (only in confirm modals).
+- Danger: solid `--ae-danger-fill` (only in confirm modals).
 - Ghost/icon: no fill, muted icon, `--ae-accent-soft` on hover.
 
 ### Inputs (outlined)
@@ -457,7 +483,7 @@ none, the funnel stands bare. A chip (`.ae-chip`) is a short fact in a row, such
 late: 11.5px at weight 600 on a badge's neutral, warning or danger ground, radius 3, no dot.
 
 ### Modals and slide-overs
-Surface white, radius 5, `--ae-shadow-pop`, backdrop `rgb(15 18 25 / .35)` with 2px blur. Destructive confirm: title states the action ("Void invoice INV-0412?"), body states the effect, buttons "Cancel" and "Void invoice".
+Surface white, radius 5, `--ae-shadow-pop`, backdrop `--ae-backdrop` (`rgb(20 26 70 / .35)` in light) with 2px blur. Destructive confirm: title states the action ("Void invoice INV-0412?"), body states the effect, buttons "Cancel" and "Void invoice".
 
 ---
 

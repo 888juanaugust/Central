@@ -26,6 +26,10 @@ use App\Filament\Shell\Menu;
 use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Filament\Shell\Waiting\WaitingRow;
 use App\Livewire\ApprovalsWaiting;
+use App\Models\Company\Branch;
+use App\Models\Company\TransactionApprover;
+use App\Models\Purchasing\PurchaseOrder;
+use App\Models\Purchasing\Vendor;
 use App\Models\Sales\Customer;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Settings\UserRightOverride;
@@ -121,7 +125,9 @@ class WaitingSectionsTest extends TestCase
 
         $this->assertSame(CentralScreen::OrderApprovals->value, $row->screen);
         $this->assertSame((int) $order->total, $row->amount);
-        Livewire::test(OrderApprovals::class)->assertTableColumnStateSet('total', $order->total, $order);
+        Livewire::test(OrderApprovals::class)
+            ->assertTableColumnVisible('total')
+            ->assertTableColumnStateSet('total', $order->total, $order);
     }
 
     public function test_whoever_may_not_open_order_approvals_keeps_the_orders_own_screen(): void
@@ -298,6 +304,111 @@ class WaitingSectionsTest extends TestCase
             $this->assertWaitsFor($invoice->number, $this->owner);
             $this->assertDoesNotWaitFor($invoice->number, $other);
         }
+    }
+
+    public function test_a_purchase_order_waits_only_for_members_whose_branches_its_screen_lists(): void
+    {
+        $jakartaMember = $this->member(CentralGroups::PURCHASING, [$this->jakarta]);
+        $surabayaMember = $this->member(CentralGroups::PURCHASING, [$this->surabaya]);
+        $this->approvedBy('purchase_order', $jakartaMember, $surabayaMember, $this->inventory);
+        $jakarta = $this->purchaseOrder($this->jakarta);
+        $surabaya = $this->purchaseOrder($this->surabaya);
+        $ofNoBranch = $this->purchaseOrder(null);
+
+        $this->assertDoesNotWaitFor($surabaya->number, $jakartaMember);
+        $this->assertDoesNotWaitFor($jakarta->number, $surabayaMember);
+        $this->assertWaitsFor($jakarta->number, $jakartaMember);
+        $this->assertWaitsFor($surabaya->number, $surabayaMember);
+        foreach ([$jakartaMember, $surabayaMember] as $member) {
+            $this->assertWaitsFor($ofNoBranch->number, $member);
+            $this->assertSame(2, app(WaitingRegistry::class)->countsByScreen($member)[MenuKey::PurchaseOrders->value], 'the tile counts what the screen lists');
+        }
+
+        foreach ([$jakarta, $surabaya, $ofNoBranch] as $order) {
+            $this->assertWaitsFor($order->number, $this->inventory);
+        }
+        $this->assertSame(3, app(WaitingRegistry::class)->countsByScreen($this->inventory)[MenuKey::PurchaseOrders->value]);
+    }
+
+    public function test_an_approver_with_nothing_but_other_branches_waiting_sees_no_section_and_no_count(): void
+    {
+        $member = $this->member(CentralGroups::PURCHASING, [$this->jakarta]);
+        $this->approvedBy('purchase_order', $member);
+        $this->purchaseOrder($this->surabaya);
+
+        $this->assertNotContains('approvals', $this->sectionKeys($member));
+        $this->assertArrayNotHasKey(MenuKey::PurchaseOrders->value, app(WaitingRegistry::class)->countsByScreen($member));
+        $this->assertSame(0, app(WaitingRegistry::class)->total($member));
+    }
+
+    public function test_the_branches_that_count_are_those_of_the_user_asked_about_not_of_whoever_is_signed_in(): void
+    {
+        $member = $this->member(CentralGroups::PURCHASING, [$this->jakarta]);
+        $this->approvedBy('purchase_order', $member);
+        $jakarta = $this->purchaseOrder($this->jakarta);
+        $this->purchaseOrder($this->surabaya);
+        $this->actingAs($this->owner);
+
+        $this->assertSame([$jakarta->number], array_column(ApprovalsWaiting::itemsFor($member), 'number'));
+        $this->assertTrue(auth()->user()->is($this->owner));
+    }
+
+    public function test_a_sales_order_waits_only_for_members_whose_branches_order_approvals_lists(): void
+    {
+        $jakartaMember = $this->member(CentralGroups::MARKETING, [$this->jakarta]);
+        $surabayaMember = $this->member(CentralGroups::MARKETING, [$this->surabaya]);
+        Customer::query()->whereKey($this->customer->id)->update(['marketing_user_id' => null]);
+        $jakarta = $this->order(5, $this->gudangJakarta);
+        $this->customer->forceFill(['branch_id' => $this->surabaya->id])->saveQuietly();
+        $surabaya = $this->order(5, $this->gudangSurabaya);
+
+        $this->assertDoesNotWaitFor($surabaya->number, $jakartaMember);
+        $this->assertDoesNotWaitFor($jakarta->number, $surabayaMember);
+        foreach ([[$jakartaMember, $jakarta, $surabaya], [$surabayaMember, $surabaya, $jakarta]] as [$member, $own, $other]) {
+            $this->assertWaitsFor($own->number, $member);
+            $this->assertSame(1, app(WaitingRegistry::class)->countsByScreen($member)[CentralScreen::OrderApprovals->value]);
+            Livewire::test(OrderApprovals::class)->assertCanSeeTableRecords([$own])->assertCanNotSeeTableRecords([$other]);
+        }
+        foreach ([$this->marketing, $this->owner] as $user) {
+            $this->assertWaitsFor($jakarta->number, $user);
+            $this->assertWaitsFor($surabaya->number, $user);
+        }
+    }
+
+    public function test_a_delivery_of_another_branch_does_not_wait_for_a_warehouse_account(): void
+    {
+        $this->approvedBy('delivery_order', $this->gudang);
+        $jakarta = $this->order(2, $this->gudangJakarta);
+        $this->customer->forceFill(['branch_id' => $this->surabaya->id])->saveQuietly();
+        $surabaya = $this->order(2, $this->gudangSurabaya);
+        app(ApprovalEngine::class)->approve($jakarta, $this->marketing);
+        app(ApprovalEngine::class)->approve($surabaya, $this->marketing);
+        $own = $this->deliver($jakarta, 2, date: '2026-10-17');
+        $other = $this->deliver($surabaya, 2, date: '2026-10-17');
+
+        $this->assertWaitsFor($own->number, $this->gudang);
+        $this->assertDoesNotWaitFor($other->number, $this->gudang);
+    }
+
+    /** A rule for this type of document that any one of these users fills. */
+    private function approvedBy(string $type, User ...$approvers): void
+    {
+        $rule = TransactionApprover::query()->create(['transaction_type' => $type, 'min_amount' => 0, 'rule' => TransactionApprover::ANY_ONE, 'is_active' => true]);
+        foreach ($approvers as $sort => $approver) {
+            $rule->approvers()->attach($approver->id, ['sort' => $sort]);
+        }
+    }
+
+    private function purchaseOrder(?Branch $branch): PurchaseOrder
+    {
+        $this->actingAs($this->owner);
+        $order = PurchaseOrder::query()->create(['number' => 'PO-'.uniqid(), 'trans_date' => today()->toDateString(), 'vendor_id' => Vendor::query()->value('id') ?? $this->sampleVendor()->id, 'branch_id' => $branch?->id,
+            'taxable' => false, 'inclusive_tax' => false, 'created_by' => $this->owner->id]);
+        $order->lines()->create(['sort' => 0, 'item_id' => $this->item->id, 'quantity' => 1, 'unit_id' => $this->item->unit1_id, 'base_quantity' => 1, 'unit_price' => 100_000, 'warehouse_id' => $this->gudangJakarta->id]);
+        $order->refreshTotal();
+        $this->docs->created($order);
+
+        return $order->fresh();
     }
 
     private function invoiceEnteredBy(User $user, int $price): SalesInvoice

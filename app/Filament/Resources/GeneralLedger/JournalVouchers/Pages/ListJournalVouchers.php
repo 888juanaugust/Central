@@ -80,7 +80,7 @@ class ListJournalVouchers extends ListRecords
                     ->label(__('Lines'))
                     ->icon('heroicon-m-eye')
                     ->slideOver()
-                    ->modalHeading(fn (JournalEntry $record) => "Journal {$record->number}")
+                    ->modalHeading(fn (JournalEntry $record) => __('Journal :number', ['number' => $record->number]))
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel(__('Close'))
                     ->schema(fn (JournalEntry $record) => [

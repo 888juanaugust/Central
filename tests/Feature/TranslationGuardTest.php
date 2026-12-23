@@ -12,7 +12,7 @@ use Symfony\Component\Finder\Finder;
  */
 class TranslationGuardTest extends TestCase
 {
-    private const METHODS = ['label', 'placeholder', 'helperText', 'hint', 'title', 'heading', 'description', 'modalHeading', 'modalDescription', 'modalSubmitActionLabel', 'modalCancelActionLabel', 'emptyStateHeading', 'emptyStateDescription', 'body', 'tooltip', 'successNotificationTitle', 'navigationLabel', 'addActionLabel'];
+    private const METHODS = ['label', 'placeholder', 'helperText', 'hint', 'title', 'heading', 'description', 'modalHeading', 'modalDescription', 'modalSubmitActionLabel', 'modalCancelActionLabel', 'emptyStateHeading', 'emptyStateDescription', 'body', 'tooltip', 'successNotificationTitle', 'navigationLabel', 'addActionLabel', 'trueLabel', 'falseLabel'];
 
     private const MAKES = ['Tab', 'Section', 'Fieldset', 'Stat', 'TableColumn', 'Step'];
 
@@ -22,6 +22,8 @@ class TranslationGuardTest extends TestCase
     private const LABEL_HELPERS = '(?:static|self|PricedDocumentForm|SettlementLineFields)::(?:money|text|date|quantity|amount)';
 
     private const SQ = "'(?:[^'\\\\]|\\\\.)*'";
+
+    private const DQ = '"(?:[^"\\\\]|\\\\.)*"';
 
     public function test_no_inline_ui_string_escapes_the_translator(): void
     {
@@ -37,6 +39,12 @@ class TranslationGuardTest extends TestCase
             }
             foreach ($this->findAll($src, "/->(?:{$methods})\\(\\s*(\"(?:[^\"\\\\]|\\\\.)*\")\\s*\\)/") as [$lit, $line]) {
                 if (self::isText(self::inner($lit))) {
+                    $offences[] = "{$rel}:{$line} {$lit}";
+                }
+            }
+            // ->modalHeading(fn (Order $record) => "Order {$record->number}"): the same methods, their text made by a closure.
+            foreach ($this->findAll($src, "/->(?:{$methods})\\(\\s*(?:static\\s+)?fn\\s*\\([^()]*\\)(?:\\s*:\\s*\\??\\w+)?\\s*=>\\s*(".self::SQ.'|'.self::DQ.')\\s*\\)/') as [$lit, $line]) {
+                if (self::isLabelish(self::written($lit))) {
                     $offences[] = "{$rel}:{$line} {$lit}";
                 }
             }
@@ -79,8 +87,9 @@ class TranslationGuardTest extends TestCase
             $labelMethods = implode('|', self::LABEL_METHODS);
             $blocks = array_merge($blocks, $this->blocks($src, "/\\bfunction\\s+(?:{$labelMethods})\\s*\\(/", '(', ')', true));
             foreach ($blocks as [$block, $offset]) {
-                foreach ($this->findAll($block, '/(?:=>\\s*|\\breturn\\s+)('.self::SQ.')/') as [$lit, $line, $pos]) {
-                    if (self::isLabelish(self::inner($lit))) {
+                // Double-quoted text counts too: an apostrophe in the sentence is what makes one.
+                foreach ($this->findAll($block, '/(?|(?:=>\\s*|\\breturn\\s+)('.self::SQ.')|\\breturn\\s+('.self::DQ.')\\s*;|=>\\s*('.self::DQ.')(?=\\s*[,\\])}]))/') as [$lit, $line, $pos]) {
+                    if (self::isLabelish(self::written($lit))) {
                         $offences[] = "{$rel}:".(substr_count(substr($src, 0, $offset + $pos), "\n") + 1)." {$lit}";
                     }
                 }
@@ -93,17 +102,25 @@ class TranslationGuardTest extends TestCase
                     $offences[] = "{$rel}:{$line} >{$text}<";
                 }
             }
-            foreach ($this->findAll($file->getContents(), '/\\splaceholder="([A-Z][^"{}@]*)"/') as [$text, $line]) {
-                $offences[] = "{$rel}:{$line} placeholder=\"{$text}\"";
+            foreach (['placeholder', 'heading', 'description'] as $attribute) {
+                foreach ($this->findAll($file->getContents(), '/\\s'.$attribute.'="([A-Z][^"{}@]*)"/') as [$text, $line]) {
+                    $offences[] = "{$rel}:{$line} {$attribute}=\"{$text}\"";
+                }
             }
         }
 
-        $this->assertSame([], $offences, "Inline UI strings not wrapped in __(); run node tools/i18n/wrap-literals.mjs:\n".implode("\n", $offences));
+        $this->assertSame([], $offences, "Inline UI strings not wrapped in __(); run node tools/i18n/wrap-literals.mjs (it leaves a double-quoted literal with a backslash alone: wrap that one by hand):\n".implode("\n", $offences));
     }
 
     private static function inner(string $lit): string
     {
         return substr($lit, 1, -1);
+    }
+
+    /** What the literal itself says: the text between a double-quoted one's interpolations ("{$from}-{$to}" says nothing). */
+    private static function written(string $lit): string
+    {
+        return $lit[0] === '"' ? trim((string) preg_replace('/\{\$[^}]*\}|\$\w+(?:->\w+)*/', '', self::inner($lit))) : self::inner($lit);
     }
 
     private static function isText(string $s): bool

@@ -49,20 +49,26 @@ tokens and nothing else") for the portal. The public site stays as that document
 - **Dark** has the same structure through the dark tokens.
 - **Phones.** Free credit takes a line of its own and the other two figures share the next;
   the menu is the drawer; the band's bar keeps the page's name, the search and the avatar.
+- **Two things the pages say** (the owner asked for them after approving the look): the cart
+  shows a quantity without trailing zeros (`20`, not `20.0000`), and the link that opens an
+  order or an invoice says what it opens ("Buka pesanan", "Buka faktur") where it read
+  "Terbuka", the adjective. The staff panel's own links of that kind follow, at the owner's
+  word: Order Approvals, Count Sheets, the three claims lists and a notification's button.
+  What is saved, and every use of the word as a status, a filter or a report's name, is
+  unchanged.
 
 ## Non-goals
 
 - What any portal page does: its content, rights, routes, prices, the cart, checkout, claims,
-  documents. Nothing a buyer can do changes.
+  documents. Nothing a buyer can do changes; the two wordings under Goals are the only change
+  to what a page says.
 - Tabs, frames, a module view, shortcuts, a waiting column or a bell. The portal is not the
   workspace.
 - The sign-in, password and profile pages. They use Filament's simple layout, without a menu
   or a bar, and keep their present look.
-- The public site and the staff panel. No rule of this work may reach either.
+- The public site and the staff panel's look. No style rule of this work may reach either.
 - Things seen on the pages that are not about the look, left as they are unless the owner
-  asks: the cart shows quantities as `20.0000`; the link that opens an order or an invoice
-  reads "Terbuka" where a verb belongs; a filter button shows a count of 0; on a phone the
-  wide tables scroll sideways.
+  asks: a filter button shows a count of 0; on a phone the wide tables scroll sideways.
 
 ## Anti-goals
 
@@ -113,7 +119,9 @@ for real:
 2. **The buyer's name and company** beside the avatar, with the staff bar's classes: the
    buyer's name over the customer's name.
 3. **The trading name beside the mark** at the top of the menu: the short name alone
-   ("Javaindo"); the longer "· Portal" form stays as the page title and the mark's label.
+   ("Javaindo"); the longer "· Portal" form stays as the page title, and as the mark's label
+   where the mark stands without its name (the sign-in and password pages); in the menu the
+   name shown beside the mark is its name.
 4. **"Collapse menu"** at the foot of the menu, folding and unfolding Filament's own sidebar;
    Filament's fold buttons in the bar are hidden on wide windows. The button's name stays the
    same in both states and its pressed state says which one it is in, as the staff menu's does.

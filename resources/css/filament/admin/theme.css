@@ -107,7 +107,6 @@
     --ae-pad-page: 22px;
     --ae-gap-card: 12px;
     --ae-pad-card: 16px;
-    --ae-sidebar-inset: 12px;
 
     /* Workspace shell */
     --ae-side-width: 224px;
@@ -586,7 +585,7 @@
     color: inherit;
 }
 
-/* DESIGN.md: danger is a #a11d1d fill, in confirm modals. */
+/* DESIGN.md: danger is a solid --ae-danger-fill, in confirm modals. */
 .fi-btn:not(.fi-outlined).fi-color-danger:not(label) {
     background: var(--ae-danger-fill);
     color: var(--ae-on-accent);
@@ -2404,12 +2403,12 @@ html.ae-framed .ae-home {
 /* ---------- Product Analytics: the top-ten bars (dataviz tokens, one series) ---------- */
 
 .ae-bars { margin: 0 0 16px; }
-.ae-bars-title { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ae-muted, #6b7280); margin: 0 0 8px; }
+.ae-bars-title { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ae-muted); margin: 0 0 8px; }
 .ae-bars-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ae-bars-row { display: grid; grid-template-columns: 120px 1fr 90px; align-items: center; gap: 10px; font-size: 12px; }
 .ae-bars-label { font-family: var(--font-mono, ui-monospace, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ae-bars-track { height: 10px; border-radius: var(--ae-radius-sm); background: var(--ae-neutral-bg); overflow: hidden; }
-.ae-bars-fill { display: block; height: 100%; border-radius: var(--ae-radius-sm); background: var(--ae-accent-fill); transition: width var(--ae-dur-slow, 320ms) var(--ae-ease-out, ease-out); }
+.ae-bars-fill { display: block; height: 100%; border-radius: var(--ae-radius-sm); background: var(--ae-accent-fill); transition: width var(--duration-slow) var(--ease-out); }
 .ae-bars-value { text-align: right; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .ae-bars-fill { transition: none; } }
 

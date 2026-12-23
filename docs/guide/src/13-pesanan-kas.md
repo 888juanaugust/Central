@@ -168,7 +168,8 @@ Pesanan**; tab **Menunggu persetujuan** di **Pesanan Penjualan** menampilkan jum
 ### Langkah
 
 1. Buka **Penjualan → Persetujuan Pesanan**.
-2. Periksa **Sisa kredit** dan **Stok**. Klik **Terbuka** bila ingin membaca pesanan lengkap.
+2. Periksa **Sisa kredit** dan **Stok**. Bila ingin membaca pesanan lengkap, klik ikon panah keluar
+   kotak di ujung baris, setelah **Setujui** dan **Tolak** (petunjuknya berbunyi **Buka pesanan**).
 3. Klik **Setujui**. Jendela **Setujui SO-…** menampilkan rencananya: satu kotak per gudang dengan
    barang dan kuantitasnya. Kotak pertama bertanda **tetap di pesanan ini**, kotak lainnya **menjadi
    pesanan sendiri**. Kekurangan yang tidak tertutup gudang mana pun tampil di kotak merah **Kurang
@@ -524,8 +525,8 @@ faktur tetap **Belum dibayar** dan tetap muncul di umur piutang dan **Penagihan*
 
 > **Perhatian** — Pencairan atau penolakan giro dicatat oleh orang lain selain yang memasukkan
 > penerimaan (pemisahan tugas). Orang itu memerlukan hak Ubah pada **Penerimaan Penjualan** dan, karena
-> penerimaannya dimasukkan pengguna lain, hak khusus *Edit other users' transactions* (labelnya
-> tampil dalam bahasa Inggris). Di matriks Central hak itu dipegang Owner.
+> penerimaannya dimasukkan pengguna lain, hak khusus **Ubah transaksi pengguna
+> lain**. Di matriks Central hak itu dipegang Owner.
 
 ### Aturan & penolakan
 

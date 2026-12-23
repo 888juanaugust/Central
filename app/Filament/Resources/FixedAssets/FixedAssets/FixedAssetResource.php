@@ -197,7 +197,7 @@ class FixedAssetResource extends ErpResource
                     ->label(__('Depreciation'))
                     ->icon('heroicon-m-table-cells')
                     ->color('gray')
-                    ->modalHeading(fn (FixedAsset $record): string => "Depreciation of {$record->number}")
+                    ->modalHeading(fn (FixedAsset $record): string => __('Depreciation of :number', ['number' => $record->number]))
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel(__('Close'))
                     ->modalContent(fn (FixedAsset $record) => view('filament.resources.fixed-assets.schedule', [

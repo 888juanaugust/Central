@@ -127,7 +127,7 @@ const shots = [
     ['ruang-kerja-gudang', 'gudang', '/admin', { settle: 1500 }],
     ['pemenuhan-gudang', 'gudang', '/admin/client/fulfilment'],
 
-    ['portal-beranda', 'buyer', '/portal', { height: 1300 }],
+    ['portal-beranda', 'buyer', '/portal', { height: 1400 }],
     ['portal-katalog', 'buyer', '/portal/catalogue'],
     ['portal-keranjang', 'buyer', '/portal/cart'],
     ['portal-pesanan', 'buyer', '/portal/orders'],

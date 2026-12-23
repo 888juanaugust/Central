@@ -105,7 +105,7 @@ Dokumen yang sudah diposting boleh disunting atau dihapus, dengan syarat:
 
 - **Hak akses**: hak Ubah atau Hapus pada layarnya; menghapus dokumen yang sudah diposting
   membutuhkan hak khusus "Hapus transaksi yang sudah diposting"; menyunting dokumen yang dibuat
-  orang lain membutuhkan "Edit other users' transactions"; memberi tanggal sebelum hari ini
+  orang lain membutuhkan "Ubah transaksi pengguna lain"; memberi tanggal sebelum hari ini
   membutuhkan "Simpan transaksi bertanggal sebelum hari ini".
 - **Kunci periode** pada tanggal lama **dan** tanggal baru (`PeriodLock`).
 - **Blocker**: penjaga menanyai setiap blocker yang didaftarkan modul.

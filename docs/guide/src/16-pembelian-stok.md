@@ -270,7 +270,7 @@ saat lembar dibuat.
    sistem diposting sebagai penyesuaian persediaan. Hasilnya **Disetujui; selisih … diposting**
    atau **Disetujui; tidak ada selisih**.
 7. Bila perlu melihat dokumen lengkapnya, Pembelian dapat membuka **Hasil Stok Opname** lewat
-   tombol **Terbuka** di baris lembar.
+   tombol **Buka lembar hitung** di baris lembar.
 
 ### Layar
 

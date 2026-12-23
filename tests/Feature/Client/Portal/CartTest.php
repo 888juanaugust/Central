@@ -169,4 +169,26 @@ class CartTest extends TestCase
         $this->assertNull($line->fresh());
         Livewire::test(CartPage::class)->assertSee('Your cart is empty');
     }
+
+    public function test_the_cart_shows_a_quantity_without_trailing_zeros(): void
+    {
+        $this->cart()->add($this->buyer, $this->item, $this->item->unit1_id, 20);
+        $this->cart()->add($this->buyer, $this->item, $this->ctn->id, '2.5');
+
+        $html = Livewire::test(CartPage::class)->html();
+        $this->assertStringContainsString('value="20"', $html);
+        $this->assertStringContainsString('value="2.5"', $html);
+        $this->assertStringNotContainsString('20.0000', $html);
+        $this->assertStringNotContainsString('2.5000', $html);
+    }
+
+    public function test_a_quantity_typed_into_the_cart_is_saved_as_before(): void
+    {
+        $line = $this->cart()->add($this->buyer, $this->item, $this->item->unit1_id, 5);
+
+        $page = Livewire::test(CartPage::class)->call('updateTableColumnState', 'quantity', (string) $line->getKey(), '7');
+
+        $this->assertSame('7.0000', $line->fresh()->quantity);
+        $this->assertStringContainsString('value="7"', $page->html());
+    }
 }

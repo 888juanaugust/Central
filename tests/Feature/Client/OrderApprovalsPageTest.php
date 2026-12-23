@@ -5,6 +5,7 @@ namespace Tests\Feature\Client;
 use App\Client\Access\CentralGroups;
 use App\Client\Filament\Pages\OrderApprovals;
 use App\Models\Sales\SalesOrder;
+use Filament\Actions\Action;
 use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 use Tests\Feature\Client\Support\OrderFlow;
@@ -34,6 +35,19 @@ class OrderApprovalsPageTest extends TestCase
             ->assertCanSeeTableRecords([$scattered, $covered])
             ->assertTableColumnStateSet('coverage', '2 warehouses', $scattered)
             ->assertTableColumnStateSet('coverage', 'one warehouse', $covered);
+    }
+
+    public function test_a_rows_decisions_stand_before_the_open_link_which_is_an_icon_that_keeps_its_name(): void
+    {
+        $this->order(5, $this->gudangJakarta);
+
+        $this->actingAs($this->marketing);
+        $actions = array_values(Livewire::test(OrderApprovals::class)->instance()->getTable()->getRecordActions());
+
+        // A narrow window cuts the row's end: that must be the link, never Approve or Reject.
+        $this->assertSame(['approve', 'reject', 'open'], array_map(fn (Action $action) => $action->getName(), $actions));
+        $this->assertSame(__('Open order'), $actions[2]->getLabel());
+        $this->assertTrue($actions[2]->isLabelHidden());
     }
 
     public function test_sales_opens_the_screen_only_with_the_right_and_never_sees_approve(): void

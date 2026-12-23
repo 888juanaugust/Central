@@ -215,7 +215,7 @@ try {
 
     await page.click('[data-group-btn="company"]');
     await page.waitForTimeout(300);
-    await page.screenshot({ path: path.join(out, 'shell-flyout.png') });
+    await page.screenshot({ path: path.join(out, 'shell-module.png') });
     await page.keyboard.press('Escape');
 
     await page.click('[data-group-btn="sales"]');
@@ -468,12 +468,15 @@ try {
     page.off('request', count);
     check(soon === 0 && asks === 1, `the waiting column asks again when its tab is back in view, but not within a minute (${soon}, ${asks})`);
 
-    await page.evaluate(() => window.aeShell.counts({ 'customer__sales-order': 3, 'customer__sales-invoice': 120 }));
+    // The counts go out from the waiting column's own component, as they do after each of its renders.
+    await home.evaluate(() => window.Livewire.find(document.querySelector('.ae-wait').closest('[wire\\:id]').getAttribute('wire:id'))
+        .$dispatch('ae-counts', { counts: { 'customer__sales-order': 3, 'customer__sales-invoice': 120 } }));
+    await page.waitForTimeout(200);
     await page.click('[data-group-btn="sales"]');
     await page.waitForTimeout(400);
     const countOf = (key) => view('sales').locator(`.ae-tile[data-key="${key}"]`).evaluate((tile) => [tile.querySelector('.ae-tile-count [aria-hidden]')?.textContent, tile.querySelector('.ae-tile-count .fi-sr-only')?.textContent].join('/'));
     const [orders, invoiced] = [await countOf('customer__sales-order'), await countOf('customer__sales-invoice')];
-    check(orders === '3/3 waiting' && invoiced === '99+/120 waiting' && (await view('sales').locator('.ae-tile-count').count()) === 2, `a tile shows how much waits on its screen (${orders}, ${invoiced})`);
+    check(orders === '3/3 waiting' && invoiced === '99+/120 waiting' && (await view('sales').locator('.ae-tile-count').count()) === 2, `a count the waiting column sends reaches the tile of its screen (${orders}, ${invoiced})`);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
 

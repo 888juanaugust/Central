@@ -79,10 +79,12 @@ class OrderApprovals extends ErpPage implements HasTable
             ])
             ->defaultSort('trans_date')
             ->recordActions([
-                Action::make('open')->label(__('Open'))->icon('heroicon-m-arrow-top-right-on-square')->color('gray')
-                    ->url(fn (SalesOrder $record) => SalesOrderResource::getUrl('edit', ['record' => $record])),
                 $this->approveAction(),
                 ApprovalActions::reject(),
+                // Last and drawn as its icon alone, so a narrow window never cuts a decision; the label is its spoken name.
+                Action::make('open')->label(__('Open order'))->hiddenLabel()->tooltip(__('Open order'))
+                    ->icon('heroicon-m-arrow-top-right-on-square')->color('gray')
+                    ->url(fn (SalesOrder $record) => SalesOrderResource::getUrl('edit', ['record' => $record])),
             ])
             ->emptyStateHeading(__('Nothing waits for approval'))
             ->emptyStateDescription(__('Orders entered under the Sales Order Approval rule appear here until someone decides.'));

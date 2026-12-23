@@ -6,12 +6,14 @@ use App\Client\Access\CentralGroups;
 use App\Client\Domain\Claims\ClaimStatus;
 use App\Client\Domain\Claims\ExpenseClaims;
 use App\Client\Filament\Resources\ExpenseClaims\Pages\CreateExpenseClaim;
+use App\Client\Filament\Resources\ExpenseClaims\Pages\ListExpenseClaims;
 use App\Client\Filament\Resources\ExpenseClaims\Pages\ViewExpenseClaim;
 use App\Client\Models\ExpenseClaim;
 use App\Domain\Shared\Enums\AccountType;
 use App\Models\CashBank\CashPayment;
 use App\Models\GeneralLedger\Account;
 use App\Models\GeneralLedger\JournalLine;
+use Filament\Tables\Columns\TextColumn;
 use Livewire\Livewire;
 use RuntimeException;
 use Tests\Feature\Client\Support\OrderFlow;
@@ -134,5 +136,18 @@ class ExpenseClaimTest extends TestCase
             ->assertHasNoActionErrors();
         $this->assertSame(ClaimStatus::VERIFIED, $claim->fresh()->status);
         $this->assertSame(40_000, CashPayment::query()->sole()->amount);
+    }
+
+    public function test_the_screens_name_the_date_and_the_salesperson_in_indonesian(): void
+    {
+        $this->actingAs($this->sales);
+        $claim = $this->claims()->file($this->sales, $this->customer, today()->toDateString(), 75_000, 'Ojek');
+        app()->setLocale('id');
+
+        foreach ([Livewire::test(CreateExpenseClaim::class), Livewire::test(ListExpenseClaims::class), Livewire::test(ViewExpenseClaim::class, ['record' => $claim->getRouteKey()])] as $page) {
+            $page->assertSee('Tanggal')->assertDontSee('fields.date');
+        }
+        Livewire::test(ListExpenseClaims::class)->assertTableColumnExists('salesUser.name', fn (TextColumn $column) => $column->getLabel() === 'Penjual');
+        Livewire::test(ViewExpenseClaim::class, ['record' => $claim->getRouteKey()])->assertSeeHtml('>Penjual<');
     }
 }

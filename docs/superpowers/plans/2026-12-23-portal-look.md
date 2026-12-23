@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- No base file is edited. Everything lives in `app/Client/Portal`, `resources/views/client/portal`, `resources/css/filament/portal/theme.css`, `tests/Feature/Client/Portal`, `tools/ui-smoke`, `tools/guide/capture.mjs`, `docs/`. If a step cannot be done without a base file, stop and report it.
+- No base file is edited. Everything lives in `app/Client/Portal` (Task 3 also in `app/Client/Filament` and `app/Client/Domain/Notify`), `resources/views/client/portal`, `resources/css/filament/portal/theme.css`, `tests/Feature/Client/Portal`, `tools/ui-smoke`, `tools/guide/capture.mjs`, `docs/`. If a step cannot be done without a base file, stop and report it.
 - Every new CSS rule is scoped to the portal: each selector starts with `.fi-panel-portal`. The staff panel and the public site do not change: `npm run smoke:shell` and the staff suite stay green.
 - Tokens only: no raw hex and no `rgb()` in `resources/css/filament/portal/theme.css`. Geist only; nothing loaded from a third party.
 - Every string a person sees goes through `__()`. After adding strings run `node tools/i18n/wrap-literals.mjs` and `node tools/i18n/extract-strings.mjs id`, then translate the new keys in `lang/id.json`. Buttons are verbs.
@@ -22,7 +22,7 @@
 - Motion uses the token scale of `theme.css` and stands still under `prefers-reduced-motion`. A printed portal page is white, without the band.
 - `--ae-radius-full` only for a radio, a switch and its knob, a spinner, a status dot.
 - The customer sees the trading name (`App\Client\Site\Copy::shortName()`), never the staff system's name.
-- What a page does is untouched: no change to a resource's table, form, action, query or right.
+- What a page does is untouched: no change to a resource's table, form, action, query or right. The one exception is Task 3: how the cart shows a quantity, and the word on the links that open a document, in the portal and (asked by the owner) on the staff panel's own screens under `app/Client`.
 - The footprint rule holds for code, strings, documents and commit messages: no other product is named.
 - Commit messages say what changed for the product, with no tool or model name and no trailer.
 - PostgreSQL only. One test run at a time (every run shares the `central_test` database). A task runs its own test files; the full suite runs at the gate.
@@ -238,18 +238,111 @@ git add resources/css/filament/portal/theme.css tools/ui-smoke/portal.mjs packag
 git commit -m "Portal: the menu, the navy band and the sheet of the staff panel on the buyer's pages"
 ```
 
-### Task 3: The guide's portal chapter
+### Task 3: The cart's quantity and the word on the open link
+
+The owner asked for these on 2026-12-23, after approving the look ("fix the cart quantity and Terbuka link too", then "fix the staff panel links too"). They are the only changes of this plan to what a page says; nothing a buyer or a staff member can do changes.
+
+**Files:**
+- Modify: `app/Client/Portal/Filament/Pages/CartPage.php`
+- Modify: `app/Client/Portal/Filament/Widgets/OpenInvoices.php`, `app/Client/Portal/Filament/Widgets/LastOrders.php`, `app/Client/Portal/Filament/Resources/Orders/OrderResource.php`, `app/Client/Portal/Filament/Resources/Invoices/InvoiceResource.php`
+- Modify, on the staff panel (all of them Central's own files): `app/Client/Filament/Pages/OrderApprovals.php`, `app/Client/Filament/Pages/CountSheets.php`, `app/Client/Filament/Resources/ExpenseClaims/ExpenseClaimResource.php`, `app/Client/Filament/Resources/SettlementClaims/SettlementClaimResource.php`, `app/Client/Filament/Resources/ReturnClaims/ReturnClaimResource.php`, `app/Client/Domain/Notify/Notify.php`, and any other place the sweep of Step 3 finds
+- Modify: `lang/id.json` (new keys only), `tools/ui-smoke/*.mjs` and `tools/guide/capture.mjs` (only where a script finds a link by its old word)
+- Test: `tests/Feature/Client/Portal/CartTest.php`, `tests/Feature/Client/Portal/PortalScreensTest.php`, `tests/Feature/Client/OpenLinkWordingTest.php`
+
+**Interfaces:**
+- Consumes: `App\Domain\Shared\Format::quantity()` (how a quantity is shown elsewhere); the strings `Open order` ("Buka pesanan"), `Open invoice` ("Buka faktur"), `Open record` ("Buka data") and `View` ("Lihat"), which already have Indonesian; `App\Client\Portal\Cart::setQuantity()` (unchanged).
+- Produces: nothing a later task builds on. Task 4 retakes the pictures that show both.
+
+**The two defects:**
+1. The cart's quantity field shows the stored decimal as it is (`20.0000`). It shows the quantity without trailing zeros: `20` for twenty, `2.5` for two and a half. The field stays a number input a buyer can type into, so its value is a plain number with a dot and no thousands separator, in either language. What is saved is unchanged: `Cart::setQuantity()` gets what the buyer typed, and the base quantity is still derived from the item on the server.
+2. The link that opens an order or an invoice (the two home widgets, the Orders list, the Invoices list) uses `__('Open')`, whose Indonesian is the adjective "Terbuka" (right for a status, a filter and an aging column, wrong on a link). Each link names what it opens: `__('Open order')` and `__('Open invoice')`. The key `Open` and its Indonesian stay as they are for the adjective (the Invoices filter `Open`, the reports).
+3. The staff panel has the same word on the same kind of link: the row link of Order Approvals (an order), of Count Sheets (a count sheet), of the three claims lists (expense, settlement and return claims), and the button of a notification. Each names what it opens: `__('Open order')`, a new `__('Open count sheet')` ("Buka lembar hitung"; check the word the Count Sheets screen uses for itself in `lang/id.json`), a new `__('Open claim')` ("Buka klaim"). The notification's button may open any record or screen: read the callers of `Notify::send()`; if every caller passes a record's address use `__('Open record')`, otherwise `__('View')`. Every other use of `Open` on the staff panel is the adjective (a status, a filter option, an aging column) and stays.
+
+- [ ] **Step 1: Write the failing tests**
+
+```php
+// CartTest
+public function test_the_cart_shows_a_quantity_without_trailing_zeros(): void
+{
+    // a cart line of 20 and one of 2.5, built the way this class builds lines
+    $html = Livewire::test(CartPage::class)->html();
+    $this->assertStringContainsString('value="20"', $html);
+    $this->assertStringContainsString('value="2.5"', $html);
+    $this->assertStringNotContainsString('20.0000', $html);
+    $this->assertStringNotContainsString('2.5000', $html);
+}
+
+public function test_a_quantity_typed_into_the_cart_is_saved_as_before(): void
+{
+    // update the quantity column to '7' through the table, as the existing quantity test does,
+    // then: the line holds 7, and the page shows value="7"
+}
+
+// PortalScreensTest
+public function test_the_links_that_open_a_document_say_what_they_open_in_indonesian(): void
+{
+    app()->setLocale('id');
+    Livewire::test(ListOrders::class)->assertSee('Buka pesanan')->assertDontSee('Terbuka');
+    Livewire::test(LastOrders::class)->assertSee('Buka pesanan')->assertDontSee('Terbuka');
+    Livewire::test(OpenInvoices::class)->assertSee('Buka faktur')->assertDontSee('Terbuka');
+    Livewire::test(ListInvoices::class)->assertSee('Buka faktur');   // "Terbuka" stays here: it is the filter's name
+}
+
+// tests/Feature/Client/OpenLinkWordingTest.php
+public function test_no_link_or_button_of_the_layer_is_labelled_with_the_adjective(): void
+{
+    // Reads the PHP and Blade files under app/Client and resources/views/client: no `Action::make(...)->label(__('Open'))`,
+    // no `ViewAction::make()->label(__('Open'))`, no `EditAction`/link labelled `__('Open')`. A status, a filter, a column
+    // heading or a select option may keep the word. Fails with the file and line of each offender.
+}
+
+public function test_the_staff_links_say_what_they_open_in_indonesian(): void
+{
+    app()->setLocale('id');
+    // signed in as the administrator, with one waiting order, one count sheet and one claim of each kind built from the fixtures:
+    // Order Approvals shows 'Buka pesanan'; Count Sheets 'Buka lembar hitung'; each claims list 'Buka klaim';
+    // a notification sent through Notify::send() with an address carries the chosen verb, not 'Terbuka'.
+}
+```
+
+If a quantity of 2.5 cannot be put into a cart line for this item (a unit that takes whole numbers only), use the fractional case the fixtures allow and say so; the whole-number case is the one the owner saw. If "Terbuka" legitimately shows on a list as a status of a row, narrow that assertion to the row's action and say so.
+
+- [ ] **Step 2: Run them and see them fail**
+
+Run: `php artisan test --filter='CartTest|PortalScreensTest'`
+Expected: FAIL (`20.0000` in the cart; "Terbuka" on the links).
+
+- [ ] **Step 3: Sweep, then change.** List every use of the key `Open` in `app`, `resources/views` and `tools` (`grep -rn "__('Open')"`, and the double-quoted form) and mark each as a link or button (changes) or an adjective (stays); put the table in the report. A use in a base file (outside `app/Client` and `resources/views/client`) that is a link or a button is not changed: report it. Then change the cart's quantity column, the four portal labels and the staff labels. The column shows the trimmed number as the input's value and still hands the typed value to `Cart::setQuantity()`; a quantity that fails the column's rules still shows the rule's message. No change to the column's rules, to the cart's totals or to `Cart`.
+
+- [ ] **Step 4: Run the tests and the neighbours**
+
+Run: `php artisan test --filter='CartTest|CheckoutTest|ReorderTest|PortalScreensTest|PortalShellTest|OpenLinkWordingTest|IndonesianTranslationTest|TranslationGuardTest'` plus the test classes of the staff screens you touched (look their names up: Order Approvals, Count Sheets, the three claims, Notify)
+Expected: PASS.
+
+- [ ] **Step 5: See both in a browser** on the guide's database (one command that starts and stops the server; pages only opened, nothing typed into the cart): the cart shows `20` where it showed `20.0000`; the Orders list, the Invoices list and the home's two cards show "Buka pesanan" / "Buka faktur", at 1440px and at 390px without a row breaking its layout; on the staff panel, Order Approvals, Count Sheets and one claims list show their new words inside a tab without a row breaking. `npm run smoke:portal` and `npm run smoke:shell` still pass.
+
+- [ ] **Step 6: i18n tools, style, standard pages, commit**
+
+Run: `node tools/i18n/wrap-literals.mjs && node tools/i18n/extract-strings.mjs id` (0 wrapped, 0 untranslated), `vendor/bin/pint --test`, `php artisan erp:standard --check`.
+
+```bash
+git add app/Client tests/Feature/Client lang/id.json tools
+git commit -m "The cart shows 20, not 20.0000; a link that opens a document says what it opens, in the portal and the staff panel"
+```
+
+### Task 4: The guide's portal chapter
 
 **Files:**
 - Modify: `docs/guide/src/18-portal.md` (and any other chapter that describes the portal's layout)
 - Modify: `tools/guide/capture.mjs` (only if an entry's selector or crop misses)
-- Regenerate: `docs/guide/img/portal-beranda.jpg`, `portal-katalog.jpg`, `portal-keranjang.jpg`, `portal-pesanan.jpg`, `portal-faktur.jpg`, `portal-klaim-form.jpg`, `portal-klaim.jpg`; `docs/guide/central-panduan.pdf`
+- Modify: the chapters of `docs/guide/src/` that name a renamed link (13, 14, 16, 20)
+- Regenerate: the staff pictures that show a renamed link, and `docs/guide/img/portal-beranda.jpg`, `portal-katalog.jpg`, `portal-keranjang.jpg`, `portal-pesanan.jpg`, `portal-faktur.jpg`, `portal-klaim-form.jpg`, `portal-klaim.jpg`; `docs/guide/central-panduan.pdf`
 
 **Interfaces:**
-- Consumes: the portal as built by Tasks 1 and 2; `docs/guide/README.md` (how the guide is written, pictured and built).
+- Consumes: the portal as built by Tasks 1, 2 and 3; `docs/guide/README.md` (how the guide is written, pictured and built).
 
-- [ ] **Step 1: Read `docs/guide/src/18-portal.md` against the running portal** and rewrite every sentence that says where something is on the page (the menu, the bar, the search, the figures, the fold control, the drawer on a phone) so it matches; names of things on screen are the app's Indonesian labels. Search the other chapters: `grep -n -i "portal" docs/guide/src/*.md`.
-- [ ] **Step 2: Retake the seven pictures**: `npm run guide:shots -- portal-beranda portal-katalog portal-keranjang portal-pesanan portal-faktur portal-klaim-form portal-klaim` with the app running on the guide's demo database. Open each: the new look, made-up names only, nothing cut off.
+- [ ] **Step 1: Read `docs/guide/src/18-portal.md` against the running portal** and rewrite every sentence that says where something is on the page (the menu, the bar, the search, the figures, the fold control, the drawer on a phone) so it matches; names of things on screen are the app's Indonesian labels. The guide follows Task 3 in every chapter: each sentence that tells the reader to click **Terbuka** on a row or a notification (`grep -n "Terbuka" docs/guide/src/*.md`: chapters 13, 14, 16, 18 and 20 have them) names the link as the app now shows it; a sentence where **Terbuka** is a status, a filter or a report's name stays. Search the other chapters: `grep -n -i "portal" docs/guide/src/*.md`.
+- [ ] **Step 2: Retake the pictures**: the seven of the portal, `npm run guide:shots -- portal-beranda portal-katalog portal-keranjang portal-pesanan portal-faktur portal-klaim-form portal-klaim`, and every staff picture that shows a link Task 3 renamed (Order Approvals, Count Sheets, the claims lists, a notification: find them by opening the pictures the changed chapters use), with the app running on the guide's demo database. Open each: the new look, made-up names only, nothing cut off.
 - [ ] **Step 3: Rebuild the PDF**: `npm run guide` (no `--draft`, no missing image); look at the portal chapter's pages.
 - [ ] **Step 4: Tests and commit**
 
@@ -269,5 +362,5 @@ git commit -m "User guide: the buyer portal's pages in their new look"
 ## Not in this plan
 
 - The sign-in, password and profile pages (Filament's simple layout).
-- The cart's `20.0000`, the "Terbuka" link, the filter count of 0, wide tables on a phone: seen, not about the look; the owner decides.
+- The filter count of 0 and wide tables on a phone: seen, not about the look; the owner decides. (The cart's `20.0000` and the "Terbuka" link were asked for and are Task 3.)
 - The public site.

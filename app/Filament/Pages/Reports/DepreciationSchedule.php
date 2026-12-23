@@ -33,7 +33,7 @@ class DepreciationSchedule extends ReportPage
 
     public static function description(): string
     {
-        return "Every asset with its cost, the period's depreciation, accumulated depreciation and book value at the period's end, in the commercial books or the tax books.";
+        return __('Every asset with its cost, the period\'s depreciation, accumulated depreciation and book value at the period\'s end, in the commercial books or the tax books.');
     }
 
     protected function usesBranch(): bool

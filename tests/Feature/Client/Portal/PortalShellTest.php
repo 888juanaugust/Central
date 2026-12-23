@@ -138,7 +138,9 @@ class PortalShellTest extends TestCase
         $fold = $this->one($xpath, '//div[@id="fi-main-sidebar"]//div['.$this->is('ae-side-foot').']/button['.$this->is('ae-side-fold').']');
         $this->assertSame('button', $fold->getAttribute('type'));
         $this->assertSame('false', $fold->getAttribute('aria-pressed'));
-        $this->assertSame(__('Expand menu'), $fold->getAttribute('data-tip'));
+        // The hint of the folded button, as the folded rows have theirs: Filament's tooltip, silent while the menu is open.
+        $this->assertSame('filamentSidebarTooltip', $fold->getAttribute('x-data'));
+        $this->assertStringContainsString("content: '".__('Expand menu')."'", $fold->getAttribute('x-tooltip'));
         $this->assertSame(__('Collapse menu'), trim($this->one($xpath, '//button['.$this->is('ae-side-fold').']/span['.$this->is('ae-side-name').']')->textContent));
         $this->assertSame(Copy::shortName(), trim($this->one($xpath, '//div[@id="fi-main-sidebar"]//span['.$this->is('ae-brand-name').']')->textContent));
         $this->assertMatchesRegularExpression('/<title>[^<]*'.preg_quote(e(__('Portal')), '/').'/', (string) $response->getContent());

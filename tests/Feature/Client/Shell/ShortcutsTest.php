@@ -133,8 +133,11 @@ class ShortcutsTest extends TestCase
     public function test_the_shortcuts_of_another_user_are_read_as_that_user_and_the_sign_in_is_left_as_it_was(): void
     {
         $expected = config('client.shell.shortcuts.'.CentralGroups::WAREHOUSE);
+        // The Owner may open Sales Receipts and a warehouse account may not: read as the Owner, the list would keep it.
+        config()->set('client.shell.shortcuts.'.CentralGroups::WAREHOUSE, [MenuKey::SalesReceipts->value, ...$expected]);
 
         $this->actingAs($this->owner);
+        $this->assertArrayHasKey(MenuKey::SalesReceipts->value, Menu::index());
         $this->assertSame($expected, array_column(Shortcuts::forUser($this->gudang), 'key'));
         $this->assertTrue(auth()->user()->is($this->owner));
 

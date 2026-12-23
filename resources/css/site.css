@@ -11,50 +11,48 @@
 @source '../js/site.js';
 
 :root {
-    --ae-canvas: #e3e7f2;
+    --ae-canvas: #f3f4fb;
     --ae-surface: #ffffff;
-    --ae-surface-sunken: #f6f6f3;
-    --ae-ink: #1d2433;
-    --ae-muted: #5d6475;
-    --ae-line: #e9e4da;
-    --ae-card-edge: #f2efe9;
-    --ae-accent: #2f5bea;
-    --ae-accent-fill: var(--ae-accent);
-    --ae-accent-strong: color-mix(in oklab, var(--ae-accent-fill) 84%, black);
+    --ae-surface-sunken: #f6f7fc;
+    --ae-ink: #232a4d;
+    --ae-muted: #606889;
+    --ae-line: #e4e7f3;
+    --ae-card-edge: #e8eaf5;
+    --ae-rule: #d5daea;
+    --ae-accent: #4064d0;
+    --ae-accent-fill: #4467d3;
+    --ae-accent-strong: #3655b8;
     --ae-on-accent: #ffffff;
-    --ae-accent-soft: #e6ebfc;
-    --ae-focus-ring: #dae1fb;
+    --ae-accent-soft: #e8edfc;
+    --ae-focus-ring: #d3dcf8;
+    --ae-band: #3a4582;
+    --ae-on-band: #ffffff;
+    --ae-on-band-muted: #dbe0f7;
+    --ae-band-field: rgb(255 255 255 / 0.13);
     --ae-success-bg: #e4f6ea;
     --ae-success-fg: #166534;
-    --ae-info-bg: #e6ebfc;
-    --ae-info-fg: #2f5bea;
-    --ae-neutral-bg: #eef0f4;
-    --ae-neutral-fg: #4b5563;
-    --ae-radius: 14px;
-    --ae-radius-md: 10px;
-    --ae-radius-sm: 8px;
+    --ae-info-bg: #e8edfc;
+    --ae-info-fg: #4064d0;
+    --ae-neutral-bg: #eceef6;
+    --ae-neutral-fg: #4a5273;
+    --ae-radius: 5px;
+    --ae-radius-md: 4px;
+    --ae-radius-sm: 3px;
     --ae-radius-full: 999px;
-    --ae-shadow-card: 0 1px 1px rgb(20 30 60 / 0.04), 0 12px 28px -8px rgb(20 30 60 / 0.14);
-    --ae-shadow-pop: 0 4px 8px rgb(20 30 60 / 0.06), 0 24px 48px -12px rgb(20 30 60 / 0.22);
-    --ae-shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 6px rgb(47 91 234 / 0.35);
+    --ae-shadow-card: 0 1px 1px rgb(35 42 77 / 0.04), 0 12px 28px -8px rgb(35 42 77 / 0.14);
+    --ae-shadow-pop: 0 4px 8px rgb(35 42 77 / 0.06), 0 24px 48px -12px rgb(35 42 77 / 0.22);
+    --ae-shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 6px rgb(64 100 208 / 0.35);
     --duration-quick: 150ms;
     --duration-fast: 250ms;
     --duration-medium: 350ms;
     --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --ae-rail-bg: #1d2433;
-    --ae-rail-icon: #c3cbdc;
-    --ae-rail-icon-active: #ffffff;
-    --ae-rail-hover: rgb(255 255 255 / 0.12);
-    --ae-tabstrip-line: #cbd2e0;
-    --ae-tile-setup-bg: #eaf0fd;
-    --ae-tile-setup-fg: #2f5bea;
     --scale-large: 0.96;
-    --site-band-accent: #97afee; /* The accent as DESIGN.md gives it on a dark ground: the hero stays dark in both themes. */
-    --site-on-accent-soft: color-mix(in srgb, var(--ae-on-accent) 90%, transparent); /* Secondary text on the accent: 4.8:1. At 82% it read 4.3:1. */
-    --site-link: var(--ae-accent-strong); /* Link text. The accent reads 4.46:1 on the canvas, short of the 4.5:1 a link needs; its strong shade reads 6.4:1. */
-    --site-rule: var(--ae-tabstrip-line); /* A rule drawn on the canvas, where the line token (made for white) does not show. */
-    --site-band-edge: color-mix(in srgb, var(--ae-rail-icon) 14%, var(--ae-rail-bg)); /* The edge of a dark band: its own colour, a step lighter. The card edge is a pale hairline there. */
-    --site-glow: rgb(47 91 234 / 0.16);
+    --site-band-accent: #a3b8f5; /* The accent as DESIGN.md gives it on a dark ground: the hero stays dark in both themes. */
+    --site-on-accent-soft: color-mix(in srgb, var(--ae-on-accent) 94%, transparent); /* Secondary text on the accent: 4.7:1 in light. At 90% it read 4.46:1 on this fill. */
+    --site-link: var(--ae-accent-strong); /* Link text. The accent reads 4.85:1 on the canvas, close to the 4.5:1 a link needs; its strong shade reads 6.1:1. */
+    --site-rule: var(--ae-rule); /* A rule drawn on the canvas, where the line token (made for white) does not show. */
+    --site-band-edge: color-mix(in srgb, var(--ae-on-band-muted) 14%, var(--ae-band)); /* The edge of a dark band: its own colour, a step lighter. The card edge is a pale hairline there. */
+    --site-glow: rgb(64 100 208 / 0.16);
     --site-wa-bg: var(--ae-success-fg);
     --site-wa-fg: var(--ae-on-accent);
     color-scheme: light dark;
@@ -62,32 +60,33 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --ae-canvas: #0f1219;
-        --ae-surface: #171b25;
-        --ae-surface-sunken: #1d2230;
-        --ae-ink: #e7eaf2;
-        --ae-muted: #9aa3b5;
-        --ae-line: #262c3a;
-        --ae-card-edge: #232937;
-        --ae-accent: #97afee;
-        --ae-accent-fill: #435fa7;
-        --ae-accent-soft: #21293e;
-        --ae-focus-ring: #2f3c5d;
+        --ae-canvas: #0f1222;
+        --ae-surface: #171b31;
+        --ae-surface-sunken: #1c2139;
+        --ae-ink: #e9ecf8;
+        --ae-muted: #9aa3c4;
+        --ae-line: #272d49;
+        --ae-card-edge: #242a45;
+        --ae-rule: #2c3352;
+        --ae-accent: #a3b8f5;
+        --ae-accent-fill: #4a66c4;
+        --ae-accent-strong: #516dc9;
+        --ae-accent-soft: #222b4c;
+        --ae-focus-ring: #303e6d;
+        --ae-band: #262d5e;
+        --ae-on-band-muted: #c3caeb;
+        --ae-band-field: rgb(255 255 255 / 0.09);
         --ae-success-bg: #18291c;
         --ae-success-fg: #94cea3;
-        --ae-info-bg: #1f2638;
-        --ae-info-fg: #a6b9ec;
-        --ae-neutral-bg: #232937;
-        --ae-neutral-fg: #c0c7d4;
+        --ae-info-bg: #222b4c;
+        --ae-info-fg: #a3b8f5;
+        --ae-neutral-bg: #252b47;
+        --ae-neutral-fg: #c2c9de;
         --ae-shadow-card: 0 1px 1px rgb(0 0 0 / 0.3), 0 12px 28px -8px rgb(0 0 0 / 0.5);
         --ae-shadow-pop: 0 4px 8px rgb(0 0 0 / 0.35), 0 24px 48px -12px rgb(0 0 0 / 0.6);
         --ae-shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 6px rgb(0 0 0 / 0.4);
-        --ae-rail-bg: #0b0e14;
-        --ae-tabstrip-line: #2a3142;
-        --ae-tile-setup-bg: #1a1e29;
-        --ae-tile-setup-fg: #a3b6e8;
         --site-link: var(--ae-accent);
-        --site-glow: rgb(151 175 238 / 0.12);
+        --site-glow: rgb(163 184 245 / 0.12);
         --site-wa-fg: var(--ae-canvas);
     }
 }
@@ -318,7 +317,7 @@
             display: flex;
         }
     }
-    /* A link is as tall as the bar, and the page you are on is the workspace's active tab: ink over a 2px accent line. */
+    /* A link is as tall as the bar, and the page you are on reads in ink over a 2px accent line. */
     .site-nav__link {
         position: relative;
         display: inline-flex;
@@ -539,7 +538,7 @@
     .site-chip {
         display: inline-block;
         padding: 0.2rem 0.625rem;
-        border-radius: var(--ae-radius-full);
+        border-radius: var(--ae-radius-sm);
         background: var(--ae-surface);
         border: 1px solid var(--ae-card-edge);
         font-size: 0.8125rem;
@@ -554,7 +553,7 @@
         width: fit-content;
         height: fit-content;
         padding: 0.1875rem 0.5625rem;
-        border-radius: var(--ae-radius-full);
+        border-radius: var(--ae-radius-sm);
         font-size: 0.6875rem;
         font-weight: 600;
         letter-spacing: 0.02em;
@@ -602,7 +601,7 @@
     }
 
     /*
-     * Hero: the workspace's rail colour as one card, and the page's loudest moment. The title stands at the top of
+     * Hero: the workspace's navy band as one card, and the page's loudest moment. The title stands at the top of
      * the type scale; the bearing is the picture, most of its upper half rising from the band's bottom edge.
      */
     .site-hero {
@@ -613,24 +612,35 @@
         width: min(100% - 2rem, 72rem);
         border: 1px solid var(--site-band-edge);
         border-radius: var(--ae-radius);
-        background: var(--ae-rail-bg);
-        color: var(--ae-rail-icon-active);
+        background: var(--ae-band);
+        color: var(--ae-on-band);
         box-shadow: var(--ae-shadow-card);
     }
-    /* On a dark band the second action is an outline, the rail's hover as its fill: a white block would outweigh the primary beside it. */
+    /* On a dark band the second action is an outline, the band's field as its hover: a white block would outweigh the primary beside it. */
     .site-hero .site-btn--secondary {
-        border-color: color-mix(in srgb, var(--ae-rail-icon) 50%, transparent);
+        border-color: color-mix(in srgb, var(--ae-on-band-muted) 50%, transparent);
         background: transparent;
-        color: var(--ae-rail-icon-active);
+        color: var(--ae-on-band);
     }
     .site-hero .site-btn--secondary:hover {
-        border-color: var(--ae-rail-icon);
-        background: var(--ae-rail-hover);
+        border-color: var(--ae-on-band-muted);
+        background: var(--ae-band-field);
+    }
+    /* The accent fill all but vanishes into the navy (1.75:1): on the band the primary is inverted, so it still leads. */
+    .site-hero .site-btn--primary,
+    .site-page-hero--band .site-btn--primary {
+        background: var(--ae-on-band);
+        color: var(--ae-band);
+        box-shadow: none;
+    }
+    .site-hero .site-btn--primary:hover,
+    .site-page-hero--band .site-btn--primary:hover {
+        background: color-mix(in oklab, var(--ae-on-band) 88%, var(--ae-band));
     }
     /* The accent ring is lost on the dark band and on the accent band: there the ring is the ground's own white. */
     .site-hero :focus-visible,
     .site-page-hero--band :focus-visible {
-        outline-color: var(--ae-rail-icon-active);
+        outline-color: var(--ae-on-band);
     }
     .site-cta :focus-visible {
         outline-color: var(--ae-on-accent);
@@ -652,7 +662,7 @@
         margin-top: 1.5rem;
         max-width: 28rem;
         font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem);
-        color: var(--ae-rail-icon);
+        color: var(--ae-on-band-muted);
         text-wrap: pretty;
     }
     .site-hero__actions {
@@ -666,7 +676,7 @@
         display: block;
         width: 30rem;
         margin: 0.5rem -9rem -16.5rem auto;
-        color: var(--ae-rail-icon);
+        color: var(--ae-on-band-muted);
         stroke: currentColor;
         stroke-width: 1.5;
     }
@@ -1039,8 +1049,8 @@
         padding: clamp(2.25rem, 6vw, 4.25rem) clamp(1.25rem, 5vw, 3.5rem);
         border: 1px solid var(--site-band-edge);
         border-radius: var(--ae-radius);
-        background: var(--ae-rail-bg);
-        color: var(--ae-rail-icon-active);
+        background: var(--ae-band);
+        color: var(--ae-on-band);
         box-shadow: var(--ae-shadow-card);
     }
     .site-page-hero--band .site-page-hero__title {
@@ -1055,13 +1065,13 @@
         position: relative;
         z-index: 1;
         max-width: 30rem;
-        color: var(--ae-rail-icon);
+        color: var(--ae-on-band-muted);
     }
     .site-page-hero__drawing {
         display: block;
         width: min(100%, 24rem);
         margin: -0.5rem 0 -1.75rem auto;
-        color: var(--ae-rail-icon);
+        color: var(--ae-on-band-muted);
         stroke: currentColor;
         stroke-width: 1.5;
     }
@@ -1079,7 +1089,7 @@
         }
     }
 
-    /* The About profile: one split card, two real halves. The text on white, the company's details on the tint. */
+    /* The About profile: one split card, two real halves. The text on white, the company's details on the soft accent. */
     .site-profile {
         display: grid;
         overflow: clip;
@@ -1107,11 +1117,11 @@
     }
     .site-profile__facts {
         padding: clamp(1rem, 3vw, 2rem) clamp(1.5rem, 4vw, 2.75rem);
-        background: var(--ae-tile-setup-bg);
+        background: var(--ae-accent-soft);
     }
     .site-profile__facts > div {
         padding: 0.875rem 0;
-        border-bottom: 1px solid color-mix(in srgb, var(--ae-tile-setup-fg) 18%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--ae-accent) 18%, transparent);
     }
     .site-profile__facts > div:last-child {
         border-bottom: 0;
@@ -1160,12 +1170,12 @@
         display: grid;
         place-items: center;
         padding: 1rem;
-        background: var(--ae-tile-setup-bg);
+        background: var(--ae-accent-soft);
     }
     .site-plate__drawing {
         display: block;
         width: 100%;
-        color: var(--ae-tile-setup-fg);
+        color: var(--ae-accent);
         stroke: currentColor;
         stroke-width: 1.5;
     }
@@ -1226,7 +1236,7 @@
         place-items: center;
         width: 2.5rem;
         height: 2.5rem;
-        border-radius: var(--ae-radius-full);
+        border-radius: var(--ae-radius-md);
         background: var(--ae-accent-fill);
         color: var(--ae-on-accent);
         font-weight: 600;
@@ -1260,7 +1270,7 @@
         }
     }
 
-    /* Partners: a white card of rows, each with the panel's tile until partners carry logos. */
+    /* Partners: a white card of rows, each with a lettered tile until partners carry logos. */
     .site-partners {
         overflow: clip;
         border: 1px solid var(--ae-card-edge);
@@ -1290,8 +1300,8 @@
         width: 3.25rem;
         height: 3.25rem;
         border-radius: var(--ae-radius-md);
-        background: var(--ae-tile-setup-bg);
-        color: var(--ae-tile-setup-fg);
+        background: var(--ae-accent-soft);
+        color: var(--ae-accent);
         font-size: 1.125rem;
         font-weight: 600;
         letter-spacing: -0.02em;
@@ -1317,7 +1327,7 @@
     }
     .site-partner__field {
         padding: 0.1875rem 0.625rem;
-        border-radius: var(--ae-radius-full);
+        border-radius: var(--ae-radius-sm);
         background: var(--ae-accent-soft);
         color: var(--ae-accent);
         font-size: 0.8125rem;
@@ -1617,13 +1627,13 @@
         overflow: clip;
         min-height: 14rem;
         padding: 1rem;
-        background: var(--ae-tile-setup-bg);
+        background: var(--ae-accent-soft);
     }
     .site-promo__drawing {
         display: block;
         width: 100%;
         max-width: 38rem;
-        color: var(--ae-tile-setup-fg);
+        color: var(--ae-accent);
         stroke: currentColor;
         stroke-width: 1.5;
     }
@@ -1651,12 +1661,12 @@
         }
     }
 
-    /* The category strip is the workspace's tab strip: text tabs, the active one ink over a 2px accent line. */
+    /* The category strip: text tabs, the active one ink over a 2px accent line. */
     .site-promos__strip {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         margin-bottom: 0.875rem;
-        border-bottom: 1px solid var(--ae-tabstrip-line);
+        border-bottom: 1px solid var(--ae-rule);
     }
     @media (min-width: 48rem) {
         .site-promos__strip {
@@ -1707,7 +1717,7 @@
         height: 2.75rem;
         margin-top: -1.375rem;
         border: 1px solid var(--ae-card-edge);
-        border-radius: var(--ae-radius-full);
+        border-radius: var(--ae-radius-md);
         background: var(--ae-surface);
         color: var(--ae-ink);
         box-shadow: var(--ae-shadow-card);
@@ -1785,7 +1795,7 @@
         width: 0.5rem;
         height: 0.5rem;
         border-radius: 50%;
-        background: var(--ae-tabstrip-line);
+        background: var(--ae-rule);
         transition: background var(--duration-quick) var(--ease-smooth-out), scale var(--duration-quick) var(--ease-smooth-out);
     }
     .site-promos__dot[aria-current='true']::before {
@@ -1899,12 +1909,12 @@
         align-items: center;
         gap: 0.5rem;
         padding: 0.625rem 0.25rem;
-        color: var(--ae-rail-icon);
+        color: var(--ae-on-band-muted);
         text-decoration: none;
         transition: color var(--duration-quick) var(--ease-smooth-out);
     }
     .site-hero__whatsapp a:hover {
-        color: var(--ae-rail-icon-active);
+        color: var(--ae-on-band);
         text-decoration: underline;
     }
     .site-hero__whatsapp svg {
@@ -2133,7 +2143,7 @@
         height: 0.5rem;
         margin-top: 0.625rem;
         overflow: hidden;
-        border-radius: var(--ae-radius-full);
+        border-radius: var(--ae-radius-sm);
         background: var(--ae-neutral-bg);
     }
     .site-portal-mock__meter span {
@@ -2229,7 +2239,7 @@
         text-align: center;
     }
 
-    /* Questions: one split card, the make of a carousel slide. The heading and the way to ask on the tint, the list on white. */
+    /* Questions: one split card, the make of a carousel slide. The heading and the way to ask on the soft accent, the list on white. */
     .site-faq {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
@@ -2244,7 +2254,7 @@
         overflow: clip;
         padding: clamp(1.5rem, 4vw, 2.75rem);
         padding-bottom: 5rem;
-        background: var(--ae-tile-setup-bg);
+        background: var(--ae-accent-soft);
     }
     .site-faq__head > :not(.site-faq__drawing) {
         position: relative;
@@ -2263,7 +2273,7 @@
         right: -3.5rem;
         bottom: -4rem;
         width: 12rem;
-        color: var(--ae-tile-setup-fg);
+        color: var(--ae-accent);
         stroke: currentColor;
         stroke-width: 1.25;
         opacity: 0.35;
@@ -2362,7 +2372,7 @@
         gap: 0.5rem;
         width: 3.25rem;
         height: 3.25rem;
-        border-radius: var(--ae-radius-full);
+        border-radius: var(--ae-radius-md);
         background: var(--site-wa-bg);
         box-shadow: var(--ae-shadow-pop);
         color: var(--site-wa-fg);

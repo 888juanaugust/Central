@@ -7,7 +7,7 @@ Chosen config (from the style configurator, 2026-10-04):
 
 ```json
 { "font": "Geist", "nav": "floating", "surface": "layered", "tone": "warm",
-  "density": "comfy", "table": "hover", "input": "outline", "radius": "14px", "accent": "#2f5bea" }
+  "density": "comfy", "table": "hover", "input": "outline", "radius": "5px", "accent": "#4064d0" }
 ```
 
 Character: modern and polished. Calm cool-grey canvas, white cards that float above it with soft layered shadows, one confident blue accent, Geist for everything, numbers in tabular figures.
@@ -222,24 +222,30 @@ motion does, never by the nearest number. Closing is quicker than opening; nothi
 
 Same tokens, typeface, radii and shadows as the workspace; `resources/css/site.css` repeats the tokens it uses
 because its content policy keeps it apart from Filament, and `SiteTokensTest` fails on a value that drifts or a
-colour outside them. Larger headings than a panel page, same family and weight. The hero is `--ae-rail-bg` in
-both themes; lists sit on white cards as tables do; the carousel's category strip is the workspace's tab strip;
-its plates use the Setup tile tint. Inner pages open on the same dark card, shorter, with one generic drawing whose
-sink follows the home's; legal pages and sign-in keep the plain heading. A split card (the FAQ, the About profile)
-pairs white with the Setup tint and holds real content on both halves, never a drawing alone to fill a corner.
+colour outside them. Larger headings than a panel page, same family and weight. The hero is the navy band
+(`--ae-band`) in both themes; lists sit on white cards as tables do; the carousel's category strip is text tabs over
+a rule; its plates use the soft accent. Inner pages open on the same band card, shorter, with one generic drawing
+whose sink follows the home's; legal pages and sign-in keep the plain heading. A split card (the FAQ, the About
+profile) pairs white with the soft accent and holds real content on both halves, never a drawing alone to fill a
+corner. The corners follow the Radius rule: chips, badges, the carousel arrows, the numbered steps and the WhatsApp
+button are not round; only the dots are (a badge's status dot, the carousel's dots, the drawn window bar's).
 
 What the site adds to the tokens, each for a measured reason (`--site-*`, in `site.css`):
 
 - **Link text** is `--site-link`: the accent's strong shade in light, the accent in dark. The accent itself reads
-  4.46:1 on the canvas, short of the 4.5:1 a link needs; the strong shade reads 6.4:1 there.
-- **A rule on the canvas** is `--site-rule` (the tab strip's line). The line token is made for white and does not
-  show on the canvas (1.02:1): the footer, the portal list and the legal heading use the rule.
-- **On a dark band** the second action is an outline with the rail's hover as its fill, so the primary leads; the
-  band's edge is its own colour a step lighter, never the card edge; the focus ring is white, as it is on the
-  accent band, where the accent ring cannot be seen.
-- **On the accent** secondary text is white at 90% (4.8:1) and a badge is the accent's strong shade.
-- **The header** marks the page you are on as the workspace marks its active tab: ink over a 2px accent line.
+  4.8:1 on the canvas, close to the 4.5:1 a link needs; the strong shade reads 6.1:1 there.
+- **A rule on the canvas** is `--site-rule` (`--ae-rule`). The line token is made for white and barely shows on the
+  canvas: the footer, the portal list and the legal heading use the rule.
+- **On the band** a primary button is inverted (`--ae-on-band` ground, `--ae-band` text, no accent shadow): the
+  accent fill stands at 1.75:1 against the navy and would stop leading. The second action is an outline with
+  `--ae-band-field` as its hover; the band's edge is its own colour a step lighter, never the card edge; the focus
+  ring is white, as it is on the accent band, where the accent ring cannot be seen.
+- **On the accent** secondary text is white at 94% (4.7:1) and a badge is the accent's strong shade.
+- **The header** marks the page you are on in ink over a 2px accent line.
 - **A text link** answers a thumb's width above and below its line; its arrow travels on hover, the words stay.
+
+The buyer portal takes the panel's theme whole; its own sheet makes `text-gray-500` and table descriptions read in
+`--ae-muted`, because Filament's gray falls under 4.5:1 on the dark surface and on a hovered row.
 
 The home's hero is the one loud moment of the site, and the only place the type scale goes past a page heading:
 the title runs to 5.5rem (tracking -0.04em, line height 1), and from 64rem the band fills the first screen

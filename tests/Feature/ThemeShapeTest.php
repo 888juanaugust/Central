@@ -12,6 +12,8 @@ class ThemeShapeTest extends TestCase
 {
     private const PANEL = 'resources/css/filament/admin/theme.css';
 
+    private const SITE = 'resources/css/site.css';
+
     public function test_the_corner_scale(): void
     {
         $light = $this->tokens(self::PANEL);
@@ -25,6 +27,12 @@ class ThemeShapeTest extends TestCase
     public function test_only_shapes_round_by_nature_are_round(): void
     {
         $this->assertSame(['.fi-badge.fi-color::before'], $this->roundSelectors(self::PANEL));
+    }
+
+    /** A status dot, a carousel dot and the dots of a drawn window bar. */
+    public function test_only_dots_are_round_on_the_public_site(): void
+    {
+        $this->assertSame(['.site-badge::before', '.site-promos__dot::before', '.site-portal-mock__bar span'], $this->roundSelectors(self::SITE));
     }
 
     public function test_no_view_or_class_asks_for_a_pill(): void

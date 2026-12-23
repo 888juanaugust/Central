@@ -37,8 +37,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#e3e7f2" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0f1219" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f3f4fb" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f1222" media="(prefers-color-scheme: dark)">
 
     <title>{{ $title !== '' ? $title.' · '.$name : $name.' · '.Copy::text('tagline') }}</title>
     <meta name="description" content="{{ $description }}">

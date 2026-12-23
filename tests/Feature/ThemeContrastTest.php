@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use FilesystemIterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 /** The panel's colour pairs keep their contrast in both themes: the `:root` block is light, the `.dark` block laid over it is dark. */
 class ThemeContrastTest extends TestCase
@@ -60,6 +63,50 @@ class ThemeContrastTest extends TestCase
 
         $this->assertStringContainsString('.fi-main .fi-ta-text-description', $selectors);
         $this->assertStringContainsString('.fi-main .text-gray-500', $selectors);
+    }
+
+    /** A fixed white or palette shade does not follow the theme: the calendar's grounds, text, lines and labels are tokens. */
+    public function test_the_calendar_takes_its_colours_from_the_tokens(): void
+    {
+        $fixed = '/(?<![\w-])(?:bg|text|ring|divide|border)-(?:white|black|[a-z]+-\d{2,3})(?![\w-])/';
+
+        foreach ($this->calendarSources() as $where => $source) {
+            preg_match_all($fixed, $source, $found);
+            $this->assertSame([], array_values(array_unique($found[0])), "A fixed colour in {$where}");
+        }
+    }
+
+    /** A label's ground is a hue's soft tone; its text is ink in light and the hue itself in dark. */
+    public function test_a_calendar_label_reads_on_its_hue(): void
+    {
+        preg_match_all('/bg-\(--ae-hue-([a-z]+)-soft\) text-\(--ae-ink\) dark:text-\(--ae-hue-\1\)/', implode("\n", $this->calendarSources()), $labels);
+        $hues = array_values(array_unique($labels[1]));
+        $this->assertNotEmpty($hues, 'No calendar label takes a hue');
+
+        foreach ($hues as $hue) {
+            $this->assertGreaterThanOrEqual(4.5, $this->ratio('light', '--ae-ink', "--ae-hue-{$hue}-soft", null), "ink on {$hue}, light");
+            $this->assertGreaterThanOrEqual(4.5, $this->ratio('dark', "--ae-hue-{$hue}", "--ae-hue-{$hue}-soft", null), "{$hue} on its ground, dark");
+        }
+    }
+
+    /** @return array<string, string> the calendar's view, and the line of every module that adds a kind with its colour */
+    private function calendarSources(): array
+    {
+        $root = dirname(__DIR__, 2);
+        $view = 'resources/views/filament/pages/company/calendar.blade.php';
+        $sources = [$view => (string) file_get_contents("{$root}/{$view}")];
+
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/app", FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+            $lines = preg_grep('/CalendarFeed::extend\(/', (array) file($file->getPathname()));
+            if ($lines !== [] && $lines !== false) {
+                $sources[substr($file->getPathname(), strlen($root) + 1)] = implode('', $lines);
+            }
+        }
+
+        return $sources;
     }
 
     /** The WCAG contrast ratio of two tokens of a theme. */

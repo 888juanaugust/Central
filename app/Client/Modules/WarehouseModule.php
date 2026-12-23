@@ -50,7 +50,7 @@ final class WarehouseModule extends BaseModule
         StockOpnameResult::resolveRelationUsing('countedBy', fn (StockOpnameResult $result) => $result->belongsTo(User::class, 'counted_by', 'id', 'countedBy'));
 
         // Count sheets due show in the calendar for whoever may open the Count Sheets screen.
-        CalendarFeed::extend('count-sheet', fn () => __('Count sheet due'), 'bg-teal-50 text-teal-800', function (CarbonImmutable $from, CarbonImmutable $until, callable $add): void {
+        CalendarFeed::extend('count-sheet', fn () => __('Count sheet due'), 'bg-(--ae-hue-teal-soft) text-(--ae-ink) dark:text-(--ae-hue-teal)', function (CarbonImmutable $from, CarbonImmutable $until, callable $add): void {
             $user = auth()->user();
             if ($user !== null && ! app(HakAkses::class)->allows($user, CentralScreen::CountSheets, Hak::View)) {
                 return;

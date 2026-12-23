@@ -92,6 +92,11 @@ on its ground is 3:1 or better in both themes.
 | red | `#c93d3a` / `#fbdcdb` | `#f0a09e` / `#40201f` |
 | purple | `#8a3fd3` / `#eddcfb` | `#cfa6f3` / `#34214f` |
 
+A calendar label is a hue too, one per kind of event: the soft ground, with ink as its text in light, where the
+glyph colour is under 4.5:1 on it, and the hue itself in dark (4.5:1 or better, pinned by `ThemeContrastTest`).
+Month end and year end take the neutral badge pair. The calendar's grid is `--ae-surface` cells parted by
+`--ae-line`, the weekday row `--ae-surface-sunken`, a day outside the month `--ae-muted`, today `--ae-accent`.
+
 ### Muted text on a page
 
 A table description and `text-gray-500` in the page body read in `--ae-muted`, on the panel and, by its import, on the

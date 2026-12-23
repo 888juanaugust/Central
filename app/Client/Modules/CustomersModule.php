@@ -49,7 +49,7 @@ final class CustomersModule extends BaseModule
     {
         self::$pending ??= new WeakMap;
         // Birthdays of the people at a customer, for whoever may open Customers, within their branches.
-        CalendarFeed::extend('birthday', fn () => __('Birthday'), 'bg-pink-50 text-pink-800', function (CarbonImmutable $from, CarbonImmutable $until, callable $add): void {
+        CalendarFeed::extend('birthday', fn () => __('Birthday'), 'bg-(--ae-hue-pink-soft) text-(--ae-ink) dark:text-(--ae-hue-pink)', function (CarbonImmutable $from, CarbonImmutable $until, callable $add): void {
             $user = auth()->user();
             if ($user !== null && ! app(HakAkses::class)->allows($user, MenuKey::Customers, Hak::View)) {
                 return;

@@ -82,7 +82,7 @@ final class BooksModule extends BaseModule
         });
 
         // The calendar marks the year end for whoever may see the month-end process.
-        CalendarFeed::extend('year-end', fn () => __('Year end'), 'bg-slate-100 text-slate-800', function (CarbonImmutable $from, CarbonImmutable $until, callable $add): void {
+        CalendarFeed::extend('year-end', fn () => __('Year end'), 'bg-(--ae-neutral-bg) text-(--ae-neutral-fg)', function (CarbonImmutable $from, CarbonImmutable $until, callable $add): void {
             $user = auth()->user();
             if ($user !== null && ! app(HakAkses::class)->allows($user, MenuKey::MonthEndProcess, Hak::View)) {
                 return;

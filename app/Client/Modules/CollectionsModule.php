@@ -8,7 +8,10 @@ use App\Client\Console\DebtNoticesCommand;
 use App\Client\Models\CollectionContact;
 use App\Client\Models\DebtNotice;
 use App\Client\Screens\CentralScreen;
+use App\Client\Shell\OverdueWatch;
+use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Modules\BaseModule;
+use App\Modules\ModuleContext;
 use Illuminate\Console\Scheduling\Schedule;
 
 /**
@@ -30,6 +33,11 @@ final class CollectionsModule extends BaseModule
     public static function morphMap(): array
     {
         return ['debt_notice' => DebtNotice::class, 'collection_contact' => CollectionContact::class];
+    }
+
+    public static function boot(ModuleContext $context): void
+    {
+        $context->app->make(WaitingRegistry::class)->watch(new OverdueWatch);
     }
 
     public static function commands(): array

@@ -53,6 +53,18 @@ trait HomeFixtures
         return array_column(app(WaitingRegistry::class)->sectionsFor($user), 'rows', 'key')[$key] ?? [];
     }
 
+    /**
+     * The rows of a block under the tabs, empty when the user is shown none.
+     *
+     * @return list<WaitingRow>
+     */
+    protected function watchRows(User $user, string $key): array
+    {
+        $this->actingAs($user);
+
+        return array_column(app(WaitingRegistry::class)->watchesFor($user), 'rows', 'key')[$key] ?? [];
+    }
+
     protected function settlementClaimFiledBy(User $filer, int $amount = 50_000): SettlementClaim
     {
         $invoice = $this->invoice(1, 100_000);

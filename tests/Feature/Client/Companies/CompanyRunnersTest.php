@@ -80,4 +80,16 @@ final class CompanyRunnersTest extends TestCase
         $this->assertStringEndsWith('--in-company=test', $commands[0]);
         $this->assertStringEndsWith('--in-company=other', $commands[1]);
     }
+
+    public function test_the_servers_own_tasks_run_once_in_the_home_company(): void
+    {
+        $events = collect(app(Schedule::class)->events());
+
+        foreach (['central:backup', 'central:health'] as $command) {
+            $found = $events->filter(fn ($event) => str_contains((string) $event->command, $command))->values();
+            $this->assertCount(1, $found, $command);
+            $this->assertStringEndsWith('--in-company=test', (string) $found[0]->command);
+        }
+        $this->assertCount(1, $events->filter(fn ($event) => str_starts_with((string) $event->description, 'ops-heartbeat')));
+    }
 }

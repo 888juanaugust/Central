@@ -1,6 +1,6 @@
 # Company
 
-Module group `company`. 20 screens in the standard menu.
+Module group `company`. 21 screens in the standard menu.
 
 ## Behaviours
 
@@ -21,6 +21,8 @@ Module group `company`. 20 screens in the standard menu.
 - Website Images (Central) holds the pictures the public home page shows: a promo is a slide of the carousel with a title, a text and a link, its image an Instagram post (best 1080 × 1350 px, 4:5) shown whole and carrying no price; a live promo takes the carousel from the product categories. A photo goes in the gallery with its caption. An image shows while active and within its dates, in its order; the file lives on the public disk under promo/.
 - Notices (Central): every notice the panel shows (saved, refused, an import's result) stays on screen until it is closed with its ×; none fades on its own.
 - The bell (Central): the staff panel shows database notifications, polled every minute; a module's reminders (the delivery watch, counts due, birthdays, the month to close) arrive there and by mail in the company's language, to the administrators, a customer's team or a role. A module may add its own kinds of event to the Calendar; they join the legend.
+- Several companies (Central): one Central keeps several companies, each with books of its own (items, customers, stock, documents, ledgers, preferences, files) in a PostgreSQL schema of its own; the logins live once, in the shared schema. After signing in, a login assigned to several companies chooses one on the Choose company page (each card shows its access groups there); a login with one company goes straight in, and one with none is told to ask the Owner. "Switch company" in the profile menu, above "Sign out", leads back to the choice; the topbar names the company open, and a page left open from another company runs nothing and reloads. The public site and the buyer portal are always the home company's. Queued work runs in the company that queued it; each module's scheduled tasks run once per company, the server's own (the heartbeat, the health sweep, the nightly dump) once in the home company. Opening a company is written to its activity log.
+- Companies (Central, the Owner's alone) lists the companies with their staff count. New company sets one up as a first install does (details, base currency, the optional modules, the defaults and Central's access groups) under a short name fixed once created. Each company's name, logo and whether it is open for work can change; the home company stays open. Its Staff tab chooses the logins that may enter it; an administrator enters every company. Each assignment and removal is written to the activity log of the company concerned, and a login taken off keeps its name on its history there. The Users screen of a company lists its own logins, and a login made there joins it; access groups, branches and warehouses are per company, while name, email, password and the active switch belong to the login.
 - Year-end Close (Central) is a lock, not a posted closing entry. The Owner closes a fiscal year once its checklist stands: every month of the year is closed, depreciation is posted for every month an active asset was in use, the year's two semester count sheets are approved, and the ledger integrity sweep finds nothing; the screen shows each item's state and what is still open. A month inside a closed year never reopens on the Month-end Process; the Owner reopens the year first, with a reason, latest year first. Closing and reopening are audited. The balance sheet keeps computing retained earnings from the books as the base does, so no jurnal penutup is posted. Finance reads the screen.
 - The month to close (Central): when the next month to close is more than ten days past (`central:books-reminder`, every morning), Finance and the administrators get a bell and a mail pointing at the Month-end Process, once per month. The calendar marks the fiscal year's end for whoever may open the Month-end Process.
 - The public home page (Central) carries a dark hero with a drawing of a bearing that turns with the scroll, the company at a glance under it (the mark, the name, the tagline and four facts read from the system: categories, brands, active branches and the default payment term's days, with the branches it ships from), what a buyer gets in the portal beside a picture of the reorder card (parts and quantities, never an amount), the FAQ, and a WhatsApp button on every page while a WhatsApp number is set. A cookie notice says once that the site sets technical cookies only; its acknowledgement stays in the browser's local storage.
@@ -45,6 +47,7 @@ Module group `company`. 20 screens in the standard menu.
 - [Memorized Transactions](#memorized-transactions)
 - [Calendar](#calendar)
 - [Activity Log](#activity-log)
+- [Companies](#companies)
 - [Website](#website)
 - [Website Images](#website-images)
 - [Year-end Close](#year-end-close)
@@ -502,6 +505,33 @@ Menu key `company__audit` · module `company`
 **Filters:** Trans date · Created at · Transaction type · User · Action
 
 **Actions:** View
+
+## Companies
+
+Menu key `client__companies` · module `central-companies`
+
+### List
+
+**Columns:** Logo · Name · Short name · Staff · Open for work
+
+**Actions:** Edit
+
+### Form
+
+#### Tab: Company
+
+| Field | Column | Type | Required |
+|---|---|---|---|
+| Name | `name` | text | yes |
+| Short name | `slug` | text |  |
+| Logo | `logo_path` | file |  |
+| Open for work | `is_active` | toggle |  |
+
+#### Tab: Staff
+
+| Field | Column | Type | Required |
+|---|---|---|---|
+| Logins that may enter this company | `staff` | checkbox list |  |
 
 ## Website
 

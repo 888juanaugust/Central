@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client\Portal;
 
+use App\Client\Http\OpenCompany;
 use App\Client\Models\CustomerUser;
 use App\Client\Portal\Domain\CreditStrip;
 use App\Client\Portal\Filament\Pages\EditPortalProfile;
@@ -125,6 +126,8 @@ class PortalPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                // The portal is Javaindo's: the home company, before a buyer's login is read.
+                OpenCompany::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
@@ -132,7 +135,7 @@ class PortalPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
-            ->middleware([EndInactiveBuyerSessions::class, PortalLocale::class, PortalBrand::class], isPersistent: true)
+            ->middleware([OpenCompany::class, EndInactiveBuyerSessions::class, PortalLocale::class, PortalBrand::class], isPersistent: true)
             ->authMiddleware([Authenticate::class], isPersistent: true);
     }
 }

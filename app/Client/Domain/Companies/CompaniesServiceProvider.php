@@ -9,12 +9,18 @@ use App\Client\Domain\Companies\Console\CreateCompany;
 use App\Client\Domain\Companies\Console\EachCompany;
 use App\Client\Domain\Companies\Console\MigrateCompanies;
 use App\Client\Domain\Companies\Console\WipeCompanies;
+use App\Domain\Access\UserListScope;
 use App\Domain\Setup\Contracts\InstallTarget;
+use App\Models\User;
 use App\Modules\ModuleSchedule;
+use Filament\Facades\Filament;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Console\Migrations\MigrateCommand;
 use Illuminate\Database\Console\WipeCommand;
@@ -23,9 +29,11 @@ use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 /**
  * Several companies in one database (docs/superpowers/specs/2026-12-23-several-companies-design.md):
@@ -34,6 +42,10 @@ use Illuminate\Support\ServiceProvider;
  */
 final class CompaniesServiceProvider extends ServiceProvider
 {
+    public const SHARED_PUBLIC = 'shared-public';
+
+    private const SHARED_PUBLIC_DISK = 'filesystems.disks.'.self::SHARED_PUBLIC;
+
     public function register(): void
     {
         Connection::resolverFor('pgsql', fn ($pdo, string $database, string $prefix, array $config) => new CentralPostgresConnection($pdo, $database, $prefix, $config));
@@ -46,12 +58,16 @@ final class CompaniesServiceProvider extends ServiceProvider
         $this->app->singleton(QueueCompany::class);
         $this->app->bind(ModuleSchedule::class, CompanySchedule::class);
         $this->app->bind(InstallTarget::class, CompanyInstallTarget::class);
+        $this->app->bind(UserListScope::class, CompanyUserScope::class);
 
         // A file uploaded on a form waits on one disk for every company, whichever company its save opens.
         config()->set('filesystems.disks.livewire-tmp', ['driver' => 'local', 'root' => storage_path('app/livewire-tmp'), 'throw' => false]);
         if (config('livewire.temporary_file_upload.disk') === null) {
             config()->set('livewire.temporary_file_upload.disk', 'livewire-tmp');
         }
+
+        // What belongs to no one company (each company's logo on the choice page): the public disk's own root.
+        config()->set(self::SHARED_PUBLIC_DISK, config('filesystems.disks.public'));
     }
 
     public function boot(): void
@@ -69,6 +85,27 @@ final class CompaniesServiceProvider extends ServiceProvider
         }
         ConsoleApplication::starting(fn ($artisan) => $artisan->getDefinition()->addOption(ConsoleCompany::option()));
         Event::listen(CommandStarting::class, fn (CommandStarting $event) => $this->app->make(ConsoleCompany::class)->starting($event));
+
+        // A login made while a company is open (the Users screen, a seeder, an import) works in that company.
+        User::created(function (User $user): void {
+            $open = $this->app->make(CompanyContext::class)->current();
+            if ($open !== null) {
+                DB::table('shared.company_user')->insertOrIgnore(['company_id' => $open->id, 'user_id' => $user->getKey(), 'created_by' => auth('web')->id(), 'created_at' => now()]);
+            }
+        });
+
+        // One company at a time per browser: a page of another company runs nothing and reloads.
+        Livewire::componentHook(CompanyMemo::class);
+
+        // The staff topbar names the open company, where there are several.
+        FilamentView::registerRenderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, function (): string|View {
+            $open = $this->app->make(CompanyContext::class)->current();
+            if ($open === null || Filament::getCurrentPanel()?->getId() !== 'admin' || Company::query()->where('is_active', true)->count() < 2) {
+                return '';
+            }
+
+            return view('client.companies.company-name', ['name' => $open->name]);
+        });
 
         // A queued job runs in the company that queued it.
         Queue::createPayloadUsing(fn () => $this->app->make(QueueCompany::class)->payload());

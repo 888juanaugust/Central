@@ -35,6 +35,7 @@ enum CentralScreen: string implements ScreenKey
     case Operations = 'client__operations';
     case MySales = 'client__my-sales';
     case Authorizations = 'client__authorizations';
+    case Companies = 'client__companies';
 
     public function modul(): Modul
     {
@@ -43,7 +44,7 @@ enum CentralScreen: string implements ScreenKey
             self::PriceList, self::WarehouseAccounts, self::Fulfilment, self::StockAge, self::CountSheets, self::DamagedGoods => Modul::Inventory,
             self::ProductAnalytics => Modul::Reports,
             self::ExpenseClaims => Modul::CashBank,
-            self::Website, self::SiteImages, self::YearEnd, self::Authorizations => Modul::Company,
+            self::Website, self::SiteImages, self::YearEnd, self::Authorizations, self::Companies => Modul::Company,
             self::LaunchReadiness, self::Operations => Modul::Settings,
         };
     }
@@ -75,6 +76,7 @@ enum CentralScreen: string implements ScreenKey
             self::Operations => __('Operations'),
             self::MySales => __('My Sales'),
             self::Authorizations => __('Authorization Requests'),
+            self::Companies => __('Companies'),
         };
     }
 
@@ -105,6 +107,7 @@ enum CentralScreen: string implements ScreenKey
             self::Teams => 510,
             self::MySales => 27,
             self::Authorizations => 20,
+            self::Companies => 500,
         };
     }
 
@@ -113,7 +116,7 @@ enum CentralScreen: string implements ScreenKey
         return match ($this) {
             self::OrderApprovals, self::DeliveryWatch, self::PriceList, self::CountSheets, self::DamagedGoods, self::SettlementClaims, self::ExpenseClaims, self::ReturnClaims, self::Collections, self::Fulfilment, self::Authorizations => ScreenKind::Work,
             self::Operations, self::StockAge, self::ProductAnalytics, self::MySales => ScreenKind::Tool,
-            self::Teams, self::CustomerPrices, self::CustomerTypes, self::WarehouseAccounts, self::BuyerAccounts, self::Website, self::SiteImages, self::LaunchReadiness, self::YearEnd => ScreenKind::Setup,
+            self::Teams, self::CustomerPrices, self::CustomerTypes, self::WarehouseAccounts, self::BuyerAccounts, self::Website, self::SiteImages, self::LaunchReadiness, self::YearEnd, self::Companies => ScreenKind::Setup,
         };
     }
 

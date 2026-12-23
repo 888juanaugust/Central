@@ -210,6 +210,7 @@ Menu key `company__access-privilege` · module `settings`
 | Memorized Transactions | `rights.company__memorize-transaction` | checkbox list |  |
 | Calendar | `rights.company__calendar` | checkbox list |  |
 | Activity Log | `rights.company__audit` | checkbox list |  |
+| Companies | `rights.client__companies` | checkbox list |  |
 | Website | `rights.client__website` | checkbox list |  |
 | Website Images | `rights.client__site-images` | checkbox list |  |
 | Year-end Close | `rights.client__year-end` | checkbox list |  |

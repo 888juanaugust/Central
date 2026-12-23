@@ -9,16 +9,22 @@ use App\Modules\ModuleSchedule;
 use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
+use ReflectionProperty;
 use Throwable;
 
 /**
  * Every module's scheduled tasks once per active company: each registered with
  * the company open (so a time read from its preferences is its own), each
  * command run with `--in-company=<slug>`, each callback run with the company open,
- * each with its own overlap lock and its own module switch.
+ * each with its own overlap lock and its own module switch. What watches the
+ * server rather than a company's books (the heartbeat, the health sweep, the
+ * nightly dump of the whole database) runs once, in the home company.
  */
 final class CompanySchedule extends ModuleSchedule
 {
+    /** Tasks of the server, not of a company: a command's name, or a callback's name. */
+    public const ONCE = ['central:backup', 'central:health', 'ops-heartbeat'];
+
     public function __construct(private readonly CompanyContext $context) {}
 
     public function register(Schedule $schedule): void
@@ -34,11 +40,34 @@ final class CompanySchedule extends ModuleSchedule
                 foreach (app(ModuleRegistry::class)->all() as $module) {
                     $enabled = fn (): bool => $this->context->run($company, fn (): bool => app(ModuleRegistry::class)->isEnabled($module::key()));
                     foreach ($this->registerModule($schedule, $module, $enabled) as $event) {
+                        if ($this->runsOnce($event) && ! $company->is_home) {
+                            $this->drop($schedule, $event);
+
+                            continue;
+                        }
                         $this->scope($event, $company);
                     }
                 }
             });
         }
+    }
+
+    private function runsOnce(Event $event): bool
+    {
+        if ($event instanceof CallbackEvent) {
+            return in_array($event->description, self::ONCE, true);
+        }
+        // "php" 'artisan' central:health --alert: the command's name follows the artisan file.
+        $name = preg_match("/artisan'?\\s+(\\S+)/", (string) $event->command, $match) === 1 ? $match[1] : null;
+
+        return in_array($name, self::ONCE, true);
+    }
+
+    /** The Schedule offers no way to take an event off: its list is set back without it. */
+    private function drop(Schedule $schedule, Event $event): void
+    {
+        $events = new ReflectionProperty(Schedule::class, 'events');
+        $events->setValue($schedule, array_values(array_filter($schedule->events(), fn (Event $kept): bool => $kept !== $event)));
     }
 
     private function scope(Event $event, Company $company): void
@@ -48,7 +77,9 @@ final class CompanySchedule extends ModuleSchedule
 
             return;
         }
-        $event->name(($event->description ?? 'task').' ['.$company->slug.']');
+        if (! $this->runsOnce($event)) {
+            $event->name(($event->description ?? 'task').' ['.$company->slug.']');
+        }
         $before = null;
         $event->before(function () use ($company, &$before): void {
             $before = $this->context->current();

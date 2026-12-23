@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Settings\Users;
 
 use App\Domain\Access\MenuKey;
 use App\Domain\Access\UserDeactivation;
+use App\Domain\Access\UserListScope;
 use App\Domain\Shared\Format;
 use App\Filament\Resources\Settings\Users\Pages\CreateUser;
 use App\Filament\Resources\Settings\Users\Pages\EditUser;
@@ -28,6 +29,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rules\Password;
 
 /** The Users screen: staff accounts, their access type, groups and branches. */
@@ -103,6 +105,12 @@ class UserResource extends ErpResource
                 ]),
             ]),
         ])->columns(1);
+    }
+
+    /** The logins of the books open now (UserListScope: all of them in the base). */
+    public static function getEloquentQuery(): Builder
+    {
+        return app(UserListScope::class)->apply(parent::getEloquentQuery());
     }
 
     public static function table(Table $table): Table

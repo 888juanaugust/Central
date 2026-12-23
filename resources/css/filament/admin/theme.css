@@ -1269,6 +1269,21 @@ html.ae-framed .fi-main {
     align-items: center;
 }
 
+/* The company open now, beside the mark, where there are several (client.companies.company-name). */
+.ae-company-name {
+    margin-inline-start: 10px;
+    padding-inline-start: 10px;
+    border-inline-start: 1px solid var(--ae-line);
+    color: var(--ae-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    align-self: center;
+}
+
 .fi-topbar-end {
     gap: 8px;
 }
@@ -1563,3 +1578,58 @@ html.ae-framed .fi-main {
     border-radius: var(--ae-radius-md);
     background: var(--ae-surface-sunken);
 }
+
+/* Choose company (several companies): one card per company, the open one marked with the accent. */
+.ae-choose-lead {
+    color: var(--ae-muted);
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+    text-align: center;
+}
+.ae-choose-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+.ae-choose-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: var(--ae-radius); /* 14px = the mark's 10px + its 4px inset */
+    background: var(--ae-surface);
+    box-shadow: 0 0 0 1px var(--ae-line), var(--ae-shadow-card);
+    color: var(--ae-ink);
+    text-align: left;
+    transition-property: box-shadow, scale, background-color;
+    transition-duration: var(--ae-dur-fast, 150ms);
+    transition-timing-function: var(--ae-ease-out, ease-out);
+}
+.ae-choose-card:hover { background: var(--ae-surface-sunken); }
+.ae-choose-card:active { scale: 0.96; }
+.ae-choose-card:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ae-accent), 0 0 0 5px var(--ae-focus-ring); }
+.ae-choose-card[aria-current="true"] { box-shadow: 0 0 0 2px var(--ae-accent), var(--ae-shadow-card); }
+.ae-choose-card:disabled { opacity: 0.6; }
+.ae-choose-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: var(--ae-radius-md);
+    background: var(--ae-accent-soft);
+    color: var(--ae-accent);
+    font-weight: 600;
+}
+.ae-choose-mark img { width: 100%; height: 100%; object-fit: contain; outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; }
+.dark .ae-choose-mark img { outline-color: oklch(1 0 0 / 0.1); }
+.ae-choose-text { display: grid; flex: 1; min-width: 0; }
+.ae-choose-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ae-choose-groups { color: var(--ae-muted); font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ae-choose-state { color: var(--ae-accent); font-size: 0.8125rem; }
+.ae-choose-go { flex: none; width: 20px; height: 20px; color: var(--ae-muted); }
+.ae-choose-signout { display: flex; justify-content: center; margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { .ae-choose-card { transition: none; } .ae-choose-card:active { scale: none; } }

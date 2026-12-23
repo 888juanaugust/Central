@@ -17,6 +17,7 @@ use App\Client\Domain\Ops\Launch\LaunchReadiness;
 use App\Client\Domain\Ops\Security\RecordsAuthEvents;
 use App\Client\Domain\Pricing\CentralPrices;
 use App\Client\Domain\Stock\Reservations;
+use App\Client\Http\OpenCompany;
 use App\Client\Http\ReturnClaimPhotoController;
 use App\Client\Portal\PortalPanelProvider;
 use App\Client\Site\Http\SiteContentSecurityPolicy;
@@ -135,7 +136,8 @@ class ClientServiceProvider extends ServiceProvider
             }
             $router->setRoutes($kept);
 
-            Route::middleware(['web', SiteLocale::class, SiteContentSecurityPolicy::class])->group(__DIR__.'/routes/site.php');
+            // The public site is Javaindo's: always the home company.
+            Route::middleware(['web', OpenCompany::class.':'.OpenCompany::HOME, SiteLocale::class, SiteContentSecurityPolicy::class])->group(__DIR__.'/routes/site.php');
 
             // A buyer's photo on a return claim, for staff: a signed link from the claim's page, the right checked again.
             Route::middleware(['web', 'signed'])->get('/admin/return-claim-photos/{photo}', ReturnClaimPhotoController::class)

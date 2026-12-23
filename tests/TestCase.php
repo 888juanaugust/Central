@@ -5,6 +5,7 @@ namespace Tests;
 use App\Client\Domain\Companies\Company;
 use App\Client\Domain\Companies\CompanyContext;
 use App\Client\Domain\Companies\SharedSchema;
+use App\Client\Http\OpenCompany;
 use App\Domain\Shared\Format;
 use App\Models\User;
 use App\Modules\ModuleRegistry;
@@ -43,7 +44,9 @@ abstract class TestCase extends BaseTestCase
             RefreshDatabaseState::$migrated = true;
         }
 
-        $this->openCompany('test');
+        // Every test works in company `test`, as a staff session that chose it.
+        $company = $this->openCompany('test');
+        $this->withSession([OpenCompany::SESSION_KEY => $company->id]);
         $this->beginDatabaseTransaction();
     }
 

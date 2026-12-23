@@ -171,6 +171,8 @@ maintenance page only when the code on disk can still serve.
 - `php artisan central:health` is healthy; `php artisan queue:monitor redis:default`
   reports the queue drained.
 - `composer audit` and `npm audit` are clean (CI runs both on every push).
+  An advisory with no reachable fix is accepted by name, with its reason, under
+  `config.audit.ignore` in `composer.json`; each entry says when it comes out.
 
 ## 9. When something is wrong
 

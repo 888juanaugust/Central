@@ -9,7 +9,7 @@
     $security = $this->securityFindings();
     $failedLogins = $this->failedLogins();
     $recentLogins = $this->recentLogins();
-    $colors = ['success' => 'text-success-600 dark:text-success-400', 'warning' => 'text-warning-600 dark:text-warning-400', 'danger' => 'text-danger-600 dark:text-danger-400'];
+    $colors = ['success' => 'ae-text-success', 'warning' => 'ae-text-warning', 'danger' => 'ae-text-danger'];
 @endphp
 <x-filament-panels::page>
     <div class="grid gap-4 lg:grid-cols-2">

@@ -59,7 +59,7 @@
                                 <td class="py-1 pe-3 font-mono">{{ $move['kode'] }}</td>
                                 <td class="py-1 pe-3 text-end ae-money">{{ Format::number((int) $move['harga_lama']) }}</td>
                                 <td class="py-1 pe-3 text-end ae-money">{{ Format::number((int) $move['harga_baru']) }}</td>
-                                <td class="py-1 text-end ae-money {{ $move['delta_bps'] > 0 ? 'text-danger-600' : 'text-success-700' }}">{{ ($move['delta_bps'] >= 0 ? '+' : '').number_format($move['delta_bps'] / 100, 1) }}%</td>
+                                <td class="py-1 text-end ae-money {{ $move['delta_bps'] > 0 ? 'ae-text-danger' : 'ae-text-success' }}">{{ ($move['delta_bps'] >= 0 ? '+' : '').number_format($move['delta_bps'] / 100, 1) }}%</td>
                             </tr>
                         @endforeach
                     </tbody>

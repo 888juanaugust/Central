@@ -5,12 +5,24 @@ declare(strict_types=1);
 namespace App\Client\Domain\Companies;
 
 use App\Client\Domain\Companies\Console\AdoptCompanies;
+use App\Client\Domain\Companies\Console\EachCompany;
 use App\Client\Domain\Companies\Console\MigrateCompanies;
 use App\Client\Domain\Companies\Console\WipeCompanies;
+use App\Modules\ModuleSchedule;
+use Illuminate\Console\Application as ConsoleApplication;
+use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Console\Migrations\MigrateCommand;
 use Illuminate\Database\Console\WipeCommand;
+use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Queue\Events\JobExceptionOccurred;
+use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -28,13 +40,36 @@ final class CompaniesServiceProvider extends ServiceProvider
         $this->app->extend(MigrateCommand::class, fn ($command, $app) => new MigrateCompanies($app['migrator'], $app[Dispatcher::class]));
         $this->app->extend(WipeCommand::class, fn () => new WipeCompanies);
         $this->app->singleton(CompanyContext::class);
+        $this->app->singleton(ConsoleCompany::class);
+        $this->app->singleton(QueueCompany::class);
+        $this->app->bind(ModuleSchedule::class, CompanySchedule::class);
+
+        // A file uploaded on a form waits on one disk for every company, whichever company its save opens.
+        config()->set('filesystems.disks.livewire-tmp', ['driver' => 'local', 'root' => storage_path('app/livewire-tmp'), 'throw' => false]);
+        if (config('livewire.temporary_file_upload.disk') === null) {
+            config()->set('livewire.temporary_file_upload.disk', 'livewire-tmp');
+        }
     }
 
     public function boot(): void
     {
         $this->loadMigrationsFrom(SharedSchema::path());
         if ($this->app->runningInConsole()) {
-            $this->commands([AdoptCompanies::class]);
+            $this->commands([AdoptCompanies::class, EachCompany::class]);
         }
+
+        // Every command takes --in-company; one started from the shell opens it, or the home company. The
+        // command events also fire for Artisan::call(), so a command called from code is heard too.
+        $kernel = $this->app->make(ConsoleKernelContract::class);
+        if ($kernel instanceof ConsoleKernel) {
+            $kernel->rerouteSymfonyCommandEvents();
+        }
+        ConsoleApplication::starting(fn ($artisan) => $artisan->getDefinition()->addOption(ConsoleCompany::option()));
+        Event::listen(CommandStarting::class, fn (CommandStarting $event) => $this->app->make(ConsoleCompany::class)->starting($event));
+
+        // A queued job runs in the company that queued it.
+        Queue::createPayloadUsing(fn () => $this->app->make(QueueCompany::class)->payload());
+        Event::listen(JobProcessing::class, fn (JobProcessing $event) => $this->app->make(QueueCompany::class)->starting($event->job));
+        Event::listen([JobProcessed::class, JobExceptionOccurred::class, JobFailed::class], fn ($event) => $this->app->make(QueueCompany::class)->ended($event->job));
     }
 }

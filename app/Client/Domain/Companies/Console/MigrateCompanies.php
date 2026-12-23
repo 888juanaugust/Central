@@ -6,26 +6,17 @@ namespace App\Client\Domain\Companies\Console;
 
 use App\Client\Domain\Companies\Company;
 use App\Client\Domain\Companies\CompanyMigrator;
-use Illuminate\Contracts\Events\Dispatcher;
+use App\Client\Domain\Companies\ConsoleCompany;
 use Illuminate\Database\Console\Migrations\MigrateCommand;
-use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\Schema;
 
 /**
  * `php artisan migrate` for several companies: the shared schema first, then
- * every company's schema in turn (or the one `--company` names), each with
+ * every company's schema in turn (or the one the global `--in-company` names), each with
  * its own migrations table. `--seed` seeds each company.
  */
 final class MigrateCompanies extends MigrateCommand
 {
-    public function __construct(Migrator $migrator, Dispatcher $dispatcher)
-    {
-        $this->signature .= '
-                {--company= : Migrate the shared schema and this company only}';
-
-        parent::__construct($migrator, $dispatcher);
-    }
-
     protected function runMigrations()
     {
         /** @var CompanyMigrator $migrator */
@@ -40,7 +31,7 @@ final class MigrateCompanies extends MigrateCommand
             if (! Schema::hasTable('shared.companies')) {
                 return;
             }
-            $slug = $this->option('company');
+            $slug = $this->option(ConsoleCompany::OPTION);
             $companies = Company::query()->when($slug, fn ($query) => $query->where('slug', $slug))->orderByDesc('is_home')->orderBy('sort')->orderBy('id')->get();
             if ($slug && $companies->isEmpty()) {
                 throw new \InvalidArgumentException("No company has the slug {$slug}.");

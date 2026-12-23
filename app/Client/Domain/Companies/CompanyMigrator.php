@@ -43,7 +43,7 @@ final class CompanyMigrator extends Migrator
         }
     }
 
-    /** Migrate one company's schema, as `migrate --company` does. */
+    /** Migrate one company's schema, as `migrate --in-company` does. */
     public function migrateCompany(Company $company, array $options = []): void
     {
         $this->inSchema($company->schema, function () use ($options): void {

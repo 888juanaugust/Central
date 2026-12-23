@@ -166,14 +166,16 @@ themselves in ink and keep their meaning in the icon's colour.
 
 ### Radius
 
-Base radius `--ae-radius: 14px`. Derived sizes keep shapes nested correctly:
+Corners are three to five pixels on all three surfaces. Base radius `--ae-radius: 5px`; derived sizes keep shapes nested correctly:
 
 | Token | Value | Use |
 |---|---|---|
-| `--ae-radius` | 14px | Cards, sidebar, modal, table container |
-| `--ae-radius-md` | 10px | Buttons, inputs, selects, nav items |
-| `--ae-radius-sm` | 8px | Tabs, chips, small icon buttons |
-| `--ae-radius-full` | 999px | Badges, avatars, toggles |
+| `--ae-radius` | 5px | Cards, sidebar, modal, table container |
+| `--ae-radius-md` | 4px | Buttons, inputs, selects, nav items, avatars, icon grounds |
+| `--ae-radius-sm` | 3px | Badges, chips, counters, segmented tabs, small icon buttons, thin bars |
+| `--ae-radius-full` | 999px | Only shapes that are round by nature: a radio, a switch and its knob, a spinner, a status dot |
+
+No pill and no circle elsewhere, and nothing fully square. The panel theme also sets Tailwind's radius scale, so Filament's own components follow without touching their markup: `--radius-xs` 2px, `--radius-sm` and `--radius-md` 3px, `--radius-lg` 4px, `--radius-xl`, `--radius-2xl` and `--radius-3xl` 5px. `ThemeShapeTest` pins the scale and the list of round rules.
 
 ### Spacing (comfortable density)
 
@@ -266,7 +268,7 @@ phone shows the same arc under the words. Nothing else on the page is raised to 
 - **Icon rail.** 56px, dark (`--ae-ink`), full height on the left: Dashboard first, then one icon per
   module group (`App\Filament\Modul`), the module name as a tooltip. A module with no screen the user may
   open is not shown.
-- **Module menu.** Clicking a rail icon opens a white card (radius 14, pop shadow) next to the rail: the
+- **Module menu.** Clicking a rail icon opens a white card (radius 5, pop shadow) next to the rail: the
   module name over an accent rule, then a grid of tiles (about 120px, two-line labels, the screen's own
   icon at 34px), coloured by kind. Escape or a click elsewhere closes it; arrow keys move between tiles.
 - **Tabs.** Every screen opens as a tab in the strip under the topbar; the dashboard is the first,
@@ -342,19 +344,19 @@ White A4, no canvas, no shadows. Company header left, document title and number 
 ## 3. Components
 
 ### Buttons
-- Primary: accent fill, white text, `--ae-shadow-btn`, radius 10, padding 8px 14px, weight 600.
+- Primary: accent fill, white text, `--ae-shadow-btn`, radius 4, padding 8px 14px, weight 600.
 - Secondary: white fill, 1px `--ae-line` border, ink text.
 - Danger: `#a11d1d` fill (only in confirm modals).
 - Ghost/icon: no fill, muted icon, `--ae-accent-soft` on hover.
 
 ### Inputs (outlined)
-- White fill, 1px `--ae-input-edge` border, radius 10, padding 8px 10px.
+- White fill, 1px `--ae-input-edge` border, radius 4, padding 8px 10px.
 - Focus: accent border + 3px `--ae-focus-ring`.
 - Label above field (12px, 500, muted). Helper/error text below; error text `#a11d1d`.
 - Money inputs: right-aligned, "Rp" prefix, tabular-nums.
 
 ### Tables (clean + hover)
-- Container is a card (white, radius 14, card shadow). Header row on `--ae-surface-sunken`.
+- Container is a card (white, radius 5, card shadow). Header row on `--ae-surface-sunken`.
 - No zebra stripes and no row lines by default. Row hover and selected row = `--ae-accent-soft`.
 - First column: document number or name, weight 500. Optional second line in muted 12px (city, SKU).
 - Numbers right-aligned, Indonesian format: `18.450.000` (thousands `.`, decimals `,`). Currency in header: "Total (Rp)".
@@ -365,18 +367,18 @@ White A4, no canvas, no shadows. Company header left, document title and number 
 Label (12px muted) → value (22px bold, tabular) → trend line (12px, green or red, with period: "+12,3% vs Sep").
 
 ### Tabs
-Pill tabs: active = `--ae-accent-soft` fill + accent text; inactive = muted text. Show counts in a lighter weight.
+Segmented tabs (radius 3): active = `--ae-accent-soft` fill + accent text; inactive = muted text. Show counts in a lighter weight.
 On a phone the form's icon tabs run across the top of the form instead of down its side.
 Form tabs (lines, other info, other charges, addresses…) stand down the left side of the form as a 48px
 column of icons, the tab name as a tooltip (`App\Filament\Support\SideTabIcons` holds one icon per tab
-name). Status tabs above a list stay as pills on top. Preferences keeps its tab names visible.
+name). Status tabs above a list stay segmented on top. Preferences keeps its tab names visible.
 
 ### Badges
-Pill, 3px 9px padding, 6px colored dot before label, status colors from section 1. A count (on a tab or a
+Radius 3, 3px 9px padding, 6px colored dot before label, status colors from section 1. A count (on a tab or a
 filter button) is not a status: no dot.
 
 ### Modals and slide-overs
-Surface white, radius 14, `--ae-shadow-pop`, backdrop `rgb(15 18 25 / .35)` with 2px blur. Destructive confirm: title states the action ("Void invoice INV-0412?"), body states the effect, buttons "Cancel" and "Void invoice".
+Surface white, radius 5, `--ae-shadow-pop`, backdrop `rgb(15 18 25 / .35)` with 2px blur. Destructive confirm: title states the action ("Void invoice INV-0412?"), body states the effect, buttons "Cancel" and "Void invoice".
 
 ---
 

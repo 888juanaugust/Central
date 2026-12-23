@@ -86,10 +86,19 @@
     --ae-trend-down: #b42318;
 
     /* Shape and depth */
-    --ae-radius: 14px;
-    --ae-radius-md: 10px;
-    --ae-radius-sm: 8px;
+    --ae-radius: 5px;
+    --ae-radius-md: 4px;
+    --ae-radius-sm: 3px;
+    /* Only for what is round by nature: a radio, a switch and its knob, a spinner, a status dot. */
     --ae-radius-full: 999px;
+    /* Tailwind's scale, so Filament's own components take the same corners. */
+    --radius-xs: 2px;
+    --radius-sm: 3px;
+    --radius-md: 3px;
+    --radius-lg: 4px;
+    --radius-xl: 5px;
+    --radius-2xl: 5px;
+    --radius-3xl: 5px;
     --ae-shadow-card: 0 1px 1px rgb(35 42 77 / 0.04), 0 12px 28px -8px rgb(35 42 77 / 0.14);
     --ae-shadow-pop: 0 4px 8px rgb(35 42 77 / 0.06), 0 24px 48px -12px rgb(35 42 77 / 0.22);
     --ae-shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 6px rgb(64 100 208 / 0.35);
@@ -451,10 +460,10 @@
     color: var(--ae-ink);
 }
 
-/* ---------- Badges: pills with a status dot ---------- */
+/* ---------- Badges: small-cornered, with a status dot ---------- */
 
 .fi-badge {
-    border-radius: var(--ae-radius-full);
+    border-radius: var(--ae-radius-sm);
     padding: 3px 9px;
     font-size: 11px;
     line-height: 16px;
@@ -483,6 +492,23 @@
 .fi-tabs-item .fi-badge.fi-color::before,
 .fi-icon-btn-badge-ctn .fi-badge.fi-color::before {
     content: none;
+}
+
+/* ---------- Avatars, icon grounds, image chips and swatches: what Filament rounds that is not round by nature ---------- */
+
+.fi-avatar,
+.fi-ta-empty-state-icon-bg,
+.fi-empty-state-icon-bg,
+.fi-modal-icon-bg,
+.fi-sc-wizard-header-step-icon-ctn,
+.fi-ta-image.fi-circular img,
+.fi-in-image.fi-circular img,
+.fi-ta-image-limited-remaining-text,
+.fi-in-image-limited-remaining-text,
+.fi-dropdown-list-item-image,
+.fi-fo-color-picker-preview,
+.fi-fo-rich-editor-text-color-select-option-preview {
+    border-radius: var(--ae-radius-md);
 }
 
 /* ---------- Buttons ---------- */
@@ -604,7 +630,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Tabs as pills ---------- */
+/* ---------- Segmented tabs ---------- */
 
 .fi-tabs:not(.fi-contained) {
     padding: 6px;
@@ -1213,7 +1239,7 @@
     flex: none;
     width: 20px;
     height: 20px;
-    border-radius: var(--ae-radius-full);
+    border-radius: var(--ae-radius-sm);
     color: var(--ae-muted);
     transition-property: background-color, color;
     transition-duration: var(--duration-quick);
@@ -1272,8 +1298,8 @@ html.ae-framed .fi-main {
 .ae-bars-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ae-bars-row { display: grid; grid-template-columns: 120px 1fr 90px; align-items: center; gap: 10px; font-size: 12px; }
 .ae-bars-label { font-family: var(--font-mono, ui-monospace, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ae-bars-track { height: 10px; border-radius: 5px; background: var(--ae-neutral-bg); overflow: hidden; }
-.ae-bars-fill { display: block; height: 100%; border-radius: 5px; background: var(--ae-accent-fill); transition: width var(--ae-dur-slow, 320ms) var(--ae-ease-out, ease-out); }
+.ae-bars-track { height: 10px; border-radius: var(--ae-radius-sm); background: var(--ae-neutral-bg); overflow: hidden; }
+.ae-bars-fill { display: block; height: 100%; border-radius: var(--ae-radius-sm); background: var(--ae-accent-fill); transition: width var(--ae-dur-slow, 320ms) var(--ae-ease-out, ease-out); }
 .ae-bars-value { text-align: right; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .ae-bars-fill { transition: none; } }
 

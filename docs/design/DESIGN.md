@@ -264,7 +264,7 @@ phone shows the same arc under the words. Nothing else on the page is raised to 
 
 ```
 +-----------+--------------------------------------------------------------+
-| mark Name |                       [search]  bell bell  Name/Role  [av]   |  <- the band, 124px;
+| mark Name |  home > Module > Screen      [search]  bell  Name/Role  [av] |  <- the band, 124px;
 |           |  +--------------------------------------------------------+  |     the bar is its first 56px
 | Dashboard |  | [Dashboard] [Sales Invoices x] [Customers x]           |  |  <- tab row, 50px
 | --------- |  +--------------------------------------------------------+  |
@@ -284,13 +284,19 @@ phone shows the same arc under the words. Nothing else on the page is raised to 
   its name; Settings and "Collapse menu" stand at the foot. A module with no screen the user may open is not shown.
   The active row (the open module's, else the one the tab in front belongs to) is accent text on the soft accent.
   Folded, it is 56px of icons whose names show in a tooltip; the browser remembers the choice.
-- **Band and bar.** `--ae-band` fills the top 124px of the window. The bar is its first 56px: the global search (a
-  280px field on `--ae-band-field` with a `--ae-band-edge` edge), one bell, the approvals (the documents waiting for
-  this user's approval, each opening as a tab, with their count), the user's name over their role (access groups, or
+- **Band and bar.** `--ae-band` fills the top 124px of the window. The bar is its first 56px. At its left is the
+  breadcrumb: a home icon (opens the dashboard tab), the module's name (opens or closes that module's view) and the
+  screen's name, with a drawn chevron between, at 13.5px. It follows the tab in front, also while a module's view is
+  open; on the dashboard it is the home icon alone, and a tab off the menu (the profile) shows its title with no
+  module. The screen's name, weight 600, is the current page in `--ae-on-band`; the parts before it are
+  `--ae-on-band-muted` at weight 500. Under 1024px only the last part shows, ending in an ellipsis when too long. At
+  its right: the global search (a field up to 280px wide, giving way to the breadcrumb down to 112px, on
+  `--ae-band-field` with a `--ae-band-edge` edge), one bell, the approvals (the documents waiting for this user's
+  approval, each opening as a tab, with their count), the user's name over their role (access groups, or
   Administrator; from 768px wide) and the avatar that opens the user menu. The reminders open from the user menu's
-  Notifications, which shows how many are unread; meanwhile the avatar carries a dot. First text on the band is `--ae-on-band`,
-  second text and icons at rest `--ae-on-band-muted`, a count `--ae-danger-fill`. Every focus ring on the band is 2px
-  of `--ae-on-band`, 2px off the control.
+  Notifications, which shows how many are unread; meanwhile the avatar carries a dot. First text on the band is
+  `--ae-on-band`, second text and icons at rest `--ae-on-band-muted`, a count `--ae-danger-fill`. Every focus ring on
+  the band is 2px of `--ae-on-band`, 2px off the control.
 - **Sheet.** The content lies on the band as one sheet: from the bar's bottom edge to the foot of the window, 16px in
   from the menu and from the right edge, canvas ground, top corners `--ae-radius`, a 1px ring of `--ae-sheet-edge` and
   a shadow of `--ae-sheet-shade` upward onto the band. The band shows beside its first 68px.

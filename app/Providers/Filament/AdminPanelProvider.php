@@ -212,8 +212,10 @@ class AdminPanelProvider extends PanelProvider
                 fn (array $scopes): View|string => in_array(Workspace::class, $scopes, true) ? view('filament.shell.side')
                     : (auth()->user()?->profileFirst() !== null ? '' : view('filament.shell.deep-link')),
             )
-            // The topbar is its own component and renders hooks without page scopes; the button shows on narrow screens only.
+            // The topbar is its own component and renders hooks without page scopes; the button shows on narrow screens only,
+            // and the breadcrumb on the workspace only (theme.css).
             ->renderHook(PanelsRenderHook::TOPBAR_START, fn (): View => view('filament.shell.menu-button'))
+            ->renderHook(PanelsRenderHook::TOPBAR_START, fn (): View => view('filament.shell.crumb'))
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('filament.shell.user-bar'))
             ->middleware([
                 EncryptCookies::class,

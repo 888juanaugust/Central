@@ -2,7 +2,8 @@
 /**
  * Drives the workspace shell in Chromium and fails on the first broken
  * behaviour: the bar, the band, the sheet and the tabs have their sizes, the
- * bar holds one bell, a tab's close button stands beside the tab and not in
+ * bar's breadcrumb says which module and screen is in front and leads back to
+ * them, the bar holds one bell, a tab's close button stands beside the tab and not in
  * it, the tab in front is brought into view when ten do not fit, the menu
  * folds, stays folded after a reload and folds without browser storage too, on
  * a phone it is a drawer that keeps the focus, a
@@ -64,6 +65,12 @@ const strip = () => page.evaluate(() => {
 const gaps = () => page.evaluate(() => {
     const boxes = [...document.querySelectorAll('.ae-tab')].map((tab) => tab.getBoundingClientRect());
     return boxes.slice(1).map((rect, index) => Math.round(rect.left - boxes[index].right));
+});
+/** The breadcrumb's parts in view ("home" for the icon), and the ones that call themselves the current page. */
+const crumb = () => page.evaluate(() => {
+    const shown = [...document.querySelectorAll('.ae-crumb :is(button, .ae-crumb-screen)')].filter((node) => node.checkVisibility());
+    const name = (node) => (node.matches('.ae-crumb-home') ? 'home' : node.textContent.trim());
+    return { parts: shown.map(name).join(' > '), current: shown.filter((node) => node.getAttribute('aria-current') === 'page').map(name).join() };
 });
 const view = (group) => page.locator(`.ae-modmenu[data-group="${group}"]`);
 const focusIsOn = (selector) => page.evaluate((wanted) => document.activeElement?.matches(wanted) ?? false, selector);
@@ -246,7 +253,10 @@ try {
     await page.waitForTimeout(400);
     check(!(await view('sales').isVisible()), 'a second click on the module closes its view');
 
+    check((await crumb()).parts === 'home' && (await crumb()).current === 'home', 'on the dashboard the breadcrumb is the home part alone, as the current page');
     await openTile('sales', 'customer__sales-invoice');
+    let trail = await crumb();
+    check(trail.parts === 'home > Sales > Sales Invoices' && trail.current === 'Sales Invoices', `the breadcrumb names the module and the screen in front (${trail.parts})`);
     const invoices = frameFor('/customer/sales-invoice');
     await invoices.click('text=New sales invoice');
     await invoices.waitForURL(/create/, { timeout: 15000 });
@@ -256,6 +266,17 @@ try {
     await notes.fill('Typed before switching tabs');
     check((await tabs()).includes('Create Sales Invoice'), 'a tab follows its frame to the create page and takes its title');
     await page.screenshot({ path: path.join(out, 'shell-form.png') });
+    trail = await crumb();
+    check(trail.parts === 'home > Sales > Sales Invoices' && trail.current === 'Sales Invoices', `the breadcrumb keeps the screen's name on its create page (${trail.parts})`);
+    await page.click('.ae-crumb-group');
+    await page.waitForTimeout(500);
+    check(await view('sales').isVisible() && (await page.getAttribute('.ae-crumb-group', 'aria-expanded')) === 'true' && (await crumb()).parts === trail.parts, 'the module part opens the Sales view, and the breadcrumb still names the tab in front');
+    await page.click('.ae-crumb-home');
+    await page.waitForTimeout(500);
+    trail = await crumb();
+    check(!(await view('sales').isVisible()) && (await page.locator('.ae-tab.is-active').innerText()).trim() === 'Dashboard' && trail.parts === 'home' && trail.current === 'home', 'the home part activates the dashboard tab');
+    await page.locator('.ae-tab', { hasText: 'Create Sales Invoice' }).click();
+    await page.waitForTimeout(300);
 
     const activeRows = () => page.locator('.ae-side-row.is-active .ae-side-name').allInnerTexts();
     const ofTab = (await activeRows()).join();
@@ -310,6 +331,15 @@ try {
     await page.waitForTimeout(1500);
     const reopened = await tabs();
     check(['Items & Services', 'Warehouses'].every((title) => reopened.includes(title)), 'the open tabs come back after a reload');
+    const restored = (await page.locator('.ae-tab.is-active').innerText()).trim();
+    trail = await crumb();
+    check(trail.parts === `home > Inventory > ${restored}` && trail.current === restored, `the breadcrumb names the restored tab in front (${trail.parts})`);
+
+    await page.evaluate(() => window.aeShell.open('/admin/profile'));
+    await page.waitForTimeout(2500);
+    const profileTitle = (await page.locator('.ae-tab.is-active').innerText()).trim();
+    trail = await crumb();
+    check(trail.parts === `home > ${profileTitle}` && trail.current === profileTitle, `a tab off the menu shows its title alone, with no module part (${trail.parts})`);
 
     await page.goto(`${base}/admin/vendor/vendor`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1500);
@@ -401,6 +431,14 @@ try {
     check(!(await drawer.isVisible()), 'on a phone the menu is out of the page');
     const [button, avatar] = [await box('.ae-menu-btn'), await box('.fi-user-menu-trigger')];
     check(button.left >= 0 && button.width === 44 && avatar.width === 32 && avatar.right <= 390 - 8, `on a phone the whole bar fits, from the menu button to the avatar (${button.left}, ${avatar.right})`);
+    check((await crumb()).parts === 'home', 'on a phone the dashboard keeps the home part');
+    await page.evaluate(() => window.aeShell.open('/admin/customer/sales-invoice'));
+    await page.waitForTimeout(2500);
+    const whole390 = await page.locator('.ae-crumb-screen').evaluate((node) => node.scrollWidth <= node.clientWidth && node.getBoundingClientRect().width >= node.scrollWidth - 0.5);
+    check(whole390 && (await box('.fi-topbar .fi-global-search-ctn')).width >= 112, 'on a phone the search gives way before the screen\'s name is cut');
+    const [name390, bell390, user390] = [await box('.ae-crumb-screen'), await box('.ae-approvals .fi-icon-btn'), await box('.fi-user-menu-trigger')];
+    check((await crumb()).parts === 'Sales Invoices' && name390.width >= 60 && name390.right <= bell390.left && user390.width === 32 && user390.right <= 390 - 8, `on a phone only the screen's name stays, short of the bell and the avatar (${Math.round(name390.width)}px)`);
+    await page.evaluate(() => window.aeShell.home());
     await page.click('.ae-menu-btn');
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(out, 'shell-phone.png') });

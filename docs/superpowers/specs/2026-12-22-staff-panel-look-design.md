@@ -228,7 +228,7 @@ rule and says so, and changes no layout.
 
 ```
 +-----------+--------------------------------------------------------------+
-| mark Name |  home > Module > Screen      [search]  bell bell  Name  av   |  navy band, 124px tall;
+| mark Name |  home > Module > Screen      [search]  bell  Name  av        |  navy band, 124px tall;
 |           |  +--------------------------------------------------------+  |  the bar is its first 56px
 | Dashboard |  | [Dashboard] [Sales Invoices x] [Customers x]           |  |  tab row, 50px, on the surface
 | --------- |  +--------------------------------------------------------+  |

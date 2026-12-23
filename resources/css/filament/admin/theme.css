@@ -1201,6 +1201,13 @@ html.ae-side-folded {
         transition: opacity var(--duration-slow) var(--ease-smooth-out);
     }
 
+    /* The bar is tight here: the breadcrumb keeps its last part, which on the dashboard is home. */
+    .ae-crumb-part:has(.ae-crumb-group),
+    .ae-crumb-part:has(.ae-crumb-home:not([aria-current])),
+    .ae-crumb-chevron {
+        display: none;
+    }
+
     /* A drawer has nothing to fold; without Settings its foot would be an empty line. */
     .ae-side-fold,
     .ae-side-foot:not(:has([data-group-btn])) {
@@ -1223,18 +1230,107 @@ html.ae-side-folded {
     padding-inline-end: var(--ae-sheet-inset);
 }
 
-.fi-body:has(.ae-workspace) .fi-topbar :is(.ae-menu-btn, .fi-user-menu-trigger, .ae-approvals .fi-icon-btn):focus-visible {
+.fi-body:has(.ae-workspace) .fi-topbar :is(.ae-menu-btn, .ae-crumb button, .fi-user-menu-trigger, .ae-approvals .fi-icon-btn):focus-visible {
     outline: 2px solid var(--ae-on-band);
     outline-offset: 2px;
     --tw-ring-shadow: 0 0 #0000;
 }
 
-/* The search: a field in the band. Its results drop down as a panel like any other. */
-.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-ctn {
-    width: 280px;
+/* The breadcrumb: home, module, screen. Only the last part gives way, and it ends in an ellipsis. */
+.ae-crumb {
+    min-width: 0;
+    color: var(--ae-on-band);
+    font-size: 13.5px;
+    line-height: 20px;
 }
 
-/* On a phone the field is what gives way. */
+.fi-body:not(:has(.ae-workspace)) .ae-crumb {
+    display: none;
+}
+
+.ae-crumb-list,
+.ae-crumb-part {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.ae-crumb-list {
+    gap: 2px;
+}
+
+.ae-crumb-part {
+    flex: none;
+    gap: 2px;
+}
+
+.ae-crumb-part.is-last {
+    flex: 0 1 auto;
+}
+
+.ae-crumb-home,
+.ae-crumb-group {
+    height: 32px;
+    border-radius: var(--ae-radius-sm);
+    color: var(--ae-on-band-muted);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.ae-crumb-home {
+    display: grid;
+    place-items: center;
+    width: 32px;
+}
+
+.ae-crumb-group {
+    padding-inline: 6px;
+}
+
+.ae-crumb-home-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.ae-crumb-home[aria-current] {
+    color: var(--ae-on-band);
+}
+
+.ae-crumb :is(.ae-crumb-home, .ae-crumb-group):hover {
+    background: var(--ae-band-field);
+    color: var(--ae-on-band);
+}
+
+.ae-crumb-chevron {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--ae-on-band-muted);
+}
+
+.ae-crumb-screen {
+    overflow: hidden;
+    padding-inline: 6px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/*
+ * The search: a field in the band. Its results drop down as a panel like any other. It is as wide as the room the
+ * breadcrumb leaves, between 112px (still wide enough to type in) and 280px, so it gives way before the screen's name.
+ */
+.fi-body:has(.ae-workspace) .fi-topbar .fi-topbar-end {
+    flex: 1 0 auto;
+    justify-content: flex-end;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-ctn {
+    flex: 1 1 112px;
+    width: 112px;
+    max-width: 280px;
+}
+
 .fi-body:has(.ae-workspace) .fi-topbar-end > :not(.fi-global-search-ctn) {
     flex: none;
 }

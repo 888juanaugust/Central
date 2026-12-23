@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** The workspace topbar: the approvals bell and who is signed in. */
+/** The workspace topbar: the breadcrumb, the approvals bell and who is signed in. */
 class TopbarTest extends TestCase
 {
     private User $admin;
@@ -63,6 +63,15 @@ class TopbarTest extends TestCase
     public function test_an_empty_bell_says_so(): void
     {
         Livewire::withoutLazyLoading()->test(ApprovalsWaiting::class)->assertSee(__('Nothing is waiting for your approval.'));
+    }
+
+    public function test_the_bar_carries_a_breadcrumb(): void
+    {
+        $html = view('filament.shell.crumb')->render();
+
+        $this->assertStringContainsString('ae-crumb', $html);
+        $this->assertStringContainsString('aria-label="'.__('Where you are').'"', $html);
+        $this->assertStringContainsString(__('Dashboard'), $html);
     }
 
     public function test_the_topbar_names_the_user_and_their_role(): void

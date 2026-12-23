@@ -107,7 +107,9 @@ juga wajib bertanda tangan. Portal menulis pesanan atas nama pengguna sistem "Po
 di-seed, dengan login pembeli tercatat pada pesanan.
 
 Portal dibangun dari token dan tipografi yang sama dengan panel staf, tetapi bukan workspace:
-sidebarnya datar dan hanya berisi halaman milik pembeli.
+menu kiri, pita biru tua dan lembar halamannya digambar di atas tata letak bawaan Filament
+(`resources/css/filament/portal/theme.css`), tanpa tab. Menunya datar dan hanya berisi halaman
+milik pembeli.
 
 ### Situs publik
 
@@ -361,7 +363,8 @@ dan pengaturan panel di `AdminPanelProvider`.
 | Dokumen cetak, halaman hukum, halaman tentang kami | nama badan hukum | Preferensi (identitas perusahaan) |
 
 `AdminPanelProvider::brandName()` membaca nama staf lebih dulu, lalu nama perusahaan di
-Preferensi, lalu nama aplikasi. Portal memakai `Copy::shortName()` ditambah kata "Portal".
+Preferensi, lalu nama aplikasi. Menu portal menampilkan `Copy::shortName()`; judul
+tab perambannya menambahkan kata "Portal Pelanggan".
 
 ## Apa yang diubah, di mana
 

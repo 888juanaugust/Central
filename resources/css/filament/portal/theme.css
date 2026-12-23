@@ -9,7 +9,7 @@
 @source '../../../../resources/views/client/portal/**/*';
 
 /* The aging banner, first on the sheet when it applies. */
-.ae-aging-banner {
+.fi-panel-portal .ae-aging-banner {
     margin-bottom: var(--ae-gap-card, 1rem);
     padding: 0.75rem 1rem;
     border-radius: var(--ae-radius-md);
@@ -18,7 +18,7 @@
     color: var(--ae-warning-fg);
 }
 
-.ae-aging-banner--frozen {
+.fi-panel-portal .ae-aging-banner--frozen {
     border-color: var(--ae-danger-fg);
     background: var(--ae-danger-bg);
     color: var(--ae-danger-fg);

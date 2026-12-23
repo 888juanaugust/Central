@@ -6,9 +6,9 @@
     <button
         type="button"
         class="ae-side-fold"
-        data-tip="{{ __('Expand menu') }}"
         aria-pressed="false"
-        x-data="{}"
+        x-data="filamentSidebarTooltip"
+        x-tooltip="getTooltip({ content: @js(__('Expand menu')), allowHTML: false })"
         x-bind:aria-pressed="$store.sidebar.isOpen ? 'false' : 'true'"
         x-on:click="$store.sidebar.isOpen ? $store.sidebar.close() : $store.sidebar.open()"
     >

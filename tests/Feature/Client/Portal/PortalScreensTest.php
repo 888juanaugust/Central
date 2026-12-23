@@ -17,6 +17,8 @@ use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Shared\Format;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
+use DOMDocument;
+use DOMXPath;
 use Livewire\Livewire;
 use Tests\Feature\Client\Support\Buyer;
 use Tests\Feature\Client\Support\OrderFlow;
@@ -76,6 +78,20 @@ class PortalScreensTest extends TestCase
         $this->assertSame('3.0000', $again->lines()->first()->quantity);
     }
 
+    public function test_each_quantity_on_the_reorder_card_is_named_after_its_item(): void
+    {
+        $page = new DOMDocument;
+        @$page->loadHTML('<?xml encoding="utf-8">'.Livewire::test(ReorderLastOrder::class)->html());
+        $inputs = (new DOMXPath($page))->query('//input[@type="number"]');
+
+        $this->assertCount($this->order->lines()->count(), $inputs);
+        foreach ($inputs as $input) {
+            $this->assertStringContainsString(__('fields.quantity'), $input->getAttribute('aria-label'));
+            $this->assertStringContainsString($this->item->number, $input->getAttribute('aria-label'));
+            $this->assertStringContainsString($this->item->name, $input->getAttribute('aria-label'));
+        }
+    }
+
     public function test_orders_and_invoices_are_the_buyers_own_and_a_guessed_id_is_not_found(): void
     {
         Livewire::test(ListOrders::class)->assertOk()->assertSee($this->order->number)->assertDontSee($this->foreignOrder->number);
@@ -104,7 +120,9 @@ class PortalScreensTest extends TestCase
         $this->get('/portal')->assertOk()->assertDontSee('ae-aging-banner', false);
 
         $this->travel(85)->days();
-        $this->get('/portal')->assertOk()->assertSee('ae-aging-banner', false)->assertSee('From ')->assertSee('new orders are frozen');
+        $this->get('/portal')->assertOk()->assertSee('ae-aging-banner', false)->assertSee('From ')->assertSee('new orders are frozen')
+            // The banner is the first thing on the sheet, above the three figures.
+            ->assertSeeInOrder(['ae-aging-banner', 'ae-credit-strip'], false);
 
         $this->travel(30)->days();
         $this->get('/portal')->assertOk()->assertSee('ae-aging-banner--frozen', false)->assertSee('Your account is frozen');

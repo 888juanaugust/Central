@@ -337,7 +337,7 @@ and the page scrolls as one while the band and the bar stay.
 - **The menu's count.** The cart's count is drawn like a tile's count. Folded, it stands at the icon's shoulder.
 - **The sheet's order**: the aging banner when it applies, in its warning or danger colours; the credit strip as three
   cards in a row (a 12px muted label over a 20px figure); the page's heading, on the left with its actions; then the
-  page's cards, 16px apart. The content is at most 1280px wide.
+  page's cards, 16px apart (24px on the home page, whose widgets stand in Filament's grid). The content is at most 1280px wide.
 - **The catalogue** sets its columns 8px in and pins "Add to cart" to the right edge from 640px wide, so the button is
   in view while the other columns scroll under it.
 - **Narrow windows** (< 1024px): the menu is Filament's drawer at 280px, opened from a 44px button before the page's

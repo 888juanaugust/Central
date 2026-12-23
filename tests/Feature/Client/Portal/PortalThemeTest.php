@@ -6,11 +6,9 @@ namespace Tests\Feature\Client\Portal;
 
 use PHPUnit\Framework\TestCase;
 
-/** The portal's stylesheet: tokens only, its shell rules inside the portal alone, still under reduced motion and white on paper. */
+/** The portal's stylesheet: tokens only, every rule inside the portal alone, still under reduced motion and white on paper. */
 class PortalThemeTest extends TestCase
 {
-    private const MARKER = "The portal's shell";
-
     public function test_the_portal_theme_holds_no_raw_colour(): void
     {
         // Tailwind's empty ring is the one "#0000" allowed: it is how a ring is switched off, not a colour.
@@ -20,14 +18,9 @@ class PortalThemeTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\brgba?\(/', $css);
     }
 
-    public function test_the_shell_rules_reach_the_portal_alone(): void
+    public function test_every_rule_reaches_the_portal_alone(): void
     {
-        $marker = strpos($this->css(), self::MARKER);
-        $this->assertNotFalse($marker, 'The marker comment of the shell block is gone.');
-
-        // From the end of the marker comment on: what came before it is not the shell's.
-        $block = substr($this->css(), (int) strpos($this->css(), '*/', $marker) + 2);
-        $selectors = $this->selectors($this->withoutComments($block));
+        $selectors = $this->selectors($this->withoutComments($this->css()));
 
         $this->assertGreaterThan(50, count($selectors));
         foreach ($selectors as $selector) {

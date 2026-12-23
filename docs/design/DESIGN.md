@@ -418,7 +418,8 @@ name). Status tabs above a list stay segmented on top. Preferences keeps its tab
 
 ### Badges
 Radius 3, 3px 9px padding, 6px colored dot before label, status colors from section 1. A count (on a tab or a
-filter button) is not a status: no dot.
+filter button) is not a status: no dot. A table's filter button carries its count only while a filter is on: with
+none, the funnel stands bare.
 
 ### Modals and slide-overs
 Surface white, radius 5, `--ae-shadow-pop`, backdrop `rgb(15 18 25 / .35)` with 2px blur. Destructive confirm: title states the action ("Void invoice INV-0412?"), body states the effect, buttons "Cancel" and "Void invoice".

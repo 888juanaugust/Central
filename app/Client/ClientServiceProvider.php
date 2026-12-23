@@ -104,11 +104,17 @@ class ClientServiceProvider extends ServiceProvider
         // Every notification stays on screen until it is closed: none fades while someone reads elsewhere.
         Notification::configureUsing(fn (Notification $notification) => $notification->persistent());
 
-        // A table's filter button shows how many filters are on. Its name says so too: what a screen reader
-        // announces and what speech input answers to holds the number on the button.
-        Table::configureUsing(fn (Table $table) => $table->filtersTriggerAction(
-            fn (Action $action): Action => $action->label(fn (): string => __('Filter, :count active', ['count' => $table->getActiveFiltersCount()])),
-        ));
+        // A table's filter button shows how many filters are on, and no number when none is. Its name says the
+        // same: what a screen reader announces and what speech input answers to holds the number on the button.
+        // Filament draws the count whatever it is, so at nought a utility class takes it off the button (both
+        // panels' themes build it: the admin theme scans this folder, and the portal's imports the admin's).
+        Table::configureUsing(fn (Table $table) => $table->filtersTriggerAction(function (Action $action) use ($table): Action {
+            $plain = $action->getLabel();
+
+            return $action
+                ->label(fn (): mixed => ($count = $table->getActiveFiltersCount()) > 0 ? __('Filter, :count active', ['count' => $count]) : $plain)
+                ->extraAttributes(fn (): array => ['class' => $table->getActiveFiltersCount() > 0 ? null : '[&_.fi-icon-btn-badge-ctn]:hidden'], merge: true);
+        }));
 
         // Every sign-in attempt on either guard is audited and logged for the security watch.
         Event::subscribe(RecordsAuthEvents::class);

@@ -55,17 +55,31 @@ final class SeatApproval
     /** A sale below cost is the Owner's to approve, whoever holds the seat. */
     public static function assertNotBelowCost(SalesOrder $order, User $approver): void
     {
-        // The Owner's own entry or last change priced it: the seat may approve what the Owner already chose.
-        if (! $approver->isAdministrator() && ! OwnersCall::byOwner($order) && app(BelowCost::class)->ofDocument($order) !== []) {
+        if (! self::mayApproveBelowCost($order, $approver)) {
             throw new RuntimeException(__(':number sells below cost; only the Owner approves a sale below cost.', ['number' => $order->number]));
         }
     }
 
+    /** Whether the cost rule lets the user approve: the Owner, else an order not below cost or priced by the Owner. */
+    public static function mayApproveBelowCost(SalesOrder $order, User $approver): bool
+    {
+        // The Owner's own entry or last change priced it: the seat may approve what the Owner already chose.
+        return $approver->isAdministrator() || OwnersCall::byOwner($order) || app(BelowCost::class)->ofDocument($order) === [];
+    }
+
     public static function assertSeat(SalesOrder $order, User $approver): void
     {
-        $customer = $order->customer;
-        if ($customer?->marketing_user_id !== null && ! TeamAssigner::holdsApprovalSeat($approver, $customer)) {
-            throw new RuntimeException(__('Only :name\'s marketing seat or an administrator approves this order.', ['name' => $customer->name]));
+        if (! self::holdsSeat($order, $approver)) {
+            throw new RuntimeException(__('Only :name\'s marketing seat or an administrator approves this order.', ['name' => $order->customer?->name]));
         }
+    }
+
+    /** Whether the seat rule lets the user approve: the customer's marketing seat or an administrator; anyone when the customer has no seat. */
+    public static function holdsSeat(SalesOrder $order, User $approver): bool
+    {
+        // loadMissing, because lazy loading is refused when the waiting list reads several orders.
+        $customer = $order->loadMissing('customer')->customer;
+
+        return $customer?->marketing_user_id === null || TeamAssigner::holdsApprovalSeat($approver, $customer);
     }
 }

@@ -36,6 +36,10 @@ use Livewire\Component;
  * user's approval, newest first, each opening as a tab. Only documents the user
  * may approve now and may open are listed. Refreshes every minute while
  * visible. Lazy: the topbar inside a workspace tab is hidden, so it never loads there.
+ *
+ * A client hooks in by model class: routeUsing() sends a document to another
+ * screen, and decidableUsing() adds the client's rule on who may decide it,
+ * for where the approval engine's approvers are wider than the client's.
  */
 #[Lazy]
 final class ApprovalsWaiting extends Component
@@ -70,6 +74,9 @@ final class ApprovalsWaiting extends Component
     /** @var array<class-string<Model>, Closure(Model, User): (array{screen: string, url: string}|null)> */
     private static array $routes = [];
 
+    /** @var array<class-string<Model>, Closure(Model, User): bool> */
+    private static array $deciders = [];
+
     /**
      * Sends a waiting document of one model to another screen than its own: the
      * closure answers with the screen and the panel path for this user, or null
@@ -84,10 +91,26 @@ final class ApprovalsWaiting extends Component
         self::$routes[$modelClass] = $route;
     }
 
-    /** Drops every route, so that one a test registers does not reach the next test. */
+    /**
+     * Narrows who a waiting document of one model waits for: after the engine
+     * allows the user, the closure may still answer false, and the document is
+     * then not listed. It only shapes the list; the approval type's own
+     * assertions are what refuse an approval. A later call for the same model
+     * replaces the earlier.
+     *
+     * @param  class-string<Model>  $modelClass
+     * @param  Closure(Model, User): bool  $decides
+     */
+    public static function decidableUsing(string $modelClass, Closure $decides): void
+    {
+        self::$deciders[$modelClass] = $decides;
+    }
+
+    /** Drops every route and rule, so that one a test registers does not reach the next test. */
     public static function forgetRoutes(): void
     {
         self::$routes = [];
+        self::$deciders = [];
     }
 
     public function placeholder(): string
@@ -122,6 +145,10 @@ final class ApprovalsWaiting extends Component
             }
             $resource = Filament::getModelResource($document);
             if ($resource === null || ! $resource::hasPage('edit') || ! $resource::canEdit($document)) {
+                continue;
+            }
+            // Asked last: a client's rule may cost queries, so only for a document the user would otherwise get.
+            if (isset(self::$deciders[$document::class]) && ! (self::$deciders[$document::class])($document, $user)) {
                 continue;
             }
             $date = $document->getAttribute('trans_date');

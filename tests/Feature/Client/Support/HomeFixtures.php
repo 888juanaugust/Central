@@ -31,6 +31,12 @@ trait HomeFixtures
         return $user;
     }
 
+    /** A Marketing member who holds no customer's seat: the base lets them approve, Central's seat does not. */
+    protected function secondMarketing(): User
+    {
+        return $this->member(CentralGroups::MARKETING, [$this->jakarta, $this->surabaya]);
+    }
+
     /** @return list<string> */
     protected function sectionKeys(User $user): array
     {

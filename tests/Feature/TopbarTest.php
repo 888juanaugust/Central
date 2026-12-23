@@ -188,6 +188,23 @@ class TopbarTest extends TestCase
         $this->assertStringEndsWith('/edit', $own['url']);
     }
 
+    public function test_a_client_can_narrow_who_a_waiting_document_waits_for(): void
+    {
+        $approver = $this->approverOf('purchase_order');
+        $order = $this->order('PO-2611-0001');
+        $this->actingAs($approver);
+        ApprovalsWaiting::decidableUsing(PurchaseOrder::class, fn (Model $document, User $user): bool => ! ($document->is($order) && $user->is($approver)));
+
+        try {
+            $narrowed = ApprovalsWaiting::itemsFor($approver);
+        } finally {
+            ApprovalsWaiting::forgetRoutes();
+        }
+
+        $this->assertSame([], $narrowed);
+        $this->assertSame(['PO-2611-0001'], array_column(ApprovalsWaiting::itemsFor($approver), 'number'), 'no rule, as the base lists it');
+    }
+
     public function test_an_empty_bell_says_so(): void
     {
         Livewire::withoutLazyLoading()->test(ApprovalsWaiting::class)->assertSee(__('Nothing is waiting for your approval.'));

@@ -84,6 +84,11 @@ final class OrdersModule extends BaseModule
             ? ['screen' => CentralScreen::OrderApprovals->value, 'url' => Menu::path(OrderApprovals::getUrl())]
             : null);
 
+        // The engine lets whoever holds the approval right decide; the bell and the home list an order or an invoice
+        // only for whoever Central's own rules let decide it: the same booleans the assertions throw on.
+        ApprovalsWaiting::decidableUsing(SalesOrder::class, fn (SalesOrder $order, User $user): bool => SeatApproval::holdsSeat($order, $user) && SeatApproval::mayApproveBelowCost($order, $user));
+        ApprovalsWaiting::decidableUsing(SalesInvoice::class, fn (SalesInvoice $invoice, User $user): bool => $context->app->make(OwnersCall::class)->mayApprove($invoice, $user));
+
         // Under a selling line as it is typed: a sale below cost, and stock short of what the line asks for.
         // An invoice whose below-cost line no approved order priced the same way waits for the Owner (an order
         // with one is the Owner's to approve, in SeatApproval).
@@ -104,16 +109,14 @@ final class OrdersModule extends BaseModule
             model: SalesInvoice::class,
             transactionType: TransactionType::SalesInvoice,
             beforeApprove: function (SalesInvoice $invoice, User $approver) use ($context): void {
-                if ($approver->isAdministrator()) {
+                $ownersCall = $context->app->make(OwnersCall::class);
+                if ($ownersCall->mayApprove($invoice, $approver)) {
                     return;
                 }
-                $reasons = $context->app->make(OwnersCall::class)->reasons($invoice);
-                if (in_array(OwnersCall::BELOW_COST, $reasons, true)) {
+                if (in_array(OwnersCall::BELOW_COST, $ownersCall->reasons($invoice), true)) {
                     throw new RuntimeException(__(':number sells below cost; only the Owner approves a sale below cost.', ['number' => $invoice->number]));
                 }
-                if (in_array(OwnersCall::REVISED, $reasons, true)) {
-                    throw new RuntimeException(__(':number was revised; only the Owner approves a revised invoice.', ['number' => $invoice->number]));
-                }
+                throw new RuntimeException(__(':number was revised; only the Owner approves a revised invoice.', ['number' => $invoice->number]));
             },
             changed: function (SalesInvoice $invoice, ?ApprovalRequest $request): void {
                 if ($request !== null && $request->isAwaiting() && $request->edited_by !== null && $request->decisions()->doesntExist()

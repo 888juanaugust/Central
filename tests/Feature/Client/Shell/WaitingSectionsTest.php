@@ -24,6 +24,9 @@ use App\Filament\Resources\Sales\SalesOrders\SalesOrderResource;
 use App\Filament\Shell\Menu;
 use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Filament\Shell\Waiting\WaitingRow;
+use App\Livewire\ApprovalsWaiting;
+use App\Models\Sales\Customer;
+use App\Models\Sales\SalesInvoice;
 use App\Models\Settings\UserRightOverride;
 use App\Models\User;
 use App\Modules\BaseModule;
@@ -239,6 +242,86 @@ class WaitingSectionsTest extends TestCase
 
         $this->assertSame([], $this->sectionKeys($this->owner));
         $this->assertSame(0, app(WaitingRegistry::class)->total($this->owner));
+    }
+
+    public function test_an_order_waits_for_its_customers_marketing_seat_and_the_owner_only(): void
+    {
+        $other = $this->secondMarketing();
+        $order = $this->order(5, $this->gudangJakarta);
+
+        $this->assertWaitsFor($order->number, $this->marketing);
+        $this->assertWaitsFor($order->number, $this->owner);
+        $this->assertDoesNotWaitFor($order->number, $other);
+        $this->assertSame(0, app(WaitingRegistry::class)->total($other));
+    }
+
+    public function test_an_order_of_a_customer_with_no_seat_waits_for_any_marketing_member(): void
+    {
+        $other = $this->secondMarketing();
+        Customer::query()->whereKey($this->customer->id)->update(['marketing_user_id' => null]);
+        $order = $this->order(5, $this->gudangJakarta);
+
+        $this->assertWaitsFor($order->number, $this->marketing);
+        $this->assertWaitsFor($order->number, $other);
+    }
+
+    public function test_an_order_below_cost_waits_for_the_owner_unless_the_owner_priced_it(): void
+    {
+        $this->actingAs($this->sales);
+        $entered = $this->order(2, price: 90_000);
+        $this->assertDoesNotWaitFor($entered->number, $this->marketing);
+        $this->assertWaitsFor($entered->number, $this->owner);
+
+        $entered->forceFill(['updated_by' => $this->owner->id])->save();
+        $this->assertWaitsFor($entered->number, $this->marketing);
+
+        $this->actingAs($this->sales);
+        $byOwner = $this->order(2, price: 90_000, enteredBy: $this->owner);
+        $this->assertWaitsFor($byOwner->number, $this->marketing);
+    }
+
+    public function test_an_invoice_reserved_for_the_owner_does_not_wait_for_a_marketing_member(): void
+    {
+        $other = $this->secondMarketing();
+
+        $revised = $this->invoiceEnteredBy($this->marketing, 150_000);
+        $before = $this->docs->beforeUpdate($revised->fresh());
+        $revised->forceFill(['updated_by' => $this->marketing->id])->save();
+        $revised->lines()->first()->update(['unit_price' => 160_000]);
+        $revised->refreshTotal();
+        $this->docs->updated($revised->fresh(), $before);
+        $belowCost = $this->invoiceEnteredBy($this->finance, 80_000);
+
+        foreach ([$revised, $belowCost] as $invoice) {
+            $this->assertFalse(app(ApprovalEngine::class)->isApproved($invoice->fresh()));
+            $this->assertWaitsFor($invoice->number, $this->owner);
+            $this->assertDoesNotWaitFor($invoice->number, $other);
+        }
+    }
+
+    private function invoiceEnteredBy(User $user, int $price): SalesInvoice
+    {
+        $this->actingAs($user);
+        $invoice = SalesInvoice::query()->create(['number' => 'INV-'.uniqid(), 'trans_date' => today()->toDateString(), 'customer_id' => $this->customer->id, 'branch_id' => $this->customer->branch_id, 'taxable' => true, 'inclusive_tax' => false,
+            'payment_term_id' => $this->customer->payment_term_id, 'created_by' => $user->id]);
+        $invoice->lines()->create(['sort' => 0, 'item_id' => $this->item->id, 'quantity' => 1, 'unit_id' => $this->item->unit1_id, 'base_quantity' => 1, 'unit_price' => $price, 'tax_code_id' => $this->vat->id, 'warehouse_id' => $this->gudangJakarta->id]);
+        $invoice->refreshTotal();
+        $this->docs->created($invoice);
+
+        return $invoice->fresh();
+    }
+
+    /** On the home and on the bell alike. */
+    private function assertWaitsFor(string $number, User $user): void
+    {
+        $this->assertContains($number, array_map(fn (WaitingRow $row) => $row->number, $this->rows($user, 'approvals')), 'the home');
+        $this->assertContains($number, array_column(ApprovalsWaiting::itemsFor($user), 'number'), 'the bell');
+    }
+
+    private function assertDoesNotWaitFor(string $number, User $user): void
+    {
+        $this->assertNotContains($number, array_map(fn (WaitingRow $row) => $row->number, $this->rows($user, 'approvals')), 'the home');
+        $this->assertNotContains($number, array_column(ApprovalsWaiting::itemsFor($user), 'number'), 'the bell');
     }
 
     private function revokeView(User $user, ScreenKey $screen): void

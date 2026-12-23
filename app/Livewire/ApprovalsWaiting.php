@@ -8,6 +8,20 @@ use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Shared\Format;
 use App\Filament\Shell\Menu;
 use App\Models\Approval\ApprovalRequest;
+use App\Models\CashBank\BankTransfer;
+use App\Models\CashBank\CashPayment;
+use App\Models\CashBank\CashReceipt;
+use App\Models\GeneralLedger\ExpenseAccrual;
+use App\Models\GeneralLedger\JournalVoucher;
+use App\Models\Purchasing\PurchaseInvoice;
+use App\Models\Purchasing\PurchaseOrder;
+use App\Models\Purchasing\PurchasePayment;
+use App\Models\Purchasing\PurchaseRequisition;
+use App\Models\Purchasing\PurchaseReturn;
+use App\Models\Sales\SalesInvoice;
+use App\Models\Sales\SalesOrder;
+use App\Models\Sales\SalesQuotation;
+use App\Models\Sales\SalesReturn;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Closure;
@@ -27,6 +41,31 @@ use Livewire\Component;
 final class ApprovalsWaiting extends Component
 {
     public const SHOWN = 10;
+
+    /**
+     * The column each type of document shows as its figure on its own screen, to
+     * whoever may open it. A type that is not here shows no money on the bell or
+     * on the home: a goods receipt's total is what the goods cost and a delivery
+     * carries a selling total, and neither screen shows it; a stock adjustment,
+     * a transfer, a stock count and a vendor claim have no total. A new type
+     * that waits for approval shows none until it is added here.
+     */
+    private const SHOWN_AMOUNTS = [
+        SalesQuotation::class => 'total',
+        SalesOrder::class => 'total',
+        SalesInvoice::class => 'total',
+        SalesReturn::class => 'total',
+        PurchaseRequisition::class => 'estimated_total',
+        PurchaseOrder::class => 'total',
+        PurchaseInvoice::class => 'total',
+        PurchaseReturn::class => 'total',
+        PurchasePayment::class => 'amount',
+        CashPayment::class => 'amount',
+        CashReceipt::class => 'amount',
+        BankTransfer::class => 'amount',
+        JournalVoucher::class => 'total',
+        ExpenseAccrual::class => 'total',
+    ];
 
     /** @var array<class-string<Model>, Closure(Model, User): (array{screen: string, url: string}|null)> */
     private static array $routes = [];
@@ -68,7 +107,7 @@ final class ApprovalsWaiting extends Component
     }
 
     /**
-     * @return list<array{title: string, detail: string, url: string, party: string, number: string, amount: int, at: CarbonInterface|null, screen: string}>
+     * @return list<array{title: string, detail: string, url: string, party: string, number: string, amount: int|null, at: CarbonInterface|null, screen: string}>
      */
     public static function itemsFor(User $user): array
     {
@@ -86,11 +125,11 @@ final class ApprovalsWaiting extends Component
                 continue;
             }
             $date = $document->getAttribute('trans_date');
-            $amount = ApprovalEngine::amountOf($document);
+            $amount = self::shownAmount($document);
             $route = isset(self::$routes[$document::class]) ? (self::$routes[$document::class])($document, $user) : null;
             $items[] = [
                 'title' => trim($type->transactionType->getLabel().' '.$document->getAttribute('number')),
-                'detail' => collect([$date !== null ? Format::date($date) : null, Format::money($amount)])->filter()->join(' · '),
+                'detail' => collect([$date !== null ? Format::date($date) : null, $amount !== null ? Format::money($amount) : null])->filter()->join(' · '),
                 'url' => $route['url'] ?? Menu::path($resource::getUrl('edit', ['record' => $document])),
                 'party' => self::partyOf($document),
                 'number' => (string) $document->getAttribute('number'),
@@ -101,6 +140,15 @@ final class ApprovalsWaiting extends Component
         }
 
         return $items;
+    }
+
+    /** The figure the document's own screen shows, or null. Not the amount approval rules go by (ApprovalEngine::amountOf). */
+    private static function shownAmount(Model $document): ?int
+    {
+        $column = self::SHOWN_AMOUNTS[$document::class] ?? null;
+        $amount = $column === null ? null : $document->getAttribute($column);
+
+        return $amount === null ? null : (int) $amount;
     }
 
     /** The name of the customer or vendor the document is with; empty for one with neither. */

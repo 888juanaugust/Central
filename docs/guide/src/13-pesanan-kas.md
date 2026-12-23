@@ -525,8 +525,8 @@ faktur tetap **Belum dibayar** dan tetap muncul di umur piutang dan **Penagihan*
 
 > **Perhatian** — Pencairan atau penolakan giro dicatat oleh orang lain selain yang memasukkan
 > penerimaan (pemisahan tugas). Orang itu memerlukan hak Ubah pada **Penerimaan Penjualan** dan, karena
-> penerimaannya dimasukkan pengguna lain, hak khusus *Edit other users' transactions* (labelnya
-> tampil dalam bahasa Inggris). Di matriks Central hak itu dipegang Owner.
+> penerimaannya dimasukkan pengguna lain, hak khusus **Ubah transaksi pengguna
+> lain**. Di matriks Central hak itu dipegang Owner.
 
 ### Aturan & penolakan
 

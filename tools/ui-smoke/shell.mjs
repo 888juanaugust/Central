@@ -86,6 +86,18 @@ try {
     check(frameFor('/inventory/item') !== undefined, 'the tab the link was in stays on its screen');
     await page.screenshot({ path: path.join(out, 'shell-tabs.png') });
 
+    // The theme is picked in the workspace's user menu; the screen open in a tab follows at once.
+    const pickTheme = async (label) => {
+        await page.click('.fi-user-menu-trigger');
+        await page.click(`.fi-theme-switcher-btn[aria-label="${label}"]`);
+        await page.waitForTimeout(500);
+    };
+    const frameIsDark = () => frameFor('/inventory/item').evaluate(() => document.documentElement.classList.contains('dark'));
+    await pickTheme('Enable dark theme');
+    const darkened = await frameIsDark();
+    await pickTheme('Enable light theme');
+    check(darkened && !(await frameIsDark()), 'a screen open in a tab follows the theme picked in the workspace, to dark and back');
+
     let asked = false;
     page.once('dialog', async (dialog) => { asked = true; await dialog.dismiss(); });
     await page.locator('.ae-tab', { hasText: 'Create Sales Invoice' }).locator('.ae-tab-close').click();

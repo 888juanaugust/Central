@@ -28,7 +28,7 @@
     // The theme is picked in the workspace's user menu; every open tab follows at once.
     if (framed) {
         window.addEventListener('storage', function (event) {
-            if (event.key === 'theme' && event.newValue) {
+            if (event.key === 'filament:theme:mode' && event.newValue) {
                 window.dispatchEvent(new CustomEvent('theme-changed', { detail: event.newValue }));
             }
         });

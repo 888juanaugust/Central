@@ -48,7 +48,7 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 900 
 // The panel keeps the chosen theme in localStorage; the public site follows the colour scheme.
 await context.addInitScript((theme) => {
     try {
-        window.localStorage.setItem('theme', theme);
+        window.localStorage.setItem('filament:theme:mode', theme);
     } catch {}
 }, dark ? 'dark' : 'light');
 const page = await context.newPage();

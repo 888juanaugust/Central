@@ -303,6 +303,10 @@ White A4, no canvas, no shadows. Company header left, document title and number 
 - Numbers right-aligned, Indonesian format: `18.450.000` (thousands `.`, decimals `,`). Currency in header: "Total (Rp)".
 - Status column uses badges. Row actions appear on hover at the right end.
 - Dates: `17 Okt 2026` in tables, `17/10/2026` in inputs.
+- In a list of records a cell with nothing to show shows a dash (`—`), never a blank: a row that opens its record
+  makes every cell a link, and a link needs text. It is the panel's default for every column that shows a value; a
+  column may say more ("never", "System"). The dash and such a word read in `--ae-muted`. A report's rows (a heading, a
+  total, a line with no debit) keep their blanks: there a dash would read as nil.
 
 ### KPI card
 Label (12px muted) → value (22px bold, tabular) → trend line (12px, green or red, with period: "+12,3% vs Sep").

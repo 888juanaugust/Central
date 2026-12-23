@@ -352,6 +352,12 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* DESIGN.md: an empty cell's dash, and a word standing in for a value ("never", "System"), read in the muted ink:
+   4.5:1 or better on a card, the canvas and a hovered or selected row. Filament's grey reads 2.6:1 on white. */
+.fi-ta-cell .fi-ta-placeholder {
+    color: var(--ae-muted);
+}
+
 /* DESIGN.md: 11px by 14px per cell. Filament pads the content, not the cell, so the content gets it. */
 .fi-ta-cell :is(.fi-ta-text, .fi-ta-icon, .fi-ta-color, .fi-ta-image, .fi-ta-checkbox, .fi-ta-select):not(.fi-inline) {
     padding: 11px 14px;

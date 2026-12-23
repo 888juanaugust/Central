@@ -92,6 +92,11 @@ on its ground is 3:1 or better in both themes.
 | red | `#c93d3a` / `#fbdcdb` | `#f0a09e` / `#40201f` |
 | purple | `#8a3fd3` / `#eddcfb` | `#cfa6f3` / `#34214f` |
 
+A calendar label is a hue too, one per kind of event: the soft ground, with ink as its text in light, where the
+glyph colour is under 4.5:1 on it, and the hue itself in dark (4.5:1 or better, pinned by `ThemeContrastTest`).
+Month end and year end take the neutral badge pair. The calendar's grid is `--ae-surface` cells parted by
+`--ae-line`, the weekday row `--ae-surface-sunken`, a day outside the month `--ae-muted`, today `--ae-accent`.
+
 ### Muted text on a page
 
 A table description and `text-gray-500` in the page body read in `--ae-muted`, on the panel and, by its import, on the
@@ -473,7 +478,8 @@ never a zero. An overdue row has no square, and its days late stand as a chip ov
 
 ### Badges
 Radius 3, 3px 9px padding, 6px colored dot before label, status colors from section 1. A count (on a tab or a
-filter button) is not a status: no dot. A chip (`.ae-chip`) is a short fact in a row, such as the days an invoice is
+filter button) is not a status: no dot. A table's filter button carries its count only while a filter is on: with
+none, the funnel stands bare. A chip (`.ae-chip`) is a short fact in a row, such as the days an invoice is
 late: 11.5px at weight 600 on a badge's neutral, warning or danger ground, radius 3, no dot.
 
 ### Modals and slide-overs

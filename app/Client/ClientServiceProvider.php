@@ -25,6 +25,7 @@ use App\Client\Site\SiteSettings;
 use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\Contracts\Prices;
 use App\Filament\Shell\ShortcutSource;
+use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentView;
@@ -104,6 +105,15 @@ class ClientServiceProvider extends ServiceProvider
     {
         // Every notification stays on screen until it is closed: none fades while someone reads elsewhere.
         Notification::configureUsing(fn (Notification $notification) => $notification->persistent());
+
+        // A table's filter button carries its count only while a filter is on. Filament draws the count whatever it
+        // is, so at nought a utility class takes it off the button (both panels' themes build it: the admin theme
+        // scans this folder, and the portal's imports the admin's). The button's name stays the base's.
+        Action::configureUsing(function (Action $action): void {
+            if ($action->getName() === 'openFilters') {
+                $action->extraAttributes(fn (Action $action): array => ['class' => ($action->getTable()?->getActiveFiltersCount() ?? 0) > 0 ? null : '[&_.fi-icon-btn-badge-ctn]:hidden'], merge: true);
+            }
+        });
 
         // Every sign-in attempt on either guard is audited and logged for the security watch.
         Event::subscribe(RecordsAuthEvents::class);

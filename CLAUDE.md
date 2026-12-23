@@ -50,6 +50,34 @@ under `app/Client` and is registered in `config/client.php`:
 | `app/Client/ClientServiceProvider.php` | Boots last: bindings that replace a base service (a `PriceResolver` subclass, say), extra blockers or ledger writers through `App\Modules\ModuleContext`, a second panel |
 | `tests/Feature/Client/` | Central's tests |
 
+**Several companies.** One Central keeps several companies (Javaindo first), each with books of
+its own in a PostgreSQL schema `company_<slug>`; logins, sessions, the queue and the cache tables
+live once in `shared`, and the registry is `shared.companies` / `shared.company_user`
+(`app/Client/Domain/Companies`). `CompanyContext` opens a company: the search path
+(`"company_x", shared`), the cache prefix, the `local` and `public` disk roots and what a request
+remembered. Staff choose a company after signing in (`OpenCompany`, the Choose company page,
+"Switch company" in the profile menu); the public site and the buyer portal always open the home
+company. Queued jobs carry their company, every command takes `--in-company=<slug>` (default: the
+home company) and the schedule runs each module's tasks once per company. A migration is written
+as before and runs in every company (`migrate` does shared, then each company); a table that
+must live once goes in `SharedSchema` and `app/Client/database/shared/`. Tests run in company
+`test`, with `other` beside it for isolation (`openCompany()`). Spec:
+`docs/superpowers/specs/2026-12-23-several-companies-design.md`.
+
+**Customers are shared; credit is combined.** A customer is one record in every company: the same
+id (shared sequences) and number, with its contacts and addresses. `CustomerMirror`
+(`app/Client/Domain/Customers`) writes every save and delete of a customer to the other companies
+in the same transaction, matching links to each company's own masters by business key
+(`CompanyMasters`); a quiet save (`saveQuietly`) of a customer must call `push()` itself.
+`TermsMirror` keeps the masters behind the terms alike (customer categories and types, price and
+discount categories, payment terms). A customer used by any company is not deleted. A new company
+starts with every customer (`CustomerCopy`, `central:share-customers`); `Mirroring::paused()` keeps
+an install's seeding to its own company. Portal logins, price rules and collection contacts stay
+per company. A seat counts only where its holder has the role. `CreditCheck` adds up every active
+company's figures through `CreditScope` (Central's `CompaniesCreditScope`, reading each with
+`CompanyContext::readIn`); never look up or save another company's document through the open
+company's models (its id belongs to another record here).
+
 A base file is edited only where the layer cannot reach, and the edit is named in the
 sub-project's spec: `config/auth.php` (a second guard), `app/Filament/Modul.php` (a new
 group), `App\Domain\Numbering\TransactionType` and `PatternToken` (new document types, a

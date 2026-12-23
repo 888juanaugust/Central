@@ -132,4 +132,7 @@ return [
     'groups' => 'Access groups',
     'rights' => 'Rights',
     'special' => 'Special rights',
+    'company' => 'Company',
+    'slug' => 'Short name',
+    'user_id' => 'Login',
 ];

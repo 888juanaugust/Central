@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Domain\Debt;
 
 use App\Client\Access\CentralGroups;
+use App\Client\Domain\Teams\TeamAssigner;
 use App\Client\Models\CollectionContact;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Access\BranchLimit;
@@ -91,7 +92,7 @@ final class CollectionDesk
     {
         $query = BranchLimit::apply(SalesInvoice::query(), $user)->with(['customer', 'branch'])->where('payment_status', '!=', 'paid');
         if (! $user->isAdministrator() && (CentralGroups::isMember($user, CentralGroups::SALES) || CentralGroups::isMember($user, CentralGroups::MARKETING))) {
-            $query->whereHas('customer', fn (Builder $c) => $c->where('sales_user_id', $user->id)->orWhere('marketing_user_id', $user->id));
+            $query->whereHas('customer', fn (Builder $c) => TeamAssigner::whereSeat($c, $user));
         }
 
         return $query;

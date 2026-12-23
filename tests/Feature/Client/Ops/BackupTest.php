@@ -9,6 +9,7 @@ use App\Client\Domain\Ops\Backup\DatabaseDumper;
 use App\Client\Domain\Ops\Backup\FileArchiver;
 use App\Client\Models\BackupRun;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -125,6 +126,7 @@ class BackupTest extends TestCase
         file_put_contents($root.'/price-lists/harga.xlsx', 'supplier workbook bytes');
         config()->set('ops.backup.include_files', true);
         config()->set('ops.backup.files_root', $root);
+        config()->set('ops.backup.companies_root', null);
         try {
             $run = app(BackupRunner::class)->run();
             $this->assertNotNull($run->files_path);
@@ -140,6 +142,34 @@ class BackupTest extends TestCase
             @rmdir($root.'/price-lists');
             @rmdir($root);
             @unlink(BackupRunner::scratchPath('empty.tar'));
+        }
+    }
+
+    public function test_every_companys_kept_files_travel_and_come_back_to_their_company(): void
+    {
+        $base = storage_path('framework/testing/backup-companies');
+        $files = new Filesystem;
+        $files->deleteDirectory($base);
+        @mkdir($base.'/home/price-lists', 0755, true);
+        @mkdir($base.'/companies/kedua/private/tax', 0755, true);
+        file_put_contents($base.'/home/price-lists/harga.xlsx', 'home workbook');
+        file_put_contents($base.'/companies/kedua/private/tax/spt.pdf', 'second company filing');
+        $tar = BackupRunner::scratchPath('companies.tar');
+        try {
+            $archiver = new FileArchiver($base.'/home', $base.'/companies');
+            $this->assertTrue($archiver->hasAnything());
+            $this->assertSame(2, $archiver->archiveTo($tar));
+
+            $files->deleteDirectory($base.'/home');
+            $files->deleteDirectory($base.'/companies');
+            $archiver->extractTo($tar, $base.'/home');
+
+            $this->assertSame('home workbook', file_get_contents($base.'/home/price-lists/harga.xlsx'));
+            $this->assertSame('second company filing', file_get_contents($base.'/companies/kedua/private/tax/spt.pdf'));
+            $this->assertDirectoryDoesNotExist($base.'/home/'.FileArchiver::COMPANIES);
+        } finally {
+            $files->deleteDirectory($base);
+            @unlink($tar);
         }
     }
 

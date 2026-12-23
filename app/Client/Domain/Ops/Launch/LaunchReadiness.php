@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Ops\Launch;
 
+use App\Client\Domain\Companies\ServerWide;
 use App\Client\Domain\Ops\Integrity\LedgerIntegrity;
 use App\Client\Models\BackupRun;
 use App\Client\Models\LaunchAttestation;
@@ -194,7 +195,7 @@ class LaunchReadiness
 
     private function backup(): LaunchCheck
     {
-        $run = BackupRun::query()->verified()->where('offsite', true)->latest('started_at')->first();
+        $run = ServerWide::read(fn () => BackupRun::query()->verified()->where('offsite', true)->latest('started_at')->first());
 
         return LaunchCheck::checked('backup', __('Off-site backup'), __('A verified backup that left the machine; a copy on the same disk dies with it.'), $run !== null, $run !== null ? __('Last one :when', ['when' => $run->started_at->diffForHumans()]) : __('None yet'), __('Set BACKUP_DISK and BACKUP_ENCRYPTION_KEY, then php artisan central:backup'));
     }

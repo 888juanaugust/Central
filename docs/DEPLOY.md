@@ -157,10 +157,50 @@ cd /srv/central && bash deploy/deploy.sh
 ```
 
 The script refuses to start with under 1 GB free, puts the maintenance page up, pulls,
-installs, builds and checks the build, migrates (migrations only ever add), relinks
+installs, builds and checks the build, adopts a single-company database once (below), migrates (migrations only ever add), relinks
 `public/storage`, clears the cached config before rebuilding it, restarts the workers,
 takes the maintenance page down and prints the launch check. On a failure it lifts the
 maintenance page only when the code on disk can still serve.
+
+### Several companies
+
+Central keeps each company's books in a PostgreSQL schema of its own (`company_<slug>`);
+the logins, sessions, queue and cache tables live once in the schema `shared`. A database
+from before several companies keeps everything in `public`: the first deploy with this code
+makes it the first company, Javaindo, with `php artisan central:adopt-companies --if-needed`
+(in `deploy/deploy.sh`, before `migrate`). The command first takes a backup with
+`central:backup`, then moves every table in one transaction, assigns every login to the
+company and refuses a second run; `migrate` refuses a database that still needs it. If the
+adoption fails (most often its backup), nothing is moved and the maintenance page stays up:
+fix the cause and run `deploy/deploy.sh` again. To
+rehearse it on a copy first, as `central` in `/srv/central`:
+
+```bash
+php artisan down --render="errors::503"
+sudo -u postgres createdb --owner=central central_copy
+php artisan central:restore --into=central_copy --force
+git pull --ff-only && composer install --no-dev --optimize-autoloader
+DB_DATABASE=central_copy php artisan central:adopt-companies --without-backup
+DB_DATABASE=central_copy php artisan migrate --force
+sudo -u postgres dropdb central_copy
+bash deploy/deploy.sh
+```
+
+(The restore runs on the code still deployed; the deploy then adopts the live database.)
+
+Then, with the Owner signed in, Company → Companies → New company adds each other company
+(or `php artisan central:create-company <slug> --name="PT …"`), and its Staff tab assigns the
+logins. Customers are shared: a new company starts with every customer of the home company and
+the terms behind them, and every later change reaches every company. A company created before
+customers were shared, or one that missed some, is brought level with `php artisan
+central:share-customers --into=<slug>`; it refuses a company holding customers of its own. A company's files live under `storage/app/companies/<slug>/` and
+`storage/app/public/companies/<slug>/` (the first company keeps today's folders); the nightly
+backup archives every company's kept files and `central:restore --files` puts each back in its
+own folder. Commands
+take `--in-company=<slug>` (default: the home company); `php artisan central:each-company
+"<command>"` runs one in every company. The cron entry for `schedule:run` stays as it is: it
+runs each company's tasks, and the server's own (heartbeat, health sweep, nightly dump) and the
+birthday mail once.
 
 ## 8. After every deploy
 

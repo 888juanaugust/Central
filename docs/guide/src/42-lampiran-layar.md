@@ -35,6 +35,7 @@ dicantumkan.
 | Gambar Situs\* | Website Images | Slide promo dan foto galeri beranda, dengan tanggal dan urutan | |
 | Tutup Buku Tahunan\* | Year-end Close | Mengunci tahun buku setelah daftar periksanya lengkap; dibuka kembali oleh Owner dengan alasan | |
 | Permintaan Otorisasi\* | Authorization Requests | Owner memutuskan penghapusan faktur dan perubahan data kunci pelanggan dan barang yang diminta staf; di atasnya faktur yang menunggu Owner | |
+| Perusahaan\* | Companies | Owner membuat perusahaan dengan pembukuan sendiri, mengubah nama, logo dan status aktifnya, dan memilih staf yang boleh masuk | |
 
 ## Buku Besar
 

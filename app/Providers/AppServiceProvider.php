@@ -17,11 +17,14 @@ use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\Contracts\Prices;
 use App\Domain\Sales\InvoiceDateAging;
 use App\Domain\Sales\ListPrices;
+use App\Domain\Setup\Contracts\InstallTarget;
+use App\Domain\Setup\SingleInstallTarget;
 use App\Filament\Shell\Waiting\ApprovalsSection;
 use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Models\User;
 use App\Modules\ModuleContext;
 use App\Modules\ModuleRegistry;
+use App\Modules\ModuleSchedule;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -33,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(InstallTarget::class, SingleInstallTarget::class);
         $this->app->scoped(Preferensi::class);
         $this->app->scoped(HakAkses::class);
         $this->app->scoped(MenuRegistry::class);
@@ -102,15 +106,7 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands(array_merge(...array_map(fn (string $module) => $module::commands(), $registry->all())));
         }
-        $this->app->afterResolving(Schedule::class, function (Schedule $schedule) use ($registry): void {
-            foreach ($registry->all() as $module) {
-                $before = count($schedule->events());
-                $module::schedule($schedule);
-                foreach (array_slice($schedule->events(), $before) as $event) {
-                    $event->when(fn (): bool => $registry->isEnabled($module::key()));
-                }
-            }
-        });
+        $this->app->afterResolving(Schedule::class, fn (Schedule $schedule) => $this->app->make(ModuleSchedule::class)->register($schedule));
 
         // Every ability on a model resolves through the access matrix: the
         // model's screen (MenuRegistry) and the right the ability maps to.

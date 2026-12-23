@@ -4,6 +4,7 @@ use App\Client\Modules\AuthorizationModule;
 use App\Client\Modules\BooksModule;
 use App\Client\Modules\ClaimsModule;
 use App\Client\Modules\CollectionsModule;
+use App\Client\Modules\CompaniesModule;
 use App\Client\Modules\CustomersModule;
 use App\Client\Modules\OpsModule;
 use App\Client\Modules\OrdersModule;
@@ -44,6 +45,7 @@ return [
         OpsModule::class,
         BooksModule::class,
         SalespeopleModule::class,
+        CompaniesModule::class,
     ],
 
     // Central's own screen keys: string-backed enums implementing

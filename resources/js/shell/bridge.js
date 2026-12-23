@@ -42,8 +42,10 @@
 
     var home = clean(cfg.home);
 
-    // A session that ended inside a tab signs in again at the top, not inside the tab.
-    if (framed && cfg.login && clean(location.pathname) === clean(cfg.login)) {
+    // A session that ended inside a tab signs in again at the top, not inside the tab; a tab sent
+    // to the workspace itself (a page of another company, refused and reloaded) reloads the whole
+    // workspace rather than opening a second one inside the tab.
+    if (framed && ((cfg.login && clean(location.pathname) === clean(cfg.login)) || clean(location.pathname) === home)) {
         window.top.location.replace(location.href);
 
         return;

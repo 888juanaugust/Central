@@ -21,7 +21,7 @@ class IndonesianTranslationTest extends TestCase
 {
     /** Strings that read the same in Indonesian. */
     private const SAME = ['Total', 'Status', 'Email', 'FOB', 'NPWP', 'NIK', 'PTKP', 'TER', 'PKP', 'DPP', 'NSFP', 'KLU', 'Coretax PDF', 'Subtotal', 'Debit', 'Rate', 'Administrator', 'Operator', 'Data', 'Bank', 'Giro', 'PDF', 'Excel', 'Memo', 'Filter', 'Transfer', 'Online', 'Item',
-        'Info', 'Final', 'Agenda', 'Minimum', 'WhatsApp', 'Virtual account', 'Check-in', 'Letter', 'Format', 'Reset', 'Posting', 'UPC / barcode', 'JKK :rate%', 'JKM :rate%', ':number :refusal', 'PO :number', 'Dashboard', 'Template'];
+        'Info', 'Final', 'Agenda', 'Minimum', 'WhatsApp', 'Virtual account', 'Check-in', 'Letter', 'Format', 'Reset', 'Posting', 'UPC / barcode', 'JKK :rate%', 'JKM :rate%', ':number :refusal', 'PO :number', 'Dashboard', 'Template', 'Logo'];
 
     /** @return array<string, true> every key the code passes to __(), as tools/i18n/extract-strings.mjs collects them */
     private function keys(): array
@@ -141,8 +141,8 @@ class IndonesianTranslationTest extends TestCase
         $id = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/lang/id.json'), true, flags: JSON_THROW_ON_ERROR);
         $english = array_filter($id, fn (string $value, string $key) => $value !== $key && ! in_array($key, self::SAME, true), ARRAY_FILTER_USE_BOTH);
         // Seeded records (the chart of accounts, the "General" category, the "Default" series) are data the company renames.
-        foreach (DB::select("select table_name, column_name from information_schema.columns where table_schema = current_schema() and column_name in ('name', 'description') and data_type in ('character varying', 'text')") as $column) {
-            foreach (DB::table($column->table_name)->distinct()->pluck($column->column_name) as $stored) {
+        foreach (DB::select("select table_schema, table_name, column_name from information_schema.columns where table_schema = any (current_schemas(false)) and column_name in ('name', 'description') and data_type in ('character varying', 'text')") as $column) {
+            foreach (DB::table($column->table_schema.'.'.$column->table_name)->distinct()->pluck($column->column_name) as $stored) {
                 unset($english[(string) $stored]);
             }
         }

@@ -26,6 +26,8 @@ return [
         // The kept uploads a database restore cannot bring back: price-list files, tax filings.
         'include_files' => (bool) env('BACKUP_INCLUDE_FILES', true),
         'files_root' => storage_path('app/private'),
+        // Every other company's kept files, under <slug>/private (several companies).
+        'companies_root' => storage_path('app/companies'),
         'keep_daily' => (int) env('BACKUP_KEEP_DAILY', 14),
         'keep_monthly' => (int) env('BACKUP_KEEP_MONTHLY', 12),
         'stale_after_hours' => (int) env('BACKUP_STALE_AFTER_HOURS', 30),

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Client\Domain\Notify;
 
 use App\Client\Access\CentralGroups;
+use App\Client\Domain\Companies\CompanyContext;
+use App\Client\Domain\Companies\SharedSchema;
+use App\Client\Domain\Teams\TeamAssigner;
 use App\Domain\Shared\Locales;
 use App\Models\Sales\Customer;
 use App\Models\User;
@@ -12,6 +15,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -26,20 +30,20 @@ final class Notify
     public function administrators(): Collection
     {
         return User::query()->where('is_active', true)
-            ->where(fn ($q) => $q->where('access_type', 'administrator')->orWhereHas('accessGroups', fn ($g) => $g->where('role_key', CentralGroups::ADMINISTRATOR)))
+            ->where(fn ($q) => $q->where('access_type', 'administrator')->orWhere(fn ($member) => $this->inCompany($member->whereHas('accessGroups', fn ($g) => $g->where('role_key', CentralGroups::ADMINISTRATOR)))))
             ->orderBy('name')->get();
     }
 
-    /** The customer's sales and marketing seats, active. @return Collection<int, User> */
+    /** The customer's sales and marketing seats, active, each holding its role in this company. @return Collection<int, User> */
     public function team(Customer $customer): Collection
     {
-        return User::query()->where('is_active', true)->whereKey(array_filter([$customer->sales_user_id, $customer->marketing_user_id]))->get();
+        return $this->inCompany(User::query()->where('is_active', true)->whereKey(TeamAssigner::seatHolderIds($customer)))->get();
     }
 
     /** The active members of a role. @return Collection<int, User> */
     public function role(string $role): Collection
     {
-        return User::query()->where('is_active', true)->whereHas('accessGroups', fn ($g) => $g->where('role_key', $role))->orderBy('name')->get();
+        return $this->inCompany(User::query()->where('is_active', true)->whereHas('accessGroups', fn ($g) => $g->where('role_key', $role)))->orderBy('name')->get();
     }
 
     /**
@@ -64,5 +68,21 @@ final class Notify
         }
 
         return $addresses;
+    }
+
+    /**
+     * Only the logins assigned to the open company (an administrator is assigned to every one).
+     *
+     * @template T of \Illuminate\Database\Eloquent\Builder
+     *
+     * @param  T  $query
+     * @return T
+     */
+    private function inCompany($query)
+    {
+        $company = app(CompanyContext::class)->current();
+
+        return $company === null ? $query : $query->where(fn ($q) => $q->where('access_type', 'administrator')
+            ->orWhereIn('id', DB::table(SharedSchema::NAME.'.company_user')->where('company_id', $company->id)->select('user_id')));
     }
 }

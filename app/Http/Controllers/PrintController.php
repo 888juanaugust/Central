@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Printing\PrintJob;
+use App\Domain\Printing\PrintLinkScope;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -14,8 +15,11 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 /** The printable page of a document: plain HTML sized to the layout's paper, printed by the browser. */
 class PrintController extends Controller
 {
-    public function __invoke(Request $request, PrintJob $job, string $alias, int $id): View
+    public function __invoke(Request $request, PrintJob $job, PrintLinkScope $scope, string $alias, int $id): View
     {
+        if (($refusal = $scope->refusal($request)) !== null) {
+            throw new HttpException(409, $refusal);
+        }
         try {
             $print = $job->prepare($alias, $id, $request->user(), $request->integer('layout') ?: null);
         } catch (ModelNotFoundException $e) {

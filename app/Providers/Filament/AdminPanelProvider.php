@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Client\Filament\Companies\ChooseCompany;
+use App\Client\Http\OpenCompany;
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Shared\Format;
@@ -232,6 +234,16 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Client/Filament/Pages'), for: 'App\Client\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([CompanyPulse::class])
+            // Where a login with several companies chooses one; signed in, but no company needed yet.
+            ->routes(fn () => Route::get('/choose-company', ChooseCompany::class)->name('pages.choose-company'))
+            // Beside "Sign out": back to the choice of company.
+            ->userMenuItems([
+                Action::make('switch-company')
+                    ->label(fn (): string => __('Switch company'))
+                    ->icon('heroicon-o-building-office-2')
+                    ->url(fn (): string => route(OpenCompany::CHOICE_ROUTE))
+                    ->visible(fn (): bool => ChooseCompany::canSwitch()),
+            ])
             ->authenticatedRoutes(function (): void {
                 // Behind sign-in and the access window, like every screen; the print page opens only from a signed link.
                 Route::get('/print/{alias}/{id}', PrintController::class)->whereNumber('id')->middleware('signed')->name('print');
@@ -256,13 +268,15 @@ class AdminPanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 AuthenticateSession::class,
+                // Several companies: the company this request works in, before anything reads one.
+                OpenCompany::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
-            ->middleware([EndInactiveSessions::class, SetLocale::class], isPersistent: true)
+            ->middleware([OpenCompany::class, EndInactiveSessions::class, SetLocale::class], isPersistent: true)
             ->authMiddleware([
                 Authenticate::class,
                 EnforceAccessWindow::class,

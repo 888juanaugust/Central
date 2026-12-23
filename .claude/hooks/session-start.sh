@@ -49,6 +49,8 @@ if [ -f composer.json ]; then
   [ -f .env ] || { cp .env.example .env && php artisan key:generate -q; }
   # A first session installs the demo company; later ones only migrate (the installer refuses a second run).
   if pg_isready -q -h 127.0.0.1 -p 5432 && [ -d vendor ]; then
+    # A database from before several companies becomes the first company, once.
+    php artisan central:adopt-companies --if-needed --without-backup -q 2>/dev/null || true
     php artisan erp:install --no-interaction --demo -q 2>/dev/null \
       || php artisan migrate --force -q 2>/dev/null \
       || say "the database could not be installed or migrated"

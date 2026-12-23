@@ -299,7 +299,9 @@ phone shows the same arc under the words. Nothing else on the page is raised to 
   screen's name, with a drawn chevron between, at 13.5px. It follows the tab in front, also while a module's view is
   open; on the dashboard it is the home icon with the word "Dashboard" beside it, and a tab off the menu (the profile)
   shows its title with no module. The screen's name, weight 600, is the current page in `--ae-on-band`; the parts before it are
-  `--ae-on-band-muted` at weight 500. Under 1024px only the last part shows, ending in an ellipsis when too long. At
+  `--ae-on-band-muted` at weight 500. Under 1024px only the last part shows, ending in an ellipsis when too long. Where
+  there are several companies, the open company's name follows the breadcrumb from 1024px up, parted from it by a
+  `--ae-band-edge` line, in `--ae-on-band-muted` at weight 500. At
   its right: the global search (a field up to 280px wide, giving way to the breadcrumb down to 112px, on
   `--ae-band-field` with a `--ae-band-edge` edge), one bell, the approvals (the documents waiting for this user's
   approval, each opening as a tab, with their count), the user's name over their role (access groups, or

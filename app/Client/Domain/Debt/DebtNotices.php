@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Debt;
 
+use App\Client\Domain\Notify\Notify;
 use App\Client\Mail\DebtNoticeMessage;
 use App\Client\Models\DebtNotice;
 use App\Domain\Approval\ApprovalEngine;
@@ -11,7 +12,6 @@ use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\CreditCheck;
 use App\Domain\Shared\Locales;
 use App\Models\Sales\SalesInvoice;
-use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -79,11 +79,8 @@ final class DebtNotices
     {
         $customer = $invoice->customer;
         $addresses = [trim((string) $customer?->email)];
-        foreach ([$customer?->sales_user_id, $customer?->marketing_user_id] as $seatId) {
-            $seat = $seatId ? User::query()->find($seatId) : null;
-            if ($seat !== null && $seat->is_active) {
-                $addresses[] = trim((string) $seat->email);
-            }
+        foreach ($customer !== null ? app(Notify::class)->team($customer) : [] as $seat) {
+            $addresses[] = trim((string) $seat->email);
         }
 
         return array_values(array_unique(array_filter($addresses, fn (string $a) => $a !== '' && filter_var($a, FILTER_VALIDATE_EMAIL) !== false)));

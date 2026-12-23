@@ -129,4 +129,7 @@ return [
     'groups' => 'Grup akses',
     'rights' => 'Hak akses',
     'special' => 'Hak akses khusus',
+    'company' => 'Perusahaan',
+    'slug' => 'Nama singkat',
+    'user_id' => 'Akun',
 ];

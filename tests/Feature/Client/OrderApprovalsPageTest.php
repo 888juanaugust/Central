@@ -8,6 +8,7 @@ use App\Models\Sales\SalesOrder;
 use Filament\Actions\Action;
 use Filament\Actions\Testing\TestAction;
 use Filament\Tables\Enums\RecordActionsPosition;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\Feature\Client\Support\OrderFlow;
 use Tests\TestCase;
@@ -59,6 +60,18 @@ class OrderApprovalsPageTest extends TestCase
         $table = Livewire::test(OrderApprovals::class)->instance()->getTable();
 
         $this->assertSame(RecordActionsPosition::BeforeColumns, $table->getRecordActionsPosition());
+    }
+
+    public function test_free_credit_names_the_company_holding_debt(): void
+    {
+        $this->customer->forceFill(['credit_limit_amount_enabled' => true, 'credit_limit_amount' => 50_000_000])->save();
+        DB::table('company_other.sales_invoices')->insert(['number' => 'INV-OTHER-1', 'trans_date' => '2026-12-01', 'customer_id' => $this->customer->id, 'total' => 2_000_000, 'payment_status' => 'unpaid', 'created_at' => now(), 'updated_at' => now()]);
+        $order = $this->order(5, $this->gudangJakarta);
+
+        $this->actingAs($this->owner);
+        Livewire::test(OrderApprovals::class)
+            ->assertCanSeeTableRecords([$order])
+            ->assertSee('Other Company');
     }
 
     public function test_sales_opens_the_screen_only_with_the_right_and_never_sees_approve(): void

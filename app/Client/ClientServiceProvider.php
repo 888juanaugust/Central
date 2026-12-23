@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client;
 
+use App\Client\Domain\Companies\CompaniesServiceProvider;
 use App\Client\Domain\Debt\AcceptanceAging;
 use App\Client\Domain\Imports\EmployeeImport;
 use App\Client\Domain\Imports\StockReportItems;
@@ -16,6 +17,7 @@ use App\Client\Domain\Ops\Launch\LaunchReadiness;
 use App\Client\Domain\Ops\Security\RecordsAuthEvents;
 use App\Client\Domain\Pricing\CentralPrices;
 use App\Client\Domain\Stock\Reservations;
+use App\Client\Http\OpenCompany;
 use App\Client\Http\ReturnClaimPhotoController;
 use App\Client\Portal\PortalPanelProvider;
 use App\Client\Shell\RoleShortcuts;
@@ -66,6 +68,8 @@ class ClientServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/config/orders.php', 'orders');
         $this->mergeConfigFrom(__DIR__.'/config/stock.php', 'stock');
         $this->mergeConfigFrom(__DIR__.'/config/ops.php', 'ops');
+        // Several companies, a schema each, sharing the staff logins.
+        $this->app->register(CompaniesServiceProvider::class);
         // The buyer portal: a second panel on the customer guard (sub-project 4).
         $this->app->register(PortalPanelProvider::class);
         $this->app->singleton(Reservations::class);
@@ -145,7 +149,8 @@ class ClientServiceProvider extends ServiceProvider
             }
             $router->setRoutes($kept);
 
-            Route::middleware(['web', SiteLocale::class, SiteContentSecurityPolicy::class])->group(__DIR__.'/routes/site.php');
+            // The public site is Javaindo's: always the home company.
+            Route::middleware(['web', OpenCompany::class.':'.OpenCompany::HOME, SiteLocale::class, SiteContentSecurityPolicy::class])->group(__DIR__.'/routes/site.php');
 
             // A buyer's photo on a return claim, for staff: a signed link from the claim's page, the right checked again.
             Route::middleware(['web', 'signed'])->get('/admin/return-claim-photos/{photo}', ReturnClaimPhotoController::class)

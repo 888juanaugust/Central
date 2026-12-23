@@ -77,7 +77,7 @@ final class PrintJob
     {
         $alias = Printable::aliasOf($document);
 
-        return $alias === null ? null : URL::temporarySignedRoute('filament.admin.print', now()->addMinutes(30), array_filter(['alias' => $alias, 'id' => $document->getKey(), 'layout' => $layoutId]));
+        return $alias === null ? null : URL::temporarySignedRoute('filament.admin.print', now()->addMinutes(30), array_filter(['alias' => $alias, 'id' => $document->getKey(), 'layout' => $layoutId]) + app(PrintLinkScope::class)->parameters());
     }
 
     /** @return array<string, mixed> the layout's settings plus its name */

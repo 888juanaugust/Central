@@ -40,7 +40,8 @@ class InstallCommand extends Command
         {--demo : Seed the demo company}
         {--no-demo : Do not seed the demo company, and do not ask}
         {--fresh : Drop every table first (refused in production)}
-        {--force : Run the installer over a database that is already installed}';
+        {--force : Run the installer over a database that is already installed}
+        {--slug= : Where a database keeps several companies: the short name of the first one (default main)}';
 
     protected $description = 'Install the ERP for a company: migrate, seed, set its preferences, modules and administrator';
 
@@ -79,6 +80,7 @@ class InstallCommand extends Command
             fresh: (bool) $this->option('fresh'),
             force: (bool) $this->option('force'),
             locale: $this->option('locale') ?: null,
+            companySlug: $this->option('slug') ?: null,
         );
 
         try {

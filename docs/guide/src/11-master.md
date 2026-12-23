@@ -73,6 +73,25 @@ persetujuan dan penagihan berjalan benar.
   permintaannya masuk ke **Permintaan Otorisasi** (UC 20.10).
 - Anda hanya melihat pelanggan di cabang Anda (dan pelanggan tanpa cabang), kecuali Anda melihat
   semua cabang.
+- **Pelanggan sama di semua perusahaan.** Bila Central memegang beberapa perusahaan, pelanggan baru,
+  perubahan dan penghapusannya langsung berlaku di setiap perusahaan, dengan ID dan nomor yang sama,
+  kontak dan alamatnya. Kategori, jenis pelanggan, kategori harga dan diskon, serta syarat
+  pembayaran dicari di perusahaan lain menurut namanya (jenis menurut kodenya), cabang dan mata uang
+  menurut kodenya, penjual menurut akunnya, dan akun perkiraan menurut nomornya. Bila tidak ada yang
+  cocok, perusahaan itu memakai isian bawaannya (atau mengosongkannya). Setelah itu setiap perusahaan
+  memegang cabang, gudang, penjual, akun dan syaratnya sendiri: perubahan di perusahaan lain hanya
+  menyentuh isian yang memang diubah, dan bila isian itu tidak ada padanannya, isian perusahaan ini
+  tetap. Log aktivitas perusahaan penerima mencatat setiap pelanggan yang datang, berubah atau
+  terhapus dari perusahaan lain, siapa pelakunya, nama isiannya, dan isian yang tidak ada padanannya. Kategori, jenis pelanggan, kategori harga dan diskon, serta syarat pembayaran juga
+  disamakan di setiap perusahaan saat disimpan; isian bawaan dan penghapusan tetap milik
+  perusahaannya.
+- Data kunci yang menunggu Owner baru sampai ke perusahaan lain setelah disetujui.
+- Pelanggan yang dipakai di perusahaan mana pun tidak bisa dihapus, termasuk yang punya akun pembeli
+  atau harga khusus di perusahaan lain; pesannya menyebut perusahaan dan layarnya. Nomor pelanggan berlanjut bersama, jadi dua perusahaan tidak pernah memberi nomor
+  yang sama kepada dua pelanggan.
+- Akun pembeli, harga khusus pelanggan dan kontak penagihan tetap milik perusahaannya. Kursi sales
+  dan marketing ikut pelanggan, tetapi hanya berlaku di perusahaan tempat pemegangnya berperan
+  Sales atau Marketing.
 
 > **Perhatian:** Tanggal ulang tahun kontak adalah data pribadi menurut UU PDP. Data itu ikut
 > diekspor lewat **Ekspor data pribadi** di halaman pelanggan dan tidak pernah dikirim ke pelanggan.

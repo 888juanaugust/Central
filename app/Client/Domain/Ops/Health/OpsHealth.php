@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Ops\Health;
 
+use App\Client\Domain\Companies\ServerWide;
 use App\Client\Models\BackupRun;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ class OpsHealth
     /** @return list<OpsCheck> */
     public function checks(): array
     {
-        return [$this->database(), $this->redis(), $this->queue(), $this->failedJobs(), $this->scheduler(), $this->backup(), $this->disk()];
+        return ServerWide::read(fn (): array => [$this->database(), $this->redis(), $this->queue(), $this->failedJobs(), $this->scheduler(), $this->backup(), $this->disk()]);
     }
 
     public function worst(): OpsStatus

@@ -489,6 +489,15 @@
     color: var(--ae-danger-fg);
 }
 
+/* Under what the buyer owes, where part of it stands in another company: the split. */
+.fi-panel-portal .ae-credit-strip__note {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ae-muted);
+    font-variant-numeric: tabular-nums;
+    text-wrap: pretty;
+}
+
 /* Phones: free credit on a line of its own, the other two side by side, so the page itself starts sooner. */
 @media (max-width: 639.98px) {
     .fi-panel-portal.fi-body-has-topbar .fi-main {

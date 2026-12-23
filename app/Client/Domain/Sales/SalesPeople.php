@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Domain\Sales;
 
 use App\Client\Access\CentralGroups;
+use App\Client\Domain\Customers\CustomerMirror;
 use App\Domain\Audit\Auditor;
 use App\Domain\Numbering\NumberGenerator;
 use App\Domain\Numbering\TransactionType;
@@ -78,6 +79,7 @@ final class SalesPeople
             }
             DB::transaction(function () use ($customer, $employeeId): void {
                 $customer->forceFill(['salesman_id' => $employeeId])->saveQuietly();
+                app(CustomerMirror::class)->push($customer);
                 Auditor::log('salesperson_set', $customer, $customer->number, ['before' => ['salesman_id' => null], 'after' => ['salesman_id' => $employeeId], 'from' => 'sales seat']);
             });
             $customers++;

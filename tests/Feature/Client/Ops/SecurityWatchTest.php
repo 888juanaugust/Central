@@ -139,7 +139,8 @@ class SecurityWatchTest extends TestCase
 
     public function test_the_watch_is_scheduled_every_ten_minutes_once_at_a_time_on_one_server(): void
     {
-        $events = collect(app(Schedule::class)->events())->filter(fn ($e) => str_contains((string) $e->command, 'central:security-watch --alert'));
+        // Once per company: each company's activity log is watched in that company.
+        $events = collect(app(Schedule::class)->events())->filter(fn ($e) => str_contains((string) $e->command, 'central:security-watch --alert --in-company=test'));
         $this->assertCount(1, $events);
         $event = $events->first();
         $this->assertSame('*/10 * * * *', $event->expression);

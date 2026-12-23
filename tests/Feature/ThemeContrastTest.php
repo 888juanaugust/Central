@@ -92,6 +92,16 @@ class ThemeContrastTest extends TestCase
         }
     }
 
+    /** The workspace's bar is the navy band: the open company's name beside the breadcrumb takes the band's ink and edge, not the page's. */
+    public function test_the_open_companys_name_takes_the_bands_ink_in_the_workspace(): void
+    {
+        $css = (string) preg_replace('~/\*.*?\*/~s', '', (string) file_get_contents(dirname(__DIR__, 2).'/resources/css/filament/admin/theme.css'));
+        $this->assertSame(1, preg_match('/\.fi-body:has\(\.ae-workspace\) \.fi-topbar \.ae-company-name\s*\{([^}]*)\}/', $css, $rule), 'No rule for the company name on the band');
+
+        $this->assertMatchesRegularExpression('/(?<![\w-])color:\s*var\(--ae-on-band(?:-muted)?\);/', $rule[1]);
+        $this->assertStringContainsString('border-inline-start-color: var(--ae-band-edge);', $rule[1]);
+    }
+
     /** @return array<string, string> the calendar's view, and the line of every module that adds a kind with its colour */
     private function calendarSources(): array
     {

@@ -210,6 +210,21 @@ class TopbarTest extends TestCase
         Livewire::withoutLazyLoading()->test(ApprovalsWaiting::class)->assertSee(__('Nothing is waiting for your approval.'));
     }
 
+    public function test_the_label_of_the_bell_names_the_count_its_badge_shows(): void
+    {
+        $approver = $this->approverOf('purchase_order');
+        $this->order('PO-2611-0001');
+        $this->order('PO-2611-0002');
+
+        Livewire::withoutLazyLoading()->test(ApprovalsWaiting::class)
+            ->assertSeeHtml('aria-label="'.__('Waiting for your approval').'"');
+
+        $this->actingAs($approver);
+        Livewire::withoutLazyLoading()->test(ApprovalsWaiting::class)
+            ->assertSeeHtml('aria-label="'.__('Waiting for your approval: :count', ['count' => 2]).'"')
+            ->assertDontSeeHtml('aria-label="'.__('Waiting for your approval').'"');
+    }
+
     public function test_the_bar_carries_a_breadcrumb(): void
     {
         $html = view('filament.shell.crumb')->render();

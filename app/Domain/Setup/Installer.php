@@ -6,6 +6,7 @@ namespace App\Domain\Setup;
 
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
+use App\Domain\Setup\Contracts\InstallTarget;
 use App\Domain\Shared\Format;
 use App\Domain\Shared\Locales;
 use App\Models\Company\Currency;
@@ -47,7 +48,18 @@ final class Installer
     /** @var list<string> what happened, one line per step */
     private array $log = [];
 
-    public function __construct(private readonly ModuleRegistry $modules, private readonly Preferensi $prefs) {}
+    public function __construct(private readonly InstallTarget $target) {}
+
+    /** Read anew each time: the install target may open other books after the installer was made. */
+    private function prefs(): Preferensi
+    {
+        return app(Preferensi::class);
+    }
+
+    private function modules(): ModuleRegistry
+    {
+        return app(ModuleRegistry::class);
+    }
 
     public function isInstalled(): bool
     {
@@ -75,6 +87,22 @@ final class Installer
             Artisan::call('migrate', ['--force' => true]);
             $this->log[] = 'Migrated.';
         }
+        $this->target->prepare($options);
+
+        return $this->installCompany($options);
+    }
+
+    /**
+     * Everything an install does once the migrations have run, into the books
+     * the connection reaches: the steps of install() after migrating.
+     *
+     * @return list<string> the steps taken
+     *
+     * @throws AlreadyInstalled when these books are installed and force was not given
+     */
+    public function installCompany(InstallOptions $options): array
+    {
+        $this->validate($options);
 
         if ($this->isInstalled() && ! $options->force) {
             throw new AlreadyInstalled('This database is already installed; pass --force to run the installer over it.');
@@ -85,7 +113,7 @@ final class Installer
         }
         $this->log[] = 'Seeded the system tables.';
 
-        $this->prefs->setMany(array_filter([
+        $this->prefs()->setMany(array_filter([
             PreferensiKey::CompanyName->value => $options->company,
             PreferensiKey::TaxCompanyName->value => $options->company,
             PreferensiKey::CompanyAddress->value => $options->address,
@@ -106,7 +134,7 @@ final class Installer
         foreach (DatabaseSeeder::DEFAULTS as $seeder) {
             $this->seed($seeder);
         }
-        foreach ($this->modules->enabled() as $module) {
+        foreach ($this->modules()->enabled() as $module) {
             foreach ($module::defaultSeeders() as $seeder) {
                 $this->seed($seeder);
             }
@@ -119,7 +147,7 @@ final class Installer
         }
 
         Preference::query()->updateOrCreate(['key' => self::INSTALLED_AT], ['value' => now()->toIso8601String(), 'updated_by' => $admin->id, 'updated_at' => now()]);
-        $this->prefs->forget();
+        $this->prefs()->forget();
         $this->log[] = 'Installed.';
 
         return $this->log;
@@ -128,7 +156,7 @@ final class Installer
     /** @return list<string> the module keys a Features preference can switch */
     public function switchableModules(): array
     {
-        return array_map(fn (string $class) => $class::key(), $this->modules->switchable());
+        return array_map(fn (string $class) => $class::key(), $this->modules()->switchable());
     }
 
     private function validate(InstallOptions $options): void
@@ -173,22 +201,22 @@ final class Installer
     {
         if ($enable === [] && $disable === []) {
             foreach ((array) config('client.features', []) as $key => $on) {
-                if ($this->modules->find($key) !== null) {
+                if ($this->modules()->find($key) !== null) {
                     $on ? $enable[] = $key : $disable[] = $key;
                 }
             }
         }
         $features = [];
         foreach ($enable as $key) {
-            $features[$this->modules->find($key)::feature()->value] = true;
+            $features[$this->modules()->find($key)::feature()->value] = true;
         }
         foreach ($disable as $key) {
-            $features[$this->modules->find($key)::feature()->value] = false;
+            $features[$this->modules()->find($key)::feature()->value] = false;
         }
         if ($features !== []) {
-            $this->modules->setFeatures($features);
+            $this->modules()->setFeatures($features);
         }
-        $on = array_map(fn (string $class) => $class::key(), array_filter($this->modules->enabled(), fn (string $class) => $class::feature() !== null));
+        $on = array_map(fn (string $class) => $class::key(), array_filter($this->modules()->enabled(), fn (string $class) => $class::feature() !== null));
         $this->log[] = 'Optional modules on: '.($on === [] ? 'none' : implode(', ', $on)).'.';
     }
 

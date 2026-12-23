@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Client\Domain\Companies;
+
+use App\Domain\Audit\Auditor;
+use App\Domain\Setup\Installer;
+use App\Domain\Setup\InstallOptions;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+
+/**
+ * A new company: its row in the shared schema, its own schema built by the
+ * migrations, then everything a first install does (company details, base
+ * currency, modules, defaults, Central's groups and masters), all in one
+ * transaction. Every active administrator is assigned to it.
+ */
+final class CompanyCreator
+{
+    public const SLUG = '/^[a-z][a-z0-9]{1,30}$/';
+
+    public function __construct(private readonly CompanyContext $context) {}
+
+    /** The row and its migrated schema, without installing anything into it. */
+    public function register(string $slug, string $name, bool $home = false): Company
+    {
+        if (preg_match(self::SLUG, $slug) !== 1) {
+            throw new InvalidArgumentException(__('The short name takes 2 to 31 lower-case letters and digits, starting with a letter.'));
+        }
+        if (Company::query()->where('slug', $slug)->exists()) {
+            throw new InvalidArgumentException(__('A company with the short name :slug exists already.', ['slug' => $slug]));
+        }
+        $company = Company::query()->create([
+            'slug' => $slug,
+            'name' => $name,
+            'schema' => SharedSchema::companySchema($slug),
+            'storage_root' => $home ? null : 'companies/'.$slug,
+            'sort' => (int) Company::query()->max('sort') + 1,
+            'is_active' => true,
+            'is_home' => $home,
+        ]);
+        app('migrator')->migrateCompany($company, ['pretend' => false]);
+
+        return $company;
+    }
+
+    public function create(string $slug, InstallOptions $options, ?User $by = null): Company
+    {
+        return DB::transaction(function () use ($slug, $options, $by): Company {
+            $company = $this->register($slug, $options->company);
+            $this->context->run($company, function () use ($company, $options, $by): void {
+                app(Installer::class)->installCompany($options);
+                Auditor::log('company_created', null, $company->name, ['slug' => $company->slug], userId: $by?->getKey());
+            });
+            $this->assignAdministrators($company, $by);
+
+            return $company;
+        });
+    }
+
+    public function assignAdministrators(Company $company, ?User $by = null): void
+    {
+        $now = now();
+        foreach (User::query()->where('access_type', 'administrator')->where('is_active', true)->pluck('id') as $id) {
+            DB::table('shared.company_user')->insertOrIgnore(['company_id' => $company->id, 'user_id' => $id, 'created_by' => $by?->getKey(), 'created_at' => $now]);
+        }
+    }
+}

@@ -28,5 +28,7 @@ final readonly class InstallOptions
         public bool $fresh = false,
         public bool $force = false,
         public ?string $locale = null,
+        // The short name of the books to install into, where a layer keeps several (Central's companies).
+        public ?string $companySlug = null,
     ) {}
 }

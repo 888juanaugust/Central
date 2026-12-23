@@ -21,7 +21,7 @@ final class ConsoleCompany
     public const OPTION = 'in-company';
 
     /** Commands that work on the schemas, not in a company. */
-    private const NONE = ['migrate', 'migrate:fresh', 'migrate:install', 'migrate:refresh', 'migrate:reset', 'migrate:rollback', 'migrate:status', 'db:wipe', 'central:adopt-companies'];
+    private const NONE = ['migrate', 'migrate:fresh', 'migrate:install', 'migrate:refresh', 'migrate:reset', 'migrate:rollback', 'migrate:status', 'db:wipe', 'central:adopt-companies', 'erp:install'];
 
     public function __construct(private readonly CompanyContext $context) {}
 

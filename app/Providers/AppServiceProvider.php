@@ -17,6 +17,8 @@ use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\Contracts\Prices;
 use App\Domain\Sales\InvoiceDateAging;
 use App\Domain\Sales\ListPrices;
+use App\Domain\Setup\Contracts\InstallTarget;
+use App\Domain\Setup\SingleInstallTarget;
 use App\Models\User;
 use App\Modules\ModuleContext;
 use App\Modules\ModuleRegistry;
@@ -32,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(InstallTarget::class, SingleInstallTarget::class);
         $this->app->scoped(Preferensi::class);
         $this->app->scoped(HakAkses::class);
         $this->app->scoped(MenuRegistry::class);

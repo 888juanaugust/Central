@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Client\Domain\Companies;
 
 use App\Client\Domain\Companies\Console\AdoptCompanies;
+use App\Client\Domain\Companies\Console\CreateCompany;
 use App\Client\Domain\Companies\Console\EachCompany;
 use App\Client\Domain\Companies\Console\MigrateCompanies;
 use App\Client\Domain\Companies\Console\WipeCompanies;
+use App\Domain\Setup\Contracts\InstallTarget;
 use App\Modules\ModuleSchedule;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Console\Events\CommandStarting;
@@ -43,6 +45,7 @@ final class CompaniesServiceProvider extends ServiceProvider
         $this->app->singleton(ConsoleCompany::class);
         $this->app->singleton(QueueCompany::class);
         $this->app->bind(ModuleSchedule::class, CompanySchedule::class);
+        $this->app->bind(InstallTarget::class, CompanyInstallTarget::class);
 
         // A file uploaded on a form waits on one disk for every company, whichever company its save opens.
         config()->set('filesystems.disks.livewire-tmp', ['driver' => 'local', 'root' => storage_path('app/livewire-tmp'), 'throw' => false]);
@@ -55,7 +58,7 @@ final class CompaniesServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(SharedSchema::path());
         if ($this->app->runningInConsole()) {
-            $this->commands([AdoptCompanies::class, EachCompany::class]);
+            $this->commands([AdoptCompanies::class, CreateCompany::class, EachCompany::class]);
         }
 
         // Every command takes --in-company; one started from the shell opens it, or the home company. The

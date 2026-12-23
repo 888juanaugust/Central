@@ -14,9 +14,11 @@ use App\Client\Screens\CentralScreen;
 use App\Client\Seeders\PrintLayoutSeeder;
 use App\Client\Seeders\ScrapWarehouseSeeder;
 use App\Client\Seeders\SystemUserSeeder;
+use App\Client\Shell\ReadyToPickSection;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
 use App\Domain\Company\CalendarFeed;
+use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Models\Inventory\Item;
 use App\Models\Inventory\StockOpnameOrder;
 use App\Models\Inventory\StockOpnameResult;
@@ -74,6 +76,9 @@ final class WarehouseModule extends BaseModule
                 $context->app->make(WarehouseBinder::class)->assertFree($warehouse, $user);
             }
         });
+
+        // The home lists, for a warehouse's own account, what it has to pick.
+        $context->app->make(WaitingRegistry::class)->register(new ReadyToPickSection);
     }
 
     public static function defaultSeeders(): array

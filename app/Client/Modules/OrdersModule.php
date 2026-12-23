@@ -17,6 +17,7 @@ use App\Client\Domain\Pricing\DiscountNote;
 use App\Client\Domain\Pricing\LineRepricing;
 use App\Client\Domain\Stock\Reservations;
 use App\Client\Domain\Stock\StockHint;
+use App\Client\Filament\Pages\OrderApprovals;
 use App\Client\Models\OrderDeliveryNotice;
 use App\Client\Models\StockReservation;
 use App\Client\Screens\CentralScreen;
@@ -31,7 +32,9 @@ use App\Domain\Access\MenuKey;
 use App\Domain\Approval\ApprovalType;
 use App\Domain\Company\CalendarFeed;
 use App\Domain\Numbering\TransactionType;
+use App\Filament\Shell\Menu;
 use App\Filament\Support\PricedDocumentForm;
+use App\Livewire\ApprovalsWaiting;
 use App\Models\Approval\ApprovalRequest;
 use App\Models\Inventory\Item;
 use App\Models\Sales\SalesInvoice;
@@ -74,6 +77,12 @@ final class OrdersModule extends BaseModule
     {
         // The customer's marketing seat approves, the credit check runs, and the reservations ledger follows the decision.
         $context->approvals->register(SeatApproval::type());
+
+        // A waiting order is decided on Order Approvals, which shows the free credit and the stock coverage: the bell
+        // and the home send there whoever may open it, and leave anyone else on the order's own screen.
+        ApprovalsWaiting::routeUsing(SalesOrder::class, fn (SalesOrder $order, User $user): ?array => OrderApprovals::moduleEnabled() && app(HakAkses::class)->allows($user, OrderApprovals::menuKey(), Hak::View)
+            ? ['screen' => CentralScreen::OrderApprovals->value, 'url' => Menu::path(OrderApprovals::getUrl())]
+            : null);
 
         // Under a selling line as it is typed: a sale below cost, and stock short of what the line asks for.
         // An invoice whose below-cost line no approved order priced the same way waits for the Owner (an order

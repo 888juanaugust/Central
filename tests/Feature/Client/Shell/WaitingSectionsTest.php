@@ -5,35 +5,130 @@ namespace Tests\Feature\Client\Shell;
 use App\Client\Access\CentralGroups;
 use App\Client\Domain\Authorization\Authorizations;
 use App\Client\Domain\Claims\SettlementClaims;
+use App\Client\Domain\Warehouse\DeliveryMaker;
 use App\Client\Filament\Pages\Authorizations as AuthorizationsPage;
+use App\Client\Filament\Pages\Fulfilment;
+use App\Client\Filament\Pages\OrderApprovals;
 use App\Client\Filament\Resources\ExpenseClaims\ExpenseClaimResource;
 use App\Client\Filament\Resources\ReturnClaims\ReturnClaimResource;
 use App\Client\Filament\Resources\SettlementClaims\SettlementClaimResource;
 use App\Client\Screens\CentralScreen;
+use App\Domain\Access\Hak;
+use App\Domain\Access\HakAkses;
+use App\Domain\Access\MenuKey;
 use App\Domain\Access\ScreenKey;
+use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
+use App\Filament\Resources\Sales\SalesOrders\SalesOrderResource;
 use App\Filament\Shell\Menu;
 use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Filament\Shell\Waiting\WaitingRow;
+use App\Models\Settings\UserRightOverride;
+use App\Models\User;
 use App\Modules\BaseModule;
 use App\Modules\ModuleRegistry;
 use Carbon\Carbon;
+use Livewire\Livewire;
 use Tests\Feature\Client\Support\HomeFixtures;
 use Tests\Feature\Client\Support\OrderFlow;
 use Tests\TestCase;
 
-/** Central's tabs of the home's waiting column: authorization requests for the Owner, filed claims for whoever may verify them. */
+/** Central's tabs of the home's waiting column: authorization requests for the Owner, filed claims for whoever may verify them, and the warehouse's orders ready to pick. */
 class WaitingSectionsTest extends TestCase
 {
     use HomeFixtures;
     use OrderFlow;
+
+    private User $gudang;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->prepareOrderFlow();
         $this->stock($this->gudangJakarta, 50);
+        $this->stock($this->gudangSurabaya, 20);
+        $this->gudang = $this->warehouseUser();
+    }
+
+    public function test_a_warehouse_user_sees_the_orders_of_their_own_warehouse_ready_to_pick(): void
+    {
+        $jakarta = $this->order(5, $this->gudangJakarta);
+        $surabaya = $this->order(5, $this->gudangSurabaya);
+        app(ApprovalEngine::class)->approve($jakarta, $this->marketing);
+        app(ApprovalEngine::class)->approve($surabaya, $this->marketing);
+
+        $numbers = array_map(fn (WaitingRow $row) => $row->number, $this->rows($this->gudang, 'ready-to-pick'));
+        $this->assertSame([$jakarta->number], $numbers);
+        $this->assertNull($this->rows($this->gudang, 'ready-to-pick')[0]->amount);
+        $this->assertNotContains('ready-to-pick', $this->sectionKeys($this->owner), 'no warehouse limit, no section');
+    }
+
+    public function test_orders_ready_to_pick_stand_oldest_approval_first_until_they_are_delivered(): void
+    {
+        $enteredFirst = $this->order(2, $this->gudangJakarta);
+        $enteredLast = $this->order(3, $this->gudangJakarta);
+        app(ApprovalEngine::class)->approve($enteredLast, $this->marketing);
+        Carbon::setTestNow('2026-10-17 10:00:00');
+        app(ApprovalEngine::class)->approve($enteredFirst, $this->marketing);
+        $this->actingAs($this->gudang);
+
+        $section = array_column(app(WaitingRegistry::class)->sectionsFor($this->gudang), null, 'key')['ready-to-pick'];
+
+        $this->assertSame(__('Ready to pick'), $section['label']);
+        $this->assertSame(2, $section['count']);
+        $this->assertSame([$enteredLast->number, $enteredFirst->number], array_map(fn (WaitingRow $row) => $row->number, $section['rows']));
+        $row = $section['rows'][0];
+        $this->assertSame($this->customer->name, $row->party);
+        $this->assertTrue($enteredLast->fresh()->approved_at->equalTo($row->at));
+        $this->assertSame(Menu::path(Fulfilment::getUrl()), $row->url);
+        $this->assertSame(CentralScreen::Fulfilment->value, $row->screen);
+
+        app(DeliveryMaker::class)->make($enteredLast, $this->gudangJakarta, [], $this->gudang);
+
+        $this->assertSame([$enteredFirst->number], array_map(fn (WaitingRow $row) => $row->number, $this->rows($this->gudang, 'ready-to-pick')));
+    }
+
+    public function test_a_warehouse_user_without_the_fulfilment_screen_has_nothing_ready_to_pick(): void
+    {
+        app(ApprovalEngine::class)->approve($this->order(5, $this->gudangJakarta), $this->marketing);
+        $this->revokeView($this->gudang, CentralScreen::Fulfilment);
+
+        $this->assertNotContains('ready-to-pick', $this->sectionKeys($this->gudang));
+        $this->assertSame(0, app(WaitingRegistry::class)->total($this->gudang));
+    }
+
+    public function test_an_order_waiting_for_approval_belongs_to_order_approvals_and_to_one_section_only(): void
+    {
+        $order = $this->order(5, $this->gudangJakarta);
+
+        $row = collect($this->rows($this->owner, 'approvals'))->firstWhere('number', $order->number);
+        $this->assertSame(CentralScreen::OrderApprovals->value, $row->screen);
+        $this->assertSame(Menu::path(OrderApprovals::getUrl()), $row->url);
+        $this->assertSame(1, collect(app(WaitingRegistry::class)->sectionsFor($this->owner, 50))->flatMap(fn (array $section) => $section['rows'])->where('number', $order->number)->count());
+        $this->assertSame(app(WaitingRegistry::class)->total($this->owner), array_sum(array_column(app(WaitingRegistry::class)->sectionsFor($this->owner), 'count')));
+    }
+
+    public function test_a_waiting_order_shows_the_total_order_approvals_shows_its_approver(): void
+    {
+        $order = $this->order(5, $this->gudangJakarta);
+
+        $row = collect($this->rows($this->marketing, 'approvals'))->firstWhere('number', $order->number);
+
+        $this->assertSame(CentralScreen::OrderApprovals->value, $row->screen);
+        $this->assertSame((int) $order->total, $row->amount);
+        Livewire::test(OrderApprovals::class)->assertTableColumnStateSet('total', $order->total, $order);
+    }
+
+    public function test_whoever_may_not_open_order_approvals_keeps_the_orders_own_screen(): void
+    {
+        $order = $this->order(5, $this->gudangJakarta);
+        $this->revokeView($this->marketing, CentralScreen::OrderApprovals);
+
+        $row = collect($this->rows($this->marketing, 'approvals'))->firstWhere('number', $order->number);
+
+        $this->assertSame(MenuKey::SalesOrders->value, $row->screen);
+        $this->assertSame(Menu::path(SalesOrderResource::getUrl('edit', ['record' => $order])), $row->url);
     }
 
     public function test_a_claim_waits_for_whoever_may_verify_it_and_never_for_its_filer(): void
@@ -144,6 +239,12 @@ class WaitingSectionsTest extends TestCase
 
         $this->assertSame([], $this->sectionKeys($this->owner));
         $this->assertSame(0, app(WaitingRegistry::class)->total($this->owner));
+    }
+
+    private function revokeView(User $user, ScreenKey $screen): void
+    {
+        UserRightOverride::query()->create(['user_id' => $user->id, 'menu_key' => $screen->value, 'right' => Hak::View->value, 'allowed' => false]);
+        app(HakAkses::class)->forget($user);
     }
 }
 

@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Client\Support;
 
+use App\Client\Access\CentralGroups;
 use App\Client\Domain\Claims\ExpenseClaims;
 use App\Client\Domain\Claims\ReturnClaims;
 use App\Client\Domain\Claims\SettlementClaims;
+use App\Client\Domain\Warehouse\WarehouseBinder;
 use App\Client\Models\ExpenseClaim;
 use App\Client\Models\ReturnClaim;
 use App\Client\Models\SettlementClaim;
@@ -20,6 +22,15 @@ use App\Models\User;
  */
 trait HomeFixtures
 {
+    /** A Warehouse account bound to the Jakarta warehouse, as the Owner binds one. */
+    protected function warehouseUser(): User
+    {
+        $user = $this->member(CentralGroups::WAREHOUSE, [$this->jakarta]);
+        app(WarehouseBinder::class)->bind($this->gudangJakarta, $user, $this->owner);
+
+        return $user;
+    }
+
     /** @return list<string> */
     protected function sectionKeys(User $user): array
     {

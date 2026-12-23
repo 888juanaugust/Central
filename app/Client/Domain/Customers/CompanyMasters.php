@@ -43,7 +43,7 @@ final class CompanyMasters
 
     /** @var array<string, array{0: list<string>, 1: string|null}> table => [its key columns, the column marking its default] */
     private const KEYS = [
-        'customer_categories' => [['name'], 'is_default'],
+        'customer_categories' => [['name', 'parent_id'], 'is_default'],
         'customer_types' => [['code'], null],
         'price_categories' => [['name'], 'is_default'],
         'discount_categories' => [['name'], null],
@@ -56,13 +56,19 @@ final class CompanyMasters
         'accounts' => [['no'], null],
     ];
 
+    /** @var array<string, array<string, string>> a key column that is itself a link: matched through the row it points at */
+    private const LINKED_KEYS = [
+        'customer_categories' => ['parent_id' => 'customer_categories'],
+    ];
+
     /**
      * The id, in schema $to, of the row $id of $table in schema $from, and
-     * whether it was found by its key (true too when there was nothing to find).
+     * whether it was found by its key (true too when there was nothing to
+     * find). With no match, the company's default unless $withDefault is off.
      *
      * @return array{0: int|null, 1: bool}
      */
-    public function find(string $table, int|string|null $id, string $from, string $to): array
+    public function find(string $table, int|string|null $id, string $from, string $to, bool $withDefault = true): array
     {
         if ($id === null || $id === '') {
             return [null, true];
@@ -70,28 +76,47 @@ final class CompanyMasters
         [$keys, $default] = self::KEYS[$table];
         $source = DB::table("{$from}.{$table}")->where('id', $id)->first();
         if ($source !== null) {
-            $match = $this->byKey($table, $source, $keys, $to);
+            $match = $this->byKey($table, $source, $from, $to);
             if ($match !== null) {
                 return [$match, true];
             }
         }
 
-        return [$default === null ? null : $this->defaultOf($table, $default, $to), false];
+        return [$default === null || ! $withDefault ? null : $this->defaultOf($table, $default, $to), false];
     }
 
-    /** The id of the row in schema $to known by the same key as $source, or null. */
-    public function byKey(string $table, object $source, ?array $keys, string $to): ?int
+    /**
+     * The id of the row in schema $to known by the same key as $source (a row
+     * of schema $from), or null. A category is known by its name under the
+     * same parent, the parent found the same way.
+     */
+    public function byKey(string $table, object $source, string $from, string $to): ?int
     {
-        $keys ??= self::KEYS[$table][0];
+        $keys = self::KEYS[$table][0];
         if ($table === 'branches' && blank($source->code ?? null)) {
             $keys = ['name']; // a branch without a code is known by its name
         }
         $query = DB::table("{$to}.{$table}");
         foreach ($keys as $key) {
-            if (($source->{$key} ?? null) === null) {
+            $value = $source->{$key} ?? null;
+            if (isset(self::LINKED_KEYS[$table][$key])) {
+                if ($value === null) {
+                    $query->whereNull($key);
+
+                    continue;
+                }
+                $value = $this->find(self::LINKED_KEYS[$table][$key], $value, $from, $to, false)[0];
+                if ($value === null) {
+                    return null; // its parent is not there, so neither is it
+                }
+                $query->where($key, $value);
+
+                continue;
+            }
+            if ($value === null) {
                 return null; // a salesperson linked to no login, say: nothing to know it by
             }
-            $query->where($key, $source->{$key});
+            $query->where($key, $value);
         }
         $id = $query->orderBy('id')->value('id');
 

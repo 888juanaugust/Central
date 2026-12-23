@@ -276,6 +276,20 @@ As built in part 2 (shared customers, combined credit):
   - Debt notices stay per company: each company notices its own aged invoice.
   - `central:share-customers` brings companies level with the home company; it refuses a company
     holding customers of its own (an id or a number the source holds otherwise).
+  - **A company keeps its own links after the first copy.** A customer new in a company takes every
+    link matched there (else that company's default); after that, a save elsewhere matches again only
+    the links it changed, and a change with no match there leaves that company's value as it was. So
+    one company's branch, warehouse, salesperson, accounts and terms never move because another company
+    edited the phone number. The receiving company's activity log notes every customer that came,
+    changed (which columns, never their values) or went, by whom.
+  - **Categories are known by name under the same parent**, the parent matched the same way, as the
+    table's own unique key has it.
+  - **A buyer account or a price rule in any company keeps the customer**: the delete is refused, since
+    those rows would go with it.
+  - **Shared ids pass every id a company gave out**, deleted rows' included (`SharedIds`), so a new
+    customer never takes a deleted one's history.
+  - **Combined credit is counted per company, not per name**: two companies of one name are both
+    counted and shown as one line.
 
 ### Tests
 - Isolation: an item, vendor, document and setting made in company A are not found, listed, counted,

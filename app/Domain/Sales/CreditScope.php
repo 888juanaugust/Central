@@ -13,16 +13,16 @@ class CreditScope
 {
     /**
      * Calls $count once per set of books counted, with true for the open
-     * company's, and returns each result: the open company's under '', any
-     * other under its company's name.
+     * company's, and returns each result as [the company's name, the
+     * result]: the open company's first, named ''.
      *
      * @template T
      *
      * @param  callable(bool): T  $count
-     * @return array<string, T>
+     * @return list<array{0: string, 1: T}>
      */
     public function each(callable $count): array
     {
-        return ['' => $count(true)];
+        return [['', $count(true)]];
     }
 }

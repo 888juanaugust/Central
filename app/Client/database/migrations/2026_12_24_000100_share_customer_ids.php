@@ -1,11 +1,12 @@
 <?php
 
+use App\Client\Domain\Companies\SharedIds;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 // The company's customers, contacts and addresses take their ids from the shared sequences, so a
-// customer mirrored into every company keeps one id. Each sequence is moved past the ids this
-// company already holds; it never moves back.
+// customer mirrored into every company keeps one id. Each sequence is moved past every id this
+// company gave out, deleted rows' included; it never moves back.
 return new class extends Migration
 {
     private const TABLES = [
@@ -17,25 +18,21 @@ return new class extends Migration
     public function up(): void
     {
         foreach (self::TABLES as $table => $sequence) {
-            $this->passOwnIds($table, $sequence);
+            SharedIds::passOwnIds($table, $sequence);
             DB::statement("ALTER TABLE {$table} ALTER COLUMN id SET DEFAULT nextval('{$sequence}')");
         }
     }
 
     public function down(): void
     {
-        foreach (array_keys(self::TABLES) as $table) {
-            DB::statement("ALTER TABLE {$table} ALTER COLUMN id SET DEFAULT nextval('{$table}_id_seq')");
-        }
-    }
-
-    private function passOwnIds(string $table, string $sequence): void
-    {
-        $highest = (int) DB::table($table)->max('id');
-        $state = DB::selectOne("SELECT last_value, is_called FROM {$sequence}");
-        $drawn = $state->is_called ? (int) $state->last_value : 0;
-        if ($highest > $drawn) {
-            DB::select('SELECT setval(?, ?, true)', [$sequence, $highest]);
+        foreach (self::TABLES as $table => $sequence) {
+            $own = SharedIds::ownSequence($table) ?? "{$table}_id_seq";
+            // Back on its own sequence, past every id the shared one gave out.
+            $highest = max((int) DB::table($table)->max('id'), SharedIds::drawn($sequence), SharedIds::drawn($own));
+            if ($highest > 0) {
+                DB::select('SELECT setval(?, ?, true)', [$own, $highest]);
+            }
+            DB::statement("ALTER TABLE {$table} ALTER COLUMN id SET DEFAULT nextval('{$own}')");
         }
     }
 };

@@ -91,9 +91,9 @@ final class TermsMirror
     {
         $values = array_diff_key((array) $row, array_flip(self::OWN));
         foreach ($links as $column => $linked) {
-            $values[$column] = $this->masters->find($linked, $values[$column], $from, $to)[0];
+            $values[$column] = $this->masters->find($linked, $values[$column], $from, $to, false)[0];
         }
-        $existing = $this->masters->byKey($table, $row, null, $to) ?? $this->masters->byKey($table, $before, null, $to);
+        $existing = $this->masters->byKey($table, $before, $from, $to) ?? $this->masters->byKey($table, $row, $from, $to);
         if ($existing !== null) {
             DB::table("{$to}.{$table}")->where('id', $existing)->update($values);
 

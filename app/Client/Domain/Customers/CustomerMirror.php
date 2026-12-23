@@ -35,6 +35,9 @@ final class CustomerMirror
     /** @var list<string> the child tables that travel with a customer */
     public const CHILDREN = ['customer_contacts', 'customer_addresses'];
 
+    /** What a company keeps of its own for a customer, removed with it: the buyer accounts and the price rules. */
+    private const OWN_TABLES = ['customer_users', 'customer_price_rules'];
+
     /** Opening balances name their party by type and id, with no foreign key. */
     private const OPENINGS = 'opening_balances';
 
@@ -69,8 +72,11 @@ final class CustomerMirror
             return;
         }
         $from = self::openSchema();
+        // What this save changed: a company's own links are matched again only where the save changed them.
+        $changed = array_values(array_diff(array_keys($customer->getChanges()), ['updated_at']));
         foreach ($this->targets($from) as $company) {
-            $this->pushTo((int) $customer->getKey(), $from, $company);
+            $visited = [];
+            $this->pushTo((int) $customer->getKey(), $from, $company, $visited, $changed);
         }
     }
 
@@ -92,12 +98,16 @@ final class CustomerMirror
     }
 
     /**
-     * Writes customer $id of schema $from, with its children, into one company,
-     * its links matched there.
+     * Writes customer $id of schema $from, with its children, into one company.
+     * A customer new there has every link matched there (else that company's
+     * default); one already there keeps its own branch, warehouse, salesperson,
+     * accounts and terms, except the links named in $changed, which are matched
+     * again (else kept). The receiving company's activity log names what came.
      *
      * @param  array<int, true>  $visited  the customers already written in this call (a parent before its child)
+     * @param  list<string>  $changed  the columns the save changed
      */
-    public function pushTo(int $id, string $from, Company $target, array &$visited = []): void
+    public function pushTo(int $id, string $from, Company $target, array &$visited = [], array $changed = []): void
     {
         if (isset($visited[$id])) {
             return;
@@ -113,9 +123,17 @@ final class CustomerMirror
 
         $unmatched = [];
         foreach (CompanyMasters::CUSTOMER_LINKS as $column => $table) {
-            [$mapped, $found] = $this->masters->find($table, $row[$column], $from, $to);
-            if (! $found && ($before === null || (string) $before->{$column} !== (string) $mapped)) {
+            if ($before !== null && ! in_array($column, $changed, true)) {
+                $row[$column] = $before->{$column}; // the company's own choice stands
+
+                continue;
+            }
+            [$mapped, $found] = $this->masters->find($table, $row[$column], $from, $to, $before === null);
+            if (! $found) {
                 $unmatched[] = $column;
+                if ($before !== null) {
+                    $mapped = $before->{$column}; // no match for the change: the company keeps its own
+                }
             }
             $row[$column] = $mapped;
         }
@@ -133,9 +151,9 @@ final class CustomerMirror
         $this->children($id, $from, $to);
         if ($before === null) {
             $this->levelCounters($from, $to);
-        }
-        if ($unmatched !== []) {
-            $this->note($row, $from, $to, $unmatched);
+            $this->note($row, $from, $to, ['change' => 'created', 'unmatched' => $unmatched]);
+        } elseif ($changed !== []) {
+            $this->note($row, $from, $to, ['change' => 'changed', 'columns' => $changed, 'unmatched' => $unmatched]);
         }
     }
 
@@ -162,8 +180,11 @@ final class CustomerMirror
         if (! Mirroring::on()) {
             return;
         }
-        foreach ($this->targets() as $company) {
-            DB::table("{$company->schema}.customers")->where('id', $customer->getKey())->delete();
+        $from = self::openSchema();
+        foreach ($this->targets($from) as $company) {
+            if (DB::table("{$company->schema}.customers")->where('id', $customer->getKey())->delete() > 0) {
+                $this->note(['id' => $customer->getKey(), 'number' => $customer->number, 'name' => $customer->name], $from, $company->schema, ['change' => 'deleted']);
+            }
         }
     }
 
@@ -224,6 +245,12 @@ final class CustomerMirror
         if (DB::table("{$company->schema}.".self::OPENINGS)->where('party_type', $morph)->where('party_id', $id)->exists()) {
             $places[] = $this->label(self::OPENINGS);
         }
+        // A company's own buyer accounts and price rules for the customer would go with it: they hold it too.
+        foreach (self::OWN_TABLES as $table) {
+            if (DB::table("{$company->schema}.{$table}")->where('customer_id', $id)->exists()) {
+                $places[] = $this->label($table);
+            }
+        }
 
         return array_values(array_unique($places));
     }
@@ -234,12 +261,14 @@ final class CustomerMirror
     }
 
     /**
-     * The receiving company's activity log notes the links it could not match.
+     * The receiving company's activity log notes what came from another
+     * company, by whom, which columns (never their values) and the links it
+     * could not match.
      *
      * @param  array<string, mixed>  $row
-     * @param  list<string>  $columns
+     * @param  array<string, mixed>  $what
      */
-    private function note(array $row, string $from, string $to, array $columns): void
+    private function note(array $row, string $from, string $to, array $what): void
     {
         DB::table("{$to}.audit_logs")->insert([
             'user_id' => auth('web')->id(),
@@ -248,7 +277,7 @@ final class CustomerMirror
             'document_id' => $row['id'],
             'reference' => mb_substr(trim($row['number'].' '.$row['name']), 0, 120),
             'ip' => app()->runningInConsole() ? null : request()->ip(),
-            'meta' => json_encode(['from' => Company::query()->where('schema', $from)->value('name'), 'unmatched' => $columns]),
+            'meta' => json_encode(['from' => Company::query()->where('schema', $from)->value('name')] + array_filter($what, fn ($v) => $v !== [])),
             'created_at' => now(),
         ]);
     }

@@ -81,6 +81,23 @@ final class CombinedCreditTest extends TestCase
         $this->assertThrows(fn () => app(CreditCheck::class)->assert($this->customer, 600_000), RuntimeException::class, 'over its credit limit');
     }
 
+    public function test_two_companies_of_one_name_are_both_counted(): void
+    {
+        // A third company named like the second: its tables copied empty (rolled back with the test).
+        DB::statement('CREATE SCHEMA company_third');
+        foreach (DB::table('information_schema.tables')->where('table_schema', 'company_other')->where('table_type', 'BASE TABLE')->pluck('table_name') as $table) {
+            DB::statement("CREATE TABLE company_third.\"{$table}\" (LIKE company_other.\"{$table}\" INCLUDING DEFAULTS)");
+        }
+        DB::table('shared.companies')->insert(['slug' => 'third', 'schema' => 'company_third', 'name' => 'Other Company', 'is_home' => false, 'is_active' => true, 'sort' => 3, 'created_at' => now(), 'updated_at' => now()]);
+        $this->invoice('company_test', 1_000_000);
+        $this->invoice('company_other', 2_000_000);
+        DB::table('company_third.sales_invoices')->insert(['id' => 1, 'number' => 'INV-3', 'trans_date' => '2026-12-01', 'customer_id' => $this->customer->id, 'total' => 500_000, 'payment_status' => 'unpaid', 'created_at' => now(), 'updated_at' => now()]);
+
+        $check = app(CreditCheck::class);
+        $this->assertSame(3_500_000, $check->exposure($this->customer), 'neither company of the one name is dropped');
+        $this->assertSame(['Other Company' => 2_500_000], $check->exposureByCompany($this->customer), 'one name, one line, both counted');
+    }
+
     public function test_the_order_form_and_the_portal_strip_name_the_company_holding_debt(): void
     {
         app(Preferensi::class)->set(PreferensiKey::CreditNoticeDays, 120);

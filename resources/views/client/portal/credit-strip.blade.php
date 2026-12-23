@@ -19,7 +19,7 @@
         <div class="ae-credit-strip__label">{{ __('You owe') }}</div>
         <div class="ae-credit-strip__value">{{ Format::money($strip['exposure']) }}</div>
         @if ($strip['elsewhere'] !== [])
-            <div class="ae-credit-strip__note">{{ __('Of which :list', ['list' => collect($strip['elsewhere'])->map(fn (int $amount, string $company) => __(':amount at :company', ['amount' => Format::money($amount), 'company' => $company]))->implode(', ')]) }}</div>
+            <div class="ae-credit-strip__note">{{ __('Of which :list', ['list' => collect($strip['elsewhere'])->map(fn (int $amount, int|string $company) => __(':amount at :company', ['amount' => Format::money($amount), 'company' => (string) $company]))->implode(', ')]) }}</div>
         @endif
     </div>
     <div class="ae-credit-strip__item">

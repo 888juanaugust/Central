@@ -164,7 +164,7 @@ class OrderApprovals extends ErpPage implements HasTable
     {
         $elsewhere = $customer === null ? [] : app(CreditCheck::class)->exposureByCompany($customer);
 
-        return $elsewhere === [] ? null : __('Of which :list', ['list' => collect($elsewhere)->map(fn (int $amount, string $company) => __(':amount at :company', ['amount' => Format::money($amount), 'company' => $company]))->implode(', ')]);
+        return $elsewhere === [] ? null : __('Of which :list', ['list' => collect($elsewhere)->map(fn (int $amount, int|string $company) => __(':amount at :company', ['amount' => Format::money($amount), 'company' => (string) $company]))->implode(', ')]);
     }
 
     private function freeCredit(?Customer $customer): string

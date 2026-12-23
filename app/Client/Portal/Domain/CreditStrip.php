@@ -66,12 +66,10 @@ final class CreditStrip
     private function oldest(Customer $customer): array
     {
         $column = app(AgingDate::class)->issuedColumn();
-        $found = app(CreditScope::class)->each(fn () => SalesInvoice::query()->where('customer_id', $customer->id)->where('payment_status', '!=', 'paid')
-            ->selectRaw("*, {$column} AS ages_from")->orderByRaw($column)->first());
-        $found = array_filter($found);
-        uasort($found, fn (SalesInvoice $a, SalesInvoice $b) => strcmp((string) $a->ages_from, (string) $b->ages_from));
-        $company = array_key_first($found);
+        $found = array_values(array_filter(app(CreditScope::class)->each(fn () => SalesInvoice::query()->where('customer_id', $customer->id)->where('payment_status', '!=', 'paid')
+            ->selectRaw("*, {$column} AS ages_from")->orderByRaw($column)->first()), fn (array $pair) => $pair[1] !== null));
+        usort($found, fn (array $a, array $b) => strcmp((string) $a[1]->ages_from, (string) $b[1]->ages_from));
 
-        return $company === null ? [null, ''] : [$found[$company], (string) $company];
+        return $found === [] ? [null, ''] : [$found[0][1], $found[0][0]];
     }
 }

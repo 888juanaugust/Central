@@ -19,13 +19,13 @@ final class CompaniesCreditScope extends CreditScope
 
     public function each(callable $count): array
     {
-        $results = ['' => $count(true)];
+        $results = [['', $count(true)]];
         $open = $this->context->current();
         if ($open === null) {
             return $results;
         }
         foreach (Company::query()->where('is_active', true)->whereKeyNot($open->id)->orderBy('sort')->orderBy('id')->get() as $company) {
-            $results[$company->name] = $this->context->readIn($company, fn () => $count(false));
+            $results[] = [(string) $company->name, $this->context->readIn($company, fn () => $count(false))];
         }
 
         return $results;

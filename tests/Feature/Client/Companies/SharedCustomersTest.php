@@ -20,6 +20,7 @@ use App\Filament\Support\SafeDelete;
 use App\Models\Company\Branch;
 use App\Models\Company\PaymentTerm;
 use App\Models\Sales\Customer;
+use App\Models\Sales\CustomerCategory;
 use App\Models\Sales\PriceCategory;
 use Carbon\CarbonImmutable;
 use Database\Seeders\System\DocumentSeriesSeeder;
@@ -78,12 +79,49 @@ final class SharedCustomersTest extends TestCase
         $customer = Customer::query()->create(['number' => 'C-90003', 'name' => 'CV Timur', 'branch_id' => $branch->id]);
 
         $this->assertSame($default, (int) $this->inOther($customer->id)->branch_id, "no branch MKS there: the company's default");
-        $note = DB::table('company_other.audit_logs')->where('action', 'customer_mirrored')->where('document_id', $customer->id)->sole();
-        $this->assertSame(['branch_id'], json_decode($note->meta, true)['unmatched']);
-        $this->assertSame('Test Company', json_decode($note->meta, true)['from']);
+        $note = json_decode(DB::table('company_other.audit_logs')->where('action', 'customer_mirrored')->where('document_id', $customer->id)->sole()->meta, true);
+        $this->assertSame(['from' => 'Test Company', 'change' => 'created', 'unmatched' => ['branch_id']], $note);
 
         $customer->update(['notes' => 'Calls on Mondays']);
-        $this->assertSame(1, DB::table('company_other.audit_logs')->where('action', 'customer_mirrored')->count(), 'a later save notes nothing new');
+        $later = json_decode(DB::table('company_other.audit_logs')->where('action', 'customer_mirrored')->orderByDesc('id')->first()->meta, true);
+        $this->assertSame(['from' => 'Test Company', 'change' => 'changed', 'columns' => ['notes']], $later, 'the change is named, and nothing is unmatched again');
+    }
+
+    public function test_a_company_keeps_its_own_branch_warehouse_salesperson_and_accounts(): void
+    {
+        $makassar = Branch::query()->create(['name' => 'Cabang Makassar', 'code' => 'MKS', 'is_default' => false, 'used_all_user' => true, 'is_active' => true]);
+        DB::table('company_other.branches')->insert(['name' => 'Pusat', 'code' => 'PST', 'is_default' => true, 'used_all_user' => true, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $surabaya = (int) DB::table('company_other.branches')->insertGetId(['name' => 'Cabang Surabaya', 'code' => 'SBY', 'is_default' => false, 'used_all_user' => true, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $customer = Customer::query()->create(['number' => 'C-90020', 'name' => 'Bengkel Sendiri', 'branch_id' => $makassar->id]);
+
+        // The other company puts the customer in a branch of its own.
+        $this->openCompany('other');
+        Customer::query()->findOrFail($customer->id)->update(['branch_id' => $surabaya]);
+        $this->openCompany('test');
+        $this->assertSame($makassar->id, (int) $customer->fresh()->branch_id, 'no SBY here: this company keeps its own branch');
+
+        // An ordinary edit in either company leaves the other's branch alone.
+        $customer->fresh()->update(['work_phone' => '0411-555']);
+        $this->assertSame($surabaya, (int) $this->inOther($customer->id)->branch_id);
+        $this->openCompany('other');
+        Customer::query()->findOrFail($customer->id)->update(['notes' => 'Rings first']);
+        $this->openCompany('test');
+        $this->assertSame($makassar->id, (int) $customer->fresh()->branch_id);
+        $this->assertSame('Rings first', $customer->fresh()->notes);
+    }
+
+    public function test_two_categories_of_one_name_under_different_parents_stay_apart(): void
+    {
+        $bengkel = CustomerCategory::query()->create(['name' => 'Bengkel Induk']);
+        $toko = CustomerCategory::query()->create(['name' => 'Toko Induk']);
+        $a = CustomerCategory::query()->create(['name' => 'Jakarta', 'parent_id' => $bengkel->id]);
+        $b = CustomerCategory::query()->create(['name' => 'Jakarta', 'parent_id' => $toko->id]);
+        $b->touch();
+        $a->touch();
+
+        $there = DB::table('company_other.customer_categories as c')->join('company_other.customer_categories as p', 'p.id', '=', 'c.parent_id')
+            ->where('c.name', 'Jakarta')->orderBy('p.name')->pluck('p.name')->all();
+        $this->assertSame(['Bengkel Induk', 'Toko Induk'], $there);
     }
 
     public function test_a_payment_term_made_or_renamed_in_one_company_is_the_same_elsewhere(): void
@@ -144,6 +182,24 @@ final class SharedCustomersTest extends TestCase
         $free = Customer::query()->create(['number' => 'C-90005', 'name' => 'Toko Bebas']);
         $this->assertTrue(SafeDelete::run($free));
         $this->assertNull($this->inOther($free->id), 'deleted in every company');
+    }
+
+    public function test_a_buyer_account_or_price_rule_elsewhere_keeps_the_customer(): void
+    {
+        $customer = Customer::query()->create(['number' => 'C-90007', 'name' => 'Toko Portal']);
+        DB::table('company_other.customer_users')->insert(['customer_id' => $customer->id, 'name' => 'Pembeli', 'email' => 'buyer@example.test', 'password' => 'x', 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->assertThrows(fn () => $customer->delete(), RecordInUse::class, 'Other Company');
+        $this->assertSame(1, DB::table('company_other.customer_users')->where('customer_id', $customer->id)->count());
+    }
+
+    public function test_a_delete_is_logged_where_it_landed(): void
+    {
+        $customer = Customer::query()->create(['number' => 'C-90008', 'name' => 'Toko Hapus']);
+        $customer->delete();
+
+        $note = json_decode(DB::table('company_other.audit_logs')->where('action', 'customer_mirrored')->where('document_id', $customer->id)->orderByDesc('id')->first()->meta, true);
+        $this->assertSame(['from' => 'Test Company', 'change' => 'deleted'], $note);
     }
 
     public function test_a_customer_used_elsewhere_names_the_company_in_the_refusal(): void

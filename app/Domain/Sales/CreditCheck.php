@@ -51,20 +51,26 @@ final class CreditCheck
     /** Open receivables (invoices, down payments and opening balances, less credits) of the customer or its parent group. */
     public function exposure(Customer $customer): int
     {
-        return array_sum($this->scope->each(fn () => $this->exposureHere($customer)));
+        return array_sum(array_column($this->scope->each(fn () => $this->exposureHere($customer)), 1));
     }
 
     /**
-     * The open receivables held in other books than the open company's, by company; none that are nothing.
+     * The open receivables held in other books than the open company's, by
+     * company name; none that are nothing. A name of digits comes back as an
+     * int key, as PHP keys go.
      *
-     * @return array<string, int>
+     * @return array<int|string, int>
      */
     public function exposureByCompany(Customer $customer): array
     {
-        $each = $this->scope->each(fn () => $this->exposureHere($customer));
-        unset($each['']);
+        $named = [];
+        foreach ($this->scope->each(fn () => $this->exposureHere($customer)) as [$company, $amount]) {
+            if ($company !== '' && $amount !== 0) {
+                $named[$company] = ($named[$company] ?? 0) + $amount; // two companies of one name show as one line
+            }
+        }
 
-        return array_filter($each, fn (int $amount) => $amount !== 0);
+        return $named;
     }
 
     private function exposureHere(Customer $customer): int
@@ -91,7 +97,7 @@ final class CreditCheck
     public function openOrders(Customer $customer, ?int $excludeOrderId = null): int
     {
         // The order left out is the open company's: another's with the same id still counts.
-        return array_sum($this->scope->each(fn (bool $here) => $this->openOrdersHere($customer, $here ? $excludeOrderId : null)));
+        return array_sum(array_column($this->scope->each(fn (bool $here) => $this->openOrdersHere($customer, $here ? $excludeOrderId : null)), 1));
     }
 
     private function openOrdersHere(Customer $customer, ?int $excludeOrderId): int
@@ -110,10 +116,10 @@ final class CreditCheck
     {
         $basis = $this->prefs->get(PreferensiKey::AgingBasis);
         $column = $basis === 'due_date' ? 'due_date' : $this->aging->issuedColumn();
-        $oldest = collect($this->scope->each(fn () => collect([
+        $oldest = collect(array_column($this->scope->each(fn () => collect([
             SalesInvoice::query()->whereIn('customer_id', $this->groupIds($customer))->where('payment_status', '!=', 'paid')->min(DB::raw($column)),
             $this->openings($this->groupIds($customer))->min($basis === 'due_date' ? 'due_date' : 'document_date'),
-        ])->filter()->min()))->filter()->min();
+        ])->filter()->min()), 1))->filter()->min();
 
         return $oldest ? max(0, (int) Carbon::parse($oldest)->diffInDays(today(), false)) : 0;
     }

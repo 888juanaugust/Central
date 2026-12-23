@@ -1,28 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-label="Lapisan arsitektur Central: base August ERP dan lapisan klien" font-family="Geist, ui-sans-serif, system-ui, sans-serif"><title>Lapisan arsitektur Central: base August ERP dan lapisan klien</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#5d6475"/></marker></defs>
-<rect x="10" y="14" width="212" height="50" rx="10" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-label="Lapisan arsitektur Central: base August ERP dan lapisan klien" font-family="Geist, ui-sans-serif, system-ui, sans-serif"><title>Lapisan arsitektur Central: base August ERP dan lapisan klien</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#606889"/></marker></defs>
+<rect x="10" y="14" width="212" height="50" rx="4" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
 <text x="116.0" y="34.9" text-anchor="middle" font-size="11" font-weight="600" fill="#6941c6">Panel staf  /admin</text>
-<text x="116.0" y="49.4" text-anchor="middle" font-size="9" fill="#5d6475">nama Central, ruang kerja bertab</text>
-<rect x="234" y="14" width="212" height="50" rx="10" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
+<text x="116.0" y="49.4" text-anchor="middle" font-size="9" fill="#606889">nama Central, ruang kerja bertab</text>
+<rect x="234" y="14" width="212" height="50" rx="4" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
 <text x="340.0" y="34.9" text-anchor="middle" font-size="11" font-weight="600" fill="#6941c6">Portal pembeli  /portal</text>
-<text x="340.0" y="49.4" text-anchor="middle" font-size="9" fill="#5d6475">nama Javaindo, harga pelanggan</text>
-<rect x="458" y="14" width="212" height="50" rx="10" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
+<text x="340.0" y="49.4" text-anchor="middle" font-size="9" fill="#606889">nama Javaindo, harga pelanggan</text>
+<rect x="458" y="14" width="212" height="50" rx="4" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
 <text x="564.0" y="34.9" text-anchor="middle" font-size="11" font-weight="600" fill="#6941c6">Situs publik  /</text>
-<text x="564.0" y="49.4" text-anchor="middle" font-size="9" fill="#5d6475">dua bahasa, tanpa harga</text>
-<rect x="10" y="80" width="660" height="84" rx="10" fill="#eaf0fd" stroke="#bfd0f6" stroke-width="1"/>
-<text x="340.0" y="110.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2f5bea">Lapisan klien  app/Client  +  config/client.php</text>
-<text x="340.0" y="125.3" text-anchor="middle" font-size="9.5" fill="#5d6475">Modul Central (pesanan, daftar harga, pelanggan, klaim, penagihan, gudang, portal, situs, operasi, buku),</text>
-<text x="340.0" y="140.5" text-anchor="middle" font-size="9.5" fill="#5d6475">layar client__*, model dan migrasi sendiri, seeder, string, ClientServiceProvider (boot paling akhir)</text>
-<rect x="10" y="176" width="660" height="84" rx="10" fill="#ffffff" stroke="#cbd2e0" stroke-width="1"/>
-<text x="340.0" y="206.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1d2433">Base August ERP  (disalin sekali, tidak di-merge lagi)</text>
-<text x="340.0" y="221.3" text-anchor="middle" font-size="9.5" fill="#5d6475">Akuntansi, persediaan, pembelian, penjualan, kas dan bank, aset tetap, pajak, laporan;</text>
-<text x="340.0" y="236.5" text-anchor="middle" font-size="9.5" fill="#5d6475">registri modul, lapisan posting, grup akses, mesin persetujuan, pencetakan, shell ruang kerja</text>
-<rect x="10" y="272" width="158" height="40" rx="10" fill="#1d2433" stroke="#1d2433" stroke-width="1"/>
+<text x="564.0" y="49.4" text-anchor="middle" font-size="9" fill="#606889">dua bahasa, tanpa harga</text>
+<rect x="10" y="80" width="660" height="84" rx="4" fill="#e8edfc" stroke="#c0cdf3" stroke-width="1"/>
+<text x="340.0" y="110.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4064d0">Lapisan klien  app/Client  +  config/client.php</text>
+<text x="340.0" y="125.3" text-anchor="middle" font-size="9.5" fill="#606889">Modul Central (pesanan, daftar harga, pelanggan, klaim, penagihan, gudang, portal, situs, operasi, buku),</text>
+<text x="340.0" y="140.5" text-anchor="middle" font-size="9.5" fill="#606889">layar client__*, model dan migrasi sendiri, seeder, string, ClientServiceProvider (boot paling akhir)</text>
+<rect x="10" y="176" width="660" height="84" rx="4" fill="#ffffff" stroke="#d5daea" stroke-width="1"/>
+<text x="340.0" y="206.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#232a4d">Base August ERP  (disalin sekali, tidak di-merge lagi)</text>
+<text x="340.0" y="221.3" text-anchor="middle" font-size="9.5" fill="#606889">Akuntansi, persediaan, pembelian, penjualan, kas dan bank, aset tetap, pajak, laporan;</text>
+<text x="340.0" y="236.5" text-anchor="middle" font-size="9.5" fill="#606889">registri modul, lapisan posting, grup akses, mesin persetujuan, pencetakan, shell ruang kerja</text>
+<rect x="10" y="272" width="158" height="40" rx="4" fill="#232a4d" stroke="#232a4d" stroke-width="1"/>
 <text x="89.0" y="295.2" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">Laravel 13</text>
-<rect x="177" y="272" width="158" height="40" rx="10" fill="#1d2433" stroke="#1d2433" stroke-width="1"/>
+<rect x="177" y="272" width="158" height="40" rx="4" fill="#232a4d" stroke="#232a4d" stroke-width="1"/>
 <text x="256.0" y="295.2" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">Filament 5</text>
-<rect x="344" y="272" width="158" height="40" rx="10" fill="#1d2433" stroke="#1d2433" stroke-width="1"/>
+<rect x="344" y="272" width="158" height="40" rx="4" fill="#232a4d" stroke="#232a4d" stroke-width="1"/>
 <text x="423.0" y="295.2" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">PostgreSQL 16</text>
-<rect x="511" y="272" width="158" height="40" rx="10" fill="#1d2433" stroke="#1d2433" stroke-width="1"/>
+<rect x="511" y="272" width="158" height="40" rx="4" fill="#232a4d" stroke="#232a4d" stroke-width="1"/>
 <text x="590.0" y="295.2" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">Redis</text>
-<text x="670" y="325" text-anchor="end" font-size="8.5" font-weight="400" fill="#5d6475">Base diubah hanya di titik yang tidak terjangkau lapisan klien, dan setiap perubahan disebut di spesifikasinya.</text>
+<text x="670" y="325" text-anchor="end" font-size="8.5" font-weight="400" fill="#606889">Base diubah hanya di titik yang tidak terjangkau lapisan klien, dan setiap perubahan disebut di spesifikasinya.</text>
 </svg>

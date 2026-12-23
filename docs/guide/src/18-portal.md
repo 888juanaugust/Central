@@ -352,5 +352,5 @@ notifikasi; Agus Pratama (Pembelian) memeriksa barangnya dan memverifikasi klaim
 
 ### Siapa diberi tahu
 
-Kursi sales dan marketing pelanggan mendapat notifikasi di lonceng. Notifikasi untuk yang berhak
+Kursi sales dan marketing pelanggan mendapat notifikasi di panel. Notifikasi untuk yang berhak
 membuka **Klaim Retur** (kursi sales) membawa tautan ke klaim itu.

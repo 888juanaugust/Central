@@ -1,38 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" role="img" aria-label="Alur daftar harga: dari unggahan sampai versi baru" font-family="Geist, ui-sans-serif, system-ui, sans-serif"><title>Alur daftar harga: dari unggahan sampai versi baru</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#5d6475"/></marker></defs>
-<rect x="8" y="30" width="100" height="64" rx="10" fill="#ffffff" stroke="#cbd2e0" stroke-width="1"/>
-<text x="58.0" y="50.7" text-anchor="middle" font-size="11" font-weight="600" fill="#1d2433">Unggah</text>
-<text x="58.0" y="65.2" text-anchor="middle" font-size="9" fill="#5d6475">file mentah</text>
-<text x="58.0" y="79.7" text-anchor="middle" font-size="9" fill="#5d6475">disimpan selamanya</text>
-<rect x="123" y="30" width="100" height="64" rx="10" fill="#ffffff" stroke="#cbd2e0" stroke-width="1"/>
-<text x="173.0" y="50.7" text-anchor="middle" font-size="11" font-weight="600" fill="#1d2433">Parse</text>
-<text x="173.0" y="65.2" text-anchor="middle" font-size="9" fill="#5d6475">ke staging,</text>
-<text x="173.0" y="79.7" text-anchor="middle" font-size="9" fill="#5d6475">lewat antrian</text>
-<path d="M109,62 L121,62" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="238" y="30" width="100" height="64" rx="10" fill="#fff2d4" stroke="#f1d79a" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" role="img" aria-label="Alur daftar harga: dari unggahan sampai versi baru" font-family="Geist, ui-sans-serif, system-ui, sans-serif"><title>Alur daftar harga: dari unggahan sampai versi baru</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#606889"/></marker></defs>
+<rect x="8" y="30" width="100" height="64" rx="4" fill="#ffffff" stroke="#d5daea" stroke-width="1"/>
+<text x="58.0" y="50.7" text-anchor="middle" font-size="11" font-weight="600" fill="#232a4d">Unggah</text>
+<text x="58.0" y="65.2" text-anchor="middle" font-size="9" fill="#606889">file mentah</text>
+<text x="58.0" y="79.7" text-anchor="middle" font-size="9" fill="#606889">disimpan selamanya</text>
+<rect x="123" y="30" width="100" height="64" rx="4" fill="#ffffff" stroke="#d5daea" stroke-width="1"/>
+<text x="173.0" y="50.7" text-anchor="middle" font-size="11" font-weight="600" fill="#232a4d">Parse</text>
+<text x="173.0" y="65.2" text-anchor="middle" font-size="9" fill="#606889">ke staging,</text>
+<text x="173.0" y="79.7" text-anchor="middle" font-size="9" fill="#606889">lewat antrian</text>
+<path d="M109,62 L121,62" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="238" y="30" width="100" height="64" rx="4" fill="#fff2d4" stroke="#f1d79a" stroke-width="1"/>
 <text x="288.0" y="50.7" text-anchor="middle" font-size="11" font-weight="600" fill="#8a5a00">Validasi</text>
-<text x="288.0" y="65.2" text-anchor="middle" font-size="9" fill="#5d6475">blokir dan</text>
-<text x="288.0" y="79.7" text-anchor="middle" font-size="9" fill="#5d6475">catatan per baris</text>
-<path d="M224,62 L236,62" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="353" y="30" width="100" height="64" rx="10" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
+<text x="288.0" y="65.2" text-anchor="middle" font-size="9" fill="#606889">blokir dan</text>
+<text x="288.0" y="79.7" text-anchor="middle" font-size="9" fill="#606889">catatan per baris</text>
+<path d="M224,62 L236,62" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="353" y="30" width="100" height="64" rx="4" fill="#f2edfd" stroke="#d7c9f6" stroke-width="1"/>
 <text x="403.0" y="50.7" text-anchor="middle" font-size="11" font-weight="600" fill="#6941c6">Pratinjau beda</text>
-<text x="403.0" y="65.2" text-anchor="middle" font-size="9" fill="#5d6475">baru, berubah, tetap,</text>
-<text x="403.0" y="79.7" text-anchor="middle" font-size="9" fill="#5d6475">hilang, error</text>
-<path d="M339,62 L351,62" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="468" y="30" width="100" height="64" rx="10" fill="#eaf0fd" stroke="#bfd0f6" stroke-width="1"/>
-<text x="518.0" y="57.9" text-anchor="middle" font-size="11" font-weight="600" fill="#2f5bea">Disetujui</text>
-<text x="518.0" y="72.4" text-anchor="middle" font-size="9" fill="#5d6475">oleh manusia</text>
-<path d="M454,62 L466,62" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="583" y="30" width="100" height="64" rx="10" fill="#e7f6ec" stroke="#b7e0c3" stroke-width="1"/>
+<text x="403.0" y="65.2" text-anchor="middle" font-size="9" fill="#606889">baru, berubah, tetap,</text>
+<text x="403.0" y="79.7" text-anchor="middle" font-size="9" fill="#606889">hilang, error</text>
+<path d="M339,62 L351,62" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="468" y="30" width="100" height="64" rx="4" fill="#e8edfc" stroke="#c0cdf3" stroke-width="1"/>
+<text x="518.0" y="57.9" text-anchor="middle" font-size="11" font-weight="600" fill="#4064d0">Disetujui</text>
+<text x="518.0" y="72.4" text-anchor="middle" font-size="9" fill="#606889">oleh manusia</text>
+<path d="M454,62 L466,62" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="583" y="30" width="100" height="64" rx="4" fill="#e4f6ea" stroke="#b7e0c3" stroke-width="1"/>
 <text x="633.0" y="50.7" text-anchor="middle" font-size="11" font-weight="600" fill="#166534">Versi baru</text>
-<text x="633.0" y="65.2" text-anchor="middle" font-size="9" fill="#5d6475">harga lama tidak</text>
-<text x="633.0" y="79.7" text-anchor="middle" font-size="9" fill="#5d6475">pernah diubah</text>
-<path d="M569,62 L581,62" fill="none" stroke="#5d6475" stroke-width="1.3" marker-end="url(#arrow)"/>
-<rect x="300" y="130" width="240" height="64" rx="10" fill="#fde7e7" stroke="#f3b9b9" stroke-width="1"/>
+<text x="633.0" y="65.2" text-anchor="middle" font-size="9" fill="#606889">harga lama tidak</text>
+<text x="633.0" y="79.7" text-anchor="middle" font-size="9" fill="#606889">pernah diubah</text>
+<path d="M569,62 L581,62" fill="none" stroke="#606889" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="300" y="130" width="240" height="64" rx="4" fill="#fde7e7" stroke="#f3b9b9" stroke-width="1"/>
 <text x="420.0" y="151.2" text-anchor="middle" font-size="10.5" font-weight="600" fill="#a11d1d">Rem pengaman</text>
-<text x="420.0" y="165.0" text-anchor="middle" font-size="8.5" fill="#5d6475">&gt; 20 % harga berubah atau satu harga</text>
-<text x="420.0" y="178.9" text-anchor="middle" font-size="8.5" fill="#5d6475">bergerak &gt; 50 %: konfirmasi kedua diketik</text>
-<path d="M403,95 L420,128" fill="none" stroke="#5d6475" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
-<path d="M540,162 L518,96" fill="none" stroke="#5d6475" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
-<text x="8" y="222" text-anchor="start" font-size="9" font-weight="400" fill="#5d6475">SKU yang tidak ada di file dibiarkan dan ditandai; hanya kotak &quot;penggantian penuh&quot; yang menonaktifkannya.</text>
-<text x="8" y="238" text-anchor="start" font-size="8.2" font-weight="400" fill="#5d6475">Format ekspor = format impor: KODE | MERK | KATEGORI | TIPE_PRODUK | MOBIL | PART_NUMBER | DESCRIPTION | QTY_PER_CTN | SATUAN_DASAR | HARGA | AKTIF | CATATAN</text>
+<text x="420.0" y="165.0" text-anchor="middle" font-size="8.5" fill="#606889">&gt; 20 % harga berubah atau satu harga</text>
+<text x="420.0" y="178.9" text-anchor="middle" font-size="8.5" fill="#606889">bergerak &gt; 50 %: konfirmasi kedua diketik</text>
+<path d="M403,95 L420,128" fill="none" stroke="#606889" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+<path d="M540,162 L518,96" fill="none" stroke="#606889" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+<text x="8" y="222" text-anchor="start" font-size="9" font-weight="400" fill="#606889">SKU yang tidak ada di file dibiarkan dan ditandai; hanya kotak &quot;penggantian penuh&quot; yang menonaktifkannya.</text>
+<text x="8" y="238" text-anchor="start" font-size="8.2" font-weight="400" fill="#606889">Format ekspor = format impor: KODE | MERK | KATEGORI | TIPE_PRODUK | MOBIL | PART_NUMBER | DESCRIPTION | QTY_PER_CTN | SATUAN_DASAR | HARGA | AKTIF | CATATAN</text>
 </svg>

@@ -62,12 +62,12 @@ const shots = [
     ['workspace-tab', 'admin', '/admin', { settle: 2500, clicks: ['[data-group-btn="sales"]', '.ae-modmenu[data-group="sales"] .ae-tile[data-key="customer__sales-order"]', '[data-group-btn="sales"]', '.ae-modmenu[data-group="sales"] .ae-tile[data-key="customer__sales-invoice"]'] }],
     ['profil', 'admin', '/admin/profile'],
     ['pelanggan-daftar', 'admin', '/admin/customer/customer'],
-    ['pelanggan-form', 'admin', `/admin/customer/customer/${ids.customer}/edit`],
+    ['pelanggan-form', 'admin', `/admin/customer/customer/${ids.customer}/edit`, { height: 1200 }],
     ['pelanggan-undang', 'admin', `/admin/customer/customer/${ids.customer}/edit`, { settle: 1200, frameClicks: ['button:has-text("Undang pembeli")'] }],
     ['tipe-pelanggan', 'admin', '/admin/client/customer-types'],
     ['tim', 'admin', '/admin/client/teams'],
     ['barang-daftar', 'admin', '/admin/inventory/item'],
-    ['barang-form', 'admin', `/admin/inventory/item/${ids.item}/edit`],
+    ['barang-form', 'admin', `/admin/inventory/item/${ids.item}/edit`, { height: 1500 }],
     ['daftar-harga', 'admin', '/admin/client/price-list'],
     ['daftar-harga-impor', 'admin', ids.import ? `/admin/client/price-list/${ids.import}` : '/admin/client/price-list'],
     ['harga-pelanggan', 'admin', '/admin/client/customer-prices'],
@@ -76,7 +76,7 @@ const shots = [
     ['persetujuan-pesanan', 'marketing', '/admin/client/order-approvals', { height: 1400 }],
     ['pemenuhan', 'admin', '/admin/client/fulfilment'],
     ['surat-jalan-daftar', 'admin', '/admin/customer/delivery-order'],
-    ['cetak-surat-jalan', 'admin', abs(ids.suratJalan), { height: 1300 }],
+    ['cetak-surat-jalan', 'admin', abs(ids.suratJalan), { height: 1400 }],
     ['cetak-surat-pengantar', 'admin', abs(ids.suratPengantar), { height: 1000 }],
     ['faktur-daftar', 'admin', '/admin/customer/sales-invoice'],
     ['cetak-faktur', 'admin', abs(ids.faktur), { height: 1300 }],
@@ -150,6 +150,18 @@ const executablePath = await fs.access('/opt/pw-browsers/chromium').then(() => '
 const browser = await chromium.launch({ headless: true, executablePath });
 const contexts = new Map();
 const viewport = { width: 1440, height: 900 };
+// The named menu leaves a wide table less room: the window may grow this far so that every column shows.
+const widest = 1760;
+
+/** How many pixels of the screen in front are scrolled out of sight sideways (a wide table, mostly). */
+const hiddenWidth = (page) => page.evaluate(() => {
+    const frame = [...document.querySelectorAll('iframe')].find((f) => f.offsetParent !== null && f.getBoundingClientRect().height > 0);
+    const doc = frame?.contentDocument ?? document;
+
+    return Math.max(0, ...[...doc.querySelectorAll('.fi-page *')]
+        .filter((el) => el.clientWidth > 0 && ['auto', 'scroll'].includes(el.ownerDocument.defaultView.getComputedStyle(el).overflowX))
+        .map((el) => el.scrollWidth - el.clientWidth));
+});
 
 async function contextFor(who) {
     if (contexts.has(who)) return contexts.get(who);
@@ -203,6 +215,14 @@ for (const [name, who, target, options = {}] of shots) {
             await page.waitForTimeout(900);
         }
         await page.waitForTimeout(options.settle ?? 700);
+        // Widen the window until nothing is cut off at the right; a table wider than the limit keeps its scroll.
+        let width = viewport.width;
+        const hidden = await hiddenWidth(page);
+        if (hidden > 1 && width + hidden <= widest) {
+            width += hidden;
+            await page.setViewportSize({ width, height: maxHeight });
+            await page.waitForTimeout(700);
+        }
         // In the workspace the screen lives in the open tab's frame: cut the shot where its content ends.
         const content = await page.evaluate(() => {
             const frame = [...document.querySelectorAll('iframe')].find((f) => f.offsetParent !== null && f.getBoundingClientRect().height > 0);
@@ -217,15 +237,26 @@ for (const [name, who, target, options = {}] of shots) {
                 return document.documentElement.scrollHeight;
             }
         });
-        const height = Math.max(Math.min(Math.ceil(content) + 24, maxHeight), 420);
+        // The menu stands as high as the window: cut lower than it needs, its foot would be sliced through.
+        const menu = await page.evaluate(() => {
+            const list = document.querySelector('.ae-side-list');
+            if (!list) return 0;
+
+            return [...list.parentElement.children].reduce((sum, el) => sum + (el === list ? [...list.children].reduce((h, row) => h + row.getBoundingClientRect().height, 0) : el.getBoundingClientRect().height), 0) + 24;
+        });
+        const height = Math.max(Math.min(Math.ceil(content) + 24, maxHeight), Math.ceil(menu), 420);
+        if (menu) {
+            await page.setViewportSize({ width, height });
+            await page.waitForTimeout(500);
+        }
         const file = path.join(out, `${name}.jpg`);
         // A page that is mostly empty canvas (the sign-in pages) is cut around the element that matters.
         const box = options.focus ? await page.locator(options.focus).first().boundingBox() : null;
         const clip = box
             ? { x: Math.max(box.x - 200, 0), y: Math.max(box.y - 140, 0), width: Math.min(box.width + 400, viewport.width), height: box.height + 220 }
-            : { x: 0, y: 0, width: viewport.width, height };
+            : { x: 0, y: 0, width, height };
         await page.screenshot({ path: file, type: 'jpeg', quality: 82, clip, fullPage: true });
-        console.log(`${name} ← ${target}`);
+        console.log(`${name} ← ${target}${width > viewport.width ? ` (${width} px wide)` : hidden > 1 ? ` (${hidden} px scrolled)` : ''}`);
     } catch (e) {
         failed++;
         console.error(`FAILED ${name} (${target}): ${e.message.split('\n')[0]}`);

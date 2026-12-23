@@ -1,6 +1,6 @@
 # Lampiran C. Daftar layar
 
-Layar disusun per grup menu dalam urutan rel workspace (enum `App\Filament\Modul`) dan, di dalam
+Layar disusun per grup menu dalam urutan menu kiri workspace, dengan Pengaturan di kaki menu (enum `App\Filament\Modul`) dan, di dalam
 grup, dalam urutan menu yang sama dengan halaman `docs/standard/`. Nama Indonesia diambil dari
 `lang/id/menu.php` (layar base) dan `lang/id.json` (layar Central); nama Inggris adalah nama yang
 tampil bila bahasa pengguna English. Tanda bintang (\*) menandai layar milik Central (kunci

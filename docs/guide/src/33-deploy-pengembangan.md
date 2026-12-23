@@ -276,7 +276,7 @@ ditulis, dan mendarat di lapisan klien kecuali di berkas base yang disebut `CLAU
 | 5 | Situs publik | `2026-10-13-public-site-design.md` |
 | 6 | Operasi dan deploy | `2026-10-14-operations-and-deployment-design.md` |
 | 7 | Peran, jenis pelanggan, jam penerimaan | `2026-10-15-roles-types-and-acceptance-clock-design.md` |
-| 8 | Cetakan, pantauan pengiriman, lonceng | `2026-10-16-prints-watch-and-notifications-design.md` |
+| 8 | Cetakan, pantauan pengiriman, notifikasi | `2026-10-16-prints-watch-and-notifications-design.md` |
 | 9 | Intelijen stok, hitung, barang rusak | `2026-10-17-stock-intelligence-counts-and-damaged-goods-design.md` |
 | 10 | Buku, ulang tahun, tepi | `2026-10-18-books-birthdays-and-edges-design.md` |
 | 11 | Tim biru | `2026-10-23-blue-team-design.md` |

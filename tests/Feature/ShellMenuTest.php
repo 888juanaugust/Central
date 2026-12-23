@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Domain\Access\MenuKey;
 use App\Domain\Access\ScreenKind;
+use App\Domain\Pengaturan\Preferensi;
+use App\Domain\Pengaturan\PreferensiKey;
 use App\Filament\Pages\Workspace;
+use App\Filament\Shell\Hue;
 use App\Filament\Shell\Menu;
 use App\Filament\Support\ErpResource;
 use App\Models\Settings\AccessGroup;
@@ -12,6 +15,8 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use ReflectionMethod;
 use Tests\TestCase;
 
 /** The workspace shell: the rail and tile menu show what the user may open, and every form tab carries an icon for the side column. */
@@ -59,10 +64,73 @@ class ShellMenuTest extends TestCase
             foreach ($group['tiles'] as $tile) {
                 $this->assertNotNull(ScreenKind::tryFrom($tile['kind']), $tile['label']);
                 $this->assertNotEmpty($tile['icon'], $tile['label'].' has no icon');
+                $this->assertContains($tile['hue'], Hue::NAMES);
+                $this->assertNotEmpty($tile['solid']);
+                if (is_string($tile['icon']) && str_starts_with($tile['icon'], 'heroicon-o-')) {
+                    $this->assertSame('heroicon-s-'.substr($tile['icon'], strlen('heroicon-o-')), $tile['solid']);
+                    $this->assertNotEmpty(svg($tile['solid'])->toHtml(), $tile['label']);
+                } else {
+                    $this->assertSame($tile['icon'], $tile['solid']);
+                }
                 $this->assertStringStartsWith('/admin/', Menu::path($tile['url']));
             }
         }
         $this->assertCount(count(Menu::screens()), Menu::paths(), 'every screen has its own path');
+    }
+
+    public function test_only_a_named_outline_heroicon_has_a_solid_twin(): void
+    {
+        $solid = new ReflectionMethod(Menu::class, 'solid');
+
+        $this->assertSame('heroicon-s-cube', $solid->invoke(null, 'heroicon-o-cube'));
+        $this->assertSame('heroicon-s-cube', $solid->invoke(null, 'heroicon-s-cube'));
+        $this->assertSame('phosphor-o-cube', $solid->invoke(null, 'phosphor-o-cube'));
+        $this->assertSame(Heroicon::OutlinedClock, $solid->invoke(null, Heroicon::OutlinedClock));
+    }
+
+    public function test_a_groups_tiles_stand_by_kind_work_first(): void
+    {
+        $this->seed();
+        $this->enableAllModules();
+        $this->actingAsAdmin();
+
+        foreach (Menu::forUser() as $group) {
+            $kinds = array_column($group['kinds'], 'kind');
+            $this->assertSame(array_values(array_intersect(['work', 'setup', 'tool'], $kinds)), $kinds, $group['label']);
+            $this->assertSame(count($group['tiles']), array_sum(array_map(fn (array $kind) => count($kind['tiles']), $group['kinds'])));
+            foreach ($group['kinds'] as $kind) {
+                $this->assertNotEmpty($kind['tiles']);
+                $this->assertSame(ScreenKind::from($kind['kind'])->label(), $kind['label']);
+                foreach ($kind['tiles'] as $tile) {
+                    $this->assertSame($kind['kind'], $tile['kind'], $tile['label']);
+                }
+            }
+        }
+        $this->assertSame('sales', Menu::index()[MenuKey::SalesInvoices->value]['group']);
+        $this->assertSame(__('menu.modules.Sales'), Menu::index()[MenuKey::SalesInvoices->value]['groupLabel']);
+        $this->assertEqualsCanonicalizing(
+            collect(Menu::forUser())->flatMap(fn (array $group) => array_column($group['tiles'], 'key'))->all(),
+            array_keys(Menu::index()),
+        );
+    }
+
+    public function test_the_index_follows_the_signed_in_user_and_the_module_switches(): void
+    {
+        $this->seed();
+        $this->enableAllModules();
+        $this->actingAsAdmin();
+        $this->assertArrayHasKey(MenuKey::JournalVouchers->value, Menu::index());
+        $this->assertArrayHasKey(MenuKey::SalesTargets->value, Menu::index());
+
+        app(Preferensi::class)->set(PreferensiKey::SalesExtras, false);
+        $this->freshRequest();
+        $this->assertArrayNotHasKey(MenuKey::SalesTargets->value, Menu::index());
+
+        $sales = User::factory()->create(['is_active' => true]);
+        AccessGroup::query()->where('name', 'Sales')->firstOrFail()->users()->attach($sales);
+        $this->actingAs($sales);
+        $this->assertArrayNotHasKey(MenuKey::JournalVouchers->value, Menu::index());
+        $this->assertArrayHasKey(MenuKey::SalesOrders->value, Menu::index());
     }
 
     public function test_every_form_tab_has_an_icon_for_the_side_column(): void

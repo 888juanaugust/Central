@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Shell;
 
+use App\Domain\Access\ScreenKind;
 use App\Domain\Access\Screens;
 use App\Filament\Modul;
 use App\Filament\Pages\Reports\ReportPage;
@@ -19,6 +20,9 @@ use Filament\Facades\Filament;
  */
 final class Menu
 {
+    /** The order in which a module's menu lists its kinds of screen. */
+    public const KIND_ORDER = [ScreenKind::Work, ScreenKind::Setup, ScreenKind::Tool];
+
     /** @return array<string, class-string> menu key value → the screen's resource or page class */
     public static function screens(): array
     {
@@ -40,7 +44,16 @@ final class Menu
     }
 
     /**
-     * @return list<array{key: string, label: string, icon: string, tiles: list<array{key: string, label: string, url: string, icon: mixed, kind: string}>}>
+     * The groups with at least one reachable screen. A group's tiles are flat, in the standard's order;
+     * its kinds hold the same tiles by kind, in KIND_ORDER, leaving out a kind with none.
+     *
+     * @return list<array{
+     *     key: string,
+     *     label: string,
+     *     icon: string,
+     *     tiles: list<array{key: string, label: string, url: string, icon: mixed, solid: mixed, hue: string, kind: string}>,
+     *     kinds: list<array{kind: string, label: string, tiles: list<array{key: string, label: string, url: string, icon: mixed, solid: mixed, hue: string, kind: string}>}>
+     * }>
      */
     public static function forUser(): array
     {
@@ -54,20 +67,49 @@ final class Menu
                 if ($class === null || ! $class::canAccess()) {
                     continue;
                 }
+                $icon = $class::getNavigationIcon();
                 $tiles[] = [
                     'key' => $key->value,
                     'label' => $key->label(),
                     'url' => self::url($class),
-                    'icon' => $class::getNavigationIcon(),
+                    'icon' => $icon,
+                    'solid' => self::solid($icon),
+                    'hue' => Hue::of($key),
                     'kind' => $key->kind()->value,
                 ];
             }
-            if ($tiles !== []) {
-                $groups[] = ['key' => $modul->value, 'label' => $modul->getLabel(), 'icon' => $modul->getIcon(), 'tiles' => $tiles];
+            if ($tiles === []) {
+                continue;
             }
+            $kinds = [];
+            foreach (self::KIND_ORDER as $kind) {
+                $ofKind = array_values(array_filter($tiles, fn (array $tile): bool => $tile['kind'] === $kind->value));
+                if ($ofKind !== []) {
+                    $kinds[] = ['kind' => $kind->value, 'label' => $kind->label(), 'tiles' => $ofKind];
+                }
+            }
+            $groups[] = ['key' => $modul->value, 'label' => $modul->getLabel(), 'icon' => $modul->getIcon(), 'tiles' => $tiles, 'kinds' => $kinds];
         }
 
         return $groups;
+    }
+
+    /**
+     * Every screen the current user may open, by menu key value. Built on each call, so it follows
+     * whoever is signed in and the modules switched on at that moment.
+     *
+     * @return array<string, array{key: string, label: string, url: string, icon: mixed, solid: mixed, hue: string, kind: string, group: string, groupLabel: string}>
+     */
+    public static function index(): array
+    {
+        $index = [];
+        foreach (self::forUser() as $group) {
+            foreach ($group['tiles'] as $tile) {
+                $index[$tile['key']] = [...$tile, 'group' => $group['key'], 'groupLabel' => $group['label']];
+            }
+        }
+
+        return $index;
     }
 
     /** @return array<string, string> path → menu key value, for every screen the user may open, so a framed page can tell one screen from another */
@@ -87,6 +129,14 @@ final class Menu
     public static function path(string $url): string
     {
         return rtrim((string) parse_url($url, PHP_URL_PATH), '/') ?: '/';
+    }
+
+    /** The solid twin of an outline Heroicon given by name; any other icon stays as it is. */
+    private static function solid(mixed $icon): mixed
+    {
+        return is_string($icon) && str_starts_with($icon, 'heroicon-o-')
+            ? substr_replace($icon, 'heroicon-s-', 0, strlen('heroicon-o-'))
+            : $icon;
     }
 
     /** @param  class-string  $class */

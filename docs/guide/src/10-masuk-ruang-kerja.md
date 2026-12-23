@@ -132,8 +132,8 @@ lonceng persetujuan, notifikasi, dan kalender.
    - **Angka perusahaan.** **Penjualan bulan ini**, **Piutang belum lunas**, **Utang belum lunas** dan
      **Kas dan bank**, hanya bagi pengguna yang boleh membuka **Daftar Laporan** dan tidak dibatasi
      cabang.
-3. Di kolom **Menunggu Anda** di sebelah kanan, lihat apa yang menunggu keputusan atau pekerjaan
-   Anda. Angka di judulnya adalah jumlah semuanya. Di bawahnya ada satu tab untuk setiap bagian yang
+3. Di kolom **Menunggu Anda** di sebelah kanan (di jendela yang kurang lebar: di bawah pintasan dan
+   angka perusahaan, lihat langkah 12), lihat apa yang menunggu keputusan atau pekerjaan Anda. Angka di judulnya adalah jumlah semuanya. Di bawahnya ada satu tab untuk setiap bagian yang
    berisi: **Persetujuan**, **Otorisasi**, **Klaim untuk diverifikasi** dan, untuk akun gudang,
    **Perlu disiapkan**. Tiap bagian menampilkan lima baris pertama; klik sebuah baris untuk membukanya
    sebagai tab, atau tautan **Buka …** untuk membuka layarnya. Di bawahnya, blok **Faktur lewat jatuh
@@ -163,8 +163,11 @@ lonceng persetujuan, notifikasi, dan kalender.
     tab.
 12. Bila perlu ruang lebih lebar, klik **Ciutkan menu**: menu tinggal ikon, dan nama muncul saat kursor
     berada di atas ikon. Klik lagi untuk membentangkannya; peramban mengingat pilihan Anda. Di layar
-    sempit (di bawah 1024 piksel) menu disembunyikan; buka dengan tombol **Buka menu** di atas, dan
-    kolom **Menunggu Anda** pindah ke bawah Dashboard.
+    sempit (di bawah 1024 piksel) menu disembunyikan; buka dengan tombol **Buka menu** di atas.
+    Kolom **Menunggu Anda** berdiri di bawah pintasan dan angka perusahaan setiap kali Dashboard tidak
+    cukup lebar untuk dua kolom. Dengan menu terbentang, itu terjadi pada jendela yang lebih sempit
+    dari sekitar 1280 piksel; **Ciutkan menu** mengembalikan kolom ke sebelah kanan selama jendela
+    tidak lebih sempit dari sekitar 1100 piksel.
 13. Klik lonceng **Menunggu persetujuan Anda** di kanan atas untuk melihat dokumen yang bisa Anda
     setujui sekarang. Klik sebuah baris untuk membukanya sebagai tab.
 14. Untuk membaca pengingat dari sistem, klik avatar Anda di kanan atas lalu **Notifikasi**. Gunakan

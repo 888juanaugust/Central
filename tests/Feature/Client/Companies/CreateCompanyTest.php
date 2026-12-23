@@ -12,6 +12,8 @@ use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Setup\InstallOptions;
 use App\Models\Company\Currency;
+use App\Models\Company\PaymentTerm;
+use App\Models\Sales\Customer;
 use App\Models\Settings\AccessGroup;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -42,6 +44,23 @@ final class CreateCompanyTest extends TestCase
         // the company that was open is untouched and open again
         $this->assertSame('test', app(CompanyContext::class)->current()?->slug);
         $this->assertSame('Test Company', app(Preferensi::class)->get(PreferensiKey::CompanyName));
+    }
+
+    public function test_creating_a_company_brings_every_customer_and_its_terms(): void
+    {
+        $owner = $this->actingAsAdmin();
+        $term = PaymentTerm::query()->create(['name' => 'Net 33', 'due_days' => 33]);
+        $customer = Customer::query()->create(['number' => 'C-77001', 'name' => 'Bengkel Tiga', 'payment_term_id' => $term->id]);
+        $contact = $customer->contacts()->create(['name' => 'Rina', 'sort' => 1]);
+        $seededHere = PaymentTerm::query()->pluck('due_days', 'name')->all();
+
+        app(CompanyCreator::class)->create('third', $this->installOptions(), $owner);
+
+        $copied = DB::table('company_third.customers')->where('id', $customer->id)->sole();
+        $this->assertSame('C-77001', $copied->number);
+        $this->assertSame('Net 33', DB::table('company_third.payment_terms')->where('id', $copied->payment_term_id)->value('name'));
+        $this->assertSame('Rina', DB::table('company_third.customer_contacts')->where('id', $contact->id)->value('name'));
+        $this->assertSame($seededHere, PaymentTerm::query()->pluck('due_days', 'name')->all(), "the new company's install seeds its own terms, not this company's");
     }
 
     public function test_refuses_a_bad_or_taken_slug(): void

@@ -6,6 +6,7 @@ namespace Tests\Feature\Client\Companies;
 
 use App\Client\Domain\Authorization\Authorizations;
 use App\Client\Domain\Customers\CustomerTypeTerms;
+use App\Client\Domain\Customers\Mirroring;
 use App\Client\Domain\Sales\SalesPeople;
 use App\Client\Domain\Teams\TeamAssigner;
 use App\Client\Models\AuthorizationRequest;
@@ -168,6 +169,25 @@ final class SharedCustomersTest extends TestCase
         $this->actingAs($this->owner);
         app(Authorizations::class)->approve(AuthorizationRequest::query()->sole(), $this->owner);
         $this->assertSame('Acme Trading Baru', $this->inOther($customer->id)->name);
+    }
+
+    public function test_share_customers_fills_a_company_that_missed_some(): void
+    {
+        $customer = Mirroring::paused(fn () => Customer::query()->create(['number' => 'C-90010', 'name' => 'Terlewat']));
+        $this->assertNull($this->inOther($customer->id));
+
+        $this->artisan('central:share-customers')->assertSuccessful();
+        $this->assertSame('Terlewat', $this->inOther($customer->id)?->name);
+        $this->artisan('central:share-customers')->assertSuccessful();
+        $this->assertSame(1, DB::table('company_other.customers')->where('number', 'C-90010')->count());
+    }
+
+    public function test_share_customers_refuses_a_company_with_customers_of_its_own(): void
+    {
+        DB::table('company_other.customers')->insert(['id' => 999_001, 'number' => 'OWN-1', 'name' => 'Sendiri', 'ship_same_as_bill' => true, 'default_sales_disc' => 0, 'default_inc_tax' => false, 'tax_same_as_bill' => true, 'credit_limit_mode' => 'per_customer', 'credit_limit_age_enabled' => false, 'credit_limit_age_days' => 0, 'credit_limit_amount_enabled' => false, 'credit_limit_amount' => 0, 'is_active' => true]);
+
+        $this->artisan('central:share-customers')->assertFailed();
+        $this->assertSame('Sendiri', $this->inOther(999_001)->name);
     }
 
     public function test_two_companies_never_give_one_number_twice(): void

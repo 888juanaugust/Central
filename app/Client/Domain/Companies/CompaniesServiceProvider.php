@@ -8,6 +8,7 @@ use App\Client\Domain\Companies\Console\AdoptCompanies;
 use App\Client\Domain\Companies\Console\CreateCompany;
 use App\Client\Domain\Companies\Console\EachCompany;
 use App\Client\Domain\Companies\Console\MigrateCompanies;
+use App\Client\Domain\Companies\Console\ShareCustomers;
 use App\Client\Domain\Companies\Console\WipeCompanies;
 use App\Client\Domain\Customers\CustomerMirror;
 use App\Client\Domain\Customers\TermsMirror;
@@ -81,7 +82,7 @@ final class CompaniesServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(SharedSchema::path());
         if ($this->app->runningInConsole()) {
-            $this->commands([AdoptCompanies::class, CreateCompany::class, EachCompany::class]);
+            $this->commands([AdoptCompanies::class, CreateCompany::class, EachCompany::class, ShareCustomers::class]);
         }
 
         // Every command takes --in-company; one started from the shell opens it, or the home company. The

@@ -47,6 +47,9 @@ final class TermsMirror
     /** Writes the master as the open company holds it to every other company. */
     public function push(Model $master): void
     {
+        if (! Mirroring::on()) {
+            return;
+        }
         [$table, $links] = self::MASTERS[$master::class];
         $from = CustomerMirror::openSchema();
         $row = DB::table("{$from}.{$table}")->where('id', $master->getKey())->first();

@@ -65,6 +65,9 @@ final class CustomerMirror
     /** Writes the customer as the open company holds it to every other company. */
     public function push(Customer $customer): void
     {
+        if (! Mirroring::on()) {
+            return;
+        }
         $from = self::openSchema();
         foreach ($this->targets($from) as $company) {
             $this->pushTo((int) $customer->getKey(), $from, $company);
@@ -74,6 +77,9 @@ final class CustomerMirror
     /** Writes a customer's contacts and addresses as the open company holds them to every other company. */
     public function pushChildren(int $customerId): void
     {
+        if (! Mirroring::on()) {
+            return;
+        }
         $from = self::openSchema();
         foreach ($this->targets($from) as $company) {
             if (! DB::table("{$company->schema}.customers")->where('id', $customerId)->exists()) {
@@ -136,6 +142,9 @@ final class CustomerMirror
     /** Refuses the delete while any other company uses the customer, naming the company and the screens. */
     public function refuseWhileUsed(Customer $customer): void
     {
+        if (! Mirroring::on()) {
+            return;
+        }
         $places = [];
         foreach ($this->targets() as $company) {
             foreach ($this->placesIn($company, (int) $customer->getKey()) as $place) {
@@ -150,6 +159,9 @@ final class CustomerMirror
     /** Deletes the customer, and with it its children, in every other company. */
     public function removeElsewhere(Customer $customer): void
     {
+        if (! Mirroring::on()) {
+            return;
+        }
         foreach ($this->targets() as $company) {
             DB::table("{$company->schema}.customers")->where('id', $customer->getKey())->delete();
         }

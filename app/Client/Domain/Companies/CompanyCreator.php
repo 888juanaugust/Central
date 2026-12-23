@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Companies;
 
+use App\Client\Domain\Customers\CustomerCopy;
+use App\Client\Domain\Customers\Mirroring;
 use App\Domain\Audit\Auditor;
 use App\Domain\Setup\Installer;
 use App\Domain\Setup\InstallOptions;
@@ -55,11 +57,17 @@ final class CompanyCreator
 
         return DB::transaction(function () use ($slug, $options, $by): Company {
             $company = $this->register($slug, $options->company);
-            $this->context->run($company, function () use ($company, $options, $by): void {
+            // The install seeds the new company's own defaults, and nobody else's.
+            Mirroring::paused(fn () => $this->context->run($company, function () use ($company, $options, $by): void {
                 app(Installer::class)->installCompany($options);
                 Auditor::log('company_created', null, $company->name, ['slug' => $company->slug], userId: $by?->getKey());
-            });
+            }));
             $this->assignAdministrators($company, $by);
+            // Customers are shared: the new company starts with every one of them and the terms behind them.
+            $home = Company::query()->where('is_home', true)->first();
+            if ($home !== null && $home->isNot($company)) {
+                app(CustomerCopy::class)->into($company, $home);
+            }
 
             return $company;
         });

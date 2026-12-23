@@ -171,13 +171,14 @@ window.aeWorkspace = function (cfg) {
             this.openGroup = null;
             this.announce();
             this.$nextTick(() => {
-                // On a narrow screen the module's button is out of sight: the bar's menu button stands in.
-                var button = [document.querySelector('[data-group-btn="' + key + '"]'), document.querySelector('.ae-menu-btn')]
-                    .find((candidate) => candidate && candidate.getClientRects().length > 0);
+                // On a narrow screen the module's button is in the closed drawer and takes no focus: the bar's menu button stands in.
+                [document.querySelector('[data-group-btn="' + key + '"]'), document.querySelector('.ae-menu-btn')].some((button) => {
+                    if (button) {
+                        button.focus();
+                    }
 
-                if (button) {
-                    button.focus();
-                }
+                    return button !== null && document.activeElement === button;
+                });
             });
         },
 

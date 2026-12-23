@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
  * Drives the workspace shell in Chromium and fails on the first broken
- * behaviour: a module's view filters its tiles and gives the focus back, tiles
- * open tabs, a tab keeps what was typed while another tab or a module's view is
- * in front, no tile's name spills out in Indonesian, the tab list survives a
- * reload, a deep link opens as a tab, a link to another screen inside a tab
- * opens a new tab, closing a tab with unsaved changes asks first, Cancel on a
- * tab's first page stays in the tab, an eleventh screen closes the tab used
- * least recently (never one with unsaved changes) and says so, and a new
- * sign-in starts from the dashboard alone. Screenshots land in
- * storage/app/smoke/shell-*.png.
+ * behaviour: the menu folds, stays folded after a reload and folds without
+ * browser storage too, on a phone it is a drawer that keeps the focus, a
+ * module's view filters its tiles and gives the focus back, tiles open tabs, a
+ * tab keeps what was typed while another tab or a module's view is in front, no
+ * tile's name spills out in Indonesian, the tab list survives a reload, a deep
+ * link opens as a tab, a link to another screen inside a tab opens a new tab,
+ * closing a tab with unsaved changes asks first, Cancel on a tab's first page
+ * stays in the tab, an eleventh screen closes the tab used least recently (never
+ * one with unsaved changes) and says so, and a new sign-in starts from the
+ * dashboard alone. Screenshots land in storage/app/smoke/shell-*.png.
  *
  *   php artisan serve --port 8000 &
  *   npm run smoke:shell
@@ -28,7 +29,8 @@ await fs.mkdir(out, { recursive: true });
 
 const executablePath = await fs.access('/opt/pw-browsers/chromium').then(() => '/opt/pw-browsers/chromium', () => undefined);
 const browser = await chromium.launch({ headless: true, executablePath });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 
@@ -102,6 +104,26 @@ try {
     await page.reload({ waitUntil: 'networkidle' });
     check((await tabs()).join() === 'Dashboard', 'the workspace opens on the pinned dashboard tab');
 
+    const folded = () => page.evaluate(() => ({ marked: document.documentElement.classList.contains('ae-side-folded'), width: document.querySelector('.ae-side').getBoundingClientRect().width }));
+    await page.click('.ae-side-fold');
+    await page.waitForTimeout(400);
+    let fold = await folded();
+    await page.hover('[data-group-btn="purchasing"]');
+    await page.waitForTimeout(400);
+    const tip = page.locator('.ae-tt');
+    check(fold.marked && fold.width === 56 && (await tip.getAttribute('data-show')) === 'true' && (await tip.innerText()).trim() === 'Purchasing', 'the menu folds to 56px and a row is named in the tooltip under the pointer');
+    await page.screenshot({ path: path.join(out, 'shell-folded.png') });
+    await page.reload({ waitUntil: 'networkidle' });
+    fold = await folded();
+    check(fold.marked && fold.width === 56 && (await page.getAttribute('.ae-side-fold', 'aria-pressed')) === 'true', 'the menu is still folded after a reload');
+    await page.click('.ae-side-fold');
+    await page.waitForTimeout(400);
+    fold = await folded();
+    await page.hover('[data-group-btn="purchasing"]');
+    await page.waitForTimeout(400);
+    check(!fold.marked && fold.width === 224 && (await tip.getAttribute('data-show')) === 'false', 'the menu unfolds to 224px and its names need no tooltip');
+    check((await page.getAttribute('[data-home]', 'aria-current')) === 'true', 'Dashboard is the active row while its tab is in front');
+
     await page.click('[data-group-btn="company"]');
     await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(out, 'shell-flyout.png') });
@@ -155,6 +177,14 @@ try {
     await notes.fill('Typed before switching tabs');
     check((await tabs()).includes('Create Sales Invoice'), 'a tab follows its frame to the create page and takes its title');
     await page.screenshot({ path: path.join(out, 'shell-form.png') });
+
+    const activeRows = () => page.locator('.ae-side-row.is-active .ae-side-name').allInnerTexts();
+    const ofTab = (await activeRows()).join();
+    await page.click('[data-group-btn="company"]');
+    await page.waitForTimeout(400);
+    const ofModule = (await activeRows()).join();
+    await page.keyboard.press('Escape');
+    check(ofTab === 'Sales' && ofModule === 'Company', 'the active row is the open module\'s, else the one the tab in front belongs to');
 
     await page.click('[data-group-btn="sales"]');
     await page.waitForTimeout(500);
@@ -261,15 +291,56 @@ try {
 
     // A new sign-in (a new session) does not bring back the tabs of the last one.
     page.once('dialog', (dialog) => dialog.accept());
-    await page.context().clearCookies();
+    await context.clearCookies();
     await signIn();
     await page.waitForTimeout(1000);
     check((await tabs()).join() === 'Dashboard', 'a new sign-in starts from the dashboard alone');
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(500);
+    const drawer = page.locator('.ae-side');
+    const focusInDrawer = () => page.evaluate(() => document.activeElement?.closest('.ae-side') !== null);
+    check(!(await drawer.isVisible()), 'on a phone the menu is out of the page');
     await page.click('.ae-menu-btn');
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(out, 'shell-phone.png') });
+    const names390 = (await drawer.locator('.ae-side-name:visible').allInnerTexts()).map((text) => text.trim());
+    let kept390 = await focusInDrawer();
+    for (let i = 0; i < 15; i++) {
+        await page.keyboard.press('Tab');
+        kept390 = kept390 && await focusInDrawer();
+    }
+    check(names390.includes('Sales') && names390.includes('Settings') && !names390.includes('Collapse menu') && kept390, 'the menu button opens the menu as a drawer, by name, and Tab stays inside it');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(600);
+    check(!(await drawer.isVisible()) && await focusIsOn('.ae-menu-btn'), 'Escape closes the drawer and the focus is on the menu button');
+    await page.click('.ae-menu-btn');
+    await page.waitForTimeout(600);
+    await page.mouse.click(370, 500);
+    await page.waitForTimeout(600);
+    check(!(await drawer.isVisible()) && await focusIsOn('.ae-menu-btn'), 'a click outside closes the drawer');
+    await page.click('.ae-menu-btn');
+    await page.waitForTimeout(600);
+    await page.click('[data-group-btn="sales"]');
+    await page.waitForTimeout(600);
+    check(!(await drawer.isVisible()) && await view('sales').isVisible() && await focusIsOn('.ae-modmenu[data-group="sales"] .ae-modmenu-filter'), 'choosing Sales closes the drawer and opens its view, with the focus in the filter');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    check(!(await view('sales').isVisible()) && await focusIsOn('.ae-menu-btn'), 'closing the view on a phone puts the focus on the menu button');
+
+    // A private window may refuse storage altogether: the menu still folds, for the visit. Filament's own scripts
+    // read their keys (filament…) unguarded and throw; the refusal names its key, so only theirs are let pass.
+    const refused = await context.newPage();
+    refused.on('pageerror', (error) => { if (!/^storage refused: filament[.:]/.test(error.message)) errors.push(error.message); });
+    await refused.addInitScript(() => {
+        Storage.prototype.getItem = Storage.prototype.setItem = (key) => { throw new DOMException(`storage refused: ${key}`, 'SecurityError'); };
+    });
+    await refused.setViewportSize({ width: 1440, height: 900 });
+    await refused.goto(`${base}/admin`, { waitUntil: 'networkidle' });
+    await refused.click('.ae-side-fold');
+    await refused.waitForTimeout(400);
+    check(await refused.evaluate(() => document.documentElement.classList.contains('ae-side-folded') && document.querySelector('.ae-side').getBoundingClientRect().width === 56), 'the menu folds where the browser refuses storage');
+    await refused.close();
 } finally {
     await browser.close();
 }

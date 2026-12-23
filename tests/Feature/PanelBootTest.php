@@ -28,7 +28,7 @@ class PanelBootTest extends TestCase
         $this->actingAsAdmin();
 
         $this->get('/admin/dashboard')->assertOk()->assertSee('Sales this month');
-        $this->get('/admin')->assertOk()->assertSee('aeWorkspace', false)->assertSee('ae-rail', false);
+        $this->get('/admin')->assertOk()->assertSee('aeWorkspace', false)->assertSee('ae-side', false);
     }
 
     public function test_an_inactive_account_cannot_open_the_panel(): void
@@ -39,7 +39,7 @@ class PanelBootTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_the_rail_holds_the_ten_module_groups_in_order(): void
+    public function test_the_menu_holds_the_ten_module_groups_in_order(): void
     {
         $this->seed();
         $this->enableAllModules();

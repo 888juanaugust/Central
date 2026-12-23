@@ -58,8 +58,8 @@ const shots = [
     ['situs-kontak', null, '/kontak', { height: 1300, clicks: ['text="Mengerti"'] }],
 
     ['workspace', 'admin', '/admin', { settle: 1500 }],
-    ['workspace-menu', 'admin', '/admin', { settle: 1200, clicks: ['button.ae-rail-btn[aria-label="Penjualan"]'] }],
-    ['workspace-tab', 'admin', '/admin', { settle: 2500, clicks: ['button.ae-rail-btn[aria-label="Penjualan"]', '.ae-modmenu[data-group="sales"] .ae-tile[data-key="customer__sales-order"]', 'button.ae-rail-btn[aria-label="Penjualan"]', '.ae-modmenu[data-group="sales"] .ae-tile[data-key="customer__sales-invoice"]'] }],
+    ['workspace-menu', 'admin', '/admin', { settle: 1200, clicks: ['[data-group-btn="sales"]'] }],
+    ['workspace-tab', 'admin', '/admin', { settle: 2500, clicks: ['[data-group-btn="sales"]', '.ae-modmenu[data-group="sales"] .ae-tile[data-key="customer__sales-order"]', '[data-group-btn="sales"]', '.ae-modmenu[data-group="sales"] .ae-tile[data-key="customer__sales-invoice"]'] }],
     ['profil', 'admin', '/admin/profile'],
     ['pelanggan-daftar', 'admin', '/admin/customer/customer'],
     ['pelanggan-form', 'admin', `/admin/customer/customer/${ids.customer}/edit`],

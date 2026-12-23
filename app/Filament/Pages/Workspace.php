@@ -11,7 +11,7 @@ use Filament\Panel;
 use Illuminate\Contracts\Support\Htmlable;
 
 /**
- * The panel's home: the icon rail, the tab strip, one live frame per open
+ * The panel's home: the left menu, the tab strip, one live frame per open
  * screen and, over the frames, the screens of the module being chosen from.
  * Every screen is an ordinary panel page shown in a frame, so a half-typed form
  * keeps its state while another tab or a module's view is in front.

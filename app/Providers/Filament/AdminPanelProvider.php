@@ -50,7 +50,7 @@ use Illuminate\View\View;
 /**
  * The one panel. Its look is docs/design/DESIGN.md (tokens in
  * resources/css/filament/admin/theme.css), its colours overridable per client
- * in config/client.php. Its shell is the workspace: an icon rail of the ten
+ * in config/client.php. Its shell is the workspace: a named menu of the ten
  * module groups (App\Filament\Modul), a tile menu per group, and every
  * screen opened as a live tab (App\Filament\Pages\Workspace). Forms show
  * their tabs as icons down the left side. The brand is the company's name
@@ -75,13 +75,14 @@ class AdminPanelProvider extends PanelProvider
         return trim($company) !== '' ? $company : (string) config('app.name');
     }
 
-    /** The company's mark beside a name, for a panel's header. */
-    public static function brand(string $name): View
+    /** The company's mark for a panel's header; the name beside it is for screen readers alone unless it is to be shown. */
+    public static function brand(string $name, bool $named = false): View
     {
         return view('filament.shell.brand', [
             'logo' => (string) config('client.theme.logo', 'images/logo.svg'),
             'logoDark' => (string) config('client.theme.logo_dark', ''),
             'name' => $name,
+            'named' => $named,
         ]);
     }
 
@@ -208,7 +209,7 @@ class AdminPanelProvider extends PanelProvider
                 // A page opened on its own reopens in the workspace, except while the user must first change their
                 // password or set up a second factor: then the profile page stands alone (the workspace would only send
                 // them back to it).
-                fn (array $scopes): View|string => in_array(Workspace::class, $scopes, true) ? view('filament.shell.rail')
+                fn (array $scopes): View|string => in_array(Workspace::class, $scopes, true) ? view('filament.shell.side')
                     : (auth()->user()?->profileFirst() !== null ? '' : view('filament.shell.deep-link')),
             )
             // The topbar is its own component and renders hooks without page scopes; the button shows on narrow screens only.

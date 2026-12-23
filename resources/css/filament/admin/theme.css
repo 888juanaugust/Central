@@ -110,7 +110,9 @@
     --ae-sidebar-inset: 12px;
 
     /* Workspace shell */
-    --ae-rail-width: 56px;
+    --ae-side-width: 224px;
+    --ae-side-width-folded: 56px;
+    --ae-side-width-drawer: 280px;
     --ae-topbar-height: 56px;
     --ae-tabstrip-height: 38px;
     --ae-side-tabs-width: 48px;
@@ -132,7 +134,7 @@
     --scale-small: 0.98;        /* tooltip open */
     --scale-tiny: 0.99;         /* dropdown close */
 
-    /* The rail's labels: one transitions.dev tooltip that travels between buttons. */
+    /* The folded menu's names: one transitions.dev tooltip that travels between rows. */
     --tt-in-dur: var(--duration-quick);
     --tt-out-dur: 50ms;
     --tt-scale: var(--scale-small);
@@ -859,88 +861,167 @@
     padding-top: 14px;
 }
 
-/* ---------- Workspace shell: icon rail, tabs, framed screens, a module's screens ---------- */
+/* ---------- Workspace shell: the left menu, tabs, framed screens, a module's screens ---------- */
 
 [x-cloak] {
     display: none !important;
 }
 
-.ae-rail {
+/* The room the menu takes beside the page, folded or not. */
+html {
+    --ae-side-room: var(--ae-side-width);
+}
+
+html.ae-side-folded {
+    --ae-side-room: var(--ae-side-width-folded);
+}
+
+.ae-side {
     position: fixed;
     inset-block: 0;
     inset-inline-start: 0;
     z-index: 40;
-    display: none;
-}
-
-.ae-rail-bar {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    width: var(--ae-rail-width);
-    height: 100%;
-    padding-block: 12px;
-    background: var(--ae-band);
-    overflow-y: auto;
+    width: var(--ae-side-width);
+    overflow: hidden;
+    background: var(--ae-surface);
+    border-inline-end: 1px solid var(--ae-line);
+    /* The gutter beside the rows; the folded menu's is what centres the icons. */
+    --side-gutter: 12px;
 }
 
-.ae-rail-btn {
-    position: relative;
+.ae-side-brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--ae-topbar-height);
+    padding-inline: 20px 12px;
+}
+
+.ae-side-list {
+    flex: 1;
+    min-height: 0;
+    padding: 8px var(--side-gutter);
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ae-input-edge) transparent;
+}
+
+.ae-side-foot {
+    flex: none;
+    margin-inline: var(--side-gutter);
+    padding-block: 8px 10px;
+    border-top: 1px solid var(--ae-line);
+}
+
+.ae-side-list,
+.ae-side-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ae-side-row {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 40px;
+    padding-inline: 10px;
+    border-radius: var(--ae-radius-md);
+    color: var(--ae-ink-2);
+    font-weight: 500;
+    text-align: start;
+    white-space: nowrap;
+    transition-property: background-color, color;
+    transition-duration: var(--duration-quick);
+    transition-timing-function: var(--ease-out);
+}
+
+.ae-side-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--ae-muted);
+    transition: color var(--duration-quick) var(--ease-out);
+}
+
+.ae-side-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ae-side-fold {
+    color: var(--ae-muted);
+}
+
+.ae-side-row:hover {
+    background: var(--ae-surface-sunken);
+    color: var(--ae-ink);
+}
+
+.ae-side-row:hover .ae-side-icon {
+    color: var(--ae-ink);
+}
+
+.ae-side-row.is-active {
+    background: var(--ae-accent-soft);
+    color: var(--ae-accent);
+    font-weight: 600;
+}
+
+.ae-side-row.is-active .ae-side-icon {
+    color: var(--ae-accent);
+}
+
+.ae-side-row:focus-visible,
+.ae-side-close:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
+}
+
+.ae-side-rule {
+    flex: none;
+    height: 1px;
+    margin: 9px 6px;
+    background: var(--ae-line);
+}
+
+.ae-side-close {
     display: grid;
     place-items: center;
     width: 40px;
     height: 40px;
     border-radius: var(--ae-radius-md);
-    color: var(--ae-on-band-muted);
-    transition-property: background-color, color, scale;
+    color: var(--ae-muted);
+    transition-property: background-color, color;
     transition-duration: var(--duration-quick);
     transition-timing-function: var(--ease-out);
 }
 
-.ae-rail-btn:hover,
-.ae-rail-btn:focus-visible,
-.ae-rail-btn.is-open {
-    background: var(--ae-band-field);
-    color: var(--ae-on-band);
-    outline: none;
+.ae-side-close:hover {
+    background: var(--ae-surface-sunken);
+    color: var(--ae-ink);
 }
 
-/* Keyboard focus is a ring, not just a lighter square: the rail is dark. */
-.ae-rail-btn:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--ae-on-band);
-}
-
-.ae-rail-btn:active {
-    scale: var(--scale-large);
-}
-
-.ae-rail-icon {
-    width: 22px;
-    height: 22px;
-}
-
-/* Settings stands apart at the foot of the rail. */
-.ae-rail-btn[data-group-btn="settings"] {
-    margin-top: auto;
-}
-
-.ae-rail-sep {
-    width: 24px;
-    height: 1px;
-    margin-block: 4px;
-    background: var(--ae-band-field);
+.ae-side-close-icon {
+    width: 20px;
+    height: 20px;
 }
 
 /*
- * The rail's labels: one transitions.dev tooltip (17-tooltip), shared by every
- * rail button. It sits outside the scrolling bar so nothing clips it; rail.js
- * writes its y and width. Delayed in, instant out, travels between buttons.
+ * The folded menu's names: one transitions.dev tooltip (17-tooltip), shared by
+ * every row. It sits outside the menu so nothing clips it; side.js writes its y
+ * and width. Delayed in, instant out, travels between rows.
  */
 .ae-tt {
     position: fixed;
     top: 0;
-    inset-inline-start: calc(var(--ae-rail-width) + 8px);
+    inset-inline-start: calc(var(--ae-side-width-folded) + 8px);
     z-index: 41;
     box-sizing: border-box;
     display: inline-flex;
@@ -1004,25 +1085,105 @@
     height: 22px;
 }
 
+/* Wide windows: the menu stands beside the page and folds to its icons; the page takes the room it gives up. */
 @media (min-width: 1024px) {
-    .ae-rail {
-        display: block;
+    .ae-side {
+        width: var(--ae-side-room);
+        transition: width var(--duration-fast) var(--ease-smooth-out);
     }
 
+    .ae-side-brand,
+    .ae-side-list {
+        transition: padding var(--duration-fast) var(--ease-smooth-out);
+    }
+
+    .ae-side-foot {
+        transition: margin var(--duration-fast) var(--ease-smooth-out);
+    }
+
+    .ae-side-name,
+    .ae-side .ae-brand-name {
+        transition: opacity var(--duration-quick) var(--ease-out);
+    }
+
+    /* The names are only out of sight: the rows are still read out by them. */
+    html.ae-side-folded :is(.ae-side-name, .ae-side .ae-brand-name) {
+        opacity: 0;
+    }
+
+    html.ae-side-folded .ae-side {
+        --side-gutter: 7.5px;
+    }
+
+    html.ae-side-folded .ae-side-brand {
+        padding-inline-start: 15px;
+    }
+
+    html.ae-side-folded .ae-side-list {
+        scrollbar-width: none;
+    }
+
+    html.ae-side-folded .ae-side-fold .ae-side-icon {
+        rotate: 180deg;
+    }
+
+    .ae-side-close,
+    .ae-side-shade,
     .ae-menu-btn {
         display: none;
     }
 
-    .fi-body:has(.ae-rail) .fi-topbar {
-        padding-inline-start: calc(var(--ae-rail-width) + var(--ae-pad-page));
+    /* The brand stands at the head of the menu instead. */
+    .fi-body:has(.ae-side) .fi-topbar a:has(> .fi-logo) {
+        display: none;
+    }
+
+    .fi-body:has(.ae-side) .fi-topbar {
+        padding-inline-start: calc(var(--ae-side-room) + var(--ae-pad-page));
+        transition: padding var(--duration-fast) var(--ease-smooth-out);
     }
 }
 
-/* Narrow screens: the rail stands over the page while the topbar button holds it open. */
+/* Narrow windows: the menu is a drawer over the page, opened from the bar's menu button. */
 @media (max-width: 1023.98px) {
-    .ae-rail.is-mobile-open {
-        display: block;
+    .ae-side {
+        width: min(var(--ae-side-width-drawer), calc(100vw - 48px));
+        visibility: hidden;
+        translate: -100% 0;
+        transition:
+            translate var(--duration-medium) var(--ease-smooth-out),
+            visibility 0s var(--duration-medium);
+    }
+
+    .ae-side.is-open {
+        visibility: visible;
+        translate: 0;
         box-shadow: var(--ae-shadow-pop);
+        transition: translate var(--duration-slow) var(--ease-smooth-out);
+    }
+
+    .ae-side-shade {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        visibility: hidden;
+        background: var(--ae-backdrop);
+        opacity: 0;
+        transition:
+            opacity var(--duration-medium) var(--ease-smooth-out),
+            visibility 0s var(--duration-medium);
+    }
+
+    .ae-side-shade.is-open {
+        visibility: visible;
+        opacity: 1;
+        transition: opacity var(--duration-slow) var(--ease-smooth-out);
+    }
+
+    /* A drawer has nothing to fold; without Settings its foot would be an empty line. */
+    .ae-side-fold,
+    .ae-side-foot:not(:has([data-group-btn])) {
+        display: none;
     }
 }
 
@@ -1043,7 +1204,8 @@
 
 @media (min-width: 1024px) {
     .ae-workspace {
-        inset-inline-start: var(--ae-rail-width);
+        inset-inline-start: var(--ae-side-room);
+        transition: inset-inline-start var(--duration-fast) var(--ease-smooth-out);
     }
 }
 
@@ -1395,10 +1557,10 @@
     }
 }
 
-/* A screen inside a tab: the shell already shows the rail, topbar and tabs. */
+/* A screen inside a tab: the shell already shows the menu, topbar and tabs. */
 html.ae-framed .fi-topbar-ctn,
 html.ae-framed .fi-topbar,
-html.ae-framed .ae-rail {
+html.ae-framed .ae-side {
     display: none;
 }
 
@@ -1420,7 +1582,7 @@ html.ae-framed .fi-main {
 
 /* ---------- Topbar: the brand, approvals bell, who is signed in ---------- */
 
-/* The company's mark alone (filament.shell.brand), sized to the topbar. */
+/* The company's mark (filament.shell.brand): alone, sized to the topbar, or beside its name in the workspace's menu. */
 .ae-brand {
     display: inline-flex;
     align-items: center;
@@ -1431,6 +1593,24 @@ html.ae-framed .fi-main {
     display: block;
     width: auto;
     height: 28px;
+}
+
+.ae-brand.is-named {
+    gap: 9px;
+}
+
+.ae-brand.is-named .ae-brand-mark {
+    flex: none;
+    height: 26px;
+}
+
+.ae-brand-name {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ae-ink);
+    white-space: nowrap;
 }
 
 .ae-brand-mark-dark,
@@ -1607,6 +1787,11 @@ html.ae-framed .fi-main {
 
 @media (prefers-reduced-motion: reduce) {
     .ae-tt,
+    .ae-side,
+    .ae-side :is(.ae-side-brand, .ae-side-list, .ae-side-foot, .ae-side-name, .ae-brand-name),
+    .ae-side-shade,
+    .ae-workspace,
+    .fi-body:has(.ae-side) .fi-topbar,
     .ae-modmenu-enter,
     .ae-modmenu-leave {
         transition: none !important;
@@ -1614,7 +1799,6 @@ html.ae-framed .fi-main {
 
     .fi-btn:active,
     .fi-icon-btn:active,
-    .ae-rail-btn:active,
     .ae-tile:active,
     .ae-tile:hover {
         scale: none;

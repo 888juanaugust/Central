@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Drives the workspace shell in Chromium and fails on the first broken
- * behaviour: tiles open tabs, a tab keeps what was typed while another tab is
- * in front, the tab list survives a reload, a deep link opens as a tab, a link
+ * behaviour: a module's view filters its tiles and gives the focus back, tiles open tabs, a tab keeps what was typed while another tab is
+ * or a module's view is in front, no tile's name spills out in Indonesian, the tab list survives a reload, a deep link opens as a tab, a link
  * to another screen inside a tab opens a new tab, closing a tab with unsaved
  * changes asks first, Cancel on a tab's first page stays in the tab, an eleventh screen closes the tab used least recently
  * (never one with unsaved changes) and says so, and a new sign-in starts from
@@ -38,8 +38,44 @@ const tabs = async () => (await page.locator('.ae-tab .ae-tab-title').allInnerTe
 const frameFor = (fragment) => page.frames().find((frame) => frame.url().includes(fragment));
 async function openTile(group, key) {
     await page.click(`[data-group-btn="${group}"]`);
-    await page.click(`.ae-flyout[data-group="${group}"] .ae-tile[data-key="${key}"]`);
+    await page.click(`.ae-modmenu[data-group="${group}"] .ae-tile[data-key="${key}"]`);
     await page.waitForTimeout(2000);
+}
+const view = (group) => page.locator(`.ae-modmenu[data-group="${group}"]`);
+const focusIsOn = (selector) => page.evaluate((wanted) => document.activeElement?.matches(wanted) ?? false, selector);
+
+/** The signed-in user's own language, saved through the profile page the way its form does; answers the one it replaced (null: as the company). */
+async function setLanguage(locale) {
+    await page.goto(`${base}/admin#open=/admin/profile`);
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => [...document.querySelectorAll('iframe.ae-frame')].some((frame) => frame.contentWindow.location.pathname.endsWith('/profile') && frame.contentWindow.Livewire?.all().length), null, { timeout: 20000 });
+    const before = await frameFor('/admin/profile').evaluate(async (value) => {
+        const profile = window.Livewire.all().find((component) => component.$wire.data && 'locale' in component.$wire.data).$wire;
+        const old = profile.data.locale;
+        await profile.set('data.locale', value);
+        await profile.save();
+
+        return old ?? null;
+    }, locale);
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('ae.tabs')).forEach((key) => localStorage.removeItem(key)));
+    await page.goto(`${base}/admin`);
+    await page.reload({ waitUntil: 'networkidle' });
+
+    return before;
+}
+
+/** The tile names of a module's view that are cut off sideways or need a third line. */
+async function spillingLabels(group) {
+    await page.evaluate((key) => window.aeShell.group(key), group);
+    await view(group).waitFor({ state: 'visible' });
+    const labels = await view(group).locator('.ae-tile-label').evaluateAll((nodes) => nodes.map((node) => ({
+        text: node.textContent.trim(),
+        spills: node.scrollWidth > node.clientWidth || node.scrollHeight > 2 * parseFloat(getComputedStyle(node).lineHeight) + 1,
+    })));
+    await page.evaluate(() => window.aeShell.closeGroup());
+
+    return { count: labels.length, spilling: labels.filter((label) => label.spills).map((label) => label.text) };
 }
 
 async function signIn() {
@@ -61,6 +97,44 @@ try {
     await page.screenshot({ path: path.join(out, 'shell-flyout.png') });
     await page.keyboard.press('Escape');
 
+    await page.click('[data-group-btn="sales"]');
+    await page.waitForTimeout(400);
+    check(await focusIsOn('.ae-modmenu[data-group="sales"] .ae-modmenu-filter'), 'a module opens its view with the focus in the filter');
+    check((await page.locator('.ae-tab.is-active').count()) === 0 && (await page.locator('.ae-tab[aria-selected="true"]').count()) === 1, 'no tab is drawn as active while a module is open, and one stays selected');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    check(!(await view('sales').isVisible()) && await focusIsOn('[data-group-btn="sales"]'), 'Escape closes the view and the focus is on the module\'s button');
+
+    await page.click('[data-group-btn="sales"]');
+    await page.waitForTimeout(400);
+    await page.keyboard.type('zzz');
+    check(await view('sales').locator('.ae-modmenu-none').isVisible() && !(await view('sales').locator('.ae-modmenu-kind').first().isVisible()), 'a filter that matches nothing says so and hides every kind');
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type(' INVOICE ');
+    const found = (await view('sales').locator('.ae-tile:visible .ae-tile-label').allInnerTexts()).map((text) => text.trim());
+    check(found.length > 0 && found.every((text) => text.toLowerCase().includes('invoice')) && !(await view('sales').locator('.ae-modmenu-none').isVisible()), `the filter leaves only the tiles whose name holds it (${found.join(', ')})`);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(2000);
+    check((await tabs()).includes(found[0]) && !(await view('sales').isVisible()) && (await page.locator('.ae-tab.is-active').innerText()).trim() === found[0], 'Enter in the filter opens the first match as the tab in front');
+    await page.locator('.ae-tab.is-active .ae-tab-close').click();
+
+    await page.click('[data-group-btn="sales"]');
+    await page.waitForTimeout(400);
+    const names = await view('sales').locator('.ae-tile').evaluateAll((tiles) => tiles.map((tile) => tile.dataset.key));
+    const focusedKey = () => page.evaluate(() => document.activeElement?.dataset.key);
+    await view('sales').locator('.ae-tile').first().focus();
+    await page.keyboard.press('ArrowRight');
+    const second = await focusedKey();
+    await page.keyboard.press('ArrowLeft');
+    const back = await focusedKey();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    const lower = await page.evaluate(() => document.activeElement?.closest('.ae-modmenu-kind')?.dataset.kind);
+    check(second === names[1] && back === names[0] && lower === 'setup', 'the arrow keys move between tiles, and on into the next kind');
+    await page.click('[data-group-btn="sales"]');
+    await page.waitForTimeout(400);
+    check(!(await view('sales').isVisible()), 'a second click on the module closes its view');
+
     await openTile('sales', 'customer__sales-invoice');
     const invoices = frameFor('/customer/sales-invoice');
     await invoices.click('text=New sales invoice');
@@ -71,6 +145,15 @@ try {
     await notes.fill('Typed before switching tabs');
     check((await tabs()).includes('Create Sales Invoice'), 'a tab follows its frame to the create page and takes its title');
     await page.screenshot({ path: path.join(out, 'shell-form.png') });
+
+    await page.click('[data-group-btn="sales"]');
+    await page.waitForTimeout(500);
+    await view('sales').locator('.ae-modmenu-close').click();
+    await page.waitForTimeout(400);
+    const kept = frameFor('/customer/sales-invoice/create');
+    check(kept === invoices && (await kept.locator('textarea').first().inputValue()) === 'Typed before switching tabs'
+        && await kept.locator('textarea').first().isVisible()
+        && (await page.locator('.ae-tab.is-active').innerText()).trim() === 'Create Sales Invoice', 'a half-typed form keeps its note while a module opens and closes over it, and its tab is active again');
 
     await openTile('inventory', 'inventory__item');
     check((await tabs()).includes('Items & Services'), 'a second tile opens a second tab');
@@ -120,6 +203,22 @@ try {
     await editor.locator('button:has-text("Cancel")').first().click();
     await page.waitForTimeout(2500);
     check(new URL(page.url()).pathname === '/admin' && page.frames().some((frame) => /\/customer\/customer$/.test(new URL(frame.url()).pathname)), 'Cancel on a new tab goes to the list inside the tab, not off the workspace');
+
+    // Indonesian names are the longest: none may spill out of its tile, down to the narrowest (112px, on a phone).
+    const language = await setLanguage('id');
+    try {
+        for (const width of [1440, 1024, 390]) {
+            await page.setViewportSize({ width, height: 900 });
+            for (const group of ['sales', 'settings']) {
+                const { count, spilling } = await spillingLabels(group);
+                check(count > 0 && spilling.length === 0, `at ${width}px the ${count} Indonesian names of the ${group} view stay in their tiles${spilling.length ? ': ' + spilling.join(', ') : ''}`);
+            }
+        }
+        check((await page.locator('html').getAttribute('lang')) === 'id', 'the names were read in Indonesian');
+    } finally {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await setLanguage(language);
+    }
 
     // Fill the strip to its limit, then open one more: the least recently used clean tab gives way, the unsaved form stays.
     // The form is typed into first, so it is the least recently used tab of all and must still be skipped.

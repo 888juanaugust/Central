@@ -1,19 +1,18 @@
 /*
- * The icon rail: one button per module; a click opens the module's tiles,
- * and a tile opens its screen as a workspace tab. Arrow keys move between
- * tiles, Escape or a click elsewhere closes the menu. One shared tooltip
- * names the button under the pointer or the keyboard focus (transitions.dev
+ * The icon rail: one button per module; a click opens that module's screens in
+ * the workspace (workspace.js), or closes them again. One shared tooltip names
+ * the button under the pointer or the keyboard focus (transitions.dev
  * 17-tooltip): it snaps into place while hidden and travels while shown.
  */
 window.aeRail = function () {
     return {
-        openGroup: null,
+        openGroup: null, // told by the workspace through the ae-shell event
         mobile: false,
 
         tipFor(event) {
             var button = event.target && event.target.closest ? event.target.closest('.ae-rail-btn[data-tip]') : null;
 
-            if (this.openGroup || this.mobile) {
+            if (this.mobile) {
                 this.hideTip();
 
                 return;
@@ -63,25 +62,18 @@ window.aeRail = function () {
 
         toggle(key) {
             this.hideTip();
-            this.openGroup = this.openGroup === key ? null : key;
+            this.close();
 
-            if (this.openGroup) {
-                this.$nextTick(() => {
-                    var first = this.$root.querySelector('.ae-flyout[data-group="' + key + '"] .ae-tile');
-
-                    if (first) {
-                        first.focus();
-                    }
-                });
+            if (window.aeShell) {
+                window.aeShell.group(key);
             }
         },
 
         close() {
-            this.openGroup = null;
             this.mobile = false;
         },
 
-        // The topbar's menu button sits outside the rail; its own click must not close the sheet it opens.
+        // The topbar's menu button sits outside the rail; its own click must not close the rail it opens.
         closeUnlessToggle(event) {
             if (event && event.target && event.target.closest && event.target.closest('.ae-menu-btn')) {
                 return;
@@ -92,11 +84,6 @@ window.aeRail = function () {
 
         toggleMobile() {
             this.mobile = !this.mobile;
-
-            if (this.mobile && !this.openGroup) {
-                var first = this.$root.querySelector('[data-group-btn]');
-                this.openGroup = first ? first.dataset.groupBtn : null;
-            }
         },
 
         home() {
@@ -104,43 +91,6 @@ window.aeRail = function () {
 
             if (window.aeShell) {
                 window.aeShell.home();
-            }
-        },
-
-        openTile(link) {
-            var url = new URL(link.href, window.location.href);
-            var label = link.querySelector('.ae-tile-label');
-            this.close();
-
-            if (window.aeShell) {
-                window.aeShell.open(url.pathname + url.search, label ? label.textContent.trim() : '');
-            } else {
-                window.location.href = link.href;
-            }
-        },
-
-        moveFocus(event) {
-            var keys = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 'down', ArrowUp: 'up' };
-
-            if (!(event.key in keys)) {
-                return;
-            }
-
-            var grid = event.currentTarget.querySelector('.ae-tiles');
-            var tiles = Array.from(grid.querySelectorAll('.ae-tile'));
-            var index = tiles.indexOf(document.activeElement);
-
-            if (index < 0) {
-                return;
-            }
-
-            var columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length || 1;
-            var step = keys[event.key] === 'down' ? columns : keys[event.key] === 'up' ? -columns : keys[event.key];
-            var next = tiles[index + step];
-
-            if (next) {
-                event.preventDefault();
-                next.focus();
             }
         },
     };

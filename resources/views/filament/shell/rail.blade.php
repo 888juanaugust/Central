@@ -6,6 +6,7 @@
     x-bind:class="{ 'is-mobile-open': mobile }"
     x-on:click.outside="closeUnlessToggle($event)"
     x-on:keydown.escape.window="close()"
+    x-on:ae-shell.window="openGroup = $event.detail.openGroup"
     x-on:ae-menu-toggle.window="toggleMobile()"
     aria-label="{{ __('Modules') }}"
 >
@@ -22,7 +23,7 @@
                 x-bind:class="{ 'is-open': openGroup === @js($group['key']) }"
                 x-bind:aria-expanded="openGroup === @js($group['key']) ? 'true' : 'false'"
                 x-on:click="toggle(@js($group['key']))"
-                aria-haspopup="dialog"
+                aria-controls="ae-modmenu-{{ $group['key'] }}"
                 aria-label="{{ $group['label'] }}"
                 data-tip="{{ $group['label'] }}"
             >
@@ -32,32 +33,4 @@
     </div>
     {{-- The buttons carry their names; this bubble only shows them to the eye. --}}
     <span class="ae-tt" x-ref="tip" aria-hidden="true" data-show="false"><span class="ae-tt-text"></span></span>
-
-    @foreach ($groups as $group)
-        <div
-            class="ae-flyout"
-            data-group="{{ $group['key'] }}"
-            x-show="openGroup === @js($group['key'])"
-            x-cloak
-            x-transition:enter="ae-pop-enter"
-            x-transition:enter-start="ae-pop-from"
-            x-transition:enter-end="ae-pop-to"
-            x-transition:leave="ae-pop-leave"
-            x-transition:leave-start="ae-pop-to"
-            x-transition:leave-end="ae-pop-out"
-            x-on:keydown="moveFocus($event)"
-            role="dialog"
-            aria-label="{{ $group['label'] }}"
-        >
-            <h2 class="ae-flyout-title">{{ $group['label'] }}</h2>
-            <div class="ae-tiles">
-                @foreach ($group['tiles'] as $tile)
-                    <a href="{{ $tile['url'] }}" class="ae-tile ae-tile-{{ $tile['kind'] }}" data-key="{{ $tile['key'] }}" x-on:click.prevent="openTile($el)">
-                        <x-filament::icon :icon="$tile['icon']" class="ae-tile-icon" />
-                        <span class="ae-tile-label">{{ $tile['label'] }}</span>
-                    </a>
-                @endforeach
-            </div>
-        </div>
-    @endforeach
 </nav>

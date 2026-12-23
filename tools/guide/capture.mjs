@@ -59,7 +59,7 @@ const shots = [
 
     ['workspace', 'admin', '/admin', { settle: 1500 }],
     ['workspace-menu', 'admin', '/admin', { settle: 1200, clicks: ['button.ae-rail-btn[aria-label="Penjualan"]'] }],
-    ['workspace-tab', 'admin', '/admin', { settle: 2500, clicks: ['button.ae-rail-btn[aria-label="Penjualan"]', 'text="Pesanan Penjualan"', 'button.ae-rail-btn[aria-label="Penjualan"]', 'text="Faktur Penjualan"'] }],
+    ['workspace-tab', 'admin', '/admin', { settle: 2500, clicks: ['button.ae-rail-btn[aria-label="Penjualan"]', '.ae-modmenu[data-group="sales"] .ae-tile[data-key="customer__sales-order"]', 'button.ae-rail-btn[aria-label="Penjualan"]', '.ae-modmenu[data-group="sales"] .ae-tile[data-key="customer__sales-invoice"]'] }],
     ['profil', 'admin', '/admin/profile'],
     ['pelanggan-daftar', 'admin', '/admin/customer/customer'],
     ['pelanggan-form', 'admin', `/admin/customer/customer/${ids.customer}/edit`],

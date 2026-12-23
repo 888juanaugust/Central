@@ -160,6 +160,62 @@ class ShellMenuTest extends TestCase
         $this->assertArrayHasKey(MenuKey::SalesOrders->value, Menu::index());
     }
 
+    public function test_a_modules_screens_stand_in_the_sheet_by_kind(): void
+    {
+        $this->seed();
+        $this->enableAllModules();
+        $this->actingAsAdmin();
+
+        $this->get('/admin')->assertOk()
+            ->assertSee('id="ae-modmenu-sales"', false)
+            ->assertSee('data-key="customer__sales-invoice"', false)
+            ->assertSeeInOrder([__('Transactions and processes'), __('Setup and masters'), __('Inquiries, tools and reports')])
+            ->assertDontSee('ae-flyout', false)
+            ->assertDontSee('ae-tile-work', false);
+
+        $this->assertArrayHasKey('/admin/customer/sales-invoice', (new Workspace)->shellConfig()['paths']);
+    }
+
+    public function test_the_shell_learns_only_the_screens_and_modules_the_user_may_open(): void
+    {
+        $this->seed();
+        $this->enableAllModules();
+        $this->actingAsAdmin();
+
+        $config = (new Workspace)->shellConfig();
+        $this->assertSame(['label' => MenuKey::SalesInvoices->label(), 'group' => 'sales'], $config['screens'][MenuKey::SalesInvoices->value]);
+        $this->assertSame(array_column(Menu::forUser(), 'label', 'key'), $config['groups']);
+        $this->assertEqualsCanonicalizing(array_keys($config['screens']), array_values($config['paths']), 'every path leads to a screen the shell can name');
+
+        $sales = User::factory()->create(['is_active' => true]);
+        AccessGroup::query()->where('name', 'Sales')->firstOrFail()->users()->attach($sales);
+        $this->actingAs($sales);
+
+        $config = (new Workspace)->shellConfig();
+        $this->assertArrayNotHasKey(MenuKey::JournalVouchers->value, $config['screens']);
+        $this->assertArrayNotHasKey('settings', $config['groups']);
+        $this->get('/admin')->assertOk()
+            ->assertSee('id="ae-modmenu-sales"', false)
+            ->assertDontSee('id="ae-modmenu-settings"', false)
+            ->assertDontSee('data-key="'.MenuKey::JournalVouchers->value.'"', false);
+    }
+
+    public function test_a_module_counts_its_screens_and_names_its_filter(): void
+    {
+        $this->seed();
+        $this->enableAllModules();
+        $this->actingAsAdmin();
+
+        $html = (string) $this->get('/admin')->assertOk()->getContent();
+        foreach (Menu::forUser() as $group) {
+            $count = count($group['tiles']);
+            $this->assertSame(1, preg_match('/<section[^>]*id="ae-modmenu-'.preg_quote($group['key'], '/').'".*?<\/section>/s', $html, $section), $group['label']);
+            $this->assertStringContainsString($count === 1 ? __('1 screen') : __(':count screens', ['count' => $count]), $section[0]);
+            $this->assertStringContainsString('placeholder="'.e(__('Search in :module', ['module' => $group['label']])).'"', $section[0]);
+            $this->assertSame($count, substr_count($section[0], 'data-name="'), $group['label']);
+        }
+    }
+
     public function test_every_form_tab_has_an_icon_for_the_side_column(): void
     {
         $this->seed();

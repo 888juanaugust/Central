@@ -23,7 +23,8 @@ use Illuminate\Support\LazyCollection;
  * The oldest overdue invoices the user may chase, each with its age, and the
  * count of those that reached the notice days. Reading writes nothing: the age
  * is worked out in the query from the column of the aging date, never through
- * AgingDate::issued(), which stamps a missing acceptance.
+ * AgingDate::issued(), which stamps a missing acceptance. Whoever may not open
+ * Collections, asked the way the menu asks it, gets nothing and no invoice is read.
  */
 final class OverdueWatch implements WaitingSection
 {
@@ -39,6 +40,9 @@ final class OverdueWatch implements WaitingSection
 
     public function rows(User $user, int $limit): array
     {
+        if (! Collections::canAccess()) {
+            return [];
+        }
         $column = app(AgingDate::class)->issuedColumn();
         $credit = app(CreditCheck::class);
         $notice = $credit->noticeDays();
@@ -74,6 +78,9 @@ final class OverdueWatch implements WaitingSection
 
     public function counts(User $user): array
     {
+        if (! Collections::canAccess()) {
+            return [];
+        }
         $notice = app(CreditCheck::class)->noticeDays();
         if ($notice === 0) {
             return [];

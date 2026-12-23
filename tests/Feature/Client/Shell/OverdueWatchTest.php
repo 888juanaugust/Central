@@ -5,6 +5,7 @@ namespace Tests\Feature\Client\Shell;
 use App\Client\Access\CentralGroups;
 use App\Client\Filament\Pages\Collections;
 use App\Client\Screens\CentralScreen;
+use App\Client\Shell\OverdueWatch;
 use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
@@ -15,6 +16,7 @@ use App\Models\Sales\SalesInvoice;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Feature\Client\Support\HomeFixtures;
@@ -210,6 +212,41 @@ class OverdueWatchTest extends TestCase
 
         $this->assertSame([], app(WaitingRegistry::class)->watchesFor($this->gudang));
         $this->assertSame(0, $this->tileCount($this->gudang));
+    }
+
+    public function test_no_invoice_is_read_for_a_user_who_may_not_open_collections(): void
+    {
+        $this->aged(130);
+
+        $this->assertSame(0, $this->invoiceQueriesOf($this->gudang));
+        $this->assertGreaterThan(0, $this->invoiceQueriesOf($this->finance), 'whoever may open the screen has the invoices read');
+    }
+
+    /** How many queries on the invoices it takes to read the block and its count for the user. */
+    private function invoiceQueriesOf(User $user): int
+    {
+        $this->actingAs($user);
+        $watch = new OverdueWatch;
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $watch->rows($user, 5);
+        $watch->counts($user);
+        app(WaitingRegistry::class)->read($user);
+        DB::disableQueryLog();
+
+        return count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $query): bool => str_contains($query, '"sales_invoices"')));
+    }
+
+    public function test_the_walk_stops_at_the_limit_with_the_oldest_invoices(): void
+    {
+        $this->aged(50);
+        $oldest = $this->aged(90);
+        $second = $this->aged(70);
+        $this->actingAs($this->finance);
+
+        $rows = (new OverdueWatch)->rows($this->finance, 2);
+
+        $this->assertSame([$oldest->number, $second->number], array_column($rows, 'number'));
     }
 
     public function test_reading_the_block_stamps_nothing(): void

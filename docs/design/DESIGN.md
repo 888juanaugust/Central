@@ -398,7 +398,7 @@ White A4, no canvas, no shadows. Company header left, document title and number 
 ### Buttons
 - Primary: accent fill, white text, `--ae-shadow-btn`, radius 4, padding 8px 14px, weight 600.
 - Secondary: white fill, 1px `--ae-line` border, ink text.
-- Danger: `#a11d1d` fill (only in confirm modals).
+- Danger: solid `--ae-danger-fill` (only in confirm modals).
 - Ghost/icon: no fill, muted icon, `--ae-accent-soft` on hover.
 
 ### Inputs (outlined)
@@ -451,7 +451,7 @@ filter button) is not a status: no dot. A chip (`.ae-chip`) is a short fact in a
 late: 11.5px at weight 600 on a badge's neutral, warning or danger ground, radius 3, no dot.
 
 ### Modals and slide-overs
-Surface white, radius 5, `--ae-shadow-pop`, backdrop `rgb(15 18 25 / .35)` with 2px blur. Destructive confirm: title states the action ("Void invoice INV-0412?"), body states the effect, buttons "Cancel" and "Void invoice".
+Surface white, radius 5, `--ae-shadow-pop`, backdrop `--ae-backdrop` (`rgb(20 26 70 / .35)` in light) with 2px blur. Destructive confirm: title states the action ("Void invoice INV-0412?"), body states the effect, buttons "Cancel" and "Void invoice".
 
 ---
 

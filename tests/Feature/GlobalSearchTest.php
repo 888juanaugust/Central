@@ -79,6 +79,7 @@ class GlobalSearchTest extends TestCase
         $categories = Filament::getGlobalSearchProvider()->getResults('sales')->getCategories();
         $records = app(DefaultGlobalSearchProvider::class)->getResults('sales')->getCategories();
 
+        $this->assertNotEmpty($records->all(), 'there are records to follow the screens');
         $this->assertSame([__('Screens'), ...$records->keys()->all()], $categories->keys()->all());
         $this->assertEquals($records->all(), $categories->except(__('Screens'))->all());
     }
@@ -95,6 +96,35 @@ class GlobalSearchTest extends TestCase
 
         $this->assertCount(8, $found);
         $this->assertSame($expected, collect($found)->map(fn ($result) => (string) $result->title)->all());
+    }
+
+    public function test_a_screen_is_found_by_the_middle_of_its_name(): void
+    {
+        $this->actingAsAdmin();
+
+        $titles = $this->screensFor('invoic');
+
+        $this->assertContains('Sales Invoices', $titles);
+        $this->assertContains('Purchase Invoices', $titles);
+    }
+
+    public function test_a_name_starting_with_the_query_stands_before_one_that_only_holds_it(): void
+    {
+        $this->actingAsAdmin();
+        $menu = collect(Menu::index())->pluck('label')->filter(fn (string $label): bool => mb_stripos($label, 'pay') !== false)->values()->all();
+
+        $titles = $this->screensFor('pay');
+
+        $this->assertLessThan(8, count($titles));
+        $this->assertNotSame($menu, $titles, 'the menu lists them in another order');
+        $this->assertSame(['Payment Terms', 'Payroll Entries', 'Payments', 'Payment Orders', 'Sales Down Payments', 'Purchase Down Payments', 'Purchase Payments'], $titles);
+    }
+
+    /** @return list<string> the names of the screens the search lists for the query */
+    private function screensFor(string $query): array
+    {
+        return collect(Filament::getGlobalSearchProvider()->getResults($query)->getCategories()->get(__('Screens'), []))
+            ->map(fn ($result) => (string) $result->title)->values()->all();
     }
 
     public function test_a_blank_query_names_no_screen(): void

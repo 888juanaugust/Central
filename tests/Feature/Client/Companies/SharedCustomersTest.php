@@ -14,9 +14,10 @@ use App\Domain\Numbering\NumberGenerator;
 use App\Domain\Numbering\TransactionType;
 use App\Domain\Shared\RecordInUse;
 use App\Filament\Support\SafeDelete;
+use App\Models\Company\Branch;
 use App\Models\Company\PaymentTerm;
 use App\Models\Sales\Customer;
-use App\Models\Sales\CustomerCategory;
+use App\Models\Sales\PriceCategory;
 use Carbon\CarbonImmutable;
 use Database\Seeders\System\DocumentSeriesSeeder;
 use Filament\Notifications\Notification;
@@ -29,11 +30,6 @@ final class SharedCustomersTest extends TestCase
 {
     use OrderFlow;
 
-    private function termInOther(string $name, int $days = 30): int
-    {
-        return (int) DB::table('company_other.payment_terms')->insertGetId(['name' => $name, 'due_days' => $days, 'discount_percent' => 0, 'discount_days' => 0, 'is_default' => false, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
-    }
-
     private function inOther(int $id): ?object
     {
         return DB::table('company_other.customers')->where('id', $id)->first();
@@ -42,7 +38,8 @@ final class SharedCustomersTest extends TestCase
     public function test_a_customer_made_in_one_company_is_in_every_company(): void
     {
         $term = PaymentTerm::query()->create(['name' => 'Net 30', 'due_days' => 30]);
-        $otherTerm = $this->termInOther('Net 30');
+        $otherTerm = (int) DB::table('company_other.payment_terms')->where('name', 'Net 30')->value('id');
+        $this->assertNotSame(0, $otherTerm, 'the term itself is in the other company');
 
         $customer = Customer::query()->create(['number' => 'C-90001', 'name' => 'Bengkel Maju', 'payment_term_id' => $term->id, 'credit_limit_amount_enabled' => true, 'credit_limit_amount' => 25_000_000]);
 
@@ -72,18 +69,41 @@ final class SharedCustomersTest extends TestCase
 
     public function test_an_unmatched_master_takes_the_default_and_is_logged_where_it_landed(): void
     {
-        $category = CustomerCategory::query()->create(['name' => 'Distributor Timur']);
-        $default = (int) DB::table('company_other.customer_categories')->insertGetId(['name' => 'General', 'is_default' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $branch = Branch::query()->create(['name' => 'Cabang Makassar', 'code' => 'MKS', 'is_default' => false, 'used_all_user' => true, 'is_active' => true]);
+        $default = (int) DB::table('company_other.branches')->insertGetId(['name' => 'Pusat', 'code' => 'PST', 'is_default' => true, 'used_all_user' => true, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
 
-        $customer = Customer::query()->create(['number' => 'C-90003', 'name' => 'CV Timur', 'category_id' => $category->id]);
+        $customer = Customer::query()->create(['number' => 'C-90003', 'name' => 'CV Timur', 'branch_id' => $branch->id]);
 
-        $this->assertSame($default, (int) $this->inOther($customer->id)->category_id, "no category of that name there: the company's default");
+        $this->assertSame($default, (int) $this->inOther($customer->id)->branch_id, "no branch MKS there: the company's default");
         $note = DB::table('company_other.audit_logs')->where('action', 'customer_mirrored')->where('document_id', $customer->id)->sole();
-        $this->assertSame(['category_id'], json_decode($note->meta, true)['unmatched']);
+        $this->assertSame(['branch_id'], json_decode($note->meta, true)['unmatched']);
         $this->assertSame('Test Company', json_decode($note->meta, true)['from']);
 
         $customer->update(['notes' => 'Calls on Mondays']);
         $this->assertSame(1, DB::table('company_other.audit_logs')->where('action', 'customer_mirrored')->count(), 'a later save notes nothing new');
+    }
+
+    public function test_a_payment_term_made_or_renamed_in_one_company_is_the_same_elsewhere(): void
+    {
+        $term = PaymentTerm::query()->create(['name' => 'Net 45', 'due_days' => 45, 'is_default' => true]);
+        $this->assertSame(45, (int) DB::table('company_other.payment_terms')->where('name', 'Net 45')->value('due_days'));
+        $this->assertFalse((bool) DB::table('company_other.payment_terms')->where('name', 'Net 45')->value('is_default'), 'each company keeps its own default');
+
+        $term->update(['name' => 'Net 50', 'due_days' => 50]);
+
+        $this->assertSame(['Net 50'], DB::table('company_other.payment_terms')->pluck('name')->all(), 'renamed, not added');
+        $this->assertSame(50, (int) DB::table('company_other.payment_terms')->value('due_days'));
+    }
+
+    public function test_a_customer_type_maps_its_price_category_and_term_by_name(): void
+    {
+        $price = PriceCategory::query()->create(['name' => 'Grosir Test']);
+        $term = PaymentTerm::query()->create(['name' => 'Net 60 Test', 'due_days' => 60]);
+        CustomerType::query()->create(['code' => 'DST', 'name' => 'Distributor Test', 'price_category_id' => $price->id, 'payment_term_id' => $term->id]);
+
+        $type = DB::table('company_other.customer_types')->where('code', 'DST')->sole();
+        $this->assertSame('Grosir Test', DB::table('company_other.price_categories')->where('id', $type->price_category_id)->value('name'));
+        $this->assertSame('Net 60 Test', DB::table('company_other.payment_terms')->where('id', $type->payment_term_id)->value('name'));
     }
 
     public function test_quiet_saves_still_reach_every_company(): void

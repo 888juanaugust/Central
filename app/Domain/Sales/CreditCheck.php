@@ -28,11 +28,13 @@ use RuntimeException;
  * than N days), each only when the customer has it switched on; the company's
  * own notice and freeze day counts from the Business Rules (0 = off); and the
  * override right that lifts the amount limit. Derived arithmetic every time,
- * never stored state.
+ * never stored state. The figures add up every set of books the CreditScope
+ * counts; the notice and freeze days and the aging basis are the open
+ * company's.
  */
 final class CreditCheck
 {
-    public function __construct(private readonly SettlementService $settlement, private readonly HakAkses $akses, private readonly Preferensi $prefs, private readonly AgingDate $aging) {}
+    public function __construct(private readonly SettlementService $settlement, private readonly HakAkses $akses, private readonly Preferensi $prefs, private readonly AgingDate $aging, private readonly CreditScope $scope) {}
 
     /** Days after which an unpaid invoice flags the customer; 0 when the rule is off. */
     public function noticeDays(): int
@@ -48,6 +50,24 @@ final class CreditCheck
 
     /** Open receivables (invoices, down payments and opening balances, less credits) of the customer or its parent group. */
     public function exposure(Customer $customer): int
+    {
+        return array_sum($this->scope->each(fn () => $this->exposureHere($customer)));
+    }
+
+    /**
+     * The open receivables held in other books than the open company's, by company; none that are nothing.
+     *
+     * @return array<string, int>
+     */
+    public function exposureByCompany(Customer $customer): array
+    {
+        $each = $this->scope->each(fn () => $this->exposureHere($customer));
+        unset($each['']);
+
+        return array_filter($each, fn (int $amount) => $amount !== 0);
+    }
+
+    private function exposureHere(Customer $customer): int
     {
         $ids = $this->groupIds($customer);
         $open = 0;
@@ -70,6 +90,12 @@ final class CreditCheck
     /** Approved orders not yet invoiced, by their remaining value. */
     public function openOrders(Customer $customer, ?int $excludeOrderId = null): int
     {
+        // The order left out is the open company's: another's with the same id still counts.
+        return array_sum($this->scope->each(fn (bool $here) => $this->openOrdersHere($customer, $here ? $excludeOrderId : null)));
+    }
+
+    private function openOrdersHere(Customer $customer, ?int $excludeOrderId): int
+    {
         $ids = $this->groupIds($customer);
         $open = 0;
         foreach (SalesOrder::query()->whereIn('customer_id', $ids)->whereIn('status', ['pending', 'partial'])->where('approval_status', 'approved')->when($excludeOrderId, fn ($q) => $q->whereKeyNot($excludeOrderId))->with('lines')->get() as $order) {
@@ -84,10 +110,10 @@ final class CreditCheck
     {
         $basis = $this->prefs->get(PreferensiKey::AgingBasis);
         $column = $basis === 'due_date' ? 'due_date' : $this->aging->issuedColumn();
-        $oldest = collect([
+        $oldest = collect($this->scope->each(fn () => collect([
             SalesInvoice::query()->whereIn('customer_id', $this->groupIds($customer))->where('payment_status', '!=', 'paid')->min(DB::raw($column)),
             $this->openings($this->groupIds($customer))->min($basis === 'due_date' ? 'due_date' : 'document_date'),
-        ])->filter()->min();
+        ])->filter()->min()))->filter()->min();
 
         return $oldest ? max(0, (int) Carbon::parse($oldest)->diffInDays(today(), false)) : 0;
     }

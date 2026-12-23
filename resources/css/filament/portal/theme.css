@@ -39,6 +39,14 @@
     color: var(--ae-danger-fg);
 }
 
+.ae-credit-strip__note {
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    color: var(--ae-muted);
+    font-variant-numeric: tabular-nums;
+    text-wrap: pretty;
+}
+
 .ae-aging-banner {
     margin-bottom: var(--ae-gap-card, 1rem);
     padding: 0.75rem 1rem;

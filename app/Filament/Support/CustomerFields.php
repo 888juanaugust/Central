@@ -64,6 +64,9 @@ final class CustomerFields
     {
         $check = app(CreditCheck::class);
 
-        return __('Open: :open · Orders: :orders', ['open' => Format::rupiah($check->exposure($customer)), 'orders' => Format::rupiah($check->openOrders($customer))]);
+        $open = Format::rupiah($check->exposure($customer));
+        $elsewhere = collect($check->exposureByCompany($customer))->map(fn (int $amount, string $company) => __(':amount at :company', ['amount' => Format::rupiah($amount), 'company' => $company]))->implode(', ');
+
+        return __('Open: :open · Orders: :orders', ['open' => $elsewhere === '' ? $open : "{$open} ({$elsewhere})", 'orders' => Format::rupiah($check->openOrders($customer))]);
     }
 }

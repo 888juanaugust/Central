@@ -11,9 +11,11 @@ use App\Domain\Access\MenuRegistry;
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Shared\Format;
 use App\Modules\ModuleRegistry;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 /**
  * The company open in this request, job or command. Opening one points the
@@ -84,6 +86,39 @@ final class CompanyContext
             return $callback($company);
         } finally {
             $before === null ? $this->close() : $this->open($before);
+        }
+    }
+
+    /**
+     * Run $callback with only $company's tables on the search path, nothing
+     * else of it opened: for reading another company's figures for a moment
+     * (combined credit). The open company's tables are back afterwards.
+     */
+    public function readIn(Company $company, callable $callback): mixed
+    {
+        if ($this->current?->is($company)) {
+            return $callback($company);
+        }
+        $this->usePath(SharedSchema::searchPath($company->schema));
+        try {
+            $result = $callback($company);
+        } catch (Throwable $e) {
+            $this->restorePath();
+
+            throw $e;
+        }
+        $this->restorePath();
+
+        return $result;
+    }
+
+    /** Back to the open company's tables; in a failed transaction the rollback puts them back itself. */
+    private function restorePath(): void
+    {
+        try {
+            $this->usePath(SharedSchema::searchPath($this->current?->schema));
+        } catch (QueryException) {
+            config(['database.connections.'.config('database.default').'.search_path' => SharedSchema::searchPath($this->current?->schema)]);
         }
     }
 

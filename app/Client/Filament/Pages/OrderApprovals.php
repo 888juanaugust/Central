@@ -66,6 +66,7 @@ class OrderApprovals extends ErpPage implements HasTable
                 Rupiah::make('total')->label(__('fields.total')),
                 TextColumn::make('credit')->label(__('Free credit'))->alignEnd()->visible($seesCredit)
                     ->state(fn (SalesOrder $record) => $this->freeCredit($record->customer))
+                    ->description(fn (SalesOrder $record) => $this->heldElsewhere($record->customer))
                     ->color(fn (SalesOrder $record) => $this->freeCreditAmount($record->customer) !== null && $this->freeCreditAmount($record->customer) < $record->total ? 'danger' : null),
                 TextColumn::make('below_cost')->label(__('Price'))->badge()->color('danger')->placeholder('—')
                     ->state(fn (SalesOrder $record) => app(BelowCost::class)->ofDocument($record) !== [] ? __('Below cost: Owner approves') : null),
@@ -156,6 +157,14 @@ class OrderApprovals extends ErpPage implements HasTable
         $check = app(CreditCheck::class);
 
         return (int) $holder->credit_limit_amount - $check->exposure($customer) - $check->openOrders($customer);
+    }
+
+    /** The customer's debt held by the other companies, named; null when there is none. */
+    private function heldElsewhere(?Customer $customer): ?string
+    {
+        $elsewhere = $customer === null ? [] : app(CreditCheck::class)->exposureByCompany($customer);
+
+        return $elsewhere === [] ? null : __('Of which :list', ['list' => collect($elsewhere)->map(fn (int $amount, string $company) => __(':amount at :company', ['amount' => Format::money($amount), 'company' => $company]))->implode(', ')]);
     }
 
     private function freeCredit(?Customer $customer): string

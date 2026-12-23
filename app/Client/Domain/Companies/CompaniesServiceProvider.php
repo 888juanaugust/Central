@@ -10,10 +10,12 @@ use App\Client\Domain\Companies\Console\EachCompany;
 use App\Client\Domain\Companies\Console\MigrateCompanies;
 use App\Client\Domain\Companies\Console\ShareCustomers;
 use App\Client\Domain\Companies\Console\WipeCompanies;
+use App\Client\Domain\Credit\CompaniesCreditScope;
 use App\Client\Domain\Customers\CustomerMirror;
 use App\Client\Domain\Customers\TermsMirror;
 use App\Domain\Access\UserListScope;
 use App\Domain\Printing\PrintLinkScope;
+use App\Domain\Sales\CreditScope;
 use App\Domain\Setup\Contracts\InstallTarget;
 use App\Models\User;
 use App\Modules\ModuleSchedule;
@@ -64,6 +66,7 @@ final class CompaniesServiceProvider extends ServiceProvider
         $this->app->bind(ModuleSchedule::class, CompanySchedule::class);
         $this->app->bind(InstallTarget::class, CompanyInstallTarget::class);
         $this->app->bind(UserListScope::class, CompanyUserScope::class);
+        $this->app->bind(CreditScope::class, CompaniesCreditScope::class);
         $this->app->bind(PrintLinkScope::class, CompanyPrintLinks::class);
         // A component hook joins before Livewire boots: its registry wires only the hooks it knows by then.
         ComponentHookRegistry::register(CompanyMemo::class);

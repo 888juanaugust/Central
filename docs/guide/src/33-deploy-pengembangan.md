@@ -328,4 +328,6 @@ CSS atau gerak), pastikan skill desain di `.claude/skills/` termuat dan pakai ya
 `impeccable`, `make-interfaces-feel-better`, `transitions-dev`, `transitions-polish` dan skill
 `gsap-*`. `CLAUDE.md` tetap menang: token dari DESIGN.md, hanya Geist, tidak ada aset pihak
 ketiga, kedua tema diperiksa, setiap string lewat `__()`, dan kebijakan konten dipatuhi.
-`npm run smoke` dan `npm run smoke:shell` menguji UI di Chromium.
+`npm run smoke`, `npm run smoke:shell` dan `npm run smoke:portal` menguji UI di Chromium; yang
+terakhir menjalankan portal pembeli dan memerlukan pembeli yang punya keranjang dan pesanan, yaitu
+perusahaan demo panduan ini.

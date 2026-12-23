@@ -1,6 +1,6 @@
 # Staff panel look: a named menu, a navy band, boxed tabs, a softer palette and small corners
 
-Status: approved by the owner (2026-12-23). The build plan is `docs/superpowers/plans/2026-12-23-staff-panel-look.md`. Nothing is built yet.
+Status: approved by the owner (2026-12-23). The build follows `docs/superpowers/plans/2026-12-23-staff-panel-look.md`.
 
 Reference pictures (the mockup the owner approved, third round), in
 `docs/superpowers/specs/img/2026-12-22-staff-panel-look/`:
@@ -464,6 +464,14 @@ second copy of the design system. Edited in place:
 - `app/Providers/Filament/AdminPanelProvider.php` (colours, the search provider, the
   breadcrumb's hook, the home's widgets).
 - `docs/design/DESIGN.md`, `docs/guide/guide.css`, `tools/ui-smoke/shell.mjs`.
+- Named by the build plan and added here when the build began (no change to the design):
+  `resources/views/filament/shell/head.blade.php` (the dark rule mixes against the canvas
+  token instead of the old canvas literal); `app/Filament/Pages/Workspace.php` (the data the
+  workspace script is given); `app/Providers/AppServiceProvider.php` (the waiting registry
+  as a singleton, with its Approvals section); new in `app/Filament/Shell`: the home's
+  shortcuts and the contract of their source; new in `app/Livewire`: the home's search field
+  and the waiting column, with their views; `tools/guide/capture.mjs` (its selectors);
+  `lang/id.json`.
 
 Central's side: `resources/css/site.css`, `app/Client/Portal/PortalPanelProvider.php`
 (colours), `config/client.php` (`shell.shortcuts`), the waiting sections, the class that

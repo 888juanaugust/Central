@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Domain\Teams;
 
 use App\Client\Access\CentralGroups;
+use App\Client\Domain\Customers\CustomerMirror;
 use App\Client\Domain\Sales\SalesPeople;
 use App\Domain\Access\BranchLimit;
 use App\Domain\Audit\Auditor;
@@ -56,6 +57,7 @@ final class TeamAssigner
                 return;
             }
             $customer->forceFill($after)->saveQuietly();
+            app(CustomerMirror::class)->push($customer);
             Auditor::log('team_assigned', $customer, $customer->number, ['before' => $before, 'after' => $after]);
         });
     }

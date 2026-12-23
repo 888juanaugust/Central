@@ -50,6 +50,7 @@ final class CustomerTypeTerms
                 continue;
             }
             $customer->saveQuietly();
+            app(CustomerMirror::class)->push($customer);
             $this->audit($customer, $diff);
             $changed++;
         }

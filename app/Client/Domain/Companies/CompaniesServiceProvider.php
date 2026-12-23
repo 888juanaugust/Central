@@ -9,6 +9,7 @@ use App\Client\Domain\Companies\Console\CreateCompany;
 use App\Client\Domain\Companies\Console\EachCompany;
 use App\Client\Domain\Companies\Console\MigrateCompanies;
 use App\Client\Domain\Companies\Console\WipeCompanies;
+use App\Client\Domain\Customers\CustomerMirror;
 use App\Domain\Access\UserListScope;
 use App\Domain\Printing\PrintLinkScope;
 use App\Domain\Setup\Contracts\InstallTarget;
@@ -98,6 +99,9 @@ final class CompaniesServiceProvider extends ServiceProvider
                 DB::table('shared.company_user')->insertOrIgnore(['company_id' => $open->id, 'user_id' => $user->getKey(), 'created_by' => auth('web')->id(), 'created_at' => now()]);
             }
         });
+
+        // A customer is one record in every company.
+        CustomerMirror::listen();
 
         // One company at a time per browser: a page of another company runs nothing and reloads.
         Livewire::listen('request', function (array $components): void {

@@ -110,21 +110,14 @@
     --ae-sidebar-inset: 12px;
 
     /* Workspace shell */
-    --ae-rail-width: 56px;
+    --ae-side-width: 224px;
+    --ae-side-width-folded: 56px;
+    --ae-side-width-drawer: 280px;
     --ae-topbar-height: 56px;
-    --ae-tabstrip-height: 38px;
+    --ae-band-height: 124px;
+    --ae-sheet-inset: 16px;
+    --ae-tabstrip-height: 50px;
     --ae-side-tabs-width: 48px;
-
-    /* Tiles of the module menu, by what the screen is for */
-    --ae-tile-setup-bg: #eaf0fd;
-    --ae-tile-setup-edge: #bfd0f6;
-    --ae-tile-setup-fg: #2f5bea;
-    --ae-tile-work-bg: #e7f6ec;
-    --ae-tile-work-edge: #b7e0c3;
-    --ae-tile-work-fg: #166534;
-    --ae-tile-tool-bg: #f2edfd;
-    --ae-tile-tool-edge: #d7c9f6;
-    --ae-tile-tool-fg: #6941c6;
 
     /*
      * Motion: the transitions.dev token scale (.claude/skills/transitions-polish).
@@ -143,14 +136,7 @@
     --scale-small: 0.98;        /* tooltip open */
     --scale-tiny: 0.99;         /* dropdown close */
 
-    /* The module menu opens as a transitions.dev menu dropdown. */
-    --dropdown-open-dur: var(--duration-fast);
-    --dropdown-close-dur: var(--duration-quick);
-    --dropdown-pre-scale: var(--scale-medium);
-    --dropdown-closing-scale: var(--scale-tiny);
-    --dropdown-ease: var(--ease-smooth-out);
-
-    /* The rail's labels: one transitions.dev tooltip that travels between buttons. */
+    /* The folded menu's names: one transitions.dev tooltip that travels between rows. */
     --tt-in-dur: var(--duration-quick);
     --tt-out-dur: 50ms;
     --tt-scale: var(--scale-small);
@@ -236,17 +222,6 @@
     --ae-shadow-pop: 0 4px 8px rgb(0 0 0 / 0.35), 0 24px 48px -12px rgb(0 0 0 / 0.6);
     --ae-shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 6px rgb(0 0 0 / 0.4);
 
-    /* Tiles keep their kind as a tint and an icon colour, not a full colour block. */
-    --ae-tile-setup-bg: #1a1e29;
-    --ae-tile-setup-edge: #2c3242;
-    --ae-tile-setup-fg: #a3b6e8;
-    --ae-tile-work-bg: #172119;
-    --ae-tile-work-edge: #28372c;
-    --ae-tile-work-fg: #94c6a0;
-    --ae-tile-tool-bg: #1f1c28;
-    --ae-tile-tool-edge: #343041;
-    --ae-tile-tool-fg: #baafe0;
-
     /*
      * Filament paints its own dark surfaces (table repeaters, tab panels, toasts,
      * pickers…) from its gray palette: point the darkest grays at the tokens so
@@ -309,7 +284,7 @@
 .fi-header-heading,
 .fi-section-header-heading,
 .fi-modal-heading,
-.ae-flyout-title {
+.ae-modmenu-title {
     text-wrap: balance;
 }
 
@@ -499,10 +474,33 @@
 .fi-badge.fi-color-info    { background: var(--ae-info-bg);    color: var(--ae-info-fg); }
 .fi-badge.fi-color-primary { background: var(--ae-accent-soft); color: var(--ae-accent); }
 
-/* A count is not a status: the dot stays off counts on tabs and filter triggers. */
+/* A count is not a status: the dot stays off counts on tabs, filter triggers and bells. */
 .fi-tabs-item .fi-badge.fi-color::before,
-.fi-icon-btn-badge-ctn .fi-badge.fi-color::before {
+.fi-icon-btn-badge-ctn .fi-badge.fi-color::before,
+.ae-notifications-count.fi-color::before {
     content: none;
+}
+
+/* A count is a small-cornered mark standing on the icon, without Filament's white plate behind it: a thin ring
+   of the ground parts the two. The user menu's Notifications count matches. */
+.fi-icon-btn > .fi-icon-btn-badge-ctn {
+    background: transparent;
+    border-radius: var(--ae-radius-sm);
+}
+
+.fi-icon-btn-badge-ctn .fi-badge,
+.ae-notifications-count {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--ae-radius-sm);
+    font-size: 11px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+}
+
+.fi-icon-btn-badge-ctn .fi-badge {
+    box-shadow: 0 0 0 2px var(--ae-surface);
 }
 
 /* ---------- Avatars, icon grounds, image chips and swatches: what Filament rounds that is not round by nature ---------- */
@@ -888,88 +886,167 @@
     padding-top: 14px;
 }
 
-/* ---------- Workspace shell: icon rail, tile menu, tabs, framed screens ---------- */
+/* ---------- Workspace shell: the left menu, the band and its bar, the sheet, tabs, framed screens, a module's screens ---------- */
 
 [x-cloak] {
     display: none !important;
 }
 
-.ae-rail {
+/* The room the menu takes beside the page, folded or not. */
+html {
+    --ae-side-room: var(--ae-side-width);
+}
+
+html.ae-side-folded {
+    --ae-side-room: var(--ae-side-width-folded);
+}
+
+.ae-side {
     position: fixed;
     inset-block: 0;
     inset-inline-start: 0;
     z-index: 40;
-    display: none;
-}
-
-.ae-rail-bar {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    width: var(--ae-rail-width);
-    height: 100%;
-    padding-block: 12px;
-    background: var(--ae-band);
-    overflow-y: auto;
+    width: var(--ae-side-width);
+    overflow: hidden;
+    background: var(--ae-surface);
+    border-inline-end: 1px solid var(--ae-line);
+    /* The gutter beside the rows; the folded menu's is what centres the icons. */
+    --side-gutter: 12px;
 }
 
-.ae-rail-btn {
-    position: relative;
+.ae-side-brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--ae-topbar-height);
+    padding-inline: 20px 12px;
+}
+
+.ae-side-list {
+    flex: 1;
+    min-height: 0;
+    padding: 8px var(--side-gutter);
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ae-input-edge) transparent;
+}
+
+.ae-side-foot {
+    flex: none;
+    margin-inline: var(--side-gutter);
+    padding-block: 8px 10px;
+    border-top: 1px solid var(--ae-line);
+}
+
+.ae-side-list,
+.ae-side-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ae-side-row {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 40px;
+    padding-inline: 10px;
+    border-radius: var(--ae-radius-md);
+    color: var(--ae-ink-2);
+    font-weight: 500;
+    text-align: start;
+    white-space: nowrap;
+    transition-property: background-color, color;
+    transition-duration: var(--duration-quick);
+    transition-timing-function: var(--ease-out);
+}
+
+.ae-side-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--ae-muted);
+    transition: color var(--duration-quick) var(--ease-out);
+}
+
+.ae-side-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ae-side-fold {
+    color: var(--ae-muted);
+}
+
+.ae-side-row:hover {
+    background: var(--ae-surface-sunken);
+    color: var(--ae-ink);
+}
+
+.ae-side-row:hover .ae-side-icon {
+    color: var(--ae-ink);
+}
+
+.ae-side-row.is-active {
+    background: var(--ae-accent-soft);
+    color: var(--ae-accent);
+    font-weight: 600;
+}
+
+.ae-side-row.is-active .ae-side-icon {
+    color: var(--ae-accent);
+}
+
+.ae-side-row:focus-visible,
+.ae-side-close:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
+}
+
+.ae-side-rule {
+    flex: none;
+    height: 1px;
+    margin: 9px 6px;
+    background: var(--ae-line);
+}
+
+.ae-side-close {
     display: grid;
     place-items: center;
     width: 40px;
     height: 40px;
     border-radius: var(--ae-radius-md);
-    color: var(--ae-on-band-muted);
-    transition-property: background-color, color, scale;
+    color: var(--ae-muted);
+    transition-property: background-color, color;
     transition-duration: var(--duration-quick);
     transition-timing-function: var(--ease-out);
 }
 
-.ae-rail-btn:hover,
-.ae-rail-btn:focus-visible,
-.ae-rail-btn.is-open {
-    background: var(--ae-band-field);
-    color: var(--ae-on-band);
-    outline: none;
+.ae-side-close:hover {
+    background: var(--ae-surface-sunken);
+    color: var(--ae-ink);
 }
 
-/* Keyboard focus is a ring, not just a lighter square: the rail is dark. */
-.ae-rail-btn:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--ae-on-band);
-}
-
-.ae-rail-btn:active {
-    scale: var(--scale-large);
-}
-
-.ae-rail-icon {
-    width: 22px;
-    height: 22px;
-}
-
-/* Settings stands apart at the foot of the rail. */
-.ae-rail-btn[data-group-btn="settings"] {
-    margin-top: auto;
-}
-
-.ae-rail-sep {
-    width: 24px;
-    height: 1px;
-    margin-block: 4px;
-    background: var(--ae-band-field);
+.ae-side-close-icon {
+    width: 20px;
+    height: 20px;
 }
 
 /*
- * The rail's labels: one transitions.dev tooltip (17-tooltip), shared by every
- * rail button. It sits outside the scrolling bar so nothing clips it; rail.js
- * writes its y and width. Delayed in, instant out, travels between buttons.
+ * The folded menu's names: one transitions.dev tooltip (17-tooltip), shared by
+ * every row. It sits outside the menu so nothing clips it; side.js writes its y
+ * and width. Delayed in, instant out, travels between rows.
  */
 .ae-tt {
     position: fixed;
     top: 0;
-    inset-inline-start: calc(var(--ae-rail-width) + 8px);
+    inset-inline-start: calc(var(--ae-side-width-folded) + 8px);
     z-index: 41;
     box-sizing: border-box;
     display: inline-flex;
@@ -1012,132 +1089,16 @@
     white-space: nowrap;
 }
 
-.ae-flyout {
-    position: fixed;
-    top: var(--ae-sidebar-inset);
-    inset-inline-start: calc(var(--ae-rail-width) + 8px);
-    width: min(720px, calc(100vw - var(--ae-rail-width) - 24px));
-    max-height: calc(100dvh - 2 * var(--ae-sidebar-inset));
-    overflow-y: auto;
-    padding: 18px 20px 20px;
-    background: var(--ae-surface);
-    border: 1px solid var(--ae-card-edge);
-    border-radius: var(--ae-radius);
-    box-shadow: var(--ae-shadow-pop);
-    transform-origin: top left;
-}
-
-/*
- * The module menu grows from the rail: transitions.dev menu dropdown (05),
- * driven by Alpine's x-transition classes instead of .is-open/.is-closing.
- */
-.ae-pop-enter {
-    transition:
-        transform var(--dropdown-open-dur) var(--dropdown-ease),
-        opacity var(--dropdown-open-dur) var(--dropdown-ease);
-}
-
-.ae-pop-leave {
-    transition:
-        transform var(--dropdown-close-dur) var(--dropdown-ease),
-        opacity var(--dropdown-close-dur) var(--dropdown-ease);
-}
-
-.ae-pop-from {
-    transform: scale(var(--dropdown-pre-scale));
-    opacity: 0;
-}
-
-.ae-pop-to {
-    transform: scale(1);
-    opacity: 1;
-}
-
-.ae-pop-out {
-    transform: scale(var(--dropdown-closing-scale));
-    opacity: 0;
-}
-
-.ae-flyout-title {
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid var(--ae-accent);
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--ae-ink);
-}
-
-.ae-tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 10px;
-}
-
-.ae-tile {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 112px;
-    padding: 14px 10px;
-    border: 1px solid;
-    border-radius: var(--ae-radius-md);
-    text-align: center;
-    transition-property: box-shadow, translate, scale;
-    transition-duration: var(--duration-quick);
-    transition-timing-function: var(--ease-smooth-out);
-}
-
-.ae-tile:hover {
-    box-shadow: var(--ae-shadow-card);
-    translate: 0 -1px;
-}
-
-.ae-tile:focus-visible {
-    box-shadow: var(--ae-shadow-card);
-    outline: 2px solid var(--ae-accent);
-    outline-offset: 2px;
-}
-
-.ae-tile:active {
-    scale: var(--scale-large);
-}
-
-.ae-tile-icon {
-    width: 34px;
-    height: 34px;
-}
-
-.ae-tile-label {
-    font-size: 12.5px;
-    line-height: 16px;
-    color: var(--ae-ink);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-wrap: balance;
-}
-
-.ae-tile-setup { background: var(--ae-tile-setup-bg); border-color: var(--ae-tile-setup-edge); color: var(--ae-tile-setup-fg); }
-.ae-tile-work  { background: var(--ae-tile-work-bg);  border-color: var(--ae-tile-work-edge);  color: var(--ae-tile-work-fg); }
-.ae-tile-tool  { background: var(--ae-tile-tool-bg);  border-color: var(--ae-tile-tool-edge);  color: var(--ae-tile-tool-fg); }
-
 /* A touch control on narrow screens: 44px. */
 .ae-menu-btn {
     display: grid;
+    flex: none;
     place-items: center;
     width: 44px;
     height: 44px;
     margin-inline: -4px 4px;
     border-radius: var(--ae-radius-md);
-    color: var(--ae-ink);
-}
-
-.ae-menu-btn:focus-visible {
-    outline: 2px solid var(--ae-accent);
-    outline-offset: 0;
+    color: var(--ae-on-band);
 }
 
 .ae-menu-btn-icon {
@@ -1145,128 +1106,411 @@
     height: 22px;
 }
 
+/* Wide windows: the menu stands beside the page and folds to its icons; the page takes the room it gives up. */
 @media (min-width: 1024px) {
-    .ae-rail {
-        display: block;
+    .ae-side {
+        width: var(--ae-side-room);
+        transition: width var(--duration-fast) var(--ease-smooth-out);
     }
 
+    .ae-side-brand,
+    .ae-side-list {
+        transition: padding var(--duration-fast) var(--ease-smooth-out);
+    }
+
+    .ae-side-foot {
+        transition: margin var(--duration-fast) var(--ease-smooth-out);
+    }
+
+    .ae-side-name,
+    .ae-side .ae-brand-name {
+        transition: opacity var(--duration-quick) var(--ease-out);
+    }
+
+    /* The names are only out of sight: the rows are still read out by them. */
+    html.ae-side-folded :is(.ae-side-name, .ae-side .ae-brand-name) {
+        opacity: 0;
+    }
+
+    html.ae-side-folded .ae-side {
+        --side-gutter: 7.5px;
+    }
+
+    html.ae-side-folded .ae-side-brand {
+        padding-inline-start: 15px;
+    }
+
+    html.ae-side-folded .ae-side-list {
+        scrollbar-width: none;
+    }
+
+    html.ae-side-folded .ae-side-fold .ae-side-icon {
+        rotate: 180deg;
+    }
+
+    .ae-side-close,
+    .ae-side-shade,
     .ae-menu-btn {
         display: none;
     }
 
-    .fi-body:has(.ae-rail) .fi-topbar {
-        padding-inline-start: calc(var(--ae-rail-width) + var(--ae-pad-page));
+    /* The brand stands at the head of the menu instead. */
+    .fi-body:has(.ae-side) .fi-topbar a:has(> .fi-logo) {
+        display: none;
+    }
+
+    .fi-body:has(.ae-side) .fi-topbar {
+        padding-inline-start: calc(var(--ae-side-room) + var(--ae-sheet-inset));
+        transition: padding var(--duration-fast) var(--ease-smooth-out);
     }
 }
 
-/* Narrow screens: the rail opens as a full-screen sheet from the topbar button. */
+/* Narrow windows: the menu is a drawer over the page, opened from the bar's menu button. */
 @media (max-width: 1023.98px) {
-    .ae-rail.is-mobile-open {
-        display: flex;
+    .ae-side {
+        width: min(var(--ae-side-width-drawer), calc(100vw - 48px));
+        visibility: hidden;
+        translate: -100% 0;
+        transition:
+            translate var(--duration-medium) var(--ease-smooth-out),
+            visibility 0s var(--duration-medium);
+    }
+
+    .ae-side.is-open {
+        visibility: visible;
+        translate: 0;
+        box-shadow: var(--ae-shadow-pop);
+        transition: translate var(--duration-slow) var(--ease-smooth-out);
+    }
+
+    .ae-side-shade {
+        position: fixed;
         inset: 0;
-        background: var(--ae-canvas);
+        z-index: 40;
+        visibility: hidden;
+        background: var(--ae-backdrop);
+        opacity: 0;
+        transition:
+            opacity var(--duration-medium) var(--ease-smooth-out),
+            visibility 0s var(--duration-medium);
     }
 
-    .ae-rail.is-mobile-open .ae-flyout {
-        inset-inline-start: calc(var(--ae-rail-width) + 8px);
-        width: calc(100vw - var(--ae-rail-width) - 16px);
+    .ae-side-shade.is-open {
+        visibility: visible;
+        opacity: 1;
+        transition: opacity var(--duration-slow) var(--ease-smooth-out);
     }
-}
 
-/* The workspace: a strip of tabs over one live frame per open screen. */
-.fi-body:has(.ae-workspace) .fi-topbar {
-    height: var(--ae-topbar-height);
-}
+    /* The bar is tight here: the breadcrumb keeps its last part, which on the dashboard is home. */
+    .ae-crumb-part:has(.ae-crumb-group),
+    .ae-crumb-part:has(.ae-crumb-home:not([aria-current])),
+    .ae-crumb-chevron {
+        display: none;
+    }
 
-.ae-workspace {
-    position: fixed;
-    top: var(--ae-topbar-height);
-    inset-inline-end: 0;
-    bottom: 0;
-    inset-inline-start: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-@media (min-width: 1024px) {
-    .ae-workspace {
-        inset-inline-start: var(--ae-rail-width);
+    /* A drawer has nothing to fold; without Settings its foot would be an empty line. */
+    .ae-side-fold,
+    .ae-side-foot:not(:has([data-group-btn])) {
+        display: none;
     }
 }
 
 /*
- * Underline tabs: no boxes. The strip's line is drawn inside it (an inset shadow,
- * so the scrolling strip never overflows), and the active tab's 2px accent sits on it.
+ * The navy band across the top of the window: painted on the page itself, under
+ * the bar (its first 56px) and under the sheet, which leaves only the strips
+ * beside it in view.
  */
-.ae-tabstrip {
-    display: flex;
-    align-items: stretch;
-    gap: 4px;
-    height: var(--ae-tabstrip-height);
-    padding-inline: 12px;
-    overflow-x: auto;
-    box-shadow: inset 0 -1px 0 var(--ae-rule);
+.fi-body:has(.ae-workspace) {
+    background: linear-gradient(var(--ae-band), var(--ae-band)) 0 0 / 100% var(--ae-band-height) no-repeat var(--ae-canvas);
 }
 
-.ae-tab {
+.fi-body:has(.ae-workspace) .fi-topbar {
+    height: var(--ae-topbar-height);
+    min-height: 0;
+    padding-inline-end: var(--ae-sheet-inset);
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar :is(.ae-menu-btn, .ae-crumb button, .fi-user-menu-trigger, .ae-approvals .fi-icon-btn):focus-visible {
+    outline: 2px solid var(--ae-on-band);
+    outline-offset: 2px;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+/* The breadcrumb: home, module, screen. Only the last part gives way, and it ends in an ellipsis. */
+.ae-crumb {
+    min-width: 0;
+    color: var(--ae-on-band);
+    font-size: 13.5px;
+    line-height: 20px;
+}
+
+.fi-body:not(:has(.ae-workspace)) .ae-crumb {
+    display: none;
+}
+
+.ae-crumb-list,
+.ae-crumb-part {
     display: flex;
     align-items: center;
+    min-width: 0;
+}
+
+.ae-crumb-list {
+    gap: 2px;
+}
+
+.ae-crumb-part {
+    flex: none;
+    gap: 2px;
+}
+
+.ae-crumb-part.is-last {
+    flex: 0 1 auto;
+}
+
+.ae-crumb-home,
+.ae-crumb-group {
+    height: 32px;
+    border-radius: var(--ae-radius-sm);
+    color: var(--ae-on-band-muted);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.ae-crumb-home {
+    display: grid;
+    place-items: center;
+    width: 32px;
+}
+
+.ae-crumb-group {
+    padding-inline: 6px;
+}
+
+.ae-crumb-home-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.ae-crumb-home[aria-current] {
+    color: var(--ae-on-band);
+}
+
+.ae-crumb :is(.ae-crumb-home, .ae-crumb-group):hover {
+    background: var(--ae-band-field);
+    color: var(--ae-on-band);
+}
+
+.ae-crumb-chevron {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--ae-on-band-muted);
+}
+
+.ae-crumb-screen {
+    overflow: hidden;
+    padding-inline: 6px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/*
+ * The search: a field in the band. Its results drop down as a panel like any other. It is as wide as the room the
+ * breadcrumb leaves, between 112px (still wide enough to type in) and 280px, so it gives way before the screen's name.
+ */
+.fi-body:has(.ae-workspace) .fi-topbar .fi-topbar-end {
+    flex: 1 0 auto;
+    justify-content: flex-end;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-ctn {
+    flex: 1 1 112px;
+    width: 112px;
+    max-width: 280px;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar-end > :not(.fi-global-search-ctn) {
+    flex: none;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar :is(.fi-topbar-end, .fi-global-search-ctn, .fi-global-search) {
+    min-width: 0;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-field .fi-input-wrp {
+    background: var(--ae-band-field);
+    box-shadow: inset 0 0 0 1px var(--ae-band-edge);
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-field .fi-input-wrp:focus-within {
+    outline: 2px solid var(--ae-on-band);
+    outline-offset: 2px;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-field .fi-input {
+    color: var(--ae-on-band);
+    /* The browser's own cross is drawn for a dark ground. */
+    color-scheme: dark;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-field :is(.fi-icon, .fi-loading-indicator),
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-field .fi-input::placeholder {
+    color: var(--ae-on-band-muted);
+}
+
+/* The bell, clear of the field beside it, and the count at its shoulder. */
+.fi-body:has(.ae-workspace) .fi-topbar .ae-approvals .fi-icon-btn {
+    margin: 0;
+    color: var(--ae-on-band-muted);
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .ae-approvals .fi-icon-btn:hover {
+    background: var(--ae-band-field);
+    color: var(--ae-on-band);
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-icon-btn-badge-ctn {
+    inset-inline-start: 70%;
+    top: 25%;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-icon-btn-badge-ctn .fi-badge {
+    background: var(--ae-danger-fill);
+    color: var(--ae-on-accent);
+    box-shadow: 0 0 0 2px var(--ae-band);
+}
+
+/* The initials stand on the band's own ground: their drawn near-black square (InitialsAvatar) is screened away. */
+.fi-body:has(.ae-workspace) .fi-topbar .fi-user-menu-trigger {
+    border-radius: var(--ae-radius-md);
+    background: linear-gradient(var(--ae-band-field), var(--ae-band-field)) var(--ae-band);
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-user-avatar[src^='data:image/svg'] {
+    mix-blend-mode: screen;
+}
+
+/* The user menu's rows touch, so their ring is drawn inside them. */
+.fi-user-menu :is(.fi-dropdown-list-item, .fi-theme-switcher-btn):focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: -2px;
+}
+
+/* The sheet: a strip of tabs over one live frame per open screen, lying on the band. */
+.ae-workspace {
+    position: fixed;
+    top: var(--ae-topbar-height);
+    inset-inline: var(--ae-sheet-inset);
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    border-radius: var(--ae-radius) var(--ae-radius) 0 0;
+    background: var(--ae-canvas);
+    box-shadow:
+        0 0 0 1px var(--ae-sheet-edge),
+        0 -8px 28px -10px var(--ae-sheet-shade);
+}
+
+@media (min-width: 1024px) {
+    .ae-workspace {
+        inset-inline-start: calc(var(--ae-side-room) + var(--ae-sheet-inset));
+        transition: inset-inline-start var(--duration-fast) var(--ease-smooth-out);
+    }
+}
+
+@media (max-width: 1023.98px) {
+    :root {
+        --ae-sheet-inset: 8px;
+    }
+}
+
+.ae-tabstrip {
+    display: flex;
+    flex: none;
+    align-items: center;
     gap: 6px;
+    height: var(--ae-tabstrip-height);
+    padding-inline: 12px;
+    overflow: auto hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ae-input-edge) transparent;
+    border-bottom: 1px solid var(--ae-line);
+    background: var(--ae-surface);
+}
+
+/* The list itself is empty (its tabs are named by id): out of the row, it leaves no gap before the first box. */
+.ae-tabstrip > [role='tablist'] {
+    position: absolute;
+}
+
+/* A tab is a box around two buttons side by side: the tab itself and its close button. */
+.ae-tab {
+    display: flex;
+    flex: none;
+    align-items: center;
     max-width: 220px;
-    padding-inline: 10px 4px;
+    height: 32px;
+    /* Brought into view, a tab keeps the row's own padding beside it, and room for its focus ring. */
+    scroll-margin-inline: 12px;
+    border: 1px solid var(--ae-line);
+    border-radius: var(--ae-radius-sm);
+    background: var(--ae-surface-sunken);
     color: var(--ae-muted);
     font-size: 13px;
+    font-weight: 500;
     white-space: nowrap;
-    cursor: pointer;
-    transition-property: color, box-shadow;
+    transition-property: background-color, border-color, color;
     transition-duration: var(--duration-quick);
     transition-timing-function: var(--ease-out);
 }
 
 .ae-tab:hover {
+    border-color: var(--ae-input-edge);
     color: var(--ae-ink);
-    box-shadow: inset 0 -2px 0 var(--ae-rule);
-}
-
-.ae-tab:focus-visible {
-    outline: 2px solid var(--ae-accent);
-    outline-offset: -2px;
 }
 
 .ae-tab.is-active {
-    box-shadow: inset 0 -2px 0 var(--ae-accent);
-    color: var(--ae-ink);
-    font-weight: 500;
+    border-color: var(--ae-tab-edge);
+    background: var(--ae-accent-soft);
+    color: var(--ae-accent);
+    font-weight: 600;
 }
 
-.ae-tab.is-pinned {
-    padding-inline-end: 10px;
+.ae-tab:has(> .ae-tab-btn:focus-visible) {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
 }
 
-.ae-tab-title {
+.ae-tab-btn {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding-inline: 11px 3px;
     overflow: hidden;
     text-overflow: ellipsis;
+    outline: none;
 }
 
+.ae-tab.is-pinned .ae-tab-btn {
+    padding-inline-end: 11px;
+}
+
+/* 24px around a 14px glyph, set so the glyph ends 12px from the edge as the title begins. */
 .ae-tab-close {
-    position: relative;
     display: grid;
     place-items: center;
     flex: none;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
+    margin-inline-end: 6px;
     border-radius: var(--ae-radius-sm);
-    color: var(--ae-muted);
+    color: inherit;
     transition-property: background-color, color;
     transition-duration: var(--duration-quick);
     transition-timing-function: var(--ease-out);
-}
-
-/* A 32px hit area around the 20px button; the tab's own padding keeps it clear of the title. */
-.ae-tab-close::before {
-    content: '';
-    position: absolute;
-    inset: -6px;
 }
 
 .ae-tab-close-icon {
@@ -1274,11 +1518,14 @@
     height: 14px;
 }
 
-.ae-tab-close:hover,
-.ae-tab-close:focus-visible {
+.ae-tab-close:hover {
     background: var(--ae-neutral-bg);
     color: var(--ae-ink);
-    outline: none;
+}
+
+.ae-tab-close:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
 }
 
 .ae-frames {
@@ -1296,10 +1543,256 @@
     background: var(--ae-canvas);
 }
 
-/* A screen inside a tab: the shell already shows the rail, topbar and tabs. */
+/*
+ * A module's screens: a view over the frames, which stay mounted under it. The
+ * heading of each kind says what its screens are for; a tile's colour only
+ * tells it from its neighbours.
+ */
+.ae-modmenu {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    padding: 28px 32px 40px;
+    background: var(--ae-canvas);
+}
+
+.ae-modmenu-enter {
+    transition:
+        opacity var(--duration-fast) var(--ease-smooth-out),
+        translate var(--duration-fast) var(--ease-smooth-out);
+}
+
+.ae-modmenu-leave {
+    transition: opacity var(--duration-quick) var(--ease-smooth-out);
+}
+
+.ae-modmenu-from {
+    opacity: 0;
+    translate: 0 4px;
+}
+
+.ae-modmenu-to {
+    opacity: 1;
+    translate: 0;
+}
+
+.ae-modmenu-out {
+    opacity: 0;
+}
+
+.ae-modmenu-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.ae-modmenu-title {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ae-ink);
+}
+
+.ae-modmenu-count,
+.ae-modmenu-kind-count {
+    color: var(--ae-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.ae-modmenu-search {
+    position: relative;
+    width: 280px;
+    margin-inline-start: auto;
+}
+
+.ae-modmenu-search-icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 12px;
+    width: 18px;
+    height: 18px;
+    margin-block: auto;
+    color: var(--ae-muted);
+    pointer-events: none;
+}
+
+.ae-modmenu-filter {
+    width: 100%;
+    height: 38px;
+    padding-inline: 38px 12px;
+    border-radius: var(--ae-radius-md);
+    background: var(--ae-surface);
+    box-shadow: inset 0 0 0 1px var(--ae-input-edge);
+    color: var(--ae-ink);
+    outline: none;
+    transition: box-shadow var(--duration-quick) var(--ease-out);
+}
+
+.ae-modmenu-filter::placeholder {
+    color: var(--ae-placeholder);
+    opacity: 1;
+}
+
+.ae-modmenu-filter:focus {
+    box-shadow: inset 0 0 0 1px var(--ae-accent), 0 0 0 3px var(--ae-focus-ring);
+}
+
+/* The browser's own cross would stand beside the button that closes the view. */
+.ae-modmenu-filter::-webkit-search-cancel-button {
+    display: none;
+}
+
+.ae-modmenu-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--ae-radius-md);
+    background: var(--ae-surface);
+    box-shadow: inset 0 0 0 1px var(--ae-input-edge);
+    color: var(--ae-ink-2);
+    transition-property: background-color, color;
+    transition-duration: var(--duration-quick);
+    transition-timing-function: var(--ease-out);
+}
+
+.ae-modmenu-close:hover {
+    background: var(--ae-surface-sunken);
+    color: var(--ae-ink);
+}
+
+.ae-modmenu-close:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
+}
+
+.ae-modmenu-close-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.ae-modmenu-kind {
+    margin-top: 30px;
+}
+
+.ae-modmenu-kind-head {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-bottom: 12px;
+}
+
+.ae-modmenu-kind-title {
+    font-weight: 600;
+    color: var(--ae-ink);
+}
+
+.ae-modmenu-none {
+    margin-top: 30px;
+    color: var(--ae-muted);
+}
+
+.ae-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 12px;
+}
+
+.ae-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-height: 114px;
+    padding: 16px 8px 10px;
+    border: 1px solid var(--ae-card-edge);
+    border-radius: var(--ae-radius);
+    background: var(--ae-surface);
+    text-align: center;
+    transition-property: box-shadow, translate, scale;
+    transition-duration: var(--duration-quick);
+    transition-timing-function: var(--ease-smooth-out);
+}
+
+.ae-tile:hover {
+    box-shadow: var(--ae-shadow-card);
+    translate: 0 -2px;
+}
+
+.ae-tile:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
+}
+
+.ae-tile:active {
+    scale: var(--scale-medium);
+}
+
+.ae-tile-badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--ae-radius);
+    background: var(--hue-soft);
+    color: var(--hue);
+}
+
+.ae-tile-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.ae-tile-label {
+    max-width: 100%;
+    font-size: 12.5px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--ae-ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-wrap: balance;
+}
+
+/* A screen's icon colour (App\Filament\Shell\Hue): the badge reads these two. */
+.ae-hue-teal { --hue: var(--ae-hue-teal); --hue-soft: var(--ae-hue-teal-soft); }
+.ae-hue-orange { --hue: var(--ae-hue-orange); --hue-soft: var(--ae-hue-orange-soft); }
+.ae-hue-violet { --hue: var(--ae-hue-violet); --hue-soft: var(--ae-hue-violet-soft); }
+.ae-hue-green { --hue: var(--ae-hue-green); --hue-soft: var(--ae-hue-green-soft); }
+.ae-hue-pink { --hue: var(--ae-hue-pink); --hue-soft: var(--ae-hue-pink-soft); }
+.ae-hue-blue { --hue: var(--ae-hue-blue); --hue-soft: var(--ae-hue-blue-soft); }
+.ae-hue-amber { --hue: var(--ae-hue-amber); --hue-soft: var(--ae-hue-amber-soft); }
+.ae-hue-indigo { --hue: var(--ae-hue-indigo); --hue-soft: var(--ae-hue-indigo-soft); }
+.ae-hue-red { --hue: var(--ae-hue-red); --hue-soft: var(--ae-hue-red-soft); }
+.ae-hue-purple { --hue: var(--ae-hue-purple); --hue-soft: var(--ae-hue-purple-soft); }
+
+/* Phones: the filter takes its own line under the name and the close button. */
+@media (max-width: 639.98px) {
+    .ae-modmenu {
+        padding: 18px 14px 28px;
+    }
+
+    .ae-modmenu-close {
+        margin-inline-start: auto;
+    }
+
+    .ae-modmenu-search {
+        order: 1;
+        width: 100%;
+        margin-inline-start: 0;
+    }
+}
+
+/* A screen inside a tab: the shell already shows the menu, topbar and tabs. */
 html.ae-framed .fi-topbar-ctn,
 html.ae-framed .fi-topbar,
-html.ae-framed .ae-rail {
+html.ae-framed .ae-side {
     display: none;
 }
 
@@ -1321,7 +1814,7 @@ html.ae-framed .fi-main {
 
 /* ---------- Topbar: the brand, approvals bell, who is signed in ---------- */
 
-/* The company's mark alone (filament.shell.brand), sized to the topbar. */
+/* The company's mark (filament.shell.brand): alone, sized to the topbar, or beside its name in the workspace's menu. */
 .ae-brand {
     display: inline-flex;
     align-items: center;
@@ -1332,6 +1825,24 @@ html.ae-framed .fi-main {
     display: block;
     width: auto;
     height: 28px;
+}
+
+.ae-brand.is-named {
+    gap: 9px;
+}
+
+.ae-brand.is-named .ae-brand-mark {
+    flex: none;
+    height: 26px;
+}
+
+.ae-brand-name {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ae-ink);
+    white-space: nowrap;
 }
 
 .ae-brand-mark-dark,
@@ -1350,6 +1861,41 @@ html.ae-framed .fi-main {
 
 .fi-topbar-end {
     gap: 8px;
+}
+
+/* The welcome card greets; signing out is the user menu's. */
+.fi-account-widget .fi-account-widget-logout-form {
+    display: none;
+}
+
+/* One bell in the topbar: the approvals. The reminders' own button stays in the DOM, out of sight
+   and out of the tab order, so its component still loads, polls and owns the slide-over; the user
+   menu's Notifications item opens it, and the avatar carries a dot while one is unread. */
+.fi-topbar .fi-topbar-database-notifications-btn {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* What is left of it in the bar takes no room: this undoes the gap beside it. */
+.fi-topbar-end > .fi-no-database {
+    margin-inline-start: -8px;
+}
+
+.fi-topbar .fi-user-menu-trigger {
+    position: relative;
+}
+
+.fi-topbar:has(.fi-topbar-database-notifications-btn .fi-icon-btn-badge-ctn) .fi-user-menu-trigger::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--ae-radius-full);
+    background: var(--ae-on-band);
+    box-shadow: 0 0 0 2px var(--ae-band);
 }
 
 .ae-approvals {
@@ -1421,7 +1967,7 @@ html.ae-framed .fi-main {
     overflow: hidden;
     max-width: 100%;
     font-weight: 600;
-    color: var(--ae-ink);
+    color: var(--ae-on-band);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -1430,7 +1976,7 @@ html.ae-framed .fi-main {
     overflow: hidden;
     max-width: 100%;
     font-size: 12px;
-    color: var(--ae-muted);
+    color: var(--ae-on-band-muted);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -1508,14 +2054,20 @@ html.ae-framed .fi-main {
 
 @media (prefers-reduced-motion: reduce) {
     .ae-tt,
-    .ae-pop-enter,
-    .ae-pop-leave {
+    .ae-side,
+    .ae-side :is(.ae-side-brand, .ae-side-list, .ae-side-foot, .ae-side-name, .ae-brand-name),
+    .ae-side-shade,
+    .ae-workspace,
+    .ae-tab,
+    .ae-tab-close,
+    .fi-body:has(.ae-side) .fi-topbar,
+    .ae-modmenu-enter,
+    .ae-modmenu-leave {
         transition: none !important;
     }
 
     .fi-btn:active,
     .fi-icon-btn:active,
-    .ae-rail-btn:active,
     .ae-tile:active,
     .ae-tile:hover {
         scale: none;

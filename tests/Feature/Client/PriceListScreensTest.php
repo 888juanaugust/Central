@@ -109,7 +109,11 @@ class PriceListScreensTest extends TestCase
         $this->assertSame(today()->toDateString(), PriceListVersion::current()->effective_from->toDateString());
 
         $second = $this->parsedImport([$this->supplierRow('A1', 100_000)]);
-        Livewire::test(ViewPriceListImport::class, ['record' => $second->getRouteKey()])->callAction('discard')->assertNotified();
+        Livewire::test(ViewPriceListImport::class, ['record' => $second->getRouteKey()])
+            ->assertSee('1 items already in Barang')
+            ->assertSee('their name, brand, category, part number and carton stay as they are in Barang', false)
+            ->assertSee('supplier workbook')
+            ->callAction('discard')->assertNotified();
         $this->assertSame(PriceListImport::DISCARDED, $second->fresh()->status);
 
         Livewire::test(ListPriceListImports::class)->assertOk()->assertSee('Published')->assertActionVisible('export');

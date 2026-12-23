@@ -7,11 +7,13 @@ use App\Client\Models\CustomerUser;
 use App\Client\Portal\Domain\BuyerAccounts;
 use App\Client\Portal\Mail\PortalInvitation;
 use App\Client\Portal\PortalActor;
+use App\Domain\Company\CompanyIdentity;
 use App\Models\Company\AuditLog;
 use App\Models\Settings\AccessGroup;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use RuntimeException;
@@ -64,7 +66,12 @@ class BuyerAccountsTest extends TestCase
 
             return $mail->hasTo('budi@toko.test') && $mail->hasFrom((string) config('mail.from.address'), 'Javaindo') && $mail->hasSubject('Your portal account at Javaindo') && $mail->buyer->is($buyer) && str_contains($mail->url, '/portal/password-reset/reset') && str_contains($mail->url, 'signature=');
         });
-        $this->assertStringContainsString($buyer->name, (new PortalInvitation($buyer, (string) $url))->render());
+        $text = (new PortalInvitation($buyer, (string) $url))->render();
+        $this->assertStringContainsString($buyer->name, $text);
+        // The customer reads the trading name, in the text and the signature, never the legal name.
+        $this->assertStringContainsString('Javaindo opened a portal account', $text);
+        $this->assertStringEndsWith('Javaindo', trim($text));
+        $this->assertStringNotContainsString(app(CompanyIdentity::class)->letterhead()['name'], $text);
         auth()->forgetUser();
         $this->get((string) $url)->assertOk();
 
@@ -144,5 +151,106 @@ class BuyerAccountsTest extends TestCase
         $this->actingAs($this->sales);
         $this->get('/admin/client/buyer-accounts')->assertOk();
         Livewire::test(ManageBuyerAccounts::class)->assertActionHidden('create');
+    }
+
+    public function test_an_administrator_sets_a_buyers_password_and_nobody_else_can(): void
+    {
+        $buyer = $this->accounts()->invite($this->customer, 'Budi', 'budi@toko.test', null, $this->marketing);
+        $token = $buyer->fresh()->remember_token;
+
+        $this->actingAs($this->owner);
+        Livewire::test(ManageBuyerAccounts::class)
+            ->assertTableActionVisible('setPassword', $buyer)
+            ->callTableAction('setPassword', $buyer, ['password' => '#WZB3*Lw?P%RYJ'])
+            ->assertHasNoTableActionErrors();
+        $buyer->refresh();
+        $this->assertTrue(Hash::check('#WZB3*Lw?P%RYJ', $buyer->password));
+        $this->assertNotSame($token, $buyer->remember_token, 'remember-me stops working');
+
+        $log = AuditLog::query()->where('action', 'portal_password_set')->sole();
+        $this->assertSame($this->owner->id, $log->user_id);
+        $this->assertStringNotContainsString('WZB3', json_encode($log->meta), 'no password in the log');
+
+        // The same strength rule as a buyer's own password.
+        Livewire::test(ManageBuyerAccounts::class)
+            ->callTableAction('setPassword', $buyer, ['password' => 'test123'])
+            ->assertHasTableActionErrors(['password']);
+        $this->assertTrue(Hash::check('#WZB3*Lw?P%RYJ', $buyer->fresh()->password));
+
+        // Marketing holds every right on the screen, yet the action is the administrator's alone, on the screen and in the service.
+        $this->actingAs($this->marketing);
+        Livewire::test(ManageBuyerAccounts::class)->assertTableActionHidden('setPassword', $buyer);
+        try {
+            $this->accounts()->setPassword($buyer, 'Another-long-pass-9', $this->marketing);
+            $this->fail('a non-administrator set a buyer password');
+        } catch (RuntimeException) {
+        }
+        $this->assertTrue(Hash::check('#WZB3*Lw?P%RYJ', $buyer->fresh()->password));
+    }
+
+    public function test_a_suggested_password_passes_the_strength_rule(): void
+    {
+        for ($i = 0; $i < 20; $i++) {
+            $password = BuyerAccounts::suggestPassword();
+            $this->assertSame(14, strlen($password));
+            $this->assertMatchesRegularExpression('/[A-Z]/', $password);
+            $this->assertMatchesRegularExpression('/[a-z]/', $password);
+            $this->assertMatchesRegularExpression('/[0-9]/', $password);
+            $this->assertMatchesRegularExpression('/[#&!@%*?+]/', $password);
+            $this->assertDoesNotMatchRegularExpression('/[0O1lI,\'"$ ]/', $password);
+        }
+    }
+
+    public function test_an_administrator_changes_a_buyers_email_and_marketing_edits_the_rest(): void
+    {
+        $buyer = $this->accounts()->invite($this->customer, 'Budi', 'budi@toko.test', null, $this->marketing);
+        $other = $this->accounts()->invite($this->customer, 'Sari', 'sari@toko.test', null, $this->marketing);
+
+        $this->actingAs($this->owner);
+        Livewire::test(ManageBuyerAccounts::class)
+            ->callTableAction('edit', $buyer, ['name' => 'Budi S.', 'email' => 'Budi.S@Toko.test', 'phone' => '0813', 'is_active' => true])
+            ->assertHasNoTableActionErrors();
+        $this->assertSame('budi.s@toko.test', $buyer->fresh()->email, 'lower-cased');
+        $this->assertSame('Budi S.', $buyer->fresh()->name);
+        $log = AuditLog::query()->where('action', 'portal_email_changed')->sole();
+        $this->assertSame(['budi@toko.test', 'budi.s@toko.test'], [$log->meta['before'], $log->meta['after']]);
+
+        // Another buyer's address is refused, and nothing of the edit is saved.
+        Livewire::test(ManageBuyerAccounts::class)
+            ->callTableAction('edit', $buyer, ['name' => 'Budi X', 'email' => 'sari@toko.test', 'phone' => '0813', 'is_active' => true]);
+        $this->assertSame('budi.s@toko.test', $buyer->fresh()->email);
+        $this->assertSame('Budi S.', $buyer->fresh()->name);
+        $this->assertSame('sari@toko.test', $other->fresh()->email);
+
+        // Marketing edits the name and phone; the address stays as it is, on the screen and in the service.
+        $this->actingAs($this->marketing);
+        Livewire::test(ManageBuyerAccounts::class)
+            ->callTableAction('edit', $buyer, ['name' => 'Budi Santoso', 'email' => 'mine@toko.test', 'phone' => '0814', 'is_active' => true])
+            ->assertHasNoTableActionErrors();
+        $this->assertSame('Budi Santoso', $buyer->fresh()->name);
+        $this->assertSame('budi.s@toko.test', $buyer->fresh()->email);
+        $this->expectException(RuntimeException::class);
+        $this->accounts()->changeEmail($buyer->fresh(), 'mine@toko.test', $this->marketing);
+    }
+
+    public function test_an_unused_buyer_account_is_deleted_and_one_on_an_order_is_kept(): void
+    {
+        $unused = $this->accounts()->invite($this->customer, 'Salah', 'salah@toko.test', null, $this->marketing);
+        $ordering = $this->accounts()->invite($this->customer, 'Budi', 'budi@toko.test', null, $this->marketing);
+        $order = $this->order(1);
+        $order->forceFill(['placed_by_customer_user_id' => $ordering->id])->saveQuietly();
+
+        $this->actingAs($this->marketing);
+        Livewire::test(ManageBuyerAccounts::class)->callTableAction('delete', $unused);
+        $this->assertNull(CustomerUser::query()->find($unused->id));
+        $this->assertSame('salah@toko.test', AuditLog::query()->where('action', 'portal_access_deleted')->sole()->meta['email']);
+
+        Livewire::test(ManageBuyerAccounts::class)->callTableAction('delete', $ordering);
+        $this->assertNotNull(CustomerUser::query()->find($ordering->id), 'the order keeps who placed it');
+        $this->assertSame($ordering->id, $order->fresh()->placed_by_customer_user_id);
+
+        // Sales only reads the screen: no delete.
+        $this->actingAs($this->sales);
+        Livewire::test(ManageBuyerAccounts::class)->assertTableActionHidden('delete', $ordering);
     }
 }

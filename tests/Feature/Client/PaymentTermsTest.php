@@ -15,9 +15,10 @@ use Tests\Feature\Client\Support\OrderFlow;
 use Tests\TestCase;
 
 /**
- * Keuangan's longer terms: Net 60 and Net 90 sit beside Net 30. A term is
- * counted from the acceptance like any other, and the notice and the freeze
- * keep their own days, so no term reaches the notice.
+ * Keuangan's longer terms: Net 60, Net 90 and Net 120 sit beside Net 30. A
+ * term is counted from the acceptance like any other, and the notice and the
+ * freeze keep their own days: Net 120 is told on its due day, no term freezes
+ * before it is due.
  */
 class PaymentTermsTest extends TestCase
 {
@@ -31,14 +32,16 @@ class PaymentTermsTest extends TestCase
         app(Preferensi::class)->setMany([PreferensiKey::CreditNoticeDays->value => 120, PreferensiKey::CreditFreezeDays->value => 150]);
     }
 
-    public function test_net_60_and_net_90_are_seeded_once(): void
+    public function test_net_60_90_and_120_are_seeded_once(): void
     {
         $this->seed(PaymentTermSeeder::class);
         $this->seed(PaymentTermSeeder::class);
 
         $this->assertSame(60, (int) PaymentTerm::query()->where('name', 'Net 60')->sole()->due_days);
         $this->assertSame(90, (int) PaymentTerm::query()->where('name', 'Net 90')->sole()->due_days);
-        $this->assertFalse(PaymentTerm::query()->whereIn('name', ['Net 60', 'Net 90'])->where('is_default', true)->exists(), 'Net 30 stays the default');
+        $this->assertSame(120, (int) PaymentTerm::query()->where('name', 'Net 120')->sole()->due_days);
+        $this->assertFalse(PaymentTerm::query()->whereIn('name', ['Net 60', 'Net 90', 'Net 120'])->where('is_default', true)->exists(), 'Net 30 stays the default');
+        $this->assertLessThan((int) app(Preferensi::class)->get(PreferensiKey::CreditFreezeDays), (int) PaymentTerm::query()->max('due_days'), 'no term reaches the freeze');
     }
 
     public function test_a_net_90_invoice_is_due_ninety_days_after_its_acceptance_and_freezes_only_after_150(): void

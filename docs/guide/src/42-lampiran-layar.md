@@ -28,7 +28,7 @@ dicantumkan.
 | Transaksi Berulang | Recurring Transactions | Dokumen yang dibuat terjadwal oleh `erp:recurring` | |
 | Proses Akhir Bulan | Month-end Process | Menutup bulan berurutan; membuka kembali butuh hak khusus | |
 | Kontak | Contacts | Daftar kontak pelanggan dan pemasok | |
-| Transaksi Favorit | Memorized Transactions | Templat dokumen yang diisi tangan | |
+| Transaksi Favorit | Memorized Transactions | Template dokumen yang diisi tangan | |
 | Kalender | Calendar | Jatuh tempo, giro, transaksi berulang, akhir bulan, dan tanda modul Central | |
 | Log Aktifitas | Activity Log | Catatan append-only siapa melakukan apa, dengan revisi dokumen | |
 | Situs web\* | Website | Owner menimpa teks situs publik (kontak, tentang, mitra, rencana, FAQ, nilai halaman hukum), dalam dua bahasa, diaudit | |
@@ -171,7 +171,7 @@ dicantumkan.
 | Akses Grup | Access Groups | Lima hak per layar dan hak khusus setiap grup | |
 | Pengguna | Users | Login staf, grup, cabang dan gudangnya; dinonaktifkan, tidak dihapus | |
 | Penomoran | Numbering | Pola nomor dokumen per jenis, termasuk token cabang | |
-| Desain Cetakan | Print Layouts | Layout cetak per jenis dokumen, termasuk templat Surat Jalan dan Surat Pengantar | |
+| Desain Cetakan | Print Layouts | Layout cetak per jenis dokumen, termasuk template Surat Jalan dan Surat Pengantar | |
 | Penyetuju Transaksi | Transaction Approvers | Aturan persetujuan per jenis dokumen | |
 | Operasi\* | Operations | Kesehatan server, cadangan, temuan integritas, kartu keamanan | |
 | Kesiapan Peluncuran\* | Launch Readiness | Pemeriksaan otomatis dan pernyataan sebelum dipakai sungguhan | |

@@ -28,7 +28,9 @@ final class ImportDiff
         $seen = [];
         $biggest = 0;
 
-        $import->rows()->orderBy('id')->chunkById(500, function ($rows) use (&$counts, &$moves, &$seen, &$biggest, $old): void {
+        $existing = 0;
+        $import->rows()->orderBy('id')->chunkById(500, function ($rows) use (&$counts, &$moves, &$seen, &$biggest, &$existing, $old): void {
+            $existing += Item::query()->whereIn('number', $rows->where('status', '!=', PriceListImportRow::BLOCKER)->pluck('kode')->filter())->count();
             foreach ($rows as $row) {
                 if ($row->status === PriceListImportRow::BLOCKER || $row->kode === null) {
                     $counts[PriceListImportRow::ERROR]++;
@@ -81,6 +83,7 @@ final class ImportDiff
             'biggest_moves' => $moves,
             'brake_tripped' => $reasons !== [],
             'brake_reasons' => $reasons,
+            'existing_items' => $existing, // in Barang already: the version takes their price, their data stays
             'is_full_replacement' => (bool) $import->is_full_replacement,
             'compared_to_version_id' => PriceListVersion::current()?->id,
         ];

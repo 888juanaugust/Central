@@ -142,10 +142,12 @@ Motion uses the token scale in `theme.css` (DESIGN.md, Motion); the one JavaScri
 animation is the tab strip's GSAP Flip (`resources/js/workspace-motion.js`, bundled by
 Vite).
 
-**The shell is the workspace** (`App\Filament\Pages\Workspace`, the panel's home): a dark
-icon rail of the module groups, a tile menu per group built by `App\Filament\Shell\Menu`
-(tiles coloured by `MenuKey::kind()`), and every screen opened as a live tab in its own
-frame. Filament's sidebar is off (`->navigation(false)`). Screens need nothing special to
+**The shell is the workspace** (`App\Filament\Pages\Workspace`, the panel's home): a light
+menu on the left that names every module group (it folds to icons, and is a drawer under
+1024px), a navy band across the top with the bar on it, and over the band the sheet: a row of
+boxed tabs, each a live screen in its own frame. A module opens as a view in the sheet, over
+the frames: its tiles, built by `App\Filament\Shell\Menu`, grouped by `MenuKey::kind()` and
+coloured by `App\Filament\Shell\Hue`. Filament's sidebar is off (`->navigation(false)`). Screens need nothing special to
 live in a tab: `resources/js/shell/bridge.js` hides the chrome in a frame, opens links to
 other screens as new tabs and reports the tab's title. Form tabs stand down the left side as
 icons; a base form tab name has its icon in `App\Filament\Support\SideTabIcons`, a Central
@@ -327,7 +329,14 @@ flagged; only the "full replacement" checkbox deactivates them. Safety brake: mo
 20 % of prices changed, or any single price moved more than 50 %, needs a second, typed
 confirmation. Supplier workbooks are messy (repeated and mislabelled header rows,
 category as a title row, split `KODE` cells, double `QTY/CTN`): map columns by position,
-route blockers to review, import notes with an annotation.
+route blockers to review, import notes with an annotation. The previous system's stock report per
+warehouse (Kuantitas Barang per Gudang) is a third upload format: Kategori Barang is the brand, the
+selling price the one non-zero "Def. Hrg. Jual"; its quantities are never read (stock comes in with
+a cost, through an adjustment). A published list only adds items: one already in Barang takes the
+file's price in the new version and keeps its own data (name, brand, category, part number,
+carton). The master imports (customers, vendors, items, employees) only add too: a record on file
+is listed as a duplicate, never changed. The items import also reads the stock report as it is,
+without a price list version: each new item takes the file's price as its own selling price.
 
 ## Priorities
 

@@ -38,7 +38,7 @@ menghasilkan harga. Setiap hasil membawa alasannya.
 |---|---|
 | **Aktor** | Pembelian, Owner |
 | **Pemicu** | Supplier mengirim daftar harga baru, atau HARGA di berkas ekspor perusahaan sudah diedit |
-| **Prasyarat** | Berkas .xlsx atau .csv, paling besar 20 MB, dalam format perusahaan atau buku kerja supplier |
+| **Prasyarat** | Berkas .xlsx atau .csv, paling besar 20 MB, dalam format perusahaan, buku kerja supplier, atau laporan stok per gudang dari sistem sebelumnya |
 | **Hasil** | Unggahan tercatat, berkas aslinya disimpan bersama sidik jarinya, dan sistem memprosesnya di latar belakang sampai berstatus Siap ditinjau |
 
 ### Langkah
@@ -50,7 +50,9 @@ menghasilkan harga. Setiap hasil membawa alasannya.
 3. Pada **Berkas daftar harga**, pilih berkasnya.
 4. Pilih **Format**:
    - **Format perusahaan (hasil Ekspor)** untuk berkas yang berasal dari tombol ekspor (UC 12.3);
-   - **Buku kerja mentah dari supplier** untuk berkas apa adanya dari supplier.
+   - **Buku kerja mentah dari supplier** untuk berkas apa adanya dari supplier;
+   - **Laporan stok per gudang (Kuantitas Barang per Gudang)** untuk laporan itu apa adanya dari
+     sistem sebelumnya, misalnya untuk memasukkan seluruh katalog barang pertama kali.
 5. Di bagian **Pemberlakuan**, isi **Berlaku mulai** (bawaan hari ini). Centang **Berkas ini
    mengganti seluruh daftar** hanya bila berkas itu memuat seluruh barang yang masih dijual. Tulis
    **Catatan** bila perlu.
@@ -84,6 +86,29 @@ Buku kerja supplier sering berantakan. Sistem membacanya dengan aturan berikut:
 - Nama sheet tidak pernah dipakai sebagai merek.
 - HARGA boleh memakai titik atau koma sebagai pemisah ribuan, dengan atau tanpa "Rp".
 
+### Cara laporan stok per gudang dibaca
+
+Laporan **Kuantitas Barang per Gudang** dari sistem sebelumnya dibaca sebagai daftar harga:
+
+- Baris spanduk di atas (nama perusahaan, judul, tanggal, cabang) dilewati sampai baris judul yang
+  memuat **Kode Barang** dan **Nama Barang**. Baris di bawahnya (**Kuantitas**, **Def. Hrg. Jual
+  Sa**) menunjukkan kolom harga jual setiap gudang.
+- **Kategori Barang** hanya tertulis di baris pertama setiap kelompok dan menjadi **merek** semua
+  baris di bawahnya sampai kelompok berikutnya.
+- **Kode Barang** dipakai utuh sebagai kode barang, termasuk tanda *, spasi dan garis miring.
+  **Nama Barang** menjadi nama barang.
+- Harga jual adalah harga yang bukan nol di kolom **Def. Hrg. Jual** gudang mana pun. Barang tanpa
+  harga di semua gudang, atau dengan harga berbeda antar-gudang, diblokir.
+- **Kuantitas tidak dibaca.** Stok masuk bersama biayanya lewat penyesuaian stok, bukan dari daftar
+  harga.
+- Kategori barang, nomor part dan isi karton tidak ada di laporan: karton dibawa dari versi yang
+  berlaku, dan barang baru dibuat dengan satuan PCS tanpa kategori. Lengkapi di formulir barang.
+- Laporan sekitar sepuluh ribu barang diproses beberapa menit; menerbitkannya memerlukan sekitar
+  satu menit.
+- Laporan yang sama juga bisa diimpor di **Barang & Jasa → Impor** (UC 11.8): barang baru mendapat
+  harga jualnya sendiri, tanpa versi daftar harga, peninjauan perbedaan atau rem pengaman. Pilih
+  Daftar Harga bila harga itu harus menjadi daftar harga yang berlaku.
+
 Berkas format perusahaan dibaca dari sheet pertama saja. Baris judulnya harus persis 12 kolom dalam
 urutan yang benar (lihat UC 12.3). AKTIF berisi Y atau N; kosong dibaca Y.
 
@@ -95,6 +120,8 @@ urutan yang benar (lihat UC 12.3). AKTIF berisi Y atau N; kosong dibaca Y.
 - Berkas format perusahaan dengan baris judul yang berbeda berstatus Gagal: "Header tidak sesuai
   format baku. Diharapkan: KODE | MERK | KATEGORI | …"
 - Berkas yang tidak bisa dibuka: "File tidak dapat dibaca."
+- Berkas yang diunggah sebagai laporan stok tanpa baris **Kode Barang**/**Nama Barang** berstatus
+  Gagal: "Ini bukan laporan stok: tidak ada baris yang memuat Kode Barang dan Nama Barang."
 - **Proses ulang** menghapus hasil pemrosesan sebelumnya dan membaca berkasnya lagi dari awal; tidak
   ada baris yang terhitung dua kali.
 
@@ -127,6 +154,9 @@ urutan yang benar (lihat UC 12.3). AKTIF berisi Y atau N; kosong dibaca Y.
 6. Buka **Baris diblokir** (Sheet · baris, KODE, Masalah). Baris ini tidak pernah diterbitkan.
    Perbaiki berkasnya dan unggah lagi, atau terbitkan tanpa baris itu.
 7. Buka **Baris beranotasi**. Baris ini diterbitkan apa adanya dan catatannya ikut ke barang.
+   Buka juga **… barang sudah ada di Barang** (sampai 200 KODE dengan nama di berkas dan harganya):
+   versi baru memakai harga dari berkas, tetapi nama, merek, kategori, nomor part dan karton barang
+   itu tetap seperti di **Barang**.
 8. Putuskan:
    - Klik **Publikasikan sebagai versi berikutnya**. Periksa **Berlaku mulai**. Bila rem aktif, isi
      **Konfirmasi kedua**: tulis apa yang Anda periksa dan dengan siapa. Klik **Kirim**. Sistem
@@ -168,9 +198,11 @@ urutan yang benar (lihat UC 12.3). AKTIF berisi Y atau N; kosong dibaca Y.
   ditinjau atau Gagal bisa dibuang; yang sudah terbit tidak.
 - Rem pengaman tanpa konfirmasi kedua ditolak: "Perubahan besar butuh konfirmasi kedua: …".
   Konfirmasi itu dicatat bersama angkanya.
-- Barang yang disebut berkas dibuat bila belum ada (diberi nomor sesuai KODE dan nama sesuai
-  DESCRIPTION), atau diperbarui nama, merek, kategori, nomor part, mobil dan tipe produknya. Status
-  aktif barang yang sudah ada tidak diubah.
+- Daftar harga hanya menambah barang. Barang yang disebut berkas dibuat bila belum ada (diberi
+  nomor sesuai KODE, nama sesuai DESCRIPTION, merek, kategori, nomor part, mobil, tipe produk dan
+  satuan karton dari berkas). Barang yang sudah ada mendapat harga dari berkas di versi baru, tetapi
+  datanya tidak diubah: nama, merek, kategori, nomor part, mobil, tipe produk, karton dan status
+  aktifnya tetap. Mengubahnya dilakukan di formulir barang.
 - Barang yang tidak disebut berkas tetap dengan harganya di versi baru. Hanya bila **Berkas ini
   mengganti seluruh daftar** dicentang, barang itu dinonaktifkan.
 - Versi yang berlaku pada suatu tanggal adalah versi terbit terakhir yang **Berlaku mulai**-nya pada

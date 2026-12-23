@@ -37,6 +37,7 @@ use App\Models\Inventory\InventoryAdjustment;
 use App\Models\Inventory\Warehouse;
 use App\Models\Purchasing\GoodsReceipt;
 use App\Models\Purchasing\PurchaseOrder;
+use App\Models\Sales\Customer;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
 use App\Models\Settings\AccessGroup;
@@ -297,22 +298,28 @@ class AccessControlTest extends TestCase
         $this->actingAsAdmin();
         $customer = $this->sampleCustomer(['credit_limit_amount' => 10_000_000, 'credit_limit_amount_enabled' => true]);
         $csv = tempnam(sys_get_temp_dir(), 'imp').'.csv';
-        $write = function (array $row) use ($csv): void {
+        // Every template column, blank but those given.
+        $write = function (array $cells) use ($csv): void {
+            $columns = MasterImporter::columns('customers');
             $out = fopen($csv, 'w');
-            fputcsv($out, MasterImporter::columns('customers'), ',', '"', '\\');
-            fputcsv($out, $row, ',', '"', '\\');
+            fputcsv($out, $columns, ',', '"', '\\');
+            fputcsv($out, array_map(fn (string $column) => $cells[$column] ?? '', $columns), ',', '"', '\\');
             fclose($out);
         };
 
-        $this->creditBlindSales(); // creates and updates customers, no "see credit data"
-        $write([$customer->number, 'Acme Trading', '', '', '', '', '', '', '', '', '', '', '999999999', '']);
+        $this->creditBlindSales(); // creates customers, no "see credit data"
+        $write(['number' => 'NEW-1', 'name' => 'Sinar Baru', 'credit_limit' => '999999999']);
         $result = app(MasterImporter::class)->import('customers', $csv);
-        $this->assertSame(0, $result['updated']);
+        $this->assertSame(0, $result['created']);
         $this->assertStringContainsString('see credit data', $result['errors'][0]);
-        $this->assertSame(10_000_000, (int) $customer->fresh()->credit_limit_amount);
 
-        $write([$customer->number, 'Acme Trading Renamed', '', '', '', '', '', '', '', '', '', '', '', '']);
-        $this->assertSame(1, app(MasterImporter::class)->import('customers', $csv)['updated'], 'without the column, the row goes through');
+        $write(['number' => 'NEW-1', 'name' => 'Sinar Baru']);
+        $this->assertSame(1, app(MasterImporter::class)->import('customers', $csv)['created'], 'without the column, the row goes through');
+        $this->assertFalse((bool) Customer::query()->where('number', 'NEW-1')->value('credit_limit_amount_enabled'));
+
+        // A customer on file is never changed by an import, its credit limit least of all.
+        $write(['number' => $customer->number, 'name' => 'Acme Trading', 'credit_limit' => '999999999']);
+        $this->assertCount(1, app(MasterImporter::class)->import('customers', $csv)['duplicates']);
         $this->assertSame(10_000_000, (int) $customer->fresh()->credit_limit_amount);
         @unlink($csv);
     }

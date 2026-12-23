@@ -15,20 +15,24 @@ use App\Domain\Shared\Format;
 use App\Filament\Support\MasterResource;
 use App\Models\Sales\Customer;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\Rules\Password;
 use RuntimeException;
 
-/** Buyer Accounts: the customers' logins to the portal — invited by staff, deactivated by staff. */
+/** Buyer Accounts: the customers' logins to the portal — invited, edited, deactivated and, unused, deleted by staff. */
 class BuyerAccountResource extends MasterResource
 {
     protected static ?string $model = CustomerUser::class;
@@ -53,7 +57,7 @@ class BuyerAccountResource extends MasterResource
         return $query;
     }
 
-    /** The form for a new account; an existing one changes name, phone and the switch only. */
+    /** The form for a new account; an existing one changes name, phone and the switch, and the email for an administrator. */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -62,9 +66,11 @@ class BuyerAccountResource extends MasterResource
                 ->searchable()->required()->native(false)
                 ->disabled(fn (?CustomerUser $record) => $record !== null)->dehydrated(fn (?CustomerUser $record) => $record === null),
             TextInput::make('name')->label(__('fields.name'))->required()->maxLength(150),
+            // The login address: set on the invitation, changed afterwards by an administrator alone.
             TextInput::make('email')->label(__('Email'))->email()->required()->maxLength(150)
-                ->disabled(fn (?CustomerUser $record) => $record !== null)->dehydrated(fn (?CustomerUser $record) => $record === null)
-                ->helperText(fn (?CustomerUser $record) => $record === null ? __('The invitation to set a password goes here.') : null),
+                ->disabled(fn (?CustomerUser $record) => $record !== null && auth()->user()?->isAdministrator() !== true)
+                ->dehydrated(fn (?CustomerUser $record) => $record === null || auth()->user()?->isAdministrator() === true)
+                ->helperText(fn (?CustomerUser $record) => $record === null ? __('The invitation to set a password goes here.') : __('The buyer signs in with this address. After a change, send the invitation again or set the password.')),
             TextInput::make('phone')->label(__('Phone'))->tel()->maxLength(30),
             self::activeToggle()->visible(fn (?CustomerUser $record) => $record !== null),
         ])->columns(1);
@@ -90,6 +96,14 @@ class BuyerAccountResource extends MasterResource
                 EditAction::make()->label(__('Edit'))->slideOver()
                     ->using(function (CustomerUser $record, array $data): Model {
                         $service = app(BuyerAccounts::class);
+                        if (array_key_exists('email', $data)) {
+                            try {
+                                $service->changeEmail($record, (string) $data['email'], auth()->user());
+                            } catch (RuntimeException $e) {
+                                Notification::make()->title(__('Cannot save'))->body($e->getMessage())->danger()->persistent()->send();
+                                throw new Halt;
+                            }
+                        }
                         $record->forceFill(['name' => $data['name'], 'phone' => $data['phone'] ?? null])->save();
                         if (array_key_exists('is_active', $data)) {
                             $data['is_active'] ? $service->activate($record, auth()->user()) : $service->deactivate($record, auth()->user());
@@ -108,6 +122,43 @@ class BuyerAccountResource extends MasterResource
                         } catch (RuntimeException $e) {
                             Notification::make()->title(__('Cannot invite'))->body($e->getMessage())->danger()->persistent()->send();
                         }
+                    }),
+                // For a buyer the invitation does not reach. An administrator's alone: the password is seen only here,
+                // as it is typed or suggested, and is never stored where it can be read back.
+                Action::make('setPassword')->label(__('Set password'))->icon('heroicon-m-key')->color('gray')
+                    ->visible(fn () => auth()->user()?->isAdministrator() === true)
+                    ->modalHeading(fn (CustomerUser $record) => __('Set the password of :email', ['email' => $record->email]))
+                    ->modalDescription(__('The buyer signs in at /portal with this password and can change it on their profile. Hand it over privately; it is not shown again once saved.'))
+                    ->modalSubmitActionLabel(__('Set password'))
+                    ->schema([
+                        TextInput::make('password')->label(__('New password'))
+                            ->password()->revealable()->required()->rule(Password::defaults())
+                            ->autocomplete('new-password')
+                            ->helperText(__('12 characters or more. The eye shows what is typed.'))
+                            ->suffixAction(Action::make('suggest')->label(__('Suggest a password'))->icon('heroicon-m-sparkles')
+                                ->action(fn (Set $set) => $set('password', BuyerAccounts::suggestPassword()))),
+                    ])
+                    ->action(function (CustomerUser $record, array $data): void {
+                        try {
+                            app(BuyerAccounts::class)->setPassword($record, (string) $data['password'], auth()->user());
+                            Notification::make()->title(__('Password set'))->body(__(':email signs in with the new password.', ['email' => $record->email]))->success()->send();
+                        } catch (RuntimeException $e) {
+                            Notification::make()->title(__('Cannot set the password'))->body($e->getMessage())->danger()->persistent()->send();
+                        }
+                    }),
+                // Erasing is for a login nobody used for business (a wrong address, a duplicate); BuyerAccounts refuses the rest.
+                DeleteAction::make()->label(__('Delete'))
+                    ->visible(fn () => HakAkses::can(self::menuKey(), Hak::Delete))
+                    ->modalDescription(fn (CustomerUser $record) => __(':email can no longer sign in to the portal. An account that placed orders or filed claims cannot be deleted; deactivate it instead.', ['email' => $record->email]))
+                    ->using(function (CustomerUser $record): bool {
+                        try {
+                            app(BuyerAccounts::class)->delete($record, auth()->user());
+                        } catch (RuntimeException $e) {
+                            Notification::make()->title(__('Cannot delete'))->body($e->getMessage())->danger()->persistent()->send();
+                            throw new Halt;
+                        }
+
+                        return true;
                     }),
             ])
             ->emptyStateHeading(__('No buyer accounts'))

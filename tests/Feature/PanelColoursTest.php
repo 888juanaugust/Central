@@ -29,6 +29,10 @@ class PanelColoursTest extends TestCase
         $this->assertStringContainsString('--ae-accent-strong: color-mix(in oklab, #0a7f62 84%, black);', $light);
         $this->assertStringContainsString('--ae-accent-soft: color-mix(in oklab, #0a7f62 12%, var(--ae-surface));', $light);
         $this->assertStringContainsString('--ae-focus-ring: color-mix(in oklab, #0a7f62 22%, var(--ae-surface));', $light);
+        $this->assertStringContainsString('--ae-info-bg: var(--ae-accent-soft);', $light);
+        $this->assertStringContainsString('--ae-info-fg: #0a7f62;', $light);
+        $this->assertStringContainsString('--ae-tab-edge: color-mix(in oklab, #0a7f62 33%, var(--ae-surface));', $light);
+        $this->assertStringContainsString('0 2px 6px color-mix(in oklab, #0a7f62 35%, transparent);', $light);
 
         $dark = $this->rule($html, ':root.dark');
         $this->assertStringContainsString('--ae-accent: color-mix(in oklab, #0a7f62 55%, white);', $dark);
@@ -36,6 +40,10 @@ class PanelColoursTest extends TestCase
         $this->assertStringContainsString('--ae-accent-strong: color-mix(in oklab, #0a7f62 95%, white);', $dark);
         $this->assertStringContainsString('--ae-accent-soft: color-mix(in oklab, #0a7f62 25%, var(--ae-canvas));', $dark);
         $this->assertStringContainsString('--ae-focus-ring: color-mix(in oklab, #0a7f62 40%, var(--ae-canvas));', $dark);
+        $this->assertStringContainsString('--ae-info-bg: var(--ae-accent-soft);', $dark);
+        $this->assertStringContainsString('--ae-info-fg: var(--ae-accent);', $dark);
+        $this->assertStringContainsString('--ae-tab-edge: color-mix(in oklab, #0a7f62 45%, var(--ae-canvas));', $dark);
+        $this->assertStringNotContainsString('--ae-shadow-btn', $dark, 'the shadow under a button is black in dark, whatever the accent');
 
         $this->assertStringNotContainsString('#0f1219', $html);
         $this->assertStringNotContainsString('#2f5bea', $html);

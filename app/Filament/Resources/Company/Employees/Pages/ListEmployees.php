@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Company\Employees\Pages;
 
 use App\Filament\Resources\Company\Employees\EmployeeResource;
+use App\Filament\Support\MasterImportActions;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
@@ -14,6 +15,9 @@ class ListEmployees extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label(__('New employee'))];
+        return [
+            CreateAction::make()->label(__('New employee')),
+            ...MasterImportActions::make('employees', 'daftar-karyawan-template.xlsx'),
+        ];
     }
 }

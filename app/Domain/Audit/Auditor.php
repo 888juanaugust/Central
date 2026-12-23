@@ -31,6 +31,7 @@ final class Auditor
         ?int $userId = null,
     ): AuditLog {
         $request = app()->runningInConsole() ? null : request();
+        $reference ??= $subject instanceof HasAuditReference ? $subject->auditReference() : null;
 
         return AuditLog::query()->create([
             // The actor is whoever is signed in, unless the caller knows better: a login
@@ -39,7 +40,8 @@ final class Auditor
             'action' => $action,
             'document_type' => $subject?->getMorphClass(),
             'document_id' => $subject?->getKey(),
-            'reference' => $reference ?? ($subject instanceof HasAuditReference ? $subject->auditReference() : null),
+            // The column holds 120 characters; an item's reference is its number and its name, up to 200.
+            'reference' => $reference === null ? null : mb_substr($reference, 0, 120),
             'trans_date' => $transDate ?? ($subject?->getAttribute('trans_date') ? (string) $subject->getAttribute('trans_date')?->toDateString() : null),
             'ip' => $request?->ip(),
             'meta' => $meta === [] ? null : $meta,

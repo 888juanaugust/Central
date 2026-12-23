@@ -13,6 +13,7 @@ use App\Client\Models\PriceListImportRow;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
+use App\Models\Inventory\Item;
 use DomainException;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -51,6 +52,8 @@ class ViewPriceListImport extends ViewRecord
                         ->visible(fn () => $this->record->brakeTripped()),
                 ])
                 ->action(function (array $data): void {
+                    // A first list of ten thousand items (the stock report) takes a minute or two to write.
+                    set_time_limit(max(600, (int) ini_get('max_execution_time')));
                     try {
                         $version = app(PriceListPublisher::class)->publish($this->record, auth()->user(), $data['effective_from'], $data['acknowledgement'] ?? null);
                         Notification::make()->title(__('Price list version #:id published', ['id' => $version->id]))->success()->send();
@@ -92,6 +95,14 @@ class ViewPriceListImport extends ViewRecord
     public static function mayDecide(): bool
     {
         return app(HakAkses::class)->allows(auth()->user(), CentralScreen::PriceList, Hak::Update);
+    }
+
+    /** @return Collection<int, PriceListImportRow> the rows whose KODE Barang holds already, with that item */
+    public function existingItems(): Collection
+    {
+        return $this->record->rows()->where('status', '!=', PriceListImportRow::BLOCKER)
+            ->whereIn('kode', Item::query()->select('number'))
+            ->orderBy('id')->limit(200)->get();
     }
 
     /** @return Collection<int, PriceListImportRow> */

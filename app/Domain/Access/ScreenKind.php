@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Access;
 
 /**
- * What a screen is for, which decides the colour of its tile in the module
- * menu: setting the company up, doing the daily work, or looking things up.
+ * What a screen is for, which decides the heading its tile stands under in the
+ * module's view: setting the company up, doing the daily work, or looking things
+ * up. The tile's colour comes from App\Filament\Shell\Hue.
  */
 enum ScreenKind: string
 {

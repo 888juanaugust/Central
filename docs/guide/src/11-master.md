@@ -189,9 +189,10 @@ Bila penetapan ditolak, sistem menampilkan "Tidak bisa ditetapkan" dengan alasan
 | **Prasyarat** | Merek, kategori dan satuan (PCS, SET, CTN) sudah ada |
 | **Hasil** | Barang tersimpan dengan satuan dasar dan satuan kemasan yang benar |
 
-Sebagian besar barang dibuat dan diperbarui otomatis saat daftar harga diterbitkan (bab 12): nama,
-merek, kategori, nomor part, mobil, tipe produk dan isi karton mengikuti berkas. Layar ini dipakai
-untuk melengkapi dan mengoreksi.
+Sebagian besar barang dibuat otomatis saat daftar harga diterbitkan (bab 12) atau diimpor (UC
+11.8): nama, merek, kategori, nomor part, mobil, tipe produk dan isi karton barang baru mengikuti
+berkas. Barang yang sudah ada hanya mendapat harga baru dari daftar harga; datanya tetap. Layar ini
+dipakai untuk melengkapi dan mengoreksi.
 
 ### Langkah
 
@@ -225,9 +226,9 @@ untuk melengkapi dan mengoreksi.
   dasar. Buku stok selalu dalam satuan dasar. Contoh: 2 CTN dengan rasio 12 tercatat sebagai 24 PCS.
 - Jumlah dalam satuan dasar selalu dihitung sistem dari data barang, termasuk untuk pesanan dari
   portal.
-- Saat daftar harga diterbitkan, satuan CTN dibuat atau rasionya disesuaikan dengan QTY_PER_CTN
-  bila nilainya lebih dari 1. Satuan dasar ditentukan sekali, saat barang pertama kali dibuat dari
-  berkas.
+- Saat daftar harga membuat barang baru, satuan CTN dibuat dengan rasio QTY_PER_CTN bila nilainya
+  lebih dari 1. Satuan dasar ditentukan sekali, saat barang pertama kali dibuat dari berkas. Rasio
+  karton barang yang sudah ada diubah di formulirnya.
 - Stok awal hanya bisa diisi oleh pemegang hak Lihat HPP dan margin barang.
 - Barang yang sudah dipakai di dokumen atau buku stok tidak bisa dihapus; matikan **Aktif**.
 - **Data kunci menunggu Owner.** Bila selain Owner mengubah kode, nama, satuan dasar, merek, kategori,
@@ -290,3 +291,196 @@ untuk melengkapi dan mengoreksi.
   akun. Nonaktifkan akun lama dulu." Mengikat akun memindahkan pengguna itu ke cabang gudangnya.
 - Pengguna yang dibatasi pada cabang tertentu hanya melihat dan mencatat dokumen cabang itu.
 - Cabang atau gudang yang sudah dipakai tidak bisa dihapus; matikan **Aktif**.
+
+## UC 11.6 — Mengimpor pelanggan
+
+| | |
+|---|---|
+| **Aktor** | Pemegang hak Buat di layar Pelanggan (Sales, Marketing, Keuangan, Owner) |
+| **Pemicu** | Banyak pelanggan masuk sekaligus: data dari sistem lama, atau daftar dari tim |
+| **Prasyarat** | Cabang, jenis pelanggan, syarat pembayaran, penjual dan gudang yang disebut di berkas sudah ada |
+| **Hasil** | Pelanggan baru ditambahkan; pelanggan yang sudah ada tidak diubah. Tiga pemberitahuan: jumlah yang ditambahkan, baris yang sudah ada (tidak diimpor) dan baris yang ditolak beserta alasannya |
+
+### Langkah
+
+1. Buka kelompok **Penjualan**, ubin **Pelanggan**, lalu klik **Unduh template**. Template adalah
+   buku kerja Excel (.xlsx) dengan susunan **Daftar Pelanggan** hasil ekspor sistem sebelumnya:
+   judul kolomnya sama dan urutannya sama (**ID Pelanggan**, **Nama**, **Kategori**, **Kontak**,
+   **No. Telp. Bisnis** … **Gudang Default**), lalu isian yang hanya ada di Central (**WhatsApp**,
+   **Aktif**, **Jenis Pelanggan**, kontak, alamat pengiriman dan alamat pajak lengkap, **Pelanggan
+   Induk**), dengan satu baris contoh.
+2. Isi satu baris per pelanggan, atau pakai langsung berkas **Daftar Pelanggan** yang diekspor dari
+   sistem sebelumnya, tanpa diubah. Kolom yang tidak disimpan Central (**No.**, **Mata Uang Utama**,
+   **Konsinyasi**, akun-akun, **Saldo …**, **Karakter/Angka/Tanggal**, **Nomor VA**, **Default
+   Penjual 2–5**, **Detail Transaksi**) dilewati. Judul lain seperti **No. Pelanggan**, **Telepon**,
+   **Batas Kredit** juga dikenali; besar-kecil huruf dan tanda baca tidak berpengaruh.
+3. Simpan sebagai XLSX atau CSV (pemisah koma, titik koma atau tab).
+4. Klik **Impor**, pilih berkasnya, lalu klik **Kirim**. Sistem menampilkan pemberitahuan:
+   - **… ditambahkan**: jumlah pelanggan baru;
+   - **… sudah ada, tidak diimpor**: setiap baris yang pelanggannya sudah ada, dengan nomor baris,
+     nama di berkas dan pelanggan yang sudah ada ("Sudah ada sebagai C-00012 SINAR JAYA; tidak
+     diimpor."), atau yang nomornya muncul dua kali di berkas;
+   - **… baris ditolak**: setiap baris yang salah, dengan nomor baris, kolom dan nilainya.
+   Setiap pemberitahuan tetap tampil sampai Anda menutupnya (tanda ×). Lima belas baris pertama
+   ditampilkan, sisanya dihitung.
+5. Perbaiki baris yang ditolak di berkas, lalu impor lagi berkas yang sama. Baris yang sudah masuk
+   kini tercantum sebagai sudah ada dan tidak digandakan.
+6. Minta Owner menetapkan tim pelanggan baru di **Tim Pelanggan** (UC 11.3).
+
+### Aturan & penolakan
+
+- **Impor hanya menambah.** Baris yang **ID Pelanggan**-nya sudah ada (besar-kecil huruf tidak
+  berpengaruh) tidak diimpor dan pelanggan itu tetap seperti semula, termasuk kontak dan alamatnya.
+  Baris tanpa ID dibandingkan menurut nama. Nomor yang muncul lagi di baris berikutnya berkas yang
+  sama juga tidak diimpor. Mengubah pelanggan yang sudah ada dilakukan di formulirnya (UC 11.1).
+- **ID Pelanggan.** Nomor yang belum dipakai disimpan apa adanya, jadi nomor dari sistem lama tetap
+  berlaku. Baris tanpa nomor diberi nomor berikutnya dari seri yang belum dipakai pelanggan lain.
+- **"-" berarti kosong**, seperti di ekspor sistem sebelumnya (misalnya **Kategori Harga** "-").
+- **Dipakai di Cabang.** **[Semua Cabang]** berarti pelanggan dipakai di semua cabang; **Kantor
+  Pusat** berarti cabang utama, kecuali ada cabang yang bernama persis begitu. Cabang lain
+  (misalnya **GUDANG B**, **MAKASSAR**) dicari menurut kode atau nama, jadi buat dulu cabangnya di
+  **Cabang** dengan nama yang sama.
+- **Kategori** (wilayah) dan **Kategori Harga**/**Kategori Diskon** yang belum ada ditambahkan
+  otomatis bila Anda berhak Buat di layar Kategori Pelanggan atau Kategori Penjualan; bila tidak,
+  baris ditolak.
+- **Pelanggan baru** mendapat nilai bawaan formulir untuk kolom yang kosong: cabang bawaan Anda,
+  aktif, kategori, kategori penjualan dan syarat pembayaran bawaan, alamat kirim dan alamat pajak
+  sama dengan alamat penagihan, kode negara IDN.
+- **Kontak.** Satu baris memuat satu kontak (**Kontak**, **Jabatan Kontak**, **Email Kontak**, **HP Kontak**, **Ulang Tahun Kontak**).
+  Ulang tahun ditulis 17/04/1985, 17-04-1985 atau 1985-04-17. Kolom kontak tanpa **Kontak**
+  ditolak. Kontak berikutnya ditambahkan di formulir pelanggan.
+- **Alamat pengiriman lainnya** (**Alamat Pengiriman Lain**) menjadi satu alamat pengiriman
+  tambahan pelanggan baru.
+- **Isian yang dicari menurut nama**: kategori, jenis pelanggan (kode atau nama), kategori
+  penjualan dan diskon, penjual (nomor atau nama), gudang bawaan, pelanggan induk (nomor atau nama)
+  dan cabang (kode atau nama). Bila tidak ada: "Data … belum ada; tambahkan dulu atau kosongkan
+  kolomnya." Bila ada dua yang bernama sama, pakai kode atau nomornya.
+- **Syarat pembayaran** dicari menurut nama. Bila tidak ketemu, jumlah hari ("net 90", "30 Hari")
+  memilih satu-satunya syarat aktif dengan jatuh tempo itu tanpa diskon bayar cepat; **C.O.D**
+  berarti 0 hari (bayar di tempat). Syarat **Net 120** tersedia untuk pelanggan dengan tempo 120
+  hari: pemberitahuan utang jatuh pada hari jatuh tempo dan pembekuan 30 hari sesudahnya.
+- **Tipe Wajib Pajak** NPWP atau NIK; **Jenis Dokumen** CTAS_INVOICE berarti faktur pajak,
+  DIGUNGGUNG berarti digunggung; **Default Total Faktur sudah termasuk Pajak** YA/TIDAK.
+- **Jumlah Limit Piutang** ditulis seperti di ekspor ("50000.000000"); 0 berarti tanpa batas
+  nilai.
+- **Jenis pelanggan** menyalin syarat jenisnya dan menimpa kolom kategori penjualan, syarat
+  pembayaran dan batas umur piutang di baris yang sama, seperti di formulir (UC 11.2).
+- **Jumlah Limit Piutang** 0 mematikan blokir menurut nilai; **Nilai Umur Piutang (hari)** 0
+  mematikan blokir menurut umur. **Pelanggan Induk** mengalihkan batas kredit ke pelanggan induk. Ketiga kolom ini
+  memerlukan hak Lihat data kredit pelanggan.
+- **Ya/tidak** (aktif, harga termasuk pajak) ditulis ya/tidak, yes/no, 1/0 atau aktif/nonaktif.
+  Nomor NPWP tanpa tipe wajib pajak dianggap NPWP.
+- Karena impor tidak mengubah pelanggan yang sudah ada, tidak ada data kunci yang menunggu Owner
+  lewat impor. Perubahan data kunci tetap lewat formulir (UC 11.1). Cabang di berkas harus cabang
+  tempat Anda bekerja.
+- Satu baris adalah satu kesatuan: bila satu selnya salah, tidak ada bagian baris itu yang
+  tersimpan.
+- Faksimile lebih dari 30 karakter ditolak; pendekkan di berkas.
+- Tim pelanggan, saldo awal, akun per pelanggan dan mata uang tidak diimpor. Tim diatur di **Tim
+  Pelanggan**, saldo awal di tab **Saldo awal** formulir.
+- Berkas yang diunggah dihapus setelah dibaca; setiap impor tercatat di Log Aktifitas dengan
+  jumlah yang ditambahkan, yang sudah ada dan yang ditolak.
+- Pemasok (**Pembelian → Pemasok**) dan barang (**Persediaan → Barang & Jasa**, UC 11.8) diimpor
+  dengan cara yang sama: unduh template, isi, klik **Impor**. Baris yang nomornya (atau, tanpa nomor, namanya) sudah
+  ada tidak diimpor dan tercantum di pemberitahuan **… sudah ada, tidak diimpor**.
+
+## UC 11.7 — Mengimpor karyawan
+
+| | |
+|---|---|
+| **Aktor** | Pemegang hak Buat di layar Karyawan (Keuangan, Owner) |
+| **Pemicu** | Data karyawan dari sistem sebelumnya dipindahkan sekaligus |
+| **Prasyarat** | Cabang yang disebut di berkas sudah ada (**Perusahaan → Cabang**) |
+| **Hasil** | Karyawan baru ditambahkan; karyawan yang sudah ada tidak diubah. Pemberitahuan yang sama seperti impor pelanggan |
+
+### Langkah
+
+1. Buka kelompok **Perusahaan**, ubin **Karyawan**, lalu klik **Unduh template**. Template adalah
+   buku kerja Excel dengan kolom berurutan: **No.**, **Nama Lengkap**, **Sapaan**, **Posisi
+   Jabatan**, **Email**, **Handphone**, **No. Telp. Bisnis**, **No. Telp. Rumah**, **No.
+   WhatsApp**, **Kewarganegaraan**, **ID Karyawan**, **Tgl Masuk**, **No. KTP**, **Cabang**,
+   **Departemen**, **Penjual**, **Catatan**, **Jalan**, **Kota**, **K.Pos**, **Provinsi**,
+   **Negara**, **Dikenakan PPh 21**, **No. NPWP**, **Status Pekerja**, **Dikenakan PTKP**, **Status
+   PTKP**, **Bulan Mulai Gajian**, **Tahun Mulai Gajian**, **Penghasilan Sebelumnya**, **PPh
+   Sebelumnya**, **Nama Bank**, **Rekening Gaji**, **Atas Nama**, dengan satu baris contoh.
+2. Isi satu baris per karyawan. Simpan sebagai XLSX atau CSV.
+3. Klik **Impor**, pilih berkasnya, lalu klik **Kirim**. Baca pemberitahuannya seperti di UC 11.6,
+   langkah 4, dan tutup setiap pemberitahuan setelah dibaca.
+4. Lengkapi gaji bulanan setiap karyawan di formulirnya, tab **Gaji bulanan** (UC 17.8).
+
+### Aturan & penolakan
+
+- **Impor hanya menambah.** Baris yang **ID Karyawan**-nya sudah ada, atau tanpa ID yang namanya
+  sudah ada, tidak diimpor; karyawan itu tetap seperti semula. ID baru disimpan apa adanya; baris
+  tanpa ID diberi nomor dari seri karyawan.
+- **Nama Lengkap** wajib. **No.** hanya nomor urut baris dan **Departemen** tidak disimpan.
+- **Sapaan**: Bapak/Bpk/Pak/Sdr, Ibu/Ny atau Nona/Sdri. **Tgl Masuk** ditulis 02/01/2024,
+  02-01-2024 atau 2024-01-02.
+- **Cabang** menurut kode atau nama; **Kantor Pusat** berarti cabang utama. Cabang harus cabang
+  tempat Anda bekerja.
+- **Penjual**, **Dikenakan PPh 21** dan **Dikenakan PTKP** ditulis Ya/Tidak. **Dikenakan PTKP**
+  Tidak mengosongkan **Status PTKP**.
+- **Status Pekerja**: Pegawai Tetap atau Pegawai Tidak Tetap (juga kontrak, harian). **Status
+  PTKP**: TK/0 sampai K/3, boleh ditulis TK0 atau K1.
+- **Bulan Mulai Gajian** 1–12 atau nama bulan (Maret, Mar). **Tahun Mulai Gajian** empat angka.
+  **Penghasilan Sebelumnya** dan **PPh Sebelumnya** dalam rupiah, tidak negatif.
+- **Nama Bank** dicari menurut nama lengkap (Bank Central Asia (BCA)), nama tanpa kata "Bank"
+  (Mandiri), singkatan dalam kurung (BCA) atau kode SWIFT. Bank yang belum ada di daftar bank
+  ditambahkan dengan nama yang ditulis, sekali saja; periksa ejaannya supaya tidak ada dua nama
+  untuk satu bank.
+- **No. KTP**, **No. NPWP** dan **Rekening Gaji** disimpan terenkripsi, seperti di formulir.
+  KTP dan NPWP paling panjang 30 karakter, rekening 50.
+- Satu baris adalah satu kesatuan: bila satu selnya salah, tidak ada bagian baris itu yang
+  tersimpan.
+
+## UC 11.8 — Mengimpor barang
+
+| | |
+|---|---|
+| **Aktor** | Pemegang hak Buat di layar Barang & Jasa (Pembelian, Owner) |
+| **Pemicu** | Barang baru dimasukkan sekaligus: template yang diisi, atau laporan stok per gudang dari sistem sebelumnya |
+| **Prasyarat** | Merek, kategori dan satuan yang disebut di template sudah ada. Untuk laporan stok: hak Buat di layar Merek Barang, supaya merek baru ditambahkan |
+| **Hasil** | Barang baru ditambahkan dengan harga jualnya sendiri; barang yang sudah ada tidak diubah. Pemberitahuan yang sama seperti impor pelanggan |
+
+### Langkah
+
+1. Buka kelompok **Persediaan**, ubin **Barang & Jasa**.
+2. Pilih berkasnya:
+   - **template**: klik **Unduh template**, isi satu baris per barang (**number**, **name**, merek,
+     kategori, satuan, harga jual), simpan sebagai XLSX atau CSV; atau
+   - **laporan stok per gudang (Kuantitas Barang per Gudang)** dari sistem sebelumnya, apa adanya,
+     tanpa diubah.
+3. Klik **Impor**, pilih berkasnya, lalu klik **Kirim**. Sistem mengenali sendiri laporan stok dari
+   baris judulnya (**Kode Barang** dan **Nama Barang**). Laporan sekitar sepuluh ribu barang
+   memerlukan beberapa menit; biarkan tab terbuka sampai pemberitahuan muncul.
+4. Baca pemberitahuannya seperti di UC 11.6, langkah 4, dan tutup setiap pemberitahuan setelah
+   dibaca.
+5. Masukkan stok awal lewat **Penyesuaian Persediaan** (bab 16) bersama biayanya, lalu lengkapi
+   kategori, nomor part dan isi karton di formulir barang (UC 11.4).
+
+### Cara laporan stok dibaca oleh impor barang
+
+- **Kode Barang** menjadi kode barang, utuh (termasuk tanda *, spasi dan garis miring). **Nama
+  Barang** menjadi nama barang.
+- **Kategori Barang**, yang hanya tertulis di baris pertama setiap kelompok, menjadi **merek** semua
+  baris kelompok itu. Merek dicocokkan tanpa memperhatikan besar-kecil huruf; merek yang belum ada
+  ditambahkan. Tanpa hak Buat di layar Merek Barang, baris dengan merek baru ditolak.
+- Harga jual adalah satu-satunya **Def. Hrg. Jual** yang bukan nol di gudang mana pun, dibulatkan
+  ke rupiah. Barang tanpa harga di semua gudang tetap diimpor tanpa harga jual.
+- Satuan dasar selalu PCS. Kategori, nomor part dan isi karton tidak ada di laporan.
+- **Kuantitas tidak dibaca**, dan tidak ada versi daftar harga yang ditulis.
+
+### Aturan & penolakan
+
+- **Impor hanya menambah.** Baris yang kodenya sudah ada (besar-kecil huruf tidak berpengaruh), atau
+  muncul lagi di baris berikutnya berkas yang sama, tidak diimpor; barang itu tetap seperti semula,
+  termasuk harganya.
+- Baris laporan tanpa **Kode Barang** atau **Nama Barang**, atau dengan harga berbeda antar-gudang,
+  ditolak dengan nomor barisnya.
+- **Impor barang atau daftar harga?** Impor barang memberi setiap barang baru harga jualnya sendiri,
+  tanpa riwayat versi dan tanpa rem pengaman. Bila katalog itu harus menjadi daftar harga yang
+  berlaku, dengan peninjauan perbedaan, rem dan riwayat versi, unggah laporan yang sama di **Daftar
+  Harga** dengan format **Laporan stok per gudang** (UC 12.1). Harga dari versi daftar harga selalu
+  didahulukan dari harga jual di data barang.
+- Berkas yang diunggah dihapus setelah dibaca; setiap impor tercatat di Log Aktifitas dengan
+  jumlahnya dan nama pembaca laporan stok.

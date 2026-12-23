@@ -28,6 +28,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use RuntimeException;
 
@@ -78,14 +79,15 @@ class OrderApprovals extends ErpPage implements HasTable
                     }),
             ])
             ->defaultSort('trans_date')
+            // The decisions stand before the data: a window too narrow for the row cuts columns, never Approve or Reject.
             ->recordActions([
                 $this->approveAction(),
                 ApprovalActions::reject(),
-                // Last and drawn as its icon alone, so a narrow window never cuts a decision; the label is its spoken name.
+                // Drawn as its icon alone, after the two decisions; the label is its spoken name.
                 Action::make('open')->label(__('Open order'))->hiddenLabel()->tooltip(__('Open order'))
                     ->icon('heroicon-m-arrow-top-right-on-square')->color('gray')
                     ->url(fn (SalesOrder $record) => SalesOrderResource::getUrl('edit', ['record' => $record])),
-            ])
+            ], position: RecordActionsPosition::BeforeColumns)
             ->emptyStateHeading(__('Nothing waits for approval'))
             ->emptyStateDescription(__('Orders entered under the Sales Order Approval rule appear here until someone decides.'));
     }

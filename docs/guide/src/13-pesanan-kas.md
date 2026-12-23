@@ -168,8 +168,9 @@ Pesanan**; tab **Menunggu persetujuan** di **Pesanan Penjualan** menampilkan jum
 ### Langkah
 
 1. Buka **Penjualan → Persetujuan Pesanan**.
-2. Periksa **Sisa kredit** dan **Stok**. Bila ingin membaca pesanan lengkap, klik ikon panah keluar
-   kotak di ujung baris, setelah **Setujui** dan **Tolak** (petunjuknya berbunyi **Buka pesanan**).
+2. Periksa **Sisa kredit** dan **Stok**. **Setujui** dan **Tolak** berada di awal baris, sebelum
+   nama pelanggan, sehingga tetap terlihat di jendela sempit. Bila ingin membaca pesanan lengkap,
+   klik ikon panah keluar kotak di sebelah **Tolak** (petunjuknya berbunyi **Buka pesanan**).
 3. Klik **Setujui**. Jendela **Setujui SO-…** menampilkan rencananya: satu kotak per gudang dengan
    barang dan kuantitasnya. Kotak pertama bertanda **tetap di pesanan ini**, kotak lainnya **menjadi
    pesanan sendiri**. Kekurangan yang tidak tertutup gudang mana pun tampil di kotak merah **Kurang

@@ -30,7 +30,7 @@ class InventoryValue extends ReportPage
 
     public static function description(): string
     {
-        return "Quantity on hand, average cost and value of every item per warehouse, from the stock ledger's cost cache.";
+        return __('Quantity on hand, average cost and value of every item per warehouse, from the stock ledger\'s cost cache.');
     }
 
     protected function usesPeriod(): bool

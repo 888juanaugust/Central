@@ -12,7 +12,7 @@ use Symfony\Component\Finder\Finder;
  */
 class TranslationGuardTest extends TestCase
 {
-    private const METHODS = ['label', 'placeholder', 'helperText', 'hint', 'title', 'heading', 'description', 'modalHeading', 'modalDescription', 'modalSubmitActionLabel', 'modalCancelActionLabel', 'emptyStateHeading', 'emptyStateDescription', 'body', 'tooltip', 'successNotificationTitle', 'navigationLabel', 'addActionLabel'];
+    private const METHODS = ['label', 'placeholder', 'helperText', 'hint', 'title', 'heading', 'description', 'modalHeading', 'modalDescription', 'modalSubmitActionLabel', 'modalCancelActionLabel', 'emptyStateHeading', 'emptyStateDescription', 'body', 'tooltip', 'successNotificationTitle', 'navigationLabel', 'addActionLabel', 'trueLabel', 'falseLabel'];
 
     private const MAKES = ['Tab', 'Section', 'Fieldset', 'Stat', 'TableColumn', 'Step'];
 
@@ -22,6 +22,8 @@ class TranslationGuardTest extends TestCase
     private const LABEL_HELPERS = '(?:static|self|PricedDocumentForm|SettlementLineFields)::(?:money|text|date|quantity|amount)';
 
     private const SQ = "'(?:[^'\\\\]|\\\\.)*'";
+
+    private const DQ = '"(?:[^"\\\\]|\\\\.)*"';
 
     public function test_no_inline_ui_string_escapes_the_translator(): void
     {
@@ -79,8 +81,11 @@ class TranslationGuardTest extends TestCase
             $labelMethods = implode('|', self::LABEL_METHODS);
             $blocks = array_merge($blocks, $this->blocks($src, "/\\bfunction\\s+(?:{$labelMethods})\\s*\\(/", '(', ')', true));
             foreach ($blocks as [$block, $offset]) {
-                foreach ($this->findAll($block, '/(?:=>\\s*|\\breturn\\s+)('.self::SQ.')/') as [$lit, $line, $pos]) {
-                    if (self::isLabelish(self::inner($lit))) {
+                // A double-quoted return counts too: an apostrophe in the sentence is what makes one.
+                foreach ($this->findAll($block, '/(?|(?:=>\\s*|\\breturn\\s+)('.self::SQ.')|\\breturn\\s+('.self::DQ.')\\s*;)/') as [$lit, $line, $pos]) {
+                    // Only what is written between a double-quoted literal's interpolations is text: "{$from}-{$to}" has none.
+                    $text = $lit[0] === '"' ? trim((string) preg_replace('/\{\$[^}]*\}|\$\w+(?:->\w+)*/', '', self::inner($lit))) : self::inner($lit);
+                    if (self::isLabelish($text)) {
                         $offences[] = "{$rel}:".(substr_count(substr($src, 0, $offset + $pos), "\n") + 1)." {$lit}";
                     }
                 }
@@ -93,8 +98,10 @@ class TranslationGuardTest extends TestCase
                     $offences[] = "{$rel}:{$line} >{$text}<";
                 }
             }
-            foreach ($this->findAll($file->getContents(), '/\\splaceholder="([A-Z][^"{}@]*)"/') as [$text, $line]) {
-                $offences[] = "{$rel}:{$line} placeholder=\"{$text}\"";
+            foreach (['placeholder', 'heading', 'description'] as $attribute) {
+                foreach ($this->findAll($file->getContents(), '/\\s'.$attribute.'="([A-Z][^"{}@]*)"/') as [$text, $line]) {
+                    $offences[] = "{$rel}:{$line} {$attribute}=\"{$text}\"";
+                }
             }
         }
 

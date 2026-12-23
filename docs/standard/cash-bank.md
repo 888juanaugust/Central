@@ -33,7 +33,7 @@ Menu key `client__expense-claims` · module `central-claims`
 
 ### List
 
-**Columns:** fields.date · Sales · Customer · Spent on · Amount · Status · Decided by
+**Columns:** Date · Salesperson · Customer · Spent on · Amount · Status · Decided by
 
 **Filters:** Status
 
@@ -45,7 +45,7 @@ Menu key `client__expense-claims` · module `central-claims`
 
 | Field | Column | Type | Required |
 |---|---|---|---|
-| fields.date | `trans_date` | date | yes |
+| Date | `trans_date` | date | yes |
 | Amount | `amount` | number | yes |
 | For a customer | `customer_id` | select |  |
 | Spent on | `description` | textarea | yes |

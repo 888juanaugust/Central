@@ -1,7 +1,7 @@
 <x-filament-panels::page>
     {{ $this->form }}
 
-    <x-filament::section heading="Reference codes" description="The tax office's own codes, as written into the export file." collapsible collapsed>
+    <x-filament::section :heading="__('Reference codes')" :description="__('The tax office\'s own codes, as written into the export file.')" collapsible collapsed>
         <dl class="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-3 text-sm">
             @foreach ($this->referenceCodes() as $label => $value)
                 <div>

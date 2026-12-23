@@ -17,11 +17,12 @@
  *  - the right-hand literals of => inside ->options([...]) arrays and match (...) {...}
  *    blocks under app/Filament, and inside label(), getLabel(), help(), options(),
  *    description(), title(), heading() methods anywhere under app/, when the
- *    text has an uppercase letter or a space;
+ *    text has an uppercase letter or a space (a returned one may be double-quoted);
  *  - the message of new RuntimeException('...'), shown to the user in notifications;
  *  - the label of the column helpers (static::money('total', 'Total') and the like), the
  *    texts of $fail('...') in validation rules, and the headers listed in exportHeaders();
- *  - in Blade views, text between tags (>Text<) and placeholder="Text" attributes.
+ *  - in Blade views, text between tags (>Text<), placeholder="Text" attributes, and the
+ *    heading="Text" and description="Text" of a component (bound, so an apostrophe is escaped once).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +34,7 @@ const check = args.includes('--check');
 const targets = args.filter((a) => a !== '--check');
 const roots = targets.length ? targets.map((t) => path.resolve(root, t)) : [path.join(root, 'app'), path.join(root, 'resources/views')];
 
-export const METHODS = ['label', 'placeholder', 'helperText', 'hint', 'title', 'heading', 'description', 'modalHeading', 'modalDescription', 'modalSubmitActionLabel', 'modalCancelActionLabel', 'emptyStateHeading', 'emptyStateDescription', 'body', 'tooltip', 'successNotificationTitle', 'navigationLabel', 'addActionLabel'];
+export const METHODS = ['label', 'placeholder', 'helperText', 'hint', 'title', 'heading', 'description', 'modalHeading', 'modalDescription', 'modalSubmitActionLabel', 'modalCancelActionLabel', 'emptyStateHeading', 'emptyStateDescription', 'body', 'tooltip', 'successNotificationTitle', 'navigationLabel', 'addActionLabel', 'trueLabel', 'falseLabel'];
 export const MAKES = ['Tab', 'Section', 'Fieldset', 'Stat', 'TableColumn', 'Step'];
 export const LABEL_METHODS = ['label', 'getLabel', 'help', 'options', 'description', 'title', 'heading', 'statuses'];
 // Column helpers whose second argument is the column's label: static::money('total', 'Total').
@@ -186,7 +187,12 @@ function matchBracket(src, start, open, close) {
 function wrapArrowValues(block) {
     return block
         .replace(new RegExp(String.raw`(=>\s*)(${SQ})`, 'g'), (m, arrow, lit) => (isLabelish(inner(lit)) ? `${arrow}__(${lit})` : m))
-        .replace(new RegExp(String.raw`(\breturn\s+)(${SQ})(\s*;)`, 'g'), (m, ret, lit, end) => (isLabelish(inner(lit)) ? `${ret}__(${lit})${end}` : m));
+        .replace(new RegExp(String.raw`(\breturn\s+)(${SQ})(\s*;)`, 'g'), (m, ret, lit, end) => (isLabelish(inner(lit)) ? `${ret}__(${lit})${end}` : m))
+        .replace(new RegExp(String.raw`(\breturn\s+)(${DQ})(\s*;)`, 'g'), (m, ret, lit, end) => {
+            // Only what is written between the interpolations is text: "{$from}-{$to}" has none.
+            const converted = isLabelish(inner(lit).replace(/\{\$[^}]*\}|\$\w+(?:->\w+)*/g, '').trim()) ? convertDoubleQuoted(lit) : null;
+            return converted === null ? m : `${ret}${converted}${end}`;
+        });
 }
 
 /** "Giro {$record->giro->number} cleared" → __('Giro :number cleared', ['number' => $record->giro->number]); null when not worth it. */
@@ -239,5 +245,7 @@ function rewriteBlade(src) {
     });
     // placeholder="Text"
     out = out.replace(/(\splaceholder=")([A-Z][^"{}@]*)(")/g, (m, open, text, close) => `${open}{{ __('${text.replace(/'/g, "\\'")}') }}${close}`);
+    // heading="Text" and description="Text" of a component.
+    out = out.replace(/(\s)(heading|description)="([A-Z][^"{}@]*)"/g, (m, space, name, text) => `${space}:${name}="__('${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')"`);
     return out;
 }

@@ -26,7 +26,7 @@ class TrialBalance extends ReportPage
 
     public static function description(): string
     {
-        return "Every account with its opening balance, the period's debits and credits, and the closing balance.";
+        return __('Every account with its opening balance, the period\'s debits and credits, and the closing balance.');
     }
 
     protected function rows(): array

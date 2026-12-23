@@ -1,0 +1,104 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Domain\Pengaturan\Preferensi;
+use App\Domain\Pengaturan\PreferensiKey;
+use App\Domain\Posting\DocumentRepository;
+use App\Filament\Pages\Company\Calendar;
+use App\Filament\Pages\GeneralLedger\AccountHistory;
+use App\Filament\Pages\Reports\GeneralLedgerReport;
+use App\Filament\Pages\Reports\InventoryValue;
+use App\Filament\Pages\Reports\ReceivableAging;
+use App\Filament\Pages\Reports\StockCard;
+use App\Filament\Pages\Tax\ETaxInvoiceExport;
+use App\Models\CashBank\CashReceipt;
+use App\Models\GeneralLedger\Account;
+use Illuminate\Support\Carbon;
+use Livewire\Livewire;
+use OpenSpout\Reader\XLSX\Reader;
+use Tests\TestCase;
+
+/** On an Indonesian company the words a screen makes itself (row names, weekday headings, code names) are Indonesian too. */
+class IndonesianReportTest extends TestCase
+{
+    private int $bank;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow('2026-11-30 09:00:00');
+        $this->seed();
+        $this->actingAsAdmin();
+        app(Preferensi::class)->set(PreferensiKey::Language, 'id');
+        app()->setLocale('id');
+        $this->bank = (int) Account::query()->where('no', '1102')->value('id');
+        $receipt = CashReceipt::query()->create(['number' => 'CR-1', 'trans_date' => '2026-11-03', 'bank_account_id' => $this->bank, 'payer' => 'Owner', 'created_by' => auth()->id()]);
+        $receipt->lines()->create(['sort' => 0, 'account_id' => Account::query()->where('no', '3100')->value('id'), 'amount' => 1_000_000]);
+        $receipt->refreshTotal();
+        app(DocumentRepository::class)->created($receipt);
+    }
+
+    public function test_the_ledgers_name_their_opening_and_closing_rows(): void
+    {
+        Livewire::test(GeneralLedgerReport::class)
+            ->set('filters.from', '2026-11-01')->set('filters.until', '2026-11-30')
+            ->assertSee('CR-1')
+            ->assertSee('Saldo awal')->assertSee('Saldo akhir')
+            ->assertDontSee('Opening balance')->assertDontSee('Closing balance');
+
+        Livewire::test(AccountHistory::class)
+            ->fillForm(['account_id' => $this->bank, 'from' => '2026-11-01', 'until' => '2026-11-30'])
+            ->assertSee('Saldo awal')->assertDontSee('Opening balance');
+
+        Livewire::test(StockCard::class)
+            ->set('filters.from', '2026-11-01')->set('filters.until', '2026-11-30')
+            ->set('filters.item_id', $this->sampleItem()->id)
+            ->assertSee('Saldo awal')->assertDontSee('Opening balance');
+    }
+
+    public function test_a_report_without_a_period_is_exported_as_of_a_day_in_indonesian(): void
+    {
+        $page = Livewire::test(InventoryValue::class)->instance();
+        $response = (fn () => $this->getAction('export')->call())->call($page);
+
+        $reader = new Reader;
+        $reader->open($response->getFile()->getPathname());
+        $rows = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = $row->toArray();
+            }
+        }
+        $reader->close();
+        unlink($response->getFile()->getPathname());
+
+        $this->assertSame('Per 30 Nov 2026', $rows[1][0]);
+    }
+
+    public function test_the_aging_report_says_what_it_shows_in_indonesian(): void
+    {
+        $this->assertStringStartsWith('Piutang ', ReceivableAging::description());
+    }
+
+    public function test_the_calendar_heads_its_columns_with_indonesian_weekdays(): void
+    {
+        Livewire::test(Calendar::class)
+            ->assertSeeInOrder(['>Sen<', '>Sel<', '>Rab<', '>Kam<', '>Jum<', '>Sab<', '>Min<'], false)
+            ->assertDontSeeHtml('>Mon<');
+    }
+
+    public function test_the_coretax_screen_names_the_reference_codes(): void
+    {
+        $page = Livewire::test(ETaxInvoiceExport::class)
+            ->assertSee('Kode referensi')->assertDontSee('Reference codes')
+            ->assertSee('Tarif PPN')->assertDontSee('vat_rate');
+
+        $scalar = array_filter((array) config('pajak.coretax'), is_scalar(...));
+        $names = array_keys($page->instance()->referenceCodes());
+        $this->assertCount(count($scalar), $names, 'no two codes share a name');
+        $this->assertSame([], array_intersect($names, array_keys($scalar)), 'every code has a name a person reads');
+
+        $page->callAction('pasteSerials', ['pasted' => 'INV-UNKNOWN 010.002-26.00000777'])->assertNotified('1 baris tidak dikenali');
+    }
+}

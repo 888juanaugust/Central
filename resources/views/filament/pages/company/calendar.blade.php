@@ -54,8 +54,8 @@
         </div>
     @else
     <div class="grid grid-cols-7 gap-px bg-gray-200 rounded-xl overflow-hidden">
-        @foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $weekday)
-            <div class="text-xs uppercase text-gray-500 bg-white p-2 text-center">{{ $weekday }}</div>
+        @foreach ($this->weekDays() as $weekday)
+            <div class="text-xs uppercase text-gray-500 bg-white p-2 text-center">{{ $weekday->translatedFormat('D') }}</div>
         @endforeach
 
         @foreach ($this->calendarView === 'week' ? [$this->weekDays()] : $this->weeks() as $week)

@@ -196,7 +196,7 @@ class ETaxInvoiceExport extends ErpPage implements HasTable
                     $result = app(TaxFilingService::class)->storeSerials((string) $data['pasted'], $this->kind());
                     Notification::make()->title(__(':count serial(s) stored', ['count' => count($result['stored'])]))->success()->send();
                     if ($result['unknown'] !== []) {
-                        Notification::make()->title(count($result['unknown']).' line(s) not understood')
+                        Notification::make()->title(__(':count line(s) not understood', ['count' => count($result['unknown'])]))
                             ->body(implode("\n", $result['unknown']))
                             ->warning()->persistent()->send();
                     }
@@ -219,10 +219,21 @@ class ETaxInvoiceExport extends ErpPage implements HasTable
     public function referenceCodes(): array
     {
         $codes = (array) config('pajak.coretax', []);
+        $names = [
+            'trx_code_dpp_lain' => __('Transaction code (other tax base)'),
+            'trx_code_normal' => __('Transaction code (ordinary)'),
+            'tax_invoice_opt' => __('Tax invoice kind'),
+            'buyer_country' => __('Buyer country'),
+            'goods_code' => __('Goods code'),
+            'service_code' => __('Service code'),
+            'unit_code' => __('Unit code'),
+            'idtku_suffix' => __('ID TKU suffix'),
+            'vat_rate' => __('VAT rate'),
+        ];
 
         return collect($codes)
             ->filter(fn ($value) => is_scalar($value))
-            ->mapWithKeys(fn ($value, string $key) => [$key => (string) $value])
+            ->mapWithKeys(fn ($value, string $key) => [$names[$key] ?? $key => (string) $value])
             ->all();
     }
 

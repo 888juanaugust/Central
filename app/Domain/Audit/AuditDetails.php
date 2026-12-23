@@ -77,13 +77,17 @@ final class AuditDetails
     public static function label(string $key): string
     {
         $grouped = 'fields.'.$key;
-        if (__($grouped) !== $grouped) {
-            return (string) __($grouped);
+        $label = __($grouped);
+        if (is_string($label) && $label !== $grouped) {
+            return $label;
         }
         // A column no screen names reads as itself, words apart ("sales user" for sales_user_id).
         $readable = str_replace('_', ' ', Str::snake(preg_replace('/_id$/', '', $key) ?? $key));
 
-        return (string) __($readable);
+        // A name that is also a translation group ("validation") gives the whole group: such a name stays as it is.
+        $translated = __($readable);
+
+        return is_string($translated) ? $translated : $readable;
     }
 
     public static function value(string $key, mixed $value): string

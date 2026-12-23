@@ -10,7 +10,7 @@
 
     @forelse ($groups as $group => $reports)
         <div>
-            <h2 class="text-xs uppercase tracking-wide text-gray-500 mt-6 mb-2">{{ $group }}</h2>
+            <h2 class="text-xs uppercase tracking-wide text-gray-500 mt-6 mb-2">{{ \App\Filament\Pages\Reports\ReportRegistry::groupLabel($group) }}</h2>
             <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 @foreach ($reports as $class)
                     <a href="{{ $class::getUrl() }}" class="block">

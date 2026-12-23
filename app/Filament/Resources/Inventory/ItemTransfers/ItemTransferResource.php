@@ -153,7 +153,7 @@ class ItemTransferResource extends ErpResource
             ->icon('heroicon-m-inbox-arrow-down')
             ->color('success')
             ->visible(fn (ItemTransfer $record) => $record->isSend() && in_array($record->status, ['pending', 'partial'], true) && static::canCreate())
-            ->modalHeading(fn (ItemTransfer $record) => "Receive {$record->number} into {$record->referenceWarehouse->name}")
+            ->modalHeading(fn (ItemTransfer $record) => __('Receive :number into :name', ['number' => $record->number, 'name' => $record->referenceWarehouse->name]))
             ->schema(fn (ItemTransfer $record) => [
                 DatePicker::make('trans_date')->label(__('Receipt date'))->required()->native(false)->default(today()),
                 Repeater::make('quantities')

@@ -122,4 +122,11 @@ return [
     'gross' => 'Bruto',
     'payable' => 'Kurang bayar',
     'serial' => 'Nomor seri',
+    'sales_user_id' => 'Kursi sales',
+    'marketing_user_id' => 'Kursi marketing',
+    'credit_limit_age_enabled' => 'Batas kredit menurut umur',
+    'credit_limit_age_days' => 'Batas umur kredit (hari)',
+    'groups' => 'Grup akses',
+    'rights' => 'Hak akses',
+    'special' => 'Hak akses khusus',
 ];

@@ -24,8 +24,15 @@ class AuditLogWordingTest extends TestCase
         '/->logOnParent\(/' => 'RecordsChildActivity.php',
     ];
 
-    /** Names a writer adds to the details outside the call itself. */
-    private const META_BUILT_APART = ['ip', 'book_balance', 'cleared_balance', 'uncleared', 'difference'];
+    /** Names a writer adds to the details outside the call itself, by the writer that builds them. */
+    private const META_BUILT_APART = [
+        'ip', // RecordsAuthEvents::record()
+        'book_balance', 'cleared_balance', 'uncleared', 'difference', // Reconciler::summary()
+        'sales_user_id', 'marketing_user_id', // TeamAssigner::assign()
+        'price_category_id', 'payment_term_id', 'credit_limit_age_enabled', 'credit_limit_age_days', // CustomerType::terms()
+        'groups', 'branches', // User::memberships()
+        'rights', 'special', // ReshapeGroupsCommand::handle()
+    ];
 
     /** @return list<list<string>> the arguments of every call that writes the log */
     private function calls(): array
@@ -63,7 +70,7 @@ class AuditLogWordingTest extends TestCase
                 continue;
             }
             $depth += match ($text) {
-                '(', '[', '{', '{$' => 1,
+                '(', '[', '{', '${' => 1,
                 ')', ']', '}' => -1,
                 default => 0,
             };

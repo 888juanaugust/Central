@@ -20,7 +20,7 @@ enum DepreciationMethod: string implements HasLabel
             self::None => __('Not depreciated'),
             self::StraightLine => __('Straight line'),
             self::DecliningBalance => __('Declining balance'),
-            self::SumOfYears => "Sum of the years' digits",
+            self::SumOfYears => __('Sum of the years\' digits'),
         };
     }
 

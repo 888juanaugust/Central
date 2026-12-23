@@ -48,7 +48,7 @@ return [
         'personal_data_exported' => 'Data pribadi diekspor',
         // Central's own.
         'login_succeeded' => 'Berhasil masuk',
-        'login_failed' => 'Gagal masuk',
+        'login_failed' => 'Login gagal',
         'login_locked_out' => 'Masuk dikunci',
         'password_reset' => 'Kata sandi diatur ulang',
         'authorization_asked' => 'Otorisasi diminta',

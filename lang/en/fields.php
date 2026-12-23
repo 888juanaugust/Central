@@ -125,4 +125,11 @@ return [
     'gross' => 'Gross',
     'payable' => 'Payable',
     'serial' => 'Serial number',
+    'sales_user_id' => 'Sales seat',
+    'marketing_user_id' => 'Marketing seat',
+    'credit_limit_age_enabled' => 'Credit limit by age',
+    'credit_limit_age_days' => 'Credit limit age (days)',
+    'groups' => 'Access groups',
+    'rights' => 'Rights',
+    'special' => 'Special rights',
 ];

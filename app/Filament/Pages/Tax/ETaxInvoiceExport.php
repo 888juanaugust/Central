@@ -112,6 +112,7 @@ class ETaxInvoiceExport extends ErpPage implements HasTable
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('tax invoice'))
             ->query(fn () => FilingDocuments::narrow(
                 FilingDocuments::query($this->kind(), $this->from(), $this->until(), $this->branchId(), $this->filters['search'] ?? null),
                 $this->kind(), $this->filters['document'] ?? 'all', $this->filters['status'] ?? 'all',
@@ -221,7 +222,7 @@ class ETaxInvoiceExport extends ErpPage implements HasTable
         $codes = (array) config('pajak.coretax', []);
         $names = [
             'trx_code_dpp_lain' => __('Transaction code (other tax base)'),
-            'trx_code_normal' => __('Transaction code (ordinary)'),
+            'trx_code_normal' => __('Transaction code (full tax base)'),
             'tax_invoice_opt' => __('Tax invoice kind'),
             'buyer_country' => __('Buyer country'),
             'goods_code' => __('Goods code'),

@@ -42,6 +42,12 @@ class TranslationGuardTest extends TestCase
                     $offences[] = "{$rel}:{$line} {$lit}";
                 }
             }
+            // ->modalHeading(fn (Order $record) => "Order {$record->number}"): the same methods, their text made by a closure.
+            foreach ($this->findAll($src, "/->(?:{$methods})\\(\\s*(?:static\\s+)?fn\\s*\\([^()]*\\)(?:\\s*:\\s*\\??\\w+)?\\s*=>\\s*(".self::SQ.'|'.self::DQ.')\\s*\\)/') as [$lit, $line]) {
+                if (self::isLabelish(self::written($lit))) {
+                    $offences[] = "{$rel}:{$line} {$lit}";
+                }
+            }
             $makes = implode('|', self::MAKES);
             foreach ($this->findAll($src, "/(?:{$makes})::make\\(\\s*(".self::SQ.')/') as [$lit, $line]) {
                 if (self::isLabelish(self::inner($lit))) {
@@ -81,11 +87,9 @@ class TranslationGuardTest extends TestCase
             $labelMethods = implode('|', self::LABEL_METHODS);
             $blocks = array_merge($blocks, $this->blocks($src, "/\\bfunction\\s+(?:{$labelMethods})\\s*\\(/", '(', ')', true));
             foreach ($blocks as [$block, $offset]) {
-                // A double-quoted return counts too: an apostrophe in the sentence is what makes one.
-                foreach ($this->findAll($block, '/(?|(?:=>\\s*|\\breturn\\s+)('.self::SQ.')|\\breturn\\s+('.self::DQ.')\\s*;)/') as [$lit, $line, $pos]) {
-                    // Only what is written between a double-quoted literal's interpolations is text: "{$from}-{$to}" has none.
-                    $text = $lit[0] === '"' ? trim((string) preg_replace('/\{\$[^}]*\}|\$\w+(?:->\w+)*/', '', self::inner($lit))) : self::inner($lit);
-                    if (self::isLabelish($text)) {
+                // Double-quoted text counts too: an apostrophe in the sentence is what makes one.
+                foreach ($this->findAll($block, '/(?|(?:=>\\s*|\\breturn\\s+)('.self::SQ.')|\\breturn\\s+('.self::DQ.')\\s*;|=>\\s*('.self::DQ.')(?=\\s*[,\\])}]))/') as [$lit, $line, $pos]) {
+                    if (self::isLabelish(self::written($lit))) {
                         $offences[] = "{$rel}:".(substr_count(substr($src, 0, $offset + $pos), "\n") + 1)." {$lit}";
                     }
                 }
@@ -105,12 +109,18 @@ class TranslationGuardTest extends TestCase
             }
         }
 
-        $this->assertSame([], $offences, "Inline UI strings not wrapped in __(); run node tools/i18n/wrap-literals.mjs:\n".implode("\n", $offences));
+        $this->assertSame([], $offences, "Inline UI strings not wrapped in __(); run node tools/i18n/wrap-literals.mjs (it leaves a double-quoted literal with a backslash alone: wrap that one by hand):\n".implode("\n", $offences));
     }
 
     private static function inner(string $lit): string
     {
         return substr($lit, 1, -1);
+    }
+
+    /** What the literal itself says: the text between a double-quoted one's interpolations ("{$from}-{$to}" says nothing). */
+    private static function written(string $lit): string
+    {
+        return $lit[0] === '"' ? trim((string) preg_replace('/\{\$[^}]*\}|\$\w+(?:->\w+)*/', '', self::inner($lit))) : self::inner($lit);
     }
 
     private static function isText(string $s): bool

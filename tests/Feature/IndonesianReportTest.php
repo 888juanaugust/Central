@@ -10,6 +10,7 @@ use App\Filament\Pages\GeneralLedger\AccountHistory;
 use App\Filament\Pages\Reports\GeneralLedgerReport;
 use App\Filament\Pages\Reports\InventoryValue;
 use App\Filament\Pages\Reports\ReceivableAging;
+use App\Filament\Pages\Reports\ReportCatalogue;
 use App\Filament\Pages\Reports\StockCard;
 use App\Filament\Pages\Tax\ETaxInvoiceExport;
 use App\Models\CashBank\CashReceipt;
@@ -93,6 +94,7 @@ class IndonesianReportTest extends TestCase
         $page = Livewire::test(ETaxInvoiceExport::class)
             ->assertSee('Kode referensi')->assertDontSee('Reference codes')
             ->assertSee('Tarif PPN')->assertDontSee('vat_rate');
+        $this->assertSame('faktur pajak', $page->instance()->getTable()->getModelLabel(), 'what a screen reader calls a row');
 
         $scalar = array_filter((array) config('pajak.coretax'), is_scalar(...));
         $names = array_keys($page->instance()->referenceCodes());
@@ -100,5 +102,16 @@ class IndonesianReportTest extends TestCase
         $this->assertSame([], array_intersect($names, array_keys($scalar)), 'every code has a name a person reads');
 
         $page->callAction('pasteSerials', ['pasted' => 'INV-UNKNOWN 010.002-26.00000777'])->assertNotified('1 baris tidak dikenali');
+    }
+
+    public function test_the_catalogue_heads_its_groups_as_the_menu_names_them(): void
+    {
+        $page = Livewire::test(ReportCatalogue::class);
+        $html = $page->html();
+        preg_match_all('/<h2[^>]*>([^<]*)<\/h2>/', $html, $headings);
+        $headings = array_map(fn (string $h) => trim(html_entity_decode($h)), $headings[1]);
+
+        $expected = ['Keuangan', 'Penjualan', 'Pembelian', 'Persediaan', 'Kas & Bank', 'Aset Tetap'];
+        $this->assertEqualsCanonicalizing($expected, $headings);
     }
 }

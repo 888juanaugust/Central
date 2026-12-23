@@ -322,7 +322,7 @@ window.aeWorkspace = function (cfg) {
 
         notify(message) {
             if (typeof window.FilamentNotification === 'function') {
-                new window.FilamentNotification().title(message).info().send();
+                new window.FilamentNotification().title(message).info().persistent().send(); // every notice stays until closed
             }
         },
 

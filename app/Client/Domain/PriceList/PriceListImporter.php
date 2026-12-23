@@ -29,7 +29,11 @@ final class PriceListImporter
         try {
             DB::transaction(function () use ($import, $path): void {
                 $import->rows()->delete();
-                $parser = $import->isCanonical() ? new CanonicalFileParser : new SupplierWorkbookParser;
+                $parser = match ($import->format) {
+                    PriceListImport::SUPPLIER => new SupplierWorkbookParser,
+                    PriceListImport::STOCK => new StockReportParser,
+                    default => new CanonicalFileParser,
+                };
                 $seen = [];
                 $buffer = [];
                 $blockers = 0;

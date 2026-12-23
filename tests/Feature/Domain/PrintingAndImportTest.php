@@ -74,7 +74,7 @@ class PrintingAndImportTest extends TestCase
     public function test_customers_and_items_import_from_the_template_and_bad_rows_are_reported_not_imported(): void
     {
         $template = MasterImporter::template('customers');
-        $this->assertStringStartsWith('number,name,phone,email', $template);
+        $this->assertCount(count(MasterImporter::columns('customers')), str_getcsv(strtok($template, "\n")), 'one heading per column');
         $csv = tempnam(sys_get_temp_dir(), 'imp').'.csv';
         file_put_contents($csv, implode("\n", [
             'number,name,phone,email,bill_city,wp_number,payment_term,credit_limit',
@@ -85,7 +85,7 @@ class PrintingAndImportTest extends TestCase
         ]));
         $result = app(MasterImporter::class)->import('customers', $csv);
         $this->assertSame(2, $result['created']);
-        $this->assertSame(0, $result['updated']);
+        $this->assertSame([], $result['duplicates']);
         $this->assertCount(2, $result['errors']);
         $this->assertStringContainsString('"name" is required', $result['errors'][0]);
         $this->assertStringContainsString('payment term "Net 999"', $result['errors'][1]);
@@ -96,11 +96,11 @@ class PrintingAndImportTest extends TestCase
         $this->assertSame('npwp', $maju->wp_type instanceof \BackedEnum ? $maju->wp_type->value : $maju->wp_type);
         $this->assertSame('C-00002', Customer::query()->where('name', 'Northwind Workshop')->value('number'));
 
-        // A row with the number updates instead of duplicating.
+        // An import only adds: a row with a number on file is listed, and the record stays as it was.
         file_put_contents($csv, "number,name,phone\nC-00001,Acme Trading (new name),021-777\n");
         $again = app(MasterImporter::class)->import('customers', $csv);
-        $this->assertSame(['created' => 0, 'updated' => 1, 'errors' => []], $again);
-        $this->assertSame('Acme Trading (new name)', $maju->fresh()->name);
+        $this->assertSame(['created' => 0, 'duplicates' => ['Row 2 (Acme Trading (new name)): Already on file as C-00001 Acme Trading; not imported.'], 'errors' => []], $again);
+        $this->assertSame('Acme Trading', $maju->fresh()->name);
         $this->assertSame(2, Customer::query()->count());
 
         ItemBrand::query()->create(['name' => 'Alpha']);
@@ -119,8 +119,18 @@ class PrintingAndImportTest extends TestCase
         $this->assertSame('Alpha', $pad->brand?->name);
         $this->assertSame('Spare Parts', $pad->category?->name);
 
-        file_put_contents($csv, "number,name\n,Contoso Supplies\n");
-        $this->assertSame(1, app(MasterImporter::class)->import('vendors', $csv)['created']);
+        // An item or vendor on file is listed too, by number or, without one, by name; a number given is kept.
+        file_put_contents($csv, "number,name,unit\nITM-00001,Widget renamed,PCS\n,widget alpha 1234,PCS\nOWN-7,Brake pad,PCS\n");
+        $items = app(MasterImporter::class)->import('items', $csv);
+        $this->assertSame(1, $items['created']);
+        $this->assertCount(2, $items['duplicates']);
+        $this->assertSame('Widget Alpha 1234', $pad->fresh()->name);
+        $this->assertTrue(Item::query()->where('number', 'OWN-7')->exists());
+
+        file_put_contents($csv, "number,name\n,Contoso Supplies\n,Contoso Supplies\n");
+        $vendors = app(MasterImporter::class)->import('vendors', $csv);
+        $this->assertSame(1, $vendors['created']);
+        $this->assertCount(1, $vendors['duplicates']);
         $this->assertSame('V-00001', Vendor::query()->value('number'));
 
         file_put_contents($csv, "phone\n021\n");

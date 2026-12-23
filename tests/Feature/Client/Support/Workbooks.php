@@ -61,6 +61,27 @@ trait Workbooks
         return [$kode, $merk, $kategori, 'FRONT WHEEL', 'AVANZA', 'PN-1', $description, $qty, $satuan, $harga, $aktif, ''];
     }
 
+    /**
+     * The stock report per warehouse as the previous system prints it: four banner rows, the heading
+     * row with a name per warehouse over two columns, the row under it saying which is the quantity
+     * and which the selling price (one warehouse's price a column further right, as in the report),
+     * and Kategori Barang only on the first row of each group.
+     *
+     * @param  list<array{0: ?string, 1: string, 2: string, 3: list<int|float|null>}>  $rows  group, code, name, a price per warehouse
+     */
+    protected function stockReport(array $rows): string
+    {
+        $header = ['Kategori Barang', 'Kode Barang', 'Nama Barang', null, null, 'GUDANG UTARA', null, 'GUDANG SELATAN', null, 'GUDANG TIMUR', null, null, 'GUDANG BARAT', null];
+        $sub = [null, null, null, null, null, 'Kuantitas', 'Def. Hrg. Jual Sa', 'Kuantitas', 'Def. Hrg. Jual Sa', 'Kuantitas', null, 'Def. Hrg. Jual Sa', 'Kuantitas', 'Def. Hrg. Jual Sa'];
+        $lines = [[null, null, null, null, 'CV. CONTOH'], [null, null, null, null, 'Kuantitas Barang per Gudang'], [null, null, null, null, 'Per Tgl. 21 Des 2026'], [null, null, null, null, 'Cabang : Pusat, Gudang : GUDANG UTARA, ...'], $header, $sub];
+        foreach ($rows as [$group, $code, $name, $prices]) {
+            [$north, $south, $east, $west] = $prices + [null, null, null, null];
+            $lines[] = [$group, $code, $name, null, null, 5, $north ?? 0, 0, $south ?? 0, 2, null, $east ?? 0, 0, $west ?? 0];
+        }
+
+        return $this->workbook(['Kuantitas Barang per Gudang' => $lines]);
+    }
+
     protected function tearDownWorkbooks(): void
     {
         foreach ($this->scratchFiles as $file) {

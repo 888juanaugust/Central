@@ -7,6 +7,7 @@ namespace App\Client\Modules;
 use App\Client\Console\BirthdaysCommand;
 use App\Client\Domain\Customers\Birthdays;
 use App\Client\Domain\Customers\CustomerTypeTerms;
+use App\Client\Domain\Imports\CustomerImport;
 use App\Client\Models\CustomerType;
 use App\Client\Screens\CentralScreen;
 use App\Client\Seeders\CustomerTypeSeeder;
@@ -48,6 +49,8 @@ final class CustomersModule extends BaseModule
     public static function boot(ModuleContext $context): void
     {
         self::$pending ??= new WeakMap;
+        // The customer import reads every field of the form, under the template's names or another system's headings.
+        $context->app->bind('imports.customers', CustomerImport::class);
         // Birthdays of the people at a customer, for whoever may open Customers, within their branches.
         CalendarFeed::extend('birthday', fn () => __('Birthday'), 'bg-pink-50 text-pink-800', function (CarbonImmutable $from, CarbonImmutable $until, callable $add): void {
             $user = auth()->user();

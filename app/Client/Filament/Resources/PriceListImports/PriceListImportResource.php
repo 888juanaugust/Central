@@ -50,10 +50,9 @@ class PriceListImportResource extends ErpResource
                     ->acceptedFileTypes(['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel', 'text/csv', 'text/plain'])
                     ->maxSize(20480)->required()->storeFileNamesIn('original_filename')
                     ->helperText(__('An .xlsx workbook or a CSV, up to 20 MB. The file is kept with the version it becomes.')),
-                Radio::make('format')->label(__('Format'))->options([
-                    PriceListImport::CANONICAL => __('The company\'s format (what Export writes)'),
-                    PriceListImport::SUPPLIER => __('The supplier\'s raw workbook'),
-                ])->default(PriceListImport::CANONICAL)->required(),
+                Radio::make('format')->label(__('Format'))->options(PriceListImport::formats())
+                    ->default(PriceListImport::CANONICAL)->required()
+                    ->helperText(__('The stock report brings the items and their selling price, with Kategori Barang as the brand; its quantities are not read.')),
             ]),
             Section::make(__('Taking effect'))->columns(2)->schema([
                 DatePicker::make('effective_from')->label(__('Effective from'))->native(false)->default(today())->required(),
@@ -70,7 +69,7 @@ class PriceListImportResource extends ErpResource
             ->modifyQueryUsing(fn ($query) => $query->with(['uploadedBy', 'version']))
             ->columns([
                 TextColumn::make('original_filename')->label(__('File'))->searchable()->weight('medium')
-                    ->description(fn (PriceListImport $r) => $r->isCanonical() ? __('company format') : __('supplier workbook')),
+                    ->description(fn (PriceListImport $r) => $r->formatLabel()),
                 TextColumn::make('uploadedBy.name')->label(__('Uploaded by'))->placeholder('—'),
                 TextColumn::make('created_at')->label(__('Uploaded'))->formatStateUsing(fn ($state) => Format::dateTime($state))->sortable(),
                 TextColumn::make('status')->label(__('Status'))->badge()

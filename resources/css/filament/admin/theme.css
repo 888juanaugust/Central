@@ -474,10 +474,33 @@
 .fi-badge.fi-color-info    { background: var(--ae-info-bg);    color: var(--ae-info-fg); }
 .fi-badge.fi-color-primary { background: var(--ae-accent-soft); color: var(--ae-accent); }
 
-/* A count is not a status: the dot stays off counts on tabs and filter triggers. */
+/* A count is not a status: the dot stays off counts on tabs, filter triggers and bells. */
 .fi-tabs-item .fi-badge.fi-color::before,
-.fi-icon-btn-badge-ctn .fi-badge.fi-color::before {
+.fi-icon-btn-badge-ctn .fi-badge.fi-color::before,
+.ae-notifications-count.fi-color::before {
     content: none;
+}
+
+/* A count is a small-cornered mark standing on the icon, without Filament's white plate behind it: a thin ring
+   of the ground parts the two. The user menu's Notifications count matches. */
+.fi-icon-btn > .fi-icon-btn-badge-ctn {
+    background: transparent;
+    border-radius: var(--ae-radius-sm);
+}
+
+.fi-icon-btn-badge-ctn .fi-badge,
+.ae-notifications-count {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--ae-radius-sm);
+    font-size: 11px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+}
+
+.fi-icon-btn-badge-ctn .fi-badge {
+    box-shadow: 0 0 0 2px var(--ae-surface);
 }
 
 /* ---------- Avatars, icon grounds, image chips and swatches: what Filament rounds that is not round by nature ---------- */
@@ -1255,14 +1278,12 @@ html.ae-side-folded {
 .fi-body:has(.ae-workspace) .fi-topbar .fi-icon-btn-badge-ctn {
     inset-inline-start: 70%;
     top: 25%;
-    background: transparent;
 }
 
 .fi-body:has(.ae-workspace) .fi-topbar .fi-icon-btn-badge-ctn .fi-badge {
-    padding: 0 4px;
     background: var(--ae-danger-fill);
     color: var(--ae-on-accent);
-    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 2px var(--ae-band);
 }
 
 /* The initials stand on the band's own ground: their drawn near-black square (InitialsAvatar) is screened away. */
@@ -1738,6 +1759,36 @@ html.ae-framed .fi-main {
 
 .fi-topbar-end {
     gap: 8px;
+}
+
+/* The welcome card greets; signing out is the user menu's. */
+.fi-account-widget .fi-account-widget-logout-form {
+    display: none;
+}
+
+/* One bell in the topbar: the approvals. The reminders' own button stays in the DOM, out of sight
+   and out of the tab order, so its component still loads, polls and owns the slide-over; the user
+   menu's Notifications item opens it, and the avatar carries a dot while one is unread. */
+.fi-topbar .fi-topbar-database-notifications-btn {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.fi-topbar .fi-user-menu-trigger {
+    position: relative;
+}
+
+.fi-topbar:has(.fi-topbar-database-notifications-btn .fi-icon-btn-badge-ctn) .fi-user-menu-trigger::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--ae-radius-full);
+    background: var(--ae-on-band);
+    box-shadow: 0 0 0 2px var(--ae-band);
 }
 
 .ae-approvals {

@@ -6,7 +6,6 @@ namespace App\Client\Portal\Mail;
 
 use App\Client\Models\CustomerUser;
 use App\Client\Site\Copy;
-use App\Domain\Company\CompanyIdentity;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -34,7 +33,8 @@ class PortalInvitation extends Mailable implements ShouldQueue
     public function content(): Content
     {
         return new Content(text: 'client.mail.portal-invitation', with: [
-            'company' => app(CompanyIdentity::class)->letterhead()['name'],
+            // The text and its signature name the trading name too; the legal name stays on printed documents.
+            'company' => Copy::shortName(),
             'customer' => $this->buyer->customer?->name,
         ]);
     }

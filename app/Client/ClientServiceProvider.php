@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Client;
 
 use App\Client\Domain\Debt\AcceptanceAging;
+use App\Client\Domain\Imports\EmployeeImport;
+use App\Client\Domain\Imports\StockReportItems;
 use App\Client\Domain\Ops\Alerts\NullSender;
 use App\Client\Domain\Ops\Alerts\WhatsAppSender;
 use App\Client\Domain\Ops\Backup\BackupCipher;
@@ -21,6 +23,10 @@ use App\Client\Site\Http\SiteLocale;
 use App\Client\Site\SiteSettings;
 use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\Contracts\Prices;
+use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
@@ -85,12 +91,26 @@ class ClientServiceProvider extends ServiceProvider
             ]);
         }
         $this->app->bind(AgingDate::class, AcceptanceAging::class); // an invoice ages from the delivery of its goods
+        // Employees import in the layout of the previous system's employee list (Karyawan → Import).
+        $this->app->bind('imports.employees', EmployeeImport::class);
+        // The items import also reads the previous system's stock report per warehouse as it stands.
+        $this->app->tag([StockReportItems::class], 'imports.layouts.items');
     }
 
     public function boot(): void
     {
+        // Every notification stays on screen until it is closed: none fades while someone reads elsewhere.
+        Notification::configureUsing(fn (Notification $notification) => $notification->persistent());
+
         // Every sign-in attempt on either guard is audited and logged for the security watch.
         Event::subscribe(RecordsAuthEvents::class);
+
+        // One bell in the staff topbar, the approvals; the reminders open from the user menu, under Profile.
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::USER_MENU_PROFILE_AFTER,
+            fn (): string => Filament::getCurrentPanel()?->getId() === 'admin' && Filament::getCurrentPanel()->hasDatabaseNotifications()
+                ? view('client.shell.notifications-item')->render() : '',
+        );
 
         // The public site (sub-project 5), registered once the application has
         // booted, after the base's routes/web.php. The base sends "/" to the panel

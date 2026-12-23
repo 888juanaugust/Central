@@ -26,7 +26,11 @@ class ThemeShapeTest extends TestCase
 
     public function test_only_shapes_round_by_nature_are_round(): void
     {
-        $this->assertSame(['.fi-badge.fi-color::before'], $this->roundSelectors(self::PANEL));
+        $this->assertSame([
+            '.fi-badge.fi-color::before',
+            // The dot on the avatar while a reminder is unread.
+            '.fi-topbar:has(.fi-topbar-database-notifications-btn .fi-icon-btn-badge-ctn) .fi-user-menu-trigger::after',
+        ], $this->roundSelectors(self::PANEL));
     }
 
     /** A status dot, a carousel dot and the dots of a drawn window bar. */

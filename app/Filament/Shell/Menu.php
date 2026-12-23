@@ -11,6 +11,7 @@ use App\Filament\Pages\Reports\ReportPage;
 use App\Filament\Support\ErpPage;
 use App\Filament\Support\ErpResource;
 use Filament\Facades\Filament;
+use Filament\Support\Icons\Heroicon;
 
 /**
  * The module menu of the workspace shell: one group per module, one tile per
@@ -131,9 +132,17 @@ final class Menu
         return rtrim((string) parse_url($url, PHP_URL_PATH), '/') ?: '/';
     }
 
-    /** The solid twin of an outline Heroicon given by name; any other icon stays as it is. */
+    /**
+     * The solid twin of an outline Heroicon, in the form it was given (name or enum case); any other icon
+     * stays as it is. The enum's solid cases carry the glyph's bare name, and the size they are drawn at
+     * picks the variant: large and up draws heroicon-s-, the smaller sizes the mini and micro solids.
+     */
     private static function solid(mixed $icon): mixed
     {
+        if ($icon instanceof Heroicon) {
+            return str_starts_with($icon->value, 'o-') ? Heroicon::tryFrom(substr($icon->value, 2)) ?? $icon : $icon;
+        }
+
         return is_string($icon) && str_starts_with($icon, 'heroicon-o-')
             ? substr_replace($icon, 'heroicon-s-', 0, strlen('heroicon-o-'))
             : $icon;

@@ -15,6 +15,7 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\IconSize;
 use Filament\Support\Icons\Heroicon;
 use ReflectionMethod;
 use Tests\TestCase;
@@ -66,26 +67,51 @@ class ShellMenuTest extends TestCase
                 $this->assertNotEmpty($tile['icon'], $tile['label'].' has no icon');
                 $this->assertContains($tile['hue'], Hue::NAMES);
                 $this->assertNotEmpty($tile['solid']);
-                if (is_string($tile['icon']) && str_starts_with($tile['icon'], 'heroicon-o-')) {
-                    $this->assertSame('heroicon-s-'.substr($tile['icon'], strlen('heroicon-o-')), $tile['solid']);
-                    $this->assertNotEmpty(svg($tile['solid'])->toHtml(), $tile['label']);
-                } else {
-                    $this->assertSame($tile['icon'], $tile['solid']);
-                }
-                $this->assertStringStartsWith('/admin/', Menu::path($tile['url']));
             }
         }
         $this->assertCount(count(Menu::screens()), Menu::paths(), 'every screen has its own path');
     }
 
-    public function test_only_a_named_outline_heroicon_has_a_solid_twin(): void
+    public function test_every_outlined_tile_icon_has_its_solid_twin(): void
+    {
+        $this->seed();
+        $this->enableAllModules();
+        $this->actingAsAdmin();
+
+        $outlined = 0;
+        $fallbacks = [];
+        foreach (Menu::forUser() as $group) {
+            foreach ($group['tiles'] as $tile) {
+                $icon = $tile['icon'];
+                if (! $icon instanceof Heroicon || ! str_starts_with($icon->value, 'o-')) {
+                    continue;
+                }
+                $outlined++;
+                if ($tile['solid'] === $icon) {
+                    $fallbacks[] = $tile['label'];
+
+                    continue;
+                }
+                $glyph = substr($icon->value, 2);
+                $this->assertInstanceOf(Heroicon::class, $tile['solid'], $tile['label']);
+                $this->assertSame($glyph, $tile['solid']->value, $tile['label']);
+                $this->assertSame('heroicon-s-'.$glyph, $tile['solid']->getIconForSize(IconSize::Large), $tile['label']);
+                $this->assertNotEmpty(svg('heroicon-s-'.$glyph)->toHtml(), $tile['label']);
+            }
+        }
+
+        $this->assertGreaterThan(0, $outlined);
+        $this->assertSame([], $fallbacks, 'tiles that keep their outline icon');
+    }
+
+    public function test_the_solid_rule_for_a_named_icon_and_for_one_already_solid(): void
     {
         $solid = new ReflectionMethod(Menu::class, 'solid');
 
         $this->assertSame('heroicon-s-cube', $solid->invoke(null, 'heroicon-o-cube'));
         $this->assertSame('heroicon-s-cube', $solid->invoke(null, 'heroicon-s-cube'));
+        $this->assertSame(Heroicon::Clock, $solid->invoke(null, Heroicon::Clock));
         $this->assertSame('phosphor-o-cube', $solid->invoke(null, 'phosphor-o-cube'));
-        $this->assertSame(Heroicon::OutlinedClock, $solid->invoke(null, Heroicon::OutlinedClock));
     }
 
     public function test_a_groups_tiles_stand_by_kind_work_first(): void

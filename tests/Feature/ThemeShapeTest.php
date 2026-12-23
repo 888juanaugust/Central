@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use FilesystemIterator;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 /** Corners are three to five pixels; only a shape that is round by nature (a radio, a switch, a spinner, a status dot) is round. */
 class ThemeShapeTest extends TestCase
@@ -22,6 +25,22 @@ class ThemeShapeTest extends TestCase
     public function test_only_shapes_round_by_nature_are_round(): void
     {
         $this->assertSame(['.fi-badge.fi-color::before'], $this->roundSelectors(self::PANEL));
+    }
+
+    public function test_no_view_or_class_asks_for_a_pill(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $round = [];
+
+        foreach (['resources/views' => '.blade.php', 'app' => '.php'] as $directory => $suffix) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$directory}", FilesystemIterator::SKIP_DOTS)) as $file) {
+                if (str_ends_with($file->getFilename(), $suffix) && str_contains((string) file_get_contents($file->getPathname()), 'rounded-full')) {
+                    $round[] = substr($file->getPathname(), strlen($root) + 1);
+                }
+            }
+        }
+
+        $this->assertSame([], $round);
     }
 
     /** @return array<string, string> the custom properties of a stylesheet's `:root` block */

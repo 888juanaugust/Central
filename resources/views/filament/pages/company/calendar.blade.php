@@ -30,7 +30,7 @@
         </h2>
         <div class="flex flex-wrap gap-2 text-xs">
             @foreach ($legend as $kind => $label)
-                <span class="rounded-full px-2 py-0.5 {{ $colours[$kind] }}">{{ $label }}</span>
+                <span class="rounded-md px-2 py-0.5 {{ $colours[$kind] }}">{{ $label }}</span>
             @endforeach
         </div>
     </div>
@@ -68,7 +68,7 @@
                 <div class="bg-white {{ $this->calendarView === 'week' ? 'min-h-64' : 'min-h-24' }} p-2 text-sm {{ $inMonth ? '' : 'text-gray-400' }}">
                     <div class="flex items-center justify-between">
                         <span @class([
-                            'inline-flex h-6 w-6 items-center justify-center rounded-full font-bold',
+                            'inline-flex h-6 w-6 items-center justify-center rounded-md font-bold',
                             'ring-2 ring-primary-600 text-primary-700' => $isToday,
                         ])>{{ $day->day }}</span>
                     </div>

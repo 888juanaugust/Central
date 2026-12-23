@@ -471,6 +471,7 @@ second copy of the design system. Edited in place:
   as a singleton, with its Approvals section); new in `app/Filament/Shell`: the home's
   shortcuts and the contract of their source; new in `app/Livewire`: the home's search field
   and the waiting column, with their views; `tools/guide/capture.mjs` (its selectors);
+  `resources/views/filament/pages/company/calendar.blade.php` (its two round utility classes);
   `lang/id.json`.
 
 Central's side: `resources/css/site.css`, `app/Client/Portal/PortalPanelProvider.php`

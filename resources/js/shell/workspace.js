@@ -11,6 +11,8 @@
  * state goes out as one window event, ae-shell, for the menu and the bar.
  */
 window.aeWorkspace = function (cfg) {
+    var stripState = null; // where the tabs stood before the changes of this tick, while an animation is due
+
     return {
         cfg: cfg,
         labels: cfg.labels,
@@ -32,6 +34,7 @@ window.aeWorkspace = function (cfg) {
             this.restore();
             // Once the whole page is wired, so a listener anywhere in it hears the first state.
             this.$nextTick(() => this.announce());
+            this.reveal();
             this.openFromHash();
             window.addEventListener('hashchange', function () { self.openFromHash(); });
         },
@@ -135,7 +138,28 @@ window.aeWorkspace = function (cfg) {
                 this.openGroup = null;
                 this.save();
                 this.announce();
+                this.reveal();
             }
+        },
+
+        // Brings the tab in front into view; a change that slides the tabs does it itself, before they move.
+        reveal() {
+            if (!stripState) {
+                this.$nextTick(() => this.scrollToActive());
+            }
+        },
+
+        scrollToActive() {
+            var tab = this.tabOf(this.active);
+
+            if (tab) {
+                tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+        },
+
+        // The box of a tab in the strip: its button and its close button.
+        tabOf(id) {
+            return Array.from(this.$refs.strip.querySelectorAll('.ae-tab')).find((tab) => tab.dataset.tab === id) || null;
         },
 
         // Opens a module's view, or closes it when it is the open one.
@@ -303,39 +327,46 @@ window.aeWorkspace = function (cfg) {
         },
 
         // A tab opening or closing slides the others into place (workspace-motion.js,
-        // when loaded); the change itself never waits for the animation.
+        // when loaded); the change itself never waits for the animation. Changes made
+        // together, as when a new tab takes an old one's place, slide once.
         animateStrip(change) {
             var motion = window.aeMotion;
             var strip = this.$refs.strip;
-            var state = motion ? motion.capture(strip) : null;
-            var result = change();
 
-            if (state) {
-                this.$nextTick(() => motion.play(state, strip));
+            if (motion && !stripState) {
+                stripState = motion.capture(strip);
+
+                if (stripState) {
+                    this.$nextTick(() => {
+                        this.scrollToActive();
+                        motion.play(stripState, strip);
+                        stripState = null;
+                    });
+                }
             }
 
-            return result;
+            return change();
         },
 
         // The strip is a tablist: arrow keys, Home and End move between tabs and show them.
         stripKey(event) {
             var moves = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' };
 
-            if (!(event.key in moves) || !event.target.matches('.ae-tab')) {
+            if (!(event.key in moves) || !event.target.matches('.ae-tab-btn')) {
                 return;
             }
 
-            var index = this.tabs.findIndex((tab) => tab.id === event.target.dataset.tab);
+            var index = this.tabs.findIndex((tab) => tab.id === event.target.parentElement.dataset.tab);
             var move = moves[event.key];
             var next = move === 'first' ? 0 : move === 'last' ? this.tabs.length - 1 : (index + move + this.tabs.length) % this.tabs.length;
 
             event.preventDefault();
             this.activate(this.tabs[next].id);
             this.$nextTick(() => {
-                var target = this.$refs.strip.querySelector('.ae-tab[data-tab="' + this.tabs[next].id + '"]');
+                var target = this.tabOf(this.tabs[next].id);
 
                 if (target) {
-                    target.focus();
+                    target.querySelector('.ae-tab-btn').focus();
                 }
             });
         },
@@ -371,6 +402,7 @@ window.aeWorkspace = function (cfg) {
 
             this.save();
             this.announce();
+            this.reveal();
 
             return true;
         },
@@ -384,9 +416,16 @@ window.aeWorkspace = function (cfg) {
             }
 
             tab.url = info.url;
-            tab.title = this.cleanTitle(info.title) || tab.title;
+            var title = this.cleanTitle(info.title) || tab.title;
+            var renamed = title !== tab.title;
+            tab.title = title;
             this.save();
             this.announce();
+
+            // Any box that takes a longer name pushes the ones after it along, the tab in front too.
+            if (renamed) {
+                this.reveal();
+            }
         },
 
         cleanTitle(title) {

@@ -114,7 +114,9 @@
     --ae-side-width-folded: 56px;
     --ae-side-width-drawer: 280px;
     --ae-topbar-height: 56px;
-    --ae-tabstrip-height: 38px;
+    --ae-band-height: 124px;
+    --ae-sheet-inset: 16px;
+    --ae-tabstrip-height: 50px;
     --ae-side-tabs-width: 48px;
 
     /*
@@ -861,7 +863,7 @@
     padding-top: 14px;
 }
 
-/* ---------- Workspace shell: the left menu, tabs, framed screens, a module's screens ---------- */
+/* ---------- Workspace shell: the left menu, the band and its bar, the sheet, tabs, framed screens, a module's screens ---------- */
 
 [x-cloak] {
     display: none !important;
@@ -1067,17 +1069,13 @@ html.ae-side-folded {
 /* A touch control on narrow screens: 44px. */
 .ae-menu-btn {
     display: grid;
+    flex: none;
     place-items: center;
     width: 44px;
     height: 44px;
     margin-inline: -4px 4px;
     border-radius: var(--ae-radius-md);
-    color: var(--ae-ink);
-}
-
-.ae-menu-btn:focus-visible {
-    outline: 2px solid var(--ae-accent);
-    outline-offset: 0;
+    color: var(--ae-on-band);
 }
 
 .ae-menu-btn-icon {
@@ -1139,7 +1137,7 @@ html.ae-side-folded {
     }
 
     .fi-body:has(.ae-side) .fi-topbar {
-        padding-inline-start: calc(var(--ae-side-room) + var(--ae-pad-page));
+        padding-inline-start: calc(var(--ae-side-room) + var(--ae-sheet-inset));
         transition: padding var(--duration-fast) var(--ease-smooth-out);
     }
 }
@@ -1187,101 +1185,209 @@ html.ae-side-folded {
     }
 }
 
-/* The workspace: a strip of tabs over one live frame per open screen. */
-.fi-body:has(.ae-workspace) .fi-topbar {
-    height: var(--ae-topbar-height);
+/*
+ * The navy band across the top of the window: painted on the page itself, under
+ * the bar (its first 56px) and under the sheet, which leaves only the strips
+ * beside it in view.
+ */
+.fi-body:has(.ae-workspace) {
+    background: linear-gradient(var(--ae-band), var(--ae-band)) 0 0 / 100% var(--ae-band-height) no-repeat var(--ae-canvas);
 }
 
+.fi-body:has(.ae-workspace) .fi-topbar {
+    height: var(--ae-topbar-height);
+    min-height: 0;
+    padding-inline-end: var(--ae-sheet-inset);
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar :is(.ae-menu-btn, .fi-user-menu-trigger, .ae-approvals .fi-icon-btn, .fi-topbar-database-notifications-btn):focus-visible {
+    outline: 2px solid var(--ae-on-band);
+    outline-offset: 2px;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+/* The search: a field in the band. Its results drop down as a panel like any other. */
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-ctn {
+    width: 280px;
+}
+
+/* On a phone the field is what gives way. */
+.fi-body:has(.ae-workspace) .fi-topbar-end > :not(.fi-global-search-ctn) {
+    flex: none;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar :is(.fi-topbar-end, .fi-global-search-ctn, .fi-global-search) {
+    min-width: 0;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-field .fi-input-wrp {
+    background: var(--ae-band-field);
+    box-shadow: inset 0 0 0 1px var(--ae-band-edge);
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-field .fi-input-wrp:focus-within {
+    outline: 2px solid var(--ae-on-band);
+    outline-offset: 2px;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-field .fi-input {
+    color: var(--ae-on-band);
+    /* The browser's own cross is drawn for a dark ground. */
+    color-scheme: dark;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-field :is(.fi-icon, .fi-loading-indicator),
+.fi-body:has(.ae-workspace) .fi-topbar .fi-global-search-field .fi-input::placeholder {
+    color: var(--ae-on-band-muted);
+}
+
+/* The two bells, side by side without overlapping, and the count at a bell's shoulder. */
+.fi-body:has(.ae-workspace) .fi-topbar :is(.ae-approvals .fi-icon-btn, .fi-topbar-database-notifications-btn) {
+    margin: 0;
+    color: var(--ae-on-band-muted);
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar :is(.ae-approvals .fi-icon-btn, .fi-topbar-database-notifications-btn):hover {
+    background: var(--ae-band-field);
+    color: var(--ae-on-band);
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-icon-btn-badge-ctn {
+    inset-inline-start: 70%;
+    top: 25%;
+    background: transparent;
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-icon-btn-badge-ctn .fi-badge {
+    padding: 0 4px;
+    background: var(--ae-danger-fill);
+    color: var(--ae-on-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+/* The initials stand on the band's own ground: their drawn near-black square (InitialsAvatar) is screened away. */
+.fi-body:has(.ae-workspace) .fi-topbar .fi-user-menu-trigger {
+    border-radius: var(--ae-radius-md);
+    background: linear-gradient(var(--ae-band-field), var(--ae-band-field)) var(--ae-band);
+}
+
+.fi-body:has(.ae-workspace) .fi-topbar .fi-user-avatar[src^='data:image/svg'] {
+    mix-blend-mode: screen;
+}
+
+/* The sheet: a strip of tabs over one live frame per open screen, lying on the band. */
 .ae-workspace {
     position: fixed;
     top: var(--ae-topbar-height);
-    inset-inline-end: 0;
+    inset-inline: var(--ae-sheet-inset);
     bottom: 0;
-    inset-inline-start: 0;
     display: flex;
     flex-direction: column;
+    overflow: clip;
+    border-radius: var(--ae-radius) var(--ae-radius) 0 0;
+    background: var(--ae-canvas);
+    box-shadow:
+        0 0 0 1px var(--ae-sheet-edge),
+        0 -8px 28px -10px var(--ae-sheet-shade);
 }
 
 @media (min-width: 1024px) {
     .ae-workspace {
-        inset-inline-start: var(--ae-side-room);
+        inset-inline-start: calc(var(--ae-side-room) + var(--ae-sheet-inset));
         transition: inset-inline-start var(--duration-fast) var(--ease-smooth-out);
     }
 }
 
-/*
- * Underline tabs: no boxes. The strip's line is drawn inside it (an inset shadow,
- * so the scrolling strip never overflows), and the active tab's 2px accent sits on it.
- */
-.ae-tabstrip {
-    display: flex;
-    align-items: stretch;
-    gap: 4px;
-    height: var(--ae-tabstrip-height);
-    padding-inline: 12px;
-    overflow-x: auto;
-    box-shadow: inset 0 -1px 0 var(--ae-rule);
+@media (max-width: 1023.98px) {
+    :root {
+        --ae-sheet-inset: 8px;
+    }
 }
 
-.ae-tab {
+.ae-tabstrip {
     display: flex;
+    flex: none;
     align-items: center;
     gap: 6px;
+    height: var(--ae-tabstrip-height);
+    padding-inline: 12px;
+    overflow: auto hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ae-input-edge) transparent;
+    border-bottom: 1px solid var(--ae-line);
+    background: var(--ae-surface);
+}
+
+/* The list itself is empty (its tabs are named by id): out of the row, it leaves no gap before the first box. */
+.ae-tabstrip > [role='tablist'] {
+    position: absolute;
+}
+
+/* A tab is a box around two buttons side by side: the tab itself and its close button. */
+.ae-tab {
+    display: flex;
+    flex: none;
+    align-items: center;
     max-width: 220px;
-    padding-inline: 10px 4px;
+    height: 32px;
+    /* Brought into view, a tab keeps the row's own padding beside it, and room for its focus ring. */
+    scroll-margin-inline: 12px;
+    border: 1px solid var(--ae-line);
+    border-radius: var(--ae-radius-sm);
+    background: var(--ae-surface-sunken);
     color: var(--ae-muted);
     font-size: 13px;
+    font-weight: 500;
     white-space: nowrap;
-    cursor: pointer;
-    transition-property: color, box-shadow;
+    transition-property: background-color, border-color, color;
     transition-duration: var(--duration-quick);
     transition-timing-function: var(--ease-out);
 }
 
 .ae-tab:hover {
+    border-color: var(--ae-input-edge);
     color: var(--ae-ink);
-    box-shadow: inset 0 -2px 0 var(--ae-rule);
-}
-
-.ae-tab:focus-visible {
-    outline: 2px solid var(--ae-accent);
-    outline-offset: -2px;
 }
 
 .ae-tab.is-active {
-    box-shadow: inset 0 -2px 0 var(--ae-accent);
-    color: var(--ae-ink);
-    font-weight: 500;
+    border-color: var(--ae-tab-edge);
+    background: var(--ae-accent-soft);
+    color: var(--ae-accent);
+    font-weight: 600;
 }
 
-.ae-tab.is-pinned {
-    padding-inline-end: 10px;
+.ae-tab:has(> .ae-tab-btn:focus-visible) {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
 }
 
-.ae-tab-title {
+.ae-tab-btn {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding-inline: 11px 3px;
     overflow: hidden;
     text-overflow: ellipsis;
+    outline: none;
 }
 
+.ae-tab.is-pinned .ae-tab-btn {
+    padding-inline-end: 11px;
+}
+
+/* 24px around a 14px glyph, set so the glyph ends 12px from the edge as the title begins. */
 .ae-tab-close {
-    position: relative;
     display: grid;
     place-items: center;
     flex: none;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
+    margin-inline-end: 6px;
     border-radius: var(--ae-radius-sm);
-    color: var(--ae-muted);
+    color: inherit;
     transition-property: background-color, color;
     transition-duration: var(--duration-quick);
     transition-timing-function: var(--ease-out);
-}
-
-/* A 32px hit area around the 20px button; the tab's own padding keeps it clear of the title. */
-.ae-tab-close::before {
-    content: '';
-    position: absolute;
-    inset: -6px;
 }
 
 .ae-tab-close-icon {
@@ -1289,11 +1395,14 @@ html.ae-side-folded {
     height: 14px;
 }
 
-.ae-tab-close:hover,
-.ae-tab-close:focus-visible {
+.ae-tab-close:hover {
     background: var(--ae-neutral-bg);
     color: var(--ae-ink);
-    outline: none;
+}
+
+.ae-tab-close:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
 }
 
 .ae-frames {
@@ -1700,7 +1809,7 @@ html.ae-framed .fi-main {
     overflow: hidden;
     max-width: 100%;
     font-weight: 600;
-    color: var(--ae-ink);
+    color: var(--ae-on-band);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -1709,7 +1818,7 @@ html.ae-framed .fi-main {
     overflow: hidden;
     max-width: 100%;
     font-size: 12px;
-    color: var(--ae-muted);
+    color: var(--ae-on-band-muted);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -1791,6 +1900,8 @@ html.ae-framed .fi-main {
     .ae-side :is(.ae-side-brand, .ae-side-list, .ae-side-foot, .ae-side-name, .ae-brand-name),
     .ae-side-shade,
     .ae-workspace,
+    .ae-tab,
+    .ae-tab-close,
     .fi-body:has(.ae-side) .fi-topbar,
     .ae-modmenu-enter,
     .ae-modmenu-leave {

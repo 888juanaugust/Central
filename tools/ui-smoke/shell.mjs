@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Drives the workspace shell in Chromium and fails on the first broken
- * behaviour: the menu folds, stays folded after a reload and folds without
+ * behaviour: the bar, the band, the sheet and the tabs have their sizes, a
+ * tab's close button stands beside the tab and not in it, the tab in front is
+ * brought into view when ten do not fit, the menu folds, stays folded after a reload and folds without
  * browser storage too, on a phone it is a drawer that keeps the focus, a
  * module's view filters its tiles and gives the focus back, tiles open tabs, a
  * tab keeps what was typed while another tab or a module's view is in front, no
@@ -39,13 +41,29 @@ function check(condition, message) {
     console.log(`${condition ? 'ok  ' : 'FAIL'} ${message}`);
     if (!condition) failures++;
 }
-const tabs = async () => (await page.locator('.ae-tab .ae-tab-title').allInnerTexts()).map((t) => t.trim());
+const tabs = async () => (await page.locator('.ae-tab .ae-tab-btn').allInnerTexts()).map((t) => t.trim());
 const frameFor = (fragment) => page.frames().find((frame) => frame.url().includes(fragment));
 async function openTile(group, key) {
     await page.click(`[data-group-btn="${group}"]`);
     await page.click(`.ae-modmenu[data-group="${group}"] .ae-tile[data-key="${key}"]`);
     await page.waitForTimeout(2000);
 }
+const box = (selector) => page.locator(selector).first().evaluate((node) => {
+    const { left, top, right, bottom, width, height } = node.getBoundingClientRect();
+    return { left, top, right, bottom, width, height };
+});
+/** Whether the tab in front lies whole inside the strip, and whether the strip has more than it shows. */
+const strip = () => page.evaluate(() => {
+    const row = document.querySelector('.ae-tabstrip');
+    const tab = row.querySelector('.ae-tab.is-active').getBoundingClientRect();
+    const { left, right } = row.getBoundingClientRect();
+    return { scrolls: row.scrollWidth > row.clientWidth, inView: tab.left >= left && tab.right <= right, at: [tab.left - left, right - tab.right] };
+});
+/** The gaps between the boxes of the strip, in whole pixels: all 6 once the tabs have slid into place. */
+const gaps = () => page.evaluate(() => {
+    const boxes = [...document.querySelectorAll('.ae-tab')].map((tab) => tab.getBoundingClientRect());
+    return boxes.slice(1).map((rect, index) => Math.round(rect.left - boxes[index].right));
+});
 const view = (group) => page.locator(`.ae-modmenu[data-group="${group}"]`);
 const focusIsOn = (selector) => page.evaluate((wanted) => document.activeElement?.matches(wanted) ?? false, selector);
 
@@ -104,6 +122,55 @@ try {
     await page.reload({ waitUntil: 'networkidle' });
     check((await tabs()).join() === 'Dashboard', 'the workspace opens on the pinned dashboard tab');
 
+    // The frame of the window, at 1440×900: the bar on the band, the sheet over it, the tab row and its boxes.
+    await page.evaluate(() => window.aeShell.open('/admin/customer/sales-invoice'));
+    await page.waitForTimeout(2000);
+    const bar = await box('.fi-topbar');
+    const sheet = await box('.ae-workspace');
+    const menu = await box('.ae-side');
+    check(bar.height === 56 && sheet.top === bar.bottom, `the bar is 56px tall and the sheet starts at its bottom edge (${bar.height}, ${sheet.top})`);
+    check(sheet.left === menu.right + 16 && sheet.right === 1440 - 16 && sheet.bottom === 900, `the sheet stands 16px in from the menu and from the window's edge (${sheet.left - menu.right}, ${1440 - sheet.right})`);
+    const [search, user] = [await box('.fi-topbar .fi-global-search-ctn'), await box('.fi-user-menu-trigger')];
+    check(search.width === 280 && user.right === sheet.right, `the search is 280px wide and the bar ends with the sheet (${search.width}, ${user.right})`);
+    const [row, tab, closer] = [await box('.ae-tabstrip'), await box('.ae-tab'), await box('.ae-tab.is-active .ae-tab-close')];
+    check(row.height === 50 && tab.height === 32 && closer.width >= 24 && closer.height >= 24, `the tab row is 50px tall, a tab 32px, and its close button at least 24px each way (${row.height}, ${tab.height}, ${closer.width}×${closer.height})`);
+    const band = await page.evaluate(() => {
+        const drawn = getComputedStyle(document.body);
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--ae-band)';
+        document.body.append(probe);
+        const token = getComputedStyle(probe).color;
+        probe.remove();
+        return { is: drawn.backgroundImage === `linear-gradient(${token}, ${token})`, size: drawn.backgroundSize, bar: getComputedStyle(document.querySelector('.fi-topbar')).backgroundColor };
+    });
+    check(band.is && band.size === '100% 124px' && band.bar === 'rgba(0, 0, 0, 0)', `the navy band fills the top 124px and shows through the bar (${band.size}, ${band.bar})`);
+    check(await page.evaluate(() => {
+        const list = document.querySelector('[role="tablist"]');
+        const owned = (list.getAttribute('aria-owns') ?? '').split(' ').map((id) => document.getElementById(id));
+        const drawn = [...document.querySelectorAll('.ae-tab [role="tab"]')];
+        return drawn.length === 2 && drawn.every((node, index) => node === owned[index]) && owned.length === 2
+            && document.querySelectorAll('[role="tab"] button, [role="tab"] a, button button').length === 0;
+    }), 'the tab list owns its tabs in order, and no close button stands inside a tab');
+    check(await page.locator('.ae-tab.is-pinned .ae-tab-close').isHidden(), 'the dashboard tab has no close button');
+    await page.locator('.ae-tab.is-active [role="tab"]').focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(200);
+    const left = await page.evaluate(() => ({ title: document.activeElement.textContent.trim(), selected: document.activeElement.getAttribute('aria-selected') }));
+    await page.keyboard.press('End');
+    await page.waitForTimeout(200);
+    const end = await page.evaluate(() => document.activeElement.textContent.trim());
+    await page.keyboard.press('Tab');
+    check(left.title === 'Dashboard' && left.selected === 'true' && end === 'Sales Invoices' && await focusIsOn('.ae-tab.is-active .ae-tab-close'), 'the arrow keys and End move between tabs and show them, and Tab goes on to the close button');
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.waitForTimeout(500);
+    const narrow = await box('.ae-workspace');
+    check(narrow.left === 8 && narrow.right === 792, `at 800px the sheet stands 8px in from both sides (${narrow.left}, ${800 - narrow.right})`);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForTimeout(500);
+    await page.locator('.ae-tab.is-active').click({ button: 'middle' });
+    await page.waitForTimeout(400);
+    check((await tabs()).join() === 'Dashboard', 'a middle click closes a tab');
+
     const folded = () => page.evaluate(() => ({ marked: document.documentElement.classList.contains('ae-side-folded'), width: document.querySelector('.ae-side').getBoundingClientRect().width }));
     await page.click('.ae-side-fold');
     await page.waitForTimeout(400);
@@ -132,7 +199,7 @@ try {
     await page.click('[data-group-btn="sales"]');
     await page.waitForTimeout(400);
     check(await focusIsOn('.ae-modmenu[data-group="sales"] .ae-modmenu-filter'), 'a module opens its view with the focus in the filter');
-    check((await page.locator('.ae-tab.is-active').count()) === 0 && (await page.locator('.ae-tab[aria-selected="true"]').count()) === 1, 'no tab is drawn as active while a module is open, and one stays selected');
+    check((await page.locator('.ae-tab.is-active').count()) === 0 && (await page.locator('.ae-tab [aria-selected="true"]').count()) === 1, 'no tab is drawn as active while a module is open, and one stays selected');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
     check(!(await view('sales').isVisible()) && await focusIsOn('[data-group-btn="sales"]'), 'Escape closes the view and the focus is on the module\'s button');
@@ -284,10 +351,29 @@ try {
     await page.waitForTimeout(2500);
     const after = await tabs();
     check(before.length === 10 && after.length === 10, `the strip stays at ten tabs (${before.length} then ${after.length})`);
+    check((await gaps()).every((gap) => gap === 6), `the tabs stand side by side again after one took another's place (${(await gaps()).join()})`);
     check(after.includes('Create Sales Invoice'), 'the tab with unsaved changes is never the one closed');
-    check(await page.locator('.ae-tab').last().getAttribute('aria-selected') === 'true', 'the new screen is in front');
+    check(await page.locator('.ae-tab [role="tab"]').last().getAttribute('aria-selected') === 'true', 'the new screen is in front');
     check(await page.locator('.fi-no-notification').first().isVisible().catch(() => false), 'a notice says which tab was closed');
     await page.screenshot({ path: path.join(out, 'shell-limit.png') });
+
+    // Ten tabs do not fit a 1024px window: the row scrolls to the tab in front, wherever it was before.
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.evaluate(() => { document.querySelector('.ae-tabstrip').scrollLeft = 0; });
+    await page.evaluate(() => window.aeShell.open('/admin/company/audit'));
+    await page.waitForTimeout(2500);
+    const last = await strip();
+    await page.evaluate(() => window.aeShell.home());
+    await page.waitForTimeout(400);
+    const first = await strip();
+    check((await tabs()).length === 10 && last.scrolls && last.inView && first.inView, `at 1024px ten tabs scroll sideways, and the tab in front is in view (${JSON.stringify([last, first])})`);
+    // Two tabs closed one right after the other: the second lands on the slide of the first.
+    await page.locator('.ae-tab:not(.is-pinned) .ae-tab-close').nth(2).click();
+    await page.waitForTimeout(80);
+    await page.locator('.ae-tab:not(.is-pinned) .ae-tab-close').nth(2).click();
+    await page.waitForTimeout(800);
+    check((await tabs()).length === 8 && (await gaps()).every((gap) => gap === 6), `two tabs closed in quick succession leave no hole (${(await gaps()).join()})`);
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     // A new sign-in (a new session) does not bring back the tabs of the last one.
     page.once('dialog', (dialog) => dialog.accept());
@@ -301,6 +387,8 @@ try {
     const drawer = page.locator('.ae-side');
     const focusInDrawer = () => page.evaluate(() => document.activeElement?.closest('.ae-side') !== null);
     check(!(await drawer.isVisible()), 'on a phone the menu is out of the page');
+    const [button, avatar] = [await box('.ae-menu-btn'), await box('.fi-user-menu-trigger')];
+    check(button.left >= 0 && button.width === 44 && avatar.width === 32 && avatar.right <= 390 - 8, `on a phone the whole bar fits, from the menu button to the avatar (${button.left}, ${avatar.right})`);
     await page.click('.ae-menu-btn');
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(out, 'shell-phone.png') });

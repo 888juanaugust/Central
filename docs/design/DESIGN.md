@@ -32,7 +32,7 @@ All values are CSS custom properties. `theme.css` defines them; components only 
 | `--ae-line` | `#e4e7f3` | Dividers, table row lines |
 | `--ae-card-edge` | `#e8eaf5` | 1px card border (very faint) |
 | `--ae-input-edge` | `#d0d5e8` | Input border at rest |
-| `--ae-rule` | `#d5daea` | A rule drawn on the canvas: the tab strip's line |
+| `--ae-rule` | `#d5daea` | A rule drawn on the canvas (the public site and the guide) |
 | `--ae-accent` | `#4064d0` | Active nav, links, focus |
 | `--ae-accent-fill` | `#4467d3` | Primary button fill (white text 5.1:1) |
 | `--ae-accent-strong` | `#3655b8` | Primary button under the pointer |
@@ -45,7 +45,7 @@ All values are CSS custom properties. `theme.css` defines them; components only 
 A client's `primary` colour in `config/client.php` replaces Filament's palette and, in the staff panel,
 the accent tokens in both themes: `--ae-accent`, `--ae-accent-fill`, `--ae-accent-strong` (darker than
 the fill in light, lighter in dark), `--ae-accent-soft`, `--ae-focus-ring`, `--ae-info-bg` and
-`--ae-info-fg`.
+`--ae-info-fg`, the active tab's border `--ae-tab-edge`, and in light the glow under a primary button (`--ae-shadow-btn`).
 
 Status colors (badge background / text). These are separate from the accent; never use the accent to mean "success".
 
@@ -102,21 +102,19 @@ and no dark variant keeps the gray.
 
 | Token | Value | Use |
 |---|---|---|
-| `--ae-rail-width` | `56px` | The icon rail on the left |
-| `--ae-topbar-height` | `56px` | Topbar of the workspace |
-| `--ae-tabstrip-height` | `38px` | Strip of open screens under the topbar |
+| `--ae-side-width` / `--ae-side-width-folded` | `224px` / `56px` | The menu on the left, open and folded |
+| `--ae-side-width-drawer` | `280px` | The menu as a drawer, under 1024px |
+| `--ae-topbar-height` | `56px` | The bar, and the brand row at the head of the menu |
+| `--ae-band-height` | `124px` | The navy band across the top; the bar is its first 56px |
+| `--ae-sheet-inset` | `16px`, `8px` under 1024px | The room on each side of the sheet |
+| `--ae-tabstrip-height` | `50px` | The row of open screens at the head of the sheet |
 | `--ae-side-tabs-width` | `48px` | Column of icon tabs at the left of a form |
 
-The rail takes the band's tokens, and the strip's bottom line is `--ae-rule`, with the active tab's
-2px accent underline sitting on it.
-
-Tiles in a module menu are coloured by what the screen is for (`MenuKey::kind()`):
-
-| Kind | Background | Edge | Icon | Screens |
-|---|---|---|---|---|
-| Setup | `#eaf0fd` | `#bfd0f6` | `#2f5bea` | Masters and settings: customers, items, accounts, tax codes |
-| Work | `#e7f6ec` | `#b7e0c3` | `#166534` | Documents and processes: orders, invoices, payments, month-end |
-| Tool | `#f2edfd` | `#d7c9f6` | `#6941c6` | Inquiries, tools and reports: stock inquiries, calendar, activity log, reports |
+A tile in a module's view stands under the heading of what its screen is for (`MenuKey::kind()`): "Transactions and
+processes" (orders, invoices, payments, month-end), "Setup and masters" (customers, items, accounts, tax codes), then
+"Inquiries, tools and reports" (stock inquiries, the activity log, reports). Its colour does not say what it is for:
+it is one of the ten icon hues, by the screen's place in its module (`App\Filament\Shell\Hue`), the same for every
+user, so that a tile differs from its neighbours. The badge is the hue's soft ground, the icon the hue's glyph colour.
 
 ### Color (dark mode)
 
@@ -124,7 +122,7 @@ Light is the default. Each user picks Light, Dark or System in the user menu (Fi
 the choice is kept in the browser and every open workspace tab follows at once. Printed documents stay
 white. Every text and badge pair below meets WCAG AA (4.5:1 or better).
 
-Dark is quiet on purpose: neutrals do the work, and colour keeps its roles (action, selection, status, kind)
+Dark is quiet on purpose: neutrals do the work, and colour keeps its roles (action, selection, status, a screen's icon)
 in softer tones, so nothing glows on the dark canvas. Same hues, never neon. The band and the icon hues
 have their dark values in the tables above.
 
@@ -146,9 +144,7 @@ have their dark values in the tables above.
 | `--ae-danger-fill` | `#b04a48` | The count on the bell, destructive buttons |
 
 Status badges (background / text): success `#18291c` / `#94cea3`, warning `#302414` / `#e5c287`, danger
-`#331d1c` / `#e9a29f`, neutral `#252b47` / `#c2c9de`, info `#222b4c` / `#a3b8f5`. Tiles keep their kind as a
-tint and an icon colour, not a colour block: setup `#1a1e29` / `#2c3242` / `#a3b6e8`, work `#172119` /
-`#28372c` / `#94c6a0`, tool `#1f1c28` / `#343041` / `#baafe0`. Shadows are black-based.
+`#331d1c` / `#e9a29f`, neutral `#252b47` / `#c2c9de`, info `#222b4c` / `#a3b8f5`. Shadows are black-based.
 
 Filament's own colours follow: its darkest grays (`--gray-950`, `--gray-900`, `--gray-800`) point at the
 canvas, surface and sunken tokens, and its primary, info, success, warning and danger shades 300 to 700 are
@@ -197,7 +193,7 @@ No pill and no circle elsewhere, and nothing fully square. The panel theme also 
 | `--ae-shadow-pop` | `0 4px 8px rgb(35 42 77 / .06), 0 24px 48px -12px rgb(35 42 77 / .22)` | Dropdowns, modals, slide-overs |
 | `--ae-shadow-btn` | `inset 0 1px 0 rgb(255 255 255 / .2), 0 2px 6px rgb(64 100 208 / .35)` | Primary button only |
 
-Every card = white surface + 1px `--ae-card-edge` border + `--ae-shadow-card`. Nothing else gets a shadow.
+Every card = white surface + 1px `--ae-card-edge` border + `--ae-shadow-card`. Beyond these, only the content sheet casts one, onto the band.
 
 ### Motion
 
@@ -213,12 +209,15 @@ motion does, never by the nearest number. Closing is quicker than opening; nothi
 | `--ease-smooth-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Every surface that opens, closes or moves |
 | `--scale-large` / `-medium` / `-small` / `-tiny` | .96 / .97 / .98 / .99 | Modal and press / dropdown open / tooltip / dropdown close |
 
-- **Module menu**: a menu dropdown growing from the rail (scale .97 to 1, 250ms; out to .99, 150ms).
-- **Rail labels**: one tooltip shared by the rail buttons: 80ms intent delay, out at once, and it travels
-  between buttons instead of popping again. Keyboard focus shows it too; touch does not.
+- **Module view**: fades in and rises 4px over the frames (250ms), and fades out (150ms).
+- **Menu**: folds and unfolds over 250ms, the bar and the sheet with it. As a drawer it slides in over 400ms and out
+  over 350ms.
+- **Folded names**: one tooltip shared by the folded menu's rows: 80ms intent delay, out at once, and it travels
+  between rows instead of popping again. Keyboard focus shows it too; touch does not.
 - **Workspace tabs**: when a tab opens or closes, the others slide to their places (GSAP Flip, 250ms). The one
   JavaScript animation, because CSS cannot move siblings when one leaves; GSAP is bundled by Vite, never a CDN.
-- **Press**: buttons, tiles and rail buttons scale to .96 while pressed.
+- **Press**: buttons scale to .96 while pressed, tiles to .97. A tile rises 2px under the pointer. Menu rows and tabs
+  only change colour (150ms).
 - **Reduced motion**: the state still changes (colour, visibility), travel and scale do not.
 - **Public home**: parallax, CSS scroll-driven animations only, no JavaScript: the hero's bearing sinks and turns
   with the scroll, the drawings drift against their cards, a promo poster never moves. Without scroll timelines
@@ -264,35 +263,50 @@ phone shows the same arc under the words. Nothing else on the page is raised to 
 ### App shell
 
 ```
-+--------------------------------------------------------------------------+
-| +----+ Topbar: company name ......... [search] [bell] Name/Role [avatar]|
-| |RAIL| [Dashboard] [Sales Invoices x] [Items & Services x] [Warehouses x]|  <- tab strip
-| |    | +---------------------------------------------------------------+ |
-| |home| | the active tab: a live screen in its own frame                | |
-| |mod | |   Page header: title ................ [secondary][+ primary]  | |
-| |mod | |   Content cards (12px gap)                                     | |
-| |... | |                                                               | |
-| +----+ +---------------------------------------------------------------+ |
-+--------------------------------------------------------------------------+
++-----------+--------------------------------------------------------------+
+| mark Name |                       [search]  bell bell  Name/Role  [av]   |  <- the band, 124px;
+|           |  +--------------------------------------------------------+  |     the bar is its first 56px
+| Dashboard |  | [Dashboard] [Sales Invoices x] [Customers x]           |  |  <- tab row, 50px
+| --------- |  +--------------------------------------------------------+  |
+| Company   |  | the active tab: a live screen in its own frame,        |  |
+| Ledger    |  | or the open module's screens over it                   |  |
+| Sales     |  |   Page header: title ......... [secondary][+ primary]  |  |  <- the sheet, 16px in
+| ...       |  |   Content cards (12px gap)                             |  |     from each side
+| --------- |  |                                                        |  |
+| Settings  |  |                                                        |  |
+| << Fold   |  |                                                        |  |
++-----------+--------------------------------------------------------------+
+   224px
 ```
 
-- **Icon rail.** 56px, dark (`--ae-ink`), full height on the left: Dashboard first, then one icon per
-  module group (`App\Filament\Modul`), the module name as a tooltip. A module with no screen the user may
-  open is not shown.
-- **Module menu.** Clicking a rail icon opens a white card (radius 5, pop shadow) next to the rail: the
-  module name over an accent rule, then a grid of tiles (about 120px, two-line labels, the screen's own
-  icon at 34px), coloured by kind. Escape or a click elsewhere closes it; arrow keys move between tiles.
-- **Tabs.** Every screen opens as a tab in the strip under the topbar; the dashboard is the first,
-  pinned tab. Tabs are text, not boxes: the active one is ink with a 2px accent underline on the strip's
-  line, the others muted. Each tab is a live frame: switching tabs keeps what was typed. Up to 10 tabs; the list of
-  tabs (not their typing) comes back after a reload. Closing a tab with unsaved changes asks first. A link
-  to another screen opens a new tab; list → record → back stays inside its tab. A page opened on its own
+- **Menu.** 224px, on the surface with a line at its right edge, in both themes. The company's mark and the staff name
+  head it; under them Dashboard, then one 40px row per module group (`App\Filament\Modul`) with its outline icon and
+  its name; Settings and "Collapse menu" stand at the foot. A module with no screen the user may open is not shown.
+  The active row (the open module's, else the one the tab in front belongs to) is accent text on the soft accent.
+  Folded, it is 56px of icons whose names show in a tooltip; the browser remembers the choice.
+- **Band and bar.** `--ae-band` fills the top 124px of the window. The bar is its first 56px: the global search (a
+  280px field on `--ae-band-field` with a `--ae-band-edge` edge), the notifications bell, the approvals bell (the
+  documents waiting for this user's approval, each opening as a tab), the user's name over their role (access groups,
+  or Administrator; from 768px wide) and the avatar that opens the user menu. First text on the band is `--ae-on-band`,
+  second text and icons at rest `--ae-on-band-muted`, a count `--ae-danger-fill`. Every focus ring on the band is 2px
+  of `--ae-on-band`, 2px off the control.
+- **Sheet.** The content lies on the band as one sheet: from the bar's bottom edge to the foot of the window, 16px in
+  from the menu and from the right edge, canvas ground, top corners `--ae-radius`, a 1px ring of `--ae-sheet-edge` and
+  a shadow of `--ae-sheet-shade` upward onto the band. The band shows beside its first 68px.
+- **Tabs.** The sheet's first row, on the surface over a line. Every screen opens as a tab in it; the dashboard is the
+  first, pinned tab, with no close button. A tab is a box (see Tabs under Components). Each is a live frame: switching
+  tabs keeps what was typed. Up to 10 tabs; when they do not fit, the row scrolls and the tab in front is brought into
+  view. The list of tabs (not their typing) comes back after a reload. Closing a tab with unsaved changes asks first. A
+  link to another screen opens a new tab; list → record → back stays inside its tab. A page opened on its own
   (bookmark, email link) opens as a tab of the workspace.
-- **Inside a tab** the page has no topbar or rail of its own: page header, then content.
-- **Narrow screens** (< 1024px): the rail is hidden; a menu button in the topbar opens it as a sheet.
-- Topbar sits on the canvas (no white bar): company name left; global search, the approvals bell (the
-  documents waiting for this user's approval, each opening as a tab; red count when there are any), the
-  user's name over their role (access groups, or Administrator; from 768px wide) and the user menu right.
+- **Module view.** Choosing a module in the menu opens its screens in the sheet, under the tab row and over the frames,
+  which stay mounted: the module's name, the count of its screens, a filter and a close button, then a grid of 114px
+  tiles (112px wide or more, 12px apart, two-line names) under the headings of their kinds. No tab is drawn active
+  meanwhile. The filter takes the focus, and Enter opens the first match. Escape, the close button or a second click on
+  the module closes the view and returns the focus; arrow keys move between tiles.
+- **Inside a tab** the page has no bar or menu of its own: page header, then content.
+- **Narrow windows** (< 1024px): the menu is a drawer, opened from the bar's menu button, that keeps the focus until a
+  choice, Escape or a click outside closes it. The sheet stands 8px in. On a phone the search field gives way first.
 - Page header: title (and one-line context such as period or warehouse) on the left, actions on the right. Max one primary button per page, placed rightmost.
 - Content max width: full width for list and report pages; 1100px for create/edit forms.
 
@@ -378,7 +392,13 @@ White A4, no canvas, no shadows. Company header left, document title and number 
 Label (12px muted) → value (22px bold, tabular) → trend line (12px, green or red, with period: "+12,3% vs Sep").
 
 ### Tabs
-Segmented tabs (radius 3): active = `--ae-accent-soft` fill + accent text; inactive = muted text. Show counts in a lighter weight.
+Workspace tabs (the screens open in the sheet) are boxes: 32px tall, 12px side padding, 6px apart, radius 3, a 1px
+`--ae-line` border on the sunken ground, muted text at weight 500. Under the pointer: ink text, `--ae-input-edge`
+border. Active: `--ae-accent-soft` ground, `--ae-tab-edge` border, accent text at weight 600. The close button is a
+14px glyph in a 24px target; it stands beside the tab's own button in the box, never inside it. Arrow keys, Home and
+End move between tabs; a middle click closes one.
+
+Segmented tabs (the statuses above a list, radius 3): active = `--ae-accent-soft` fill + accent text; inactive = muted text. Show counts in a lighter weight.
 On a phone the form's icon tabs run across the top of the form instead of down its side.
 Form tabs (lines, other info, other charges, addresses…) stand down the left side of the form as a 48px
 column of icons, the tab name as a tooltip (`App\Filament\Support\SideTabIcons` holds one icon per tab
@@ -407,10 +427,10 @@ Surface white, radius 5, `--ae-shadow-pop`, backdrop `rgb(15 18 25 / .35)` with 
 
 | Design rule | Filament setting |
 |---|---|
-| Accent `#2f5bea` | `->colors(['primary' => Color::hex('#2f5bea')])` |
+| Accent `#4467d3` | `->colors(['primary' => '#4467d3', 'info' => '#4467d3'])` |
 | Gray scale | `'gray' => Color::Slate` |
 | Geist font | self-hosted, set in `theme.css` (see file) |
-| Icon rail, module menu, tabs | `->navigation(false)`, render hooks in `AdminPanelProvider`, `App\Filament\Pages\Workspace`, `resources/js/shell/*.js`, CSS in `theme.css` |
+| Menu, band and bar, sheet, tabs, module view | `->navigation(false)`, render hooks in `AdminPanelProvider`, `App\Filament\Pages\Workspace`, `resources/views/filament/shell/`, `resources/js/shell/*.js`, CSS in `theme.css`. The bar is Filament's topbar, restyled only where the workspace is on the page |
 | Status colors | `->colors(['success' => …, 'warning' => …, 'danger' => …, 'info' => …])` and `Badge::color()` per status enum |
 | Full-width lists | `->maxContentWidth(Width::Full)` |
 | Layered canvas, cards, tables, inputs | `theme.css` |

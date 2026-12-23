@@ -2,22 +2,36 @@
 <div class="ae-workspace" wire:ignore x-data="aeWorkspace(@js($config))" x-on:keydown.escape.window="closeGroup()">
     {{ \App\Filament\Shell\Assets::script('workspace') }}
     @vite('resources/js/workspace-motion.js')
-    <div class="ae-tabstrip" role="tablist" aria-label="{{ __('Open screens') }}" x-ref="strip" x-on:keydown="stripKey($event)">
+    {{-- The tab list owns its tabs by id: each stands in a box beside its close button, which is no tab and so no part of the list. --}}
+    <div class="ae-tabstrip" x-ref="strip" x-on:keydown="stripKey($event)">
+        <div role="tablist" aria-label="{{ __('Open screens') }}" x-bind:aria-owns="tabs.map((tab) => 'ae-tab-' + tab.id).join(' ')"></div>
         <template x-for="tab in tabs" :key="tab.id">
             <div
                 class="ae-tab"
-                role="tab"
-                x-bind:tabindex="tab.id === active ? 0 : -1"
                 x-bind:data-tab="tab.id"
                 x-bind:class="{ 'is-active': tab.id === active && ! openGroup, 'is-pinned': tab.pinned }"
-                x-bind:aria-selected="tab.id === active ? 'true' : 'false'"
                 x-bind:title="tab.title"
-                x-on:click="activate(tab.id)"
-                x-on:keydown.enter="activate(tab.id)"
-                x-on:mouseup.middle="close(tab.id)"
+                x-on:auxclick="if ($event.button === 1) close(tab.id)"
             >
-                <span class="ae-tab-title" x-text="tab.title"></span>
-                <button type="button" class="ae-tab-close" x-show="! tab.pinned" x-on:click.stop="close(tab.id)" x-bind:aria-label="labels.close">
+                <button
+                    type="button"
+                    class="ae-tab-btn"
+                    role="tab"
+                    x-bind:id="'ae-tab-' + tab.id"
+                    x-bind:tabindex="tab.id === active ? 0 : -1"
+                    x-bind:aria-selected="tab.id === active ? 'true' : 'false'"
+                    x-on:click="activate(tab.id)"
+                    x-text="tab.title"
+                ></button>
+                <button
+                    type="button"
+                    class="ae-tab-close"
+                    x-show="! tab.pinned"
+                    x-on:click="close(tab.id)"
+                    x-bind:id="'ae-tab-close-' + tab.id"
+                    x-bind:aria-label="labels.close"
+                    x-bind:aria-labelledby="'ae-tab-close-' + tab.id + ' ae-tab-' + tab.id"
+                >
                     <x-filament::icon icon="heroicon-m-x-mark" class="ae-tab-close-icon" />
                 </button>
             </div>

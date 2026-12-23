@@ -2,8 +2,8 @@
 @php($accent = config('client.theme.colors.primary'))
 @if (is_string($accent) && preg_match('/^#[0-9a-fA-F]{6}$/', $accent))
     <style>
-        :root:not(.dark) { --ae-accent: {{ $accent }}; --ae-accent-soft: color-mix(in oklab, {{ $accent }} 12%, white); --ae-focus-ring: color-mix(in oklab, {{ $accent }} 22%, white); --ae-info-bg: var(--ae-accent-soft); --ae-info-fg: {{ $accent }}; }
-        :root.dark { --ae-accent: color-mix(in oklab, {{ $accent }} 55%, white); --ae-accent-fill: {{ $accent }}; --ae-accent-soft: color-mix(in oklab, {{ $accent }} 25%, #0f1219); --ae-focus-ring: color-mix(in oklab, {{ $accent }} 40%, #0f1219); --ae-info-bg: var(--ae-accent-soft); --ae-info-fg: var(--ae-accent); }
+        :root:not(.dark) { --ae-accent: {{ $accent }}; --ae-accent-fill: {{ $accent }}; --ae-accent-strong: color-mix(in oklab, {{ $accent }} 84%, black); --ae-accent-soft: color-mix(in oklab, {{ $accent }} 12%, var(--ae-surface)); --ae-focus-ring: color-mix(in oklab, {{ $accent }} 22%, var(--ae-surface)); --ae-info-bg: var(--ae-accent-soft); --ae-info-fg: {{ $accent }}; }
+        :root.dark { --ae-accent: color-mix(in oklab, {{ $accent }} 55%, white); --ae-accent-fill: {{ $accent }}; --ae-accent-strong: color-mix(in oklab, {{ $accent }} 95%, white); --ae-accent-soft: color-mix(in oklab, {{ $accent }} 25%, var(--ae-canvas)); --ae-focus-ring: color-mix(in oklab, {{ $accent }} 40%, var(--ae-canvas)); --ae-info-bg: var(--ae-accent-soft); --ae-info-fg: var(--ae-accent); }
     </style>
 @endif
 @auth

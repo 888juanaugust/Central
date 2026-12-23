@@ -42,8 +42,10 @@ All values are CSS custom properties. `theme.css` defines them; components only 
 | `--ae-backdrop` | `rgb(20 26 70 / .35)` | Behind modals and slide-overs |
 | `--ae-danger-fill` | `#c8454b` | The count on the bell, destructive buttons |
 
-A client's `primary` colour in `config/client.php` replaces `--ae-accent` (and the soft, focus and info
-colours derived from it) as well as Filament's palette.
+A client's `primary` colour in `config/client.php` replaces Filament's palette and, in the staff panel,
+the accent tokens in both themes: `--ae-accent`, `--ae-accent-fill`, `--ae-accent-strong` (darker than
+the fill in light, lighter in dark), `--ae-accent-soft`, `--ae-focus-ring`, `--ae-info-bg` and
+`--ae-info-fg`.
 
 Status colors (badge background / text). These are separate from the accent; never use the accent to mean "success".
 

@@ -260,17 +260,19 @@
      * Filament's own coloured text, links, row actions and buttons use these
      * shades in dark mode: same hues and lightness steps, about 60% of the
      * chroma, so nothing glows on the dark canvas (Impeccable, quieter).
+     * Primary and info follow the dark accent instead: 400 is --ae-accent
+     * and 600 is --ae-accent-fill.
      */
-    --primary-300: oklch(0.82 0.07 268);
-    --primary-400: oklch(0.76 0.095 268);
-    --primary-500: oklch(0.58 0.115 266);
-    --primary-600: oklch(0.5 0.12 266);
-    --primary-700: oklch(0.44 0.11 266);
-    --info-300: oklch(0.82 0.07 268);
-    --info-400: oklch(0.76 0.095 268);
-    --info-500: oklch(0.58 0.115 266);
-    --info-600: oklch(0.5 0.12 266);
-    --info-700: oklch(0.44 0.11 266);
+    --primary-300: oklch(0.82 0.07 269);
+    --primary-400: oklch(0.789 0.0903 269.6);
+    --primary-500: oklch(0.58 0.14 268.5);
+    --primary-600: oklch(0.5377 0.1498 268.5);
+    --primary-700: oklch(0.44 0.13 268.5);
+    --info-300: oklch(0.82 0.07 269);
+    --info-400: oklch(0.789 0.0903 269.6);
+    --info-500: oklch(0.58 0.14 268.5);
+    --info-600: oklch(0.5377 0.1498 268.5);
+    --info-700: oklch(0.44 0.13 268.5);
     --success-300: oklch(0.82 0.07 152);
     --success-400: oklch(0.76 0.095 152);
     --success-500: oklch(0.56 0.095 152);

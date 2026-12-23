@@ -93,12 +93,12 @@ class PortalPanelProvider extends PanelProvider
             ->brandLogoHeight('1.75rem')
             ->favicon(fn (): string => asset((string) config('client.theme.logo', 'images/logo.svg')))
             ->colors(array_merge([
-                'primary' => '#2f5bea',
+                'primary' => '#4467d3',
                 'gray' => Color::Slate,
                 'success' => '#166534',
                 'warning' => '#8a5a00',
                 'danger' => '#a11d1d',
-                'info' => '#2f5bea',
+                'info' => '#4467d3',
             ], array_filter((array) config('client.theme.colors', []))))
             ->font('Geist Variable', provider: LocalFontProvider::class)
             ->monoFont('Geist Mono Variable', provider: LocalFontProvider::class)

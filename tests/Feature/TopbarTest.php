@@ -57,7 +57,8 @@ class TopbarTest extends TestCase
 
         Livewire::withoutLazyLoading()->test(ApprovalsWaiting::class)
             ->assertSee('PO-2611-0001')
-            ->assertSee(__('Waiting for your approval'));
+            ->assertSee(__('Waiting for your approval'))
+            ->assertSeeHtml('aria-label="'.e(__(':count waiting for your approval', ['count' => 1])).'"'); // the bell's name starts with the count it shows
     }
 
     public function test_an_empty_bell_says_so(): void

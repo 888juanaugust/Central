@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Filament\Shell\Waiting;
 
 use App\Filament\Shell\Menu;
+use App\Filament\Shell\SignedInAs;
 use App\Models\User;
-use Closure;
 
 /**
  * What waits for a user, as the home reads it. The base and a client's modules
@@ -44,24 +44,24 @@ final class WaitingRegistry
     /** @return list<Listing> */
     public function sectionsFor(User $user, int $limit = 5): array
     {
-        return $this->as($user, fn (): array => $this->listings($this->sections, $user, $limit));
+        return SignedInAs::run($user, fn (): array => $this->listings($this->sections, $user, $limit));
     }
 
     /** @return list<Listing> */
     public function watchesFor(User $user, int $limit = 5): array
     {
-        return $this->as($user, fn (): array => $this->listings($this->watches, $user, $limit));
+        return SignedInAs::run($user, fn (): array => $this->listings($this->watches, $user, $limit));
     }
 
     public function total(User $user): int
     {
-        return $this->as($user, fn (): int => array_sum($this->countsOf($this->sections, $user, Menu::index())));
+        return SignedInAs::run($user, fn (): int => array_sum($this->countsOf($this->sections, $user, Menu::index())));
     }
 
     /** @return array<string, int> ScreenKey value → rows of sections and watches together */
     public function countsByScreen(User $user): array
     {
-        return $this->as($user, fn (): array => $this->countsOf([...$this->sections, ...$this->watches], $user, Menu::index()));
+        return SignedInAs::run($user, fn (): array => $this->countsOf([...$this->sections, ...$this->watches], $user, Menu::index()));
     }
 
     /**
@@ -109,31 +109,5 @@ final class WaitingRegistry
         }
 
         return $listings;
-    }
-
-    /**
-     * The menu index, the screens' rights and the branch limit all read the
-     * signed-in user, so an answer about anyone else is worked out with them
-     * signed in for the length of the call.
-     *
-     * @template T
-     *
-     * @param  Closure(): T  $answer
-     * @return T
-     */
-    private function as(User $user, Closure $answer): mixed
-    {
-        $guard = auth()->guard();
-        $before = $guard->hasUser() ? $guard->user() : null;
-        if ($before !== null && $before->is($user)) {
-            return $answer();
-        }
-
-        $guard->setUser($user);
-        try {
-            return $answer();
-        } finally {
-            $before !== null ? $guard->setUser($before) : $guard->forgetUser();
-        }
     }
 }

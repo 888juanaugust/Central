@@ -13,6 +13,7 @@ use App\Client\Modules\SalespeopleModule;
 use App\Client\Modules\SiteModule;
 use App\Client\Modules\WarehouseModule;
 use App\Client\Screens\CentralScreen;
+use App\Domain\Access\MenuKey;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,6 +79,74 @@ return [
     // service accounts are exempt. Empty: no rule.
     'staff' => [
         'email_domain' => env('STAFF_EMAIL_DOMAIN', ''),
+    ],
+
+    // The home. Shortcuts: up to ten screens per role (its CentralGroups key), in order, cut to
+    // what the user may open. A user of several roles gets the first list in this order.
+    'shell' => [
+        'shortcuts' => [
+            'administrator' => [
+                CentralScreen::OrderApprovals->value,
+                CentralScreen::Authorizations->value,
+                MenuKey::SalesOrders->value,
+                MenuKey::SalesInvoices->value,
+                MenuKey::SalesReceipts->value,
+                CentralScreen::Collections->value,
+                MenuKey::Customers->value,
+                MenuKey::ItemsAndServices->value,
+                MenuKey::StockByWarehouse->value,
+                MenuKey::ReportCatalogue->value,
+            ],
+            'finance' => [
+                MenuKey::SalesReceipts->value,
+                MenuKey::SalesInvoices->value,
+                CentralScreen::Collections->value,
+                CentralScreen::SettlementClaims->value,
+                CentralScreen::ExpenseClaims->value,
+                MenuKey::PurchaseInvoices->value,
+                MenuKey::PurchasePayments->value,
+                MenuKey::BankReconciliation->value,
+                MenuKey::JournalVouchers->value,
+                MenuKey::ReportCatalogue->value,
+            ],
+            'purchasing' => [
+                MenuKey::PurchaseOrders->value,
+                MenuKey::GoodsReceipts->value,
+                MenuKey::PurchaseReturns->value,
+                MenuKey::Vendors->value,
+                MenuKey::ItemsAndServices->value,
+                MenuKey::StockByWarehouse->value,
+                CentralScreen::PriceList->value,
+                CentralScreen::ReturnClaims->value,
+                MenuKey::StockOpnameOrders->value,
+                MenuKey::ItemTransfers->value,
+            ],
+            'warehouse' => [
+                CentralScreen::Fulfilment->value,
+                MenuKey::DeliveryOrders->value,
+                MenuKey::StockByWarehouse->value,
+            ],
+            'marketing' => [
+                CentralScreen::OrderApprovals->value,
+                CentralScreen::DeliveryWatch->value,
+                MenuKey::SalesOrders->value,
+                MenuKey::SalesInvoices->value,
+                MenuKey::InvoiceExchanges->value,
+                CentralScreen::SettlementClaims->value,
+                CentralScreen::Collections->value,
+                MenuKey::Customers->value,
+                CentralScreen::MySales->value,
+            ],
+            'sales' => [
+                MenuKey::CheckIns->value,
+                MenuKey::SalesOrders->value,
+                MenuKey::Customers->value,
+                CentralScreen::SettlementClaims->value,
+                CentralScreen::ReturnClaims->value,
+                CentralScreen::ExpenseClaims->value,
+                CentralScreen::MySales->value,
+            ],
+        ],
     ],
 
     // The panel's colours; any key left out keeps the base's (DESIGN.md).

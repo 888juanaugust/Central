@@ -18,11 +18,13 @@ use App\Client\Domain\Pricing\CentralPrices;
 use App\Client\Domain\Stock\Reservations;
 use App\Client\Http\ReturnClaimPhotoController;
 use App\Client\Portal\PortalPanelProvider;
+use App\Client\Shell\RoleShortcuts;
 use App\Client\Site\Http\SiteContentSecurityPolicy;
 use App\Client\Site\Http\SiteLocale;
 use App\Client\Site\SiteSettings;
 use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\Contracts\Prices;
+use App\Filament\Shell\ShortcutSource;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentView;
@@ -72,6 +74,7 @@ class ClientServiceProvider extends ServiceProvider
         $this->app->bind(BackupCipher::class, fn () => BackupCipher::fromConfig());
         $this->app->bind(DatabaseDumper::class, fn () => DatabaseDumper::fromConfig());
         $this->app->bind(FileArchiver::class, fn () => FileArchiver::fromConfig());
+        $this->app->bind(ShortcutSource::class, RoleShortcuts::class); // the home's shortcuts, by role
         // Every selling line is priced by Central's rules: customer deals, the tier, the list in force.
         $this->app->bind(Prices::class, CentralPrices::class);
         // WhatsApp alerts: the sender for the configured provider, none until one is chosen (sub-project 11).

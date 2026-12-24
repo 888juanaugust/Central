@@ -78,6 +78,9 @@ class ItemResource extends MasterResource
                 ->schema([
                     TextInput::make('name')->label(__('Item name'))->required()->maxLength(200)->columnSpan(2),
                     NumberFields::make(TransactionType::Item, __('Item code')),
+                    TextInput::make('aliases')->label(__('Other names'))->maxLength(500)->columnSpanFull()
+                        ->placeholder(__('e.g. rotak, pompa bensin'))
+                        ->helperText(__('What staff and buyers also call this item, separated by commas. Searching for any of them finds it.')),
                     Select::make('item_type')->label(__('Item type'))->options(ItemType::class)->default(ItemType::Inventory)->required()->native(false)->live(),
                     TextInput::make('upc_no')->label(__('UPC / barcode'))->maxLength(50),
                     TextInput::make('part_number')->label(__('Part number'))->maxLength(100)->disabled()->dehydrated(false),
@@ -250,7 +253,8 @@ class ItemResource extends MasterResource
                 TextColumn::make('number')->label(__('Item code'))->searchable()->sortable()->fontFamily('mono'),
                 TextColumn::make('item_type')->label(__('Type'))->badge()->color('gray'),
                 TextColumn::make('unit1.name')->label(__('fields.unit')),
-                TextColumn::make('name')->label(__('Item name'))->searchable()->sortable()->weight('medium')->wrap(),
+                TextColumn::make('name')->label(__('Item name'))->searchable(['name', 'aliases'])->sortable()->weight('medium')->wrap()
+                    ->description(fn (Item $r): ?string => $r->aliases ? __('Also: :names', ['names' => $r->aliases]) : null),
                 TextColumn::make('brand.name')->label(__('Brand'))->placeholder('—'),
                 TextColumn::make('category.name')->label(__('Category'))->placeholder('—')->toggleable(),
                 TextColumn::make('stock')->label(__('Available stock'))->state(fn (Item $r) => Format::quantity($onHand()[$r->id] ?? '0'))->alignEnd()

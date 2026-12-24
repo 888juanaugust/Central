@@ -59,7 +59,7 @@ final class MasterImporter
         return match ($kind) {
             'customers' => ['number', 'name', 'phone', 'email', 'bill_street', 'bill_city', 'bill_province', 'bill_zip_code', 'wp_number', 'wp_name', 'price_category', 'payment_term', 'credit_limit', 'notes'],
             'vendors' => ['number', 'name', 'phone', 'email', 'bill_street', 'bill_city', 'bill_province', 'bill_zip_code', 'wp_number', 'wp_name', 'payment_term', 'notes'],
-            'items' => ['number', 'name', 'item_type', 'category', 'brand', 'unit', 'sell_price', 'purchase_price', 'min_stock', 'upc_no', 'item_tax_code', 'notes'],
+            'items' => ['number', 'name', 'item_type', 'category', 'brand', 'unit', 'sell_price', 'purchase_price', 'min_stock', 'upc_no', 'item_tax_code', 'notes', 'aliases'],
             default => throw new RuntimeException(__('Nothing called :kind imports.', ['kind' => $kind])),
         };
     }
@@ -103,7 +103,7 @@ final class MasterImporter
         $example = match ($kind) {
             'customers' => ['', 'Acme Trading', '021-555123', 'acme@example.test', 'Jl. Raya 1', 'Jakarta', 'DKI Jakarta', '12345', '01.234.567.8-901.000', 'Acme Trading Ltd', 'Default', 'Net 30', '25000000', ''],
             'vendors' => ['', 'Contoso Supplies', '021-555999', 'sales@contoso.test', 'Jl. Industri 9', 'Bekasi', 'Jawa Barat', '17510', '02.345.678.9-012.000', 'Contoso Supplies', 'Net 30', ''],
-            'items' => ['', 'Widget Alpha 1234', 'inventory', 'Spare Parts', 'Alpha', 'PCS', '150000', '100000', '10', '', '', ''],
+            'items' => ['', 'Widget Alpha 1234', 'inventory', 'Spare Parts', 'Alpha', 'PCS', '150000', '100000', '10', '', '', '', 'alpha widget, widget 1234'],
             default => [],
         };
 
@@ -263,6 +263,7 @@ final class MasterImporter
 
             'min_stock' => $row['min_stock'] !== '' ? (float) str_replace(',', '.', $row['min_stock']) : 0,
             'upc_no' => $row['upc_no'] ?: null, 'item_tax_code' => $row['item_tax_code'] ?: null, 'notes' => $row['notes'] ?: null,
+            'aliases' => trim((string) ($row['aliases'] ?? '')) ?: null,
         ];
         // A price column left empty keeps the price there is; a purchase price is a cost.
         if (($row['sell_price'] ?? '') !== '') {

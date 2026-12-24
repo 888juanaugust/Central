@@ -124,6 +124,14 @@ class Item extends Model implements HasAuditReference
         return $query->where('is_active', true);
     }
 
+    /** The items whose name, code or one of their other names (aliases) holds the text, in any case. */
+    public function scopeMatching(Builder $query, string $search): Builder
+    {
+        $like = '%'.addcslashes(trim($search), '%_\\').'%';
+
+        return $query->where(fn (Builder $q) => $q->where('name', 'ilike', $like)->orWhere('number', 'ilike', $like)->orWhere('aliases', 'ilike', $like));
+    }
+
     public function auditReference(): string
     {
         return "{$this->number} {$this->name}";

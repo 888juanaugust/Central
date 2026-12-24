@@ -53,7 +53,7 @@ class StockByWarehouse extends ErpPage implements HasTable
                 Select::make('item_id')->label(__('Item'))
                     ->searchable()
                     ->getSearchResultsUsing(fn (string $search) => Item::query()->active()
-                        ->where(fn ($q) => $q->where('name', 'ilike', "%{$search}%")->orWhere('number', 'ilike', "%{$search}%"))
+                        ->matching($search)
                         ->orderBy('number')->limit(30)->get()->mapWithKeys(fn (Item $i) => [$i->id => "{$i->number} · {$i->name}"])->all())
                     ->getOptionLabelUsing(fn ($value) => ($i = Item::query()->find($value)) ? "{$i->number} · {$i->name}" : null)
                     ->live()->native(false),

@@ -266,6 +266,7 @@ Menu key `inventory__item` · module `inventory`
 | Enter the number by hand | `manual_number` | toggle |  |
 | Item code format | `series_id` | select |  |
 | Item code | `number` | text |  |
+| Other names | `aliases` | text |  |
 | Item type | `item_type` | select | yes |
 | UPC / barcode | `upc_no` | text |  |
 | Part number | `part_number` | text |  |

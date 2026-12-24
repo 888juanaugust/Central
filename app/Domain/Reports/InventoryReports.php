@@ -89,7 +89,7 @@ final class InventoryReports
     /** @return array<int, string> */
     public static function itemOptions(string $search): array
     {
-        return Item::query()->where(fn (Builder $q) => $q->where('name', 'ilike', "%{$search}%")->orWhere('number', 'ilike', "%{$search}%"))
+        return Item::query()->matching($search)
             ->orderBy('number')->limit(30)->get()->mapWithKeys(fn (Item $i) => [$i->id => "{$i->number} · {$i->name}"])->all();
     }
 }

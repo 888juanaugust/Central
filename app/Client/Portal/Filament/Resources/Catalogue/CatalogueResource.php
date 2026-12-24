@@ -69,7 +69,7 @@ class CatalogueResource extends PortalResource
             ->columns([
                 TextColumn::make('number')->label(__('Item code'))->fontFamily('mono')->searchable()->sortable(),
                 TextColumn::make('brand.name')->label(__('Brand'))->placeholder('—')->sortable(),
-                TextColumn::make('name')->label(__('Item name'))->searchable()->weight('medium')->wrap(),
+                TextColumn::make('name')->label(__('Item name'))->searchable(['name', 'aliases'])->weight('medium')->wrap(),
                 TextColumn::make('category.name')->label(__('Category'))->placeholder('—')->toggleable(),
                 TextColumn::make('vehicle')->label(__('Vehicle'))->placeholder('—')->searchable()->toggleable(),
                 TextColumn::make('part_number')->label(__('Part number'))->placeholder('—')->searchable()->fontFamily('mono')->toggleable(),

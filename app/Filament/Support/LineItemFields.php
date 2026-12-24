@@ -28,7 +28,7 @@ final class LineItemFields
             ->getSearchResultsUsing(fn (string $search) => Item::query()->active()
                 ->when($stockedOnly, fn ($q) => $q->where('item_type', 'inventory'))
                 ->when(! $groups, fn ($q) => $q->where('item_type', '!=', 'group'))
-                ->where(fn ($q) => $q->where('name', 'ilike', "%{$search}%")->orWhere('number', 'ilike', "%{$search}%"))
+                ->matching($search)
                 ->orderBy('number')->limit(30)->get()
                 ->mapWithKeys(fn (Item $i) => [$i->id => "{$i->number} · {$i->name}"])->all())
             ->getOptionLabelUsing(fn ($value) => ($i = Item::query()->find($value)) ? "{$i->number} · {$i->name}" : null)

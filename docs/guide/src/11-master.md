@@ -16,7 +16,9 @@ persetujuan dan penagihan berjalan benar.
 ### Langkah
 
 1. Buka kelompok **Penjualan**, ubin **Pelanggan**. Daftar menampilkan Nama, Kontak utama, ID
-   pelanggan, Kategori, Jenis pelanggan, Kategori penjualan, Cabang, Alamat dan Syarat pembayaran.
+   pelanggan, Diskon, Batas kredit, Sisa kredit, Kategori, Jenis pelanggan, Kategori penjualan,
+   Cabang, Alamat dan Syarat pembayaran. **Sisa kredit** adalah batas kredit dikurangi piutang
+   terbuka dan pesanan yang belum difaktur di semua perusahaan; merah bila sudah lewat batas.
    Saring dengan **Aktif**, **Kategori** atau **Cabang**.
 2. Klik **Buat pelanggan**.
 3. Di bagian **Umum**, isi **Nama** (wajib). **ID pelanggan** diberi otomatis dari seri nomornya;
@@ -45,12 +47,28 @@ persetujuan dan penagihan berjalan benar.
 10. Klik **Buat**. Setelah itu minta Owner menetapkan timnya di **Tim Pelanggan** (UC 11.3).
 11. Untuk memberi orang di pelanggan ini akses portal, buka pelanggannya lalu klik **Undang
     pembeli** di atas formulir (lihat UC 18.1).
+12. Semua informasi pelanggan ada di satu halaman. Buka pelanggan yang sudah tersimpan; di bawah tab
+    datanya ada empat tab lagi:
+    - **Pesanan**: pesanan penjualan pelanggan ini, terbaru di atas, dengan Persetujuan, Status dan
+      Total.
+    - **Faktur**: faktur penjualannya dengan Jatuh tempo, Status, Umur (hari), Total dan **Saldo**
+      yang belum dibayar. Saring dengan **Status** untuk melihat yang belum lunas saja.
+    - **Kredit**: Batas kredit, Piutang terbuka (dengan rincian per perusahaan), Pesanan belum
+      difaktur, Sisa kredit dan Faktur belum lunas tertua, beserta keadaannya: **Lancar**,
+      **Pemberitahuan**, **Melewati batas kredit** atau **Dibekukan**.
+    - **Klaim**: klaim pelunasan, retur dan biaya pelanggan ini dalam satu daftar, dengan Jenis,
+      Faktur atau keterangan, Nilai, Diajukan dan Status.
+
+    Klik baris pesanan, faktur atau klaim untuk membukanya di tab baru. Menu **Pesanan Penjualan**,
+    **Faktur Penjualan** dan layar klaim tetap ada seperti biasa.
 
 ### Layar
 
 ![Gambar: Daftar pelanggan](img/pelanggan-daftar.jpg)
 
 ![Gambar: Formulir pelanggan dengan tab di sisi kiri](img/pelanggan-form.jpg)
+
+![Gambar: Tab Pesanan, Faktur, Kredit dan Klaim di halaman pelanggan](img/pelanggan-tab.jpg)
 
 ### Aturan & penolakan
 
@@ -60,8 +78,14 @@ persetujuan dan penagihan berjalan benar.
 - **Gudang bawaan** adalah gudang rumah pelanggan: pesanan dan pesanan portal dikirim dari sini
   lebih dulu, dan pesanan yang barangnya tersebar dipecah mulai dari gudang ini.
 - **Alamat pengiriman** dipakai sebagai alamat kirim pesanan dari portal dan tercetak di surat jalan.
-- Tanpa hak Lihat data kredit pelanggan, bagian **Batas kredit** dan kolom batas kredit di daftar
-  disembunyikan. Nilai yang tersimpan tidak berubah.
+- Tanpa hak Lihat data kredit pelanggan, bagian **Batas kredit**, kolom **Batas kredit** dan
+  **Sisa kredit** di daftar, serta tab **Kredit** disembunyikan. Nilai yang tersimpan tidak berubah.
+- Tab **Pesanan**, **Faktur** dan **Klaim** hanya tampil bagi yang boleh membuka layar dokumennya,
+  dan hanya berisi dokumen yang boleh dilihatnya di layar itu (cabang dan kursi yang sama). Tab itu
+  tidak tampil saat membuat pelanggan baru.
+- **Sales hanya melihat pelanggannya sendiri**: pelanggan yang kursi sales-nya dia, dan pelanggan
+  baru yang belum diberi sales. Pelanggan sales lain tidak tampil di daftar dan tidak bisa dibuka.
+  Marketing, Keuangan, Pembelian dan Owner melihat semua pelanggan di cabangnya.
 - Tab **Saldo awal** untuk faktur yang masih terbuka pada tanggal mulai data; mengisinya membutuhkan
   hak Simpan transaksi bertanggal sebelum hari ini.
 - Pelanggan yang sudah dipakai di dokumen tidak bisa dihapus. Sistem menyebutkan layar yang

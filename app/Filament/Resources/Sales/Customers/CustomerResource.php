@@ -32,6 +32,8 @@ use App\Models\GeneralLedger\Account;
 use App\Models\Sales\Customer;
 use App\Models\Sales\CustomerCategory;
 use App\Models\Sales\PriceCategory;
+use App\Models\User;
+use Closure;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
@@ -53,6 +55,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /** The Customer screen: every tab of the standard's form. */
 class CustomerResource extends MasterResource
@@ -63,9 +66,37 @@ class CustomerResource extends MasterResource
 
     protected static ?string $modelLabel = 'Customer';
 
+    /** @var array<string, Closure(): list<Tab>> tabs a module adds after the customer's own, by the module's key */
+    private static array $extraTabs = [];
+
+    /** @var array<string, Closure(Builder, ?User): void> what a module narrows the customers a user reads to, by the module's key */
+    private static array $narrowings = [];
+
     public static function menuKey(): MenuKey
     {
         return MenuKey::Customers;
+    }
+
+    /** A module adds tabs to the customer's page, after its own; a tab that needs a saved customer hides itself on create. */
+    public static function extendTabs(string $key, Closure $tabs): void
+    {
+        self::$extraTabs[$key] = $tabs;
+    }
+
+    /** A module narrows the customers a user reads, on the list and on the customer's page. */
+    public static function narrowUsing(string $key, Closure $narrow): void
+    {
+        self::$narrowings[$key] = $narrow;
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        foreach (self::$narrowings as $narrow) {
+            $narrow($query, auth()->user());
+        }
+
+        return $query;
     }
 
     public static function form(Schema $schema): Schema
@@ -190,6 +221,7 @@ class CustomerResource extends MasterResource
                         Select::make('default_warehouse_id')->label(__('Default warehouse'))->relationship('defaultWarehouse', 'name', fn ($query) => $query->where('is_active', true))->preload()->native(false),
                         Textarea::make('notes')->label(__('fields.memo'))->rows(3),
                     ]),
+                    ...array_merge(...array_values(array_map(fn (Closure $tabs) => $tabs(), self::$extraTabs))),
                 ]),
         ])->columns(1);
     }

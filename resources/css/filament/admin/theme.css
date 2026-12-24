@@ -2466,8 +2466,19 @@ html.ae-framed .ae-home {
 .ae-chart-table .ae-num { text-align: right; font-variant-numeric: tabular-nums; }
 .ae-chart-table .ae-mono { font-family: var(--font-mono, ui-monospace, monospace); }
 
+.ae-report-figures--fit { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.ae-report-figure .ae-report-figure-note { margin: 4px 0 0; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--ae-muted); }
+.ae-report-figure .ae-figure-negative { color: var(--ae-danger-fg); }
+
+/* The customer's credit tab: where the customer stands, in words and an icon, then the figures. */
+.ae-customer-credit { display: grid; gap: var(--ae-gap-card); }
+.ae-standing { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0; padding: 6px 12px; border-radius: var(--ae-radius-full); font-size: 13px; line-height: 20px; font-weight: 600; }
+.ae-standing-icon { width: 18px; height: 18px; flex: none; }
+.ae-standing--good { background: var(--ae-success-bg); color: var(--ae-success-fg); }
+.ae-standing--warning { background: var(--ae-warning-bg); color: var(--ae-warning-fg); }
+.ae-standing--danger { background: var(--ae-danger-bg); color: var(--ae-danger-fg); }
 @media (max-width: 1279.98px) { .ae-report-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 767.98px) { .ae-report-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ae-hbar { grid-template-columns: minmax(0, 7rem) 1fr auto; } }
+@media (max-width: 767.98px) { .ae-report-figures, .ae-report-figures--fit { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ae-hbar { grid-template-columns: minmax(0, 7rem) 1fr auto; } }
 @media (prefers-reduced-motion: reduce) { .ae-hbar-fill, .ae-vbar-fill { transition: none; } .ae-chart-tip { transition: none; } }
 @media (forced-colors: active) { .ae-hbar-fill, .ae-vbar-fill { background: CanvasText; } .ae-chart-tip { border: 1px solid CanvasText; } }
 

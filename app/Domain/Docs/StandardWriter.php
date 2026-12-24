@@ -20,6 +20,7 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Livewire as LivewireComponent;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
@@ -289,6 +290,12 @@ final class StandardWriter
                 }
                 $this->walk($this->children($c), $lines, $rows, $actions, $depth + 1);
                 $this->flush($lines, $rows);
+
+                continue;
+            }
+            if ($c instanceof LivewireComponent) {
+                $this->flush($lines, $rows);
+                $lines[] = '**Embedded list:** '.Str::headline(class_basename($c->getComponent()))."\n\n";
 
                 continue;
             }

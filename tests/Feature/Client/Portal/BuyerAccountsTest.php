@@ -153,6 +153,20 @@ class BuyerAccountsTest extends TestCase
         Livewire::test(ManageBuyerAccounts::class)->assertActionHidden('create');
     }
 
+    public function test_finance_reads_the_buyer_accounts_and_changes_nothing(): void
+    {
+        $buyer = $this->accounts()->invite($this->customer, 'Budi', 'budi@toko.test', null, $this->marketing);
+
+        $this->actingAs($this->finance);
+        $this->get('/admin/client/buyer-accounts')->assertOk();
+        Livewire::test(ManageBuyerAccounts::class)->assertCanSeeTableRecords([$buyer])
+            ->assertActionHidden('create')
+            ->assertTableActionHidden('edit', $buyer)
+            ->assertTableActionHidden('invite', $buyer)
+            ->assertTableActionHidden('delete', $buyer)
+            ->assertTableActionHidden('setPassword', $buyer);
+    }
+
     public function test_an_administrator_sets_a_buyers_password_and_nobody_else_can(): void
     {
         $buyer = $this->accounts()->invite($this->customer, 'Budi', 'budi@toko.test', null, $this->marketing);

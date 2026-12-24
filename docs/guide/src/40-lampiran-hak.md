@@ -95,7 +95,7 @@ Transaksi Berulang, Transaksi Favorit, Log Aktifitas, dan Situs web\*.
 | Harga Pelanggan\* | ALL | READ | READ | ALL | — | READ |
 | Jenis Pelanggan\* | ALL | READ | READ | — | — | ALL |
 | Tim Pelanggan\* | ALL | — | — | — | — | READ |
-| Akun Pembeli\* | ALL | READ | ALL | — | — | ALL |
+| Akun Pembeli\* | ALL | READ | ALL | — | — | READ |
 | Penyesuaian Harga/Diskon | ALL | — | — | — | — | READ |
 
 Hanya Administrator: Kategori Pelanggan. Penugasan tim pelanggan
@@ -147,7 +147,7 @@ Rantai pembelian (pesanan, penerimaan, retur, pemasok, harga pemasok) milik Purc
 | Satuan Barang | ALL | — | — | ALL | — | READ |
 | Kategori Barang | ALL | — | — | ALL | — | READ |
 | Merek Barang | ALL | — | — | ALL | — | READ |
-| Pemenuhan Pesanan | ALL | READ | READ | ALL | — | READ |
+| Pemenuhan Pesanan | ALL | — | READ | ALL | — | READ |
 | Barang per Gudang | ALL | READ | READ | ALL | READ | READ |
 | Barang Stok Minimum | ALL | — | — | ALL | — | READ |
 | Daftar Harga\* | ALL | READ | READ | ALL | — | READ |

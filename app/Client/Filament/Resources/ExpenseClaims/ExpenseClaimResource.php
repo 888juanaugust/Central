@@ -51,7 +51,7 @@ class ExpenseClaimResource extends ErpResource
     {
         return $schema->components([
             Section::make(__('The expense'))->columns(2)->schema([
-                DatePicker::make('trans_date')->label(__('fields.date'))->native(false)->required()->default(today())->maxDate(today()),
+                DatePicker::make('trans_date')->label(__('fields.trans_date'))->native(false)->required()->default(today())->maxDate(today()),
                 MoneyInput::make('amount')->label(__('Amount'))->prefix(Format::symbol())->required(),
                 Select::make('customer_id')->label(__('For a customer'))
                     ->options(fn () => Customer::query()->where('is_active', true)->where('sales_user_id', auth()->id())->orderBy('name')->pluck('name', 'id'))
@@ -68,8 +68,8 @@ class ExpenseClaimResource extends ErpResource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['salesUser', 'customer', 'decidedBy']))
             ->defaultSort('created_at', 'desc')
             ->columns([
-                Tanggal::make('trans_date')->label(__('fields.date'))->sortable(),
-                TextColumn::make('salesUser.name')->label(__('Sales'))->searchable()->weight('medium'),
+                Tanggal::make('trans_date')->label(__('fields.trans_date'))->sortable(),
+                TextColumn::make('salesUser.name')->label(__('Salesperson'))->searchable()->weight('medium'),
                 TextColumn::make('customer.name')->label(__('fields.customer'))->placeholder(__('road costs')),
                 TextColumn::make('description')->label(__('Spent on'))->limit(50)->wrap(),
                 Rupiah::make('amount')->label(__('Amount')),
@@ -85,7 +85,7 @@ class ExpenseClaimResource extends ErpResource
                     ClaimStatus::REJECTED => ClaimStatus::label(ClaimStatus::REJECTED),
                 ])->default(ClaimStatus::FILED),
             ])
-            ->recordActions([ViewAction::make()->label(__('Open'))])
+            ->recordActions([ViewAction::make()->label(__('Open claim'))])
             ->emptyStateHeading(__('No expense claims'))
             ->emptyStateDescription(__('A sales user files what they spent; Finance verifies it into a cash payment.'));
     }

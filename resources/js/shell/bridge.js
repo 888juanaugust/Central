@@ -28,7 +28,7 @@
     // The theme is picked in the workspace's user menu; every open tab follows at once.
     if (framed) {
         window.addEventListener('storage', function (event) {
-            if (event.key === 'theme' && event.newValue) {
+            if (event.key === 'filament:theme:mode' && event.newValue) {
                 window.dispatchEvent(new CustomEvent('theme-changed', { detail: event.newValue }));
             }
         });
@@ -164,8 +164,8 @@
 
         var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
 
-        // The rail's tiles open their own tabs and close the menu.
-        if (!link || link.target === '_blank' || link.hasAttribute('download') || link.closest('.ae-rail')) {
+        // A module's tiles open their own tabs and close its view.
+        if (!link || link.target === '_blank' || link.hasAttribute('download') || link.closest('.ae-side, .ae-modmenu')) {
             return;
         }
 

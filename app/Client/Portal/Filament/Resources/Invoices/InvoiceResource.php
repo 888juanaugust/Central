@@ -70,7 +70,7 @@ class InvoiceResource extends PortalResource
                     ->queries(true: fn (Builder $q) => $q->where('payment_status', '!=', 'paid'), false: fn (Builder $q) => $q->where('payment_status', 'paid')),
             ])
             ->recordActions([
-                ViewAction::make()->label(__('Open')),
+                ViewAction::make()->label(__('Open invoice')),
                 Action::make('pdf')->label(__('PDF'))->icon('heroicon-m-arrow-down-tray')->color('gray')->url(fn (SalesInvoice $r) => PortalDocuments::url($r), shouldOpenInNewTab: true),
             ])
             ->emptyStateHeading(__('No invoices'));

@@ -1,63 +1,572 @@
 /*
  * The buyer portal's theme: the workspace's tokens, typeface and components
- * (docs/design/DESIGN.md), without the workspace shell. The sidebar stays on;
- * the pages are the buyer's own.
+ * (docs/design/DESIGN.md), and its menu, band and sheet drawn on Filament's own
+ * sidebar, top bar and page. No tabs and no frames: the portal is not the workspace.
  */
 @import '../admin/theme.css';
 
 @source '../../../../app/Client/Portal/**/*';
 @source '../../../../resources/views/client/portal/**/*';
 
-/* The credit strip above every page: free credit, exposure, open orders, and the aging banner when it applies. */
-.ae-credit-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ae-gap-card, 1rem);
-    margin-bottom: var(--ae-gap-card, 1rem);
-}
-
-.ae-credit-strip__item {
-    flex: 1 1 12rem;
-    padding: 0.75rem 1rem;
-    border-radius: var(--ae-radius-md, 10px);
-    background: var(--ae-surface);
-    border: 1px solid var(--ae-card-edge);
-}
-
-.ae-credit-strip__label {
-    font-size: 0.75rem;
-    color: var(--ae-muted);
-}
-
-.ae-credit-strip__value {
-    font-size: 1.125rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
-.ae-credit-strip__value--danger {
-    color: var(--ae-danger-fg);
-}
-
-.ae-credit-strip__note {
-    margin-top: 0.125rem;
-    font-size: 0.75rem;
-    color: var(--ae-muted);
-    font-variant-numeric: tabular-nums;
-    text-wrap: pretty;
-}
-
-.ae-aging-banner {
+/* The aging banner, first on the sheet when it applies. */
+.fi-panel-portal .ae-aging-banner {
     margin-bottom: var(--ae-gap-card, 1rem);
     padding: 0.75rem 1rem;
-    border-radius: var(--ae-radius-md, 10px);
+    border-radius: var(--ae-radius-md);
     border: 1px solid var(--ae-warning-fg);
     background: var(--ae-warning-bg);
     color: var(--ae-warning-fg);
 }
 
-.ae-aging-banner--frozen {
+.fi-panel-portal .ae-aging-banner--frozen {
     border-color: var(--ae-danger-fg);
     background: var(--ae-danger-bg);
     color: var(--ae-danger-fg);
+}
+
+/* ---------- The portal's shell: the staff panel's menu, band, bar and sheet, on Filament's own sidebar and top bar ---------- */
+
+/*
+ * Every rule starts at the portal's body, so the staff panel cannot change. The sign-in, password and profile pages
+ * have no top bar, and keep the look they have. The measures are the workspace's own tokens (admin/theme.css).
+ */
+.fi-panel-portal.fi-body-has-topbar {
+    --sidebar-width: var(--ae-side-width);
+    --sidebar-collapsed-width: var(--ae-side-width-folded);
+    --topbar-height: var(--ae-topbar-height);
+    --ae-side-room: var(--ae-side-width);
+    --side-gutter: 12px;
+}
+
+/* Folded to its icons. Before Alpine starts the sidebar is cloaked and says neither, and the open width stands. */
+@media (min-width: 1024px) {
+    .fi-panel-portal.fi-body-has-topbar:has(.fi-sidebar:not(.fi-sidebar-open, [x-cloak])) {
+        --ae-side-room: var(--ae-side-width-folded);
+        --side-gutter: 7.5px;
+    }
+}
+
+/* ---------- The band and its bar ---------- */
+
+/* The band stays while the page scrolls over it; the sheet leaves only the strips beside it in view. */
+.fi-panel-portal.fi-body-has-topbar::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--ae-band-height);
+    background: var(--ae-band);
+}
+
+/* The page scrolls under the bar, so the bar has the band's ground too. */
+.fi-panel-portal .fi-topbar {
+    height: var(--ae-topbar-height);
+    min-height: 0;
+    padding-inline: var(--ae-sheet-inset);
+    background: var(--ae-band);
+}
+
+/* The page's name comes first in the markup; on a narrow window the menu button stands before it. */
+.fi-panel-portal.fi-body-has-topbar .ae-crumb {
+    display: block;
+    order: 1;
+    margin-inline-end: 12px;
+}
+
+/* The section's link is the staff breadcrumb's middle part. */
+.fi-panel-portal .ae-crumb-part > a:not(.ae-crumb-home) {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding-inline: 6px;
+    border-radius: var(--ae-radius-sm);
+    color: var(--ae-on-band-muted);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.fi-panel-portal .ae-crumb-part > a:not(.ae-crumb-home):hover {
+    background: var(--ae-band-field);
+    color: var(--ae-on-band);
+}
+
+.fi-panel-portal .fi-topbar-end {
+    flex: 1 0 auto;
+    justify-content: flex-end;
+    order: 2;
+    min-width: 0;
+}
+
+.fi-panel-portal .fi-topbar-end > :not(.fi-global-search-ctn) {
+    flex: none;
+}
+
+/* The search: a field in the band, as wide as the room the page's name leaves, between 112px and 280px. */
+.fi-panel-portal .fi-topbar .fi-global-search-ctn {
+    flex: 1 1 112px;
+    width: 112px;
+    min-width: 0;
+    max-width: 280px;
+    margin-inline-end: 8px;
+}
+
+.fi-panel-portal .fi-topbar .fi-global-search {
+    min-width: 0;
+}
+
+.fi-panel-portal .fi-topbar .fi-global-search-field .fi-input-wrp {
+    background: var(--ae-band-field);
+    box-shadow: inset 0 0 0 1px var(--ae-band-edge);
+}
+
+.fi-panel-portal .fi-topbar .fi-global-search-field .fi-input {
+    color: var(--ae-on-band);
+    /* The browser's own cross is drawn for a dark ground. */
+    color-scheme: dark;
+}
+
+.fi-panel-portal .fi-topbar .fi-global-search-field :is(.fi-icon, .fi-loading-indicator),
+.fi-panel-portal .fi-topbar .fi-global-search-field .fi-input::placeholder {
+    color: var(--ae-on-band-muted);
+}
+
+/* The initials stand on the band's own ground: their drawn near-black square (InitialsAvatar) is screened away. */
+.fi-panel-portal .fi-topbar .fi-user-menu-trigger {
+    border-radius: var(--ae-radius-md);
+    background: linear-gradient(var(--ae-band-field), var(--ae-band-field)) var(--ae-band);
+}
+
+.fi-panel-portal .fi-topbar .fi-user-avatar[src^='data:image/svg'] {
+    mix-blend-mode: screen;
+}
+
+/* The drawer's button, on narrow windows: a 44px touch control in the on-band colour. */
+.fi-panel-portal .fi-topbar :is(.fi-topbar-open-sidebar-btn, .fi-topbar-close-sidebar-btn) {
+    width: 44px;
+    height: 44px;
+    color: var(--ae-on-band);
+}
+
+.fi-panel-portal .fi-topbar :is(.fi-topbar-open-sidebar-btn, .fi-topbar-close-sidebar-btn):hover {
+    background: var(--ae-band-field);
+}
+
+/* Every focus ring on the band is 2px of white, 2px off the control. */
+.fi-panel-portal .fi-topbar .fi-global-search-field .fi-input-wrp:focus-within,
+.fi-panel-portal .fi-topbar :is(.ae-crumb a, .fi-user-menu-trigger, .fi-icon-btn):focus-visible {
+    outline: 2px solid var(--ae-on-band);
+    outline-offset: 2px;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+/* ---------- The menu ---------- */
+
+.fi-panel-portal .fi-sidebar {
+    background: var(--ae-surface);
+    border-inline-end: 1px solid var(--ae-line);
+}
+
+.fi-panel-portal .fi-sidebar-header {
+    display: flex;
+    justify-content: flex-start;
+    height: var(--ae-topbar-height);
+    padding-inline: 20px 12px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.fi-panel-portal .fi-sidebar-header .fi-logo {
+    margin-inline-start: 0;
+}
+
+.fi-panel-portal .fi-sidebar-nav {
+    padding: 8px var(--side-gutter);
+    scrollbar-gutter: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ae-input-edge) transparent;
+}
+
+.fi-panel-portal .fi-sidebar-nav-groups {
+    max-width: none;
+    margin-inline: 0;
+}
+
+.fi-panel-portal .fi-sidebar-group-items {
+    gap: 2px;
+}
+
+.fi-panel-portal .fi-sidebar-item.fi-active {
+    gap: 0;
+}
+
+.fi-panel-portal :is(.fi-sidebar-item-btn, .ae-side-fold) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: var(--ae-radius-md);
+    font-size: 13.5px;
+    line-height: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition-property: background-color, color;
+    transition-duration: var(--duration-quick);
+    transition-timing-function: var(--ease-out);
+}
+
+.fi-panel-portal .fi-sidebar-item-btn {
+    color: var(--ae-ink-2);
+}
+
+.fi-panel-portal .fi-sidebar-item-btn > .fi-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--ae-muted);
+}
+
+.fi-panel-portal .fi-sidebar-item-label {
+    font: inherit;
+    color: inherit;
+}
+
+.fi-panel-portal :is(.fi-sidebar-item-btn, .ae-side-fold):hover {
+    background: var(--ae-surface-sunken);
+    color: var(--ae-ink);
+}
+
+.fi-panel-portal :is(.fi-sidebar-item-btn, .ae-side-fold):hover > :is(.fi-icon, .ae-side-icon) {
+    color: var(--ae-ink);
+}
+
+.fi-panel-portal .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: var(--ae-accent-soft);
+    color: var(--ae-accent);
+    font-weight: 600;
+}
+
+.fi-panel-portal .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > :is(.fi-icon, .fi-sidebar-item-label) {
+    color: var(--ae-accent);
+}
+
+.fi-panel-portal .fi-sidebar :is(.fi-sidebar-item-btn, .ae-side-fold, .fi-sidebar-header a):focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
+}
+
+/* Home stands apart from the rest, as the staff menu's Dashboard does. */
+.fi-panel-portal .fi-sidebar-group:first-child .fi-sidebar-item:first-child::after {
+    content: '';
+    display: block;
+    height: 1px;
+    margin: 11px 6px 9px;
+    background: var(--ae-line);
+}
+
+/* The cart's count, drawn like a tile's count: not a status, so no dot. */
+.fi-panel-portal .fi-sidebar-item .fi-badge {
+    justify-content: center;
+    min-width: 20px;
+    padding: 2px 6px;
+    background: var(--ae-danger-bg);
+    color: var(--ae-danger-fg);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.fi-panel-portal .fi-sidebar-item .fi-badge::before {
+    content: none;
+}
+
+/* Wide windows: the menu stands the full height beside the page, over the band; the page takes the room it gives up. */
+@media (min-width: 1024px) {
+    .fi-panel-portal.fi-body-has-topbar .fi-sidebar {
+        position: fixed;
+        top: 0;
+        z-index: 31;
+        width: var(--ae-side-room);
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    /* The brand and the fold control stand in the menu instead. */
+    .fi-panel-portal .fi-topbar-start {
+        display: none;
+    }
+
+    .fi-panel-portal .fi-topbar {
+        padding-inline-start: calc(var(--ae-side-room) + var(--ae-sheet-inset));
+    }
+
+    /* Only the fold control moves the page: a page that loads with the menu folded starts folded, without travelling. */
+    .fi-panel-portal:has(.ae-side-fold:is(:hover, :focus)) :is(.fi-sidebar, .fi-topbar, .fi-sidebar-header, .fi-sidebar-nav, .ae-side-foot, .fi-main-ctn) {
+        transition-property: width, padding, margin;
+        transition-duration: var(--duration-fast);
+        transition-timing-function: var(--ease-smooth-out);
+    }
+
+    /* Folded: the mark stays at the head, the names go (they are still read out), and the fold's arrows turn. */
+    .fi-panel-portal .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-header {
+        padding-inline-start: 15px;
+    }
+
+    .fi-panel-portal .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-header-logo-ctn {
+        display: block !important;
+    }
+
+    .fi-panel-portal .fi-sidebar:not(.fi-sidebar-open) :is(.ae-brand-name, .ae-side-name) {
+        opacity: 0;
+    }
+
+    .fi-panel-portal .fi-sidebar:not(.fi-sidebar-open) .ae-side-fold .ae-side-icon {
+        rotate: 180deg;
+    }
+
+    /* The cart's count moves to the icon's shoulder. */
+    .fi-panel-portal .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-badge-ctn {
+        display: block !important;
+        position: absolute;
+        top: 2px;
+        inset-inline-end: 0;
+    }
+
+    .fi-panel-portal .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item .fi-badge {
+        min-width: 16px;
+        padding: 0 4px;
+        font-size: 11px;
+        line-height: 16px;
+        box-shadow: 0 0 0 2px var(--ae-surface);
+    }
+}
+
+/* Narrow windows: Filament's drawer, at the staff drawer's width and pace. */
+@media (max-width: 1023.98px) {
+    .fi-panel-portal.fi-body-has-topbar {
+        --sidebar-width: min(var(--ae-side-width-drawer), calc(100vw - 48px));
+        --ae-side-room: 0px;
+    }
+
+    /* The menu button keeps Filament's 16px beside it: the page's name closes up to it. */
+    .fi-panel-portal.fi-body-has-topbar .ae-crumb {
+        margin-inline-start: -12px;
+    }
+
+    /* Tight here, as on the staff bar: only the last part of where the buyer is. */
+    .fi-panel-portal .ae-crumb-part:has(> a:not(.ae-crumb-home)) {
+        display: none;
+    }
+
+    .fi-panel-portal .fi-sidebar {
+        width: var(--sidebar-width);
+        transition: translate var(--duration-medium) var(--ease-smooth-out);
+    }
+
+    .fi-panel-portal .fi-sidebar.fi-sidebar-open {
+        box-shadow: var(--ae-shadow-pop);
+        transition-duration: var(--duration-slow);
+    }
+
+    .fi-panel-portal .fi-sidebar-close-overlay {
+        background: var(--ae-backdrop);
+    }
+}
+
+/* ---------- The sheet ---------- */
+
+.fi-panel-portal.fi-body-has-topbar .fi-main-ctn {
+    position: relative;
+    min-height: calc(100dvh - var(--ae-topbar-height));
+    margin-inline: calc(var(--ae-side-room) + var(--ae-sheet-inset)) var(--ae-sheet-inset);
+    border-radius: var(--ae-radius) var(--ae-radius) 0 0;
+    background: var(--ae-canvas);
+    box-shadow:
+        0 0 0 1px var(--ae-sheet-edge),
+        0 -8px 28px -10px var(--ae-sheet-shade);
+    transition: none;
+}
+
+.fi-panel-portal.fi-body-has-topbar .fi-main {
+    padding: var(--ae-pad-page) var(--ae-pad-page) 40px;
+}
+
+/* The bar already says where the page is. */
+.fi-panel-portal.fi-body-has-topbar .fi-header .fi-breadcrumbs {
+    display: none;
+}
+
+.fi-panel-portal.fi-body-has-topbar .fi-page-header-main-ctn {
+    gap: 16px;
+    padding-block: 24px 0;
+}
+
+/* One distance between the cards of a page, a banner among them included. */
+.fi-panel-portal.fi-body-has-topbar :is(.fi-page-content, .fi-page-content > .fi-sc-has-gap) {
+    gap: 16px;
+}
+
+.fi-panel-portal .fi-page-content > .ae-aging-banner {
+    margin-bottom: 0;
+}
+
+/* The corner over a row's actions is part of the header row. */
+.fi-panel-portal .fi-ta-table thead tr > * {
+    background-color: var(--ae-surface-sunken);
+}
+
+/*
+ * The catalogue's eleven columns: closer together, and "Add to cart" pinned to the right edge, so the button a buyer
+ * came for is in view at any window width. A phone keeps the plain sideways scroll, where a pinned column would hide the rest.
+ */
+@media (min-width: 640px) {
+    .fi-panel-portal .fi-resource-catalogue :is(.fi-ta-header-cell, .fi-ta-cell .fi-ta-text:not(.fi-inline)) {
+        padding-inline: 8px;
+    }
+
+    .fi-panel-portal .fi-resource-catalogue :is(.fi-ta-header-cell:first-child, .fi-ta-cell:first-child .fi-ta-text:not(.fi-inline)) {
+        padding-inline-start: 16px;
+    }
+
+    .fi-panel-portal .fi-resource-catalogue .fi-ta-cell:first-child {
+        padding-inline-start: 0;
+    }
+
+    .fi-panel-portal .fi-resource-catalogue .fi-ta-table tr > :last-child {
+        position: sticky;
+        inset-inline-end: 0;
+        background-color: var(--ae-surface);
+    }
+
+    .fi-panel-portal .fi-resource-catalogue .fi-ta-table thead tr > :last-child {
+        background-color: var(--ae-surface-sunken);
+    }
+
+    .fi-panel-portal .fi-resource-catalogue .fi-ta-table .fi-ta-row:hover > :last-child {
+        background-color: var(--ae-accent-soft);
+    }
+}
+
+/* Where the other columns pass under the pinned one, a line marks its edge: a ground, since a cell of a collapsed table casts no shadow. */
+@media (min-width: 640px) and (max-width: 1365.98px) {
+    .fi-panel-portal .fi-resource-catalogue .fi-ta-table tr > :last-child {
+        background-image: linear-gradient(var(--ae-line), var(--ae-line));
+        background-repeat: no-repeat;
+        background-size: 1px 100%;
+    }
+}
+
+/* The credit strip above every page (free credit, what the buyer owes, what is on order), drawn like the dashboard's figures. */
+.fi-panel-portal .ae-credit-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ae-gap-card);
+}
+
+.fi-panel-portal .ae-credit-strip__item {
+    display: grid;
+    gap: 6px;
+    padding: var(--ae-pad-card);
+    border-radius: var(--ae-radius);
+    background: var(--ae-surface);
+    box-shadow: 0 0 0 1px var(--ae-card-edge), var(--ae-shadow-card);
+}
+
+.fi-panel-portal .ae-credit-strip__label {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ae-muted);
+}
+
+.fi-panel-portal .ae-credit-strip__value {
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.fi-panel-portal .ae-credit-strip__value--danger {
+    color: var(--ae-danger-fg);
+}
+
+/* Under what the buyer owes, where part of it stands in another company: the split. */
+.fi-panel-portal .ae-credit-strip__note {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ae-muted);
+    font-variant-numeric: tabular-nums;
+    text-wrap: pretty;
+}
+
+/* Phones: free credit on a line of its own, the other two side by side, so the page itself starts sooner. */
+@media (max-width: 639.98px) {
+    .fi-panel-portal.fi-body-has-topbar .fi-main {
+        padding: 12px 12px 32px;
+    }
+
+    .fi-panel-portal .ae-credit-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .fi-panel-portal .ae-credit-strip__item {
+        gap: 2px;
+        padding: 10px 12px;
+    }
+
+    .fi-panel-portal .ae-credit-strip__item:first-child {
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+    }
+
+    .fi-panel-portal .ae-credit-strip__value {
+        font-size: 17px;
+        line-height: 24px;
+    }
+
+    /* The toolbar's empty first half would wrap to a line of its own above the search. */
+    .fi-panel-portal .fi-ta-header-toolbar > :first-child:not(:has(*)) {
+        display: none;
+    }
+
+    /* A document's lines scroll inside their card, as a list's do, instead of running over its edge. */
+    .fi-panel-portal .fi-section-content:has(> table) {
+        overflow-x: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-panel-portal :is(.fi-sidebar, .fi-topbar, .fi-sidebar-header, .fi-sidebar-nav, .fi-main-ctn, .fi-sidebar-item-btn, .ae-side-foot, .ae-side-fold, .ae-side-icon, .ae-side-name) {
+        transition: none !important;
+    }
+}
+
+/* On paper: the page alone, white, without the band (the panel's theme leaves out the bar and the menu). */
+@media print {
+    .fi-panel-portal.fi-body-has-topbar::before {
+        display: none;
+    }
+
+    .fi-panel-portal.fi-body-has-topbar .fi-main-ctn {
+        margin-inline: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .fi-panel-portal :is(.ae-credit-strip__item, .fi-section, .fi-ta-ctn) {
+        box-shadow: 0 0 0 1px var(--ae-card-edge);
+    }
+
+    /* From the dark theme too: the browser's own paper and ink, since the light tokens cannot be read there. */
+    .dark .fi-panel-portal {
+        color-scheme: light;
+        --ae-card-edge: GrayText;
+    }
+
+    .dark .fi-panel-portal .fi-main * {
+        border-color: GrayText !important;
+        background-color: transparent !important;
+        color: CanvasText !important;
+    }
 }

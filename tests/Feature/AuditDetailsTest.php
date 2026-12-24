@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Client\Domain\Authorization\Authorizations;
 use App\Domain\Audit\AuditDetails;
+use App\Filament\Resources\Company\AuditLogs\Pages\ListAuditLogs;
 use App\Models\Company\AuditLog;
 use App\Models\Company\Employee;
+use App\Models\User;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /** An activity log entry reads field by field, before and after, never as raw JSON, and never shows a secret. */
@@ -48,5 +52,25 @@ class AuditDetailsTest extends TestCase
 
         $this->assertStringNotContainsString('<script>', $html);
         $this->assertStringContainsString('&lt;script&gt;', $html);
+    }
+
+    /** A detail may be named like a file of translations ("fields", "status"), which the translator answers with a list. */
+    public function test_a_name_that_is_also_a_translation_group_reads_as_text(): void
+    {
+        foreach (['en', 'id'] as $locale) {
+            app()->setLocale($locale);
+            foreach (['fields', 'menu', 'status', 'validation'] as $key) {
+                $this->assertNotSame('', AuditDetails::label($key));
+            }
+        }
+    }
+
+    public function test_the_detail_of_an_authorisation_request_opens(): void
+    {
+        $asker = User::factory()->create(['access_type' => 'operator', 'is_active' => true]);
+        app(Authorizations::class)->askChange($this->sampleCustomer(), ['name' => ['from' => 'Acme', 'to' => 'Acme Baru']], $asker);
+        $log = AuditLog::query()->where('action', 'authorization_asked')->firstOrFail();
+
+        Livewire::test(ListAuditLogs::class)->mountTableAction('view', $log)->assertMountedActionModalSee([__('fields.fields'), 'customer_change']);
     }
 }

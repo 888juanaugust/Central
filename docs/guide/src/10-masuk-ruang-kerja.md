@@ -1,7 +1,8 @@
 # 10. Masuk dan ruang kerja
 
 Bab ini menjelaskan cara masuk ke panel admin, mengatur profil Anda, dan bekerja di ruang kerja:
-rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahuan, dan kalender.
+menu di kiri, layar modul yang dipilih dari ubin, layar yang terbuka sebagai tab, Dashboard,
+lonceng persetujuan, notifikasi, dan kalender.
 
 ## UC 10.1 — Masuk ke panel
 
@@ -36,11 +37,11 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
    satu kartu per perusahaan, dengan grup akses Anda di sana. Klik perusahaan tempat Anda bekerja.
    Akun yang ditugaskan ke satu perusahaan langsung masuk; akun yang belum ditugaskan ke perusahaan
    mana pun melihat pesan untuk meminta Pemilik menugaskannya, dan hanya bisa keluar.
-9. Ruang kerja terbuka dengan tab **Dashboard** di depan. Di bilah atas, di samping logo, tertulis
-   nama perusahaan yang sedang dibuka. Untuk pindah perusahaan, buka menu profil dan klik
-   **Ganti perusahaan** (di atas **Keluar**); tab yang terbuka tidak ikut pindah. Halaman yang masih
-   terbuka dari perusahaan lain tidak menyimpan apa pun: halaman itu dimuat ulang ke perusahaan
-   yang sedang dibuka.
+9. Ruang kerja terbuka dengan tab **Dashboard** di depan (lihat UC 10.3). Di bilah atas, di samping
+   jejak, tertulis nama perusahaan yang sedang dibuka. Untuk pindah perusahaan, buka menu profil
+   dan klik **Ganti perusahaan** (di atas **Keluar**); tab yang terbuka tidak ikut pindah. Halaman
+   yang masih terbuka dari perusahaan lain tidak menyimpan apa pun: halaman itu dimuat ulang ke
+   perusahaan yang sedang dibuka.
 
 ### Layar
 
@@ -126,45 +127,82 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
 
 ### Langkah
 
-1. Lihat rel gelap di sisi kiri. Ikon paling atas (rumah) membuka **Dashboard**. Di bawahnya ada ikon
-   setiap kelompok layar. Arahkan kursor ke ikon untuk melihat namanya.
-2. Klik ikon kelompok. Menu ubin terbuka dengan nama kelompok sebagai judul. Warna ubin menunjukkan
-   jenis layarnya:
-   - biru: **Pengaturan dan data master**;
-   - hijau: **Transaksi dan proses**;
-   - ungu: **Penelusuran, alat bantu dan laporan**.
-3. Klik sebuah ubin. Layarnya terbuka sebagai tab baru di strip tab bagian atas. Bila layar itu
-   sudah terbuka, tab yang ada yang diaktifkan.
-4. Pindah antar tab dengan mengklik judulnya, atau dengan tombol panah, Home dan End saat strip tab
-   aktif. Isian yang belum disimpan tetap ada di tabnya.
-5. Tautan ke layar lain di dalam sebuah tab, misalnya nomor dokumen, membuka tab baru.
-6. Tutup tab dengan tanda silang di judulnya, atau dengan klik tengah mouse. Bila tab itu masih
+1. Lihat menu di sisi kiri. Baris **Dashboard** paling atas membuka tab Dashboard. Di bawahnya ada
+   satu baris untuk setiap modul (kelompok layar) yang boleh Anda buka, masing-masing dengan ikon dan
+   namanya. **Pengaturan** berada di bagian bawah, di atas **Ciutkan menu**.
+2. Di Dashboard, mulai bekerja dari salam **Selamat datang** ke bawah:
+   - **Pencarian.** Ketik di kotak "Cari layar, pelanggan, faktur, atau barang". Nama layar yang cocok
+     muncul lebih dulu di bawah **Layar**, lalu data yang cocok. Klik sebuah hasil untuk membukanya
+     sebagai tab. Kotak **Cari** di bagian atas memberi hasil yang sama dari layar mana pun.
+   - **Pintasan.** Sampai sepuluh ubin layar yang ditetapkan untuk peran Anda. Angka kecil di
+     sudut ubin adalah banyaknya hal yang menunggu di layar itu; pada ubin **Penagihan** angkanya
+     adalah banyaknya faktur yang sudah mencapai hari pemberitahuan umur piutang.
+   - **Angka perusahaan.** **Penjualan bulan ini**, **Piutang belum lunas**, **Utang belum lunas** dan
+     **Kas dan bank**, hanya bagi pengguna yang boleh membuka **Daftar Laporan** dan tidak dibatasi
+     cabang.
+3. Di kolom **Menunggu Anda** di sebelah kanan (di jendela yang kurang lebar: di bawah pintasan dan
+   angka perusahaan, lihat langkah 12), lihat apa yang menunggu keputusan atau pekerjaan Anda. Angka di judulnya adalah jumlah semuanya. Di bawahnya ada satu tab untuk setiap bagian yang
+   berisi: **Persetujuan**, **Otorisasi**, **Klaim untuk diverifikasi** dan, untuk akun gudang,
+   **Perlu disiapkan**. Tiap bagian menampilkan lima baris pertama; klik sebuah baris untuk membukanya
+   sebagai tab, atau tautan **Buka …** untuk membuka layarnya. Di bawahnya, blok **Faktur lewat jatuh
+   tempo** memuat lima faktur tertua yang boleh Anda tagih, dengan umurnya, dan tautan **Buka
+   Penagihan**.
+4. Klik sebuah modul di menu kiri. Layar modul itu tampil di tempat tab, dikelompokkan menjadi
+   **Transaksi dan proses**, **Pengaturan dan data master**, serta **Penelusuran, alat bantu dan
+   laporan**. Ketik di kotak "Cari di …" untuk menyaring ubin; Enter membuka yang pertama. Untuk
+   menutupnya, klik modul itu lagi, tekan Escape, atau klik tanda silang.
+5. Klik sebuah ubin. Layarnya terbuka sebagai tab baru di bagian atas. Bila layar itu sudah
+   terbuka, tab yang ada yang diaktifkan.
+6. Pindah antar tab dengan mengklik judulnya, atau dengan tombol panah, Home dan End saat deretan tab
+   aktif. Isian yang belum disimpan tetap ada di tabnya, juga saat Anda membuka layar modul.
+7. Lihat jejak di kiri atas: ikon rumah, nama modul, lalu nama layar tab yang sedang tampil. Klik ikon
+   rumah untuk kembali ke Dashboard, atau nama modul untuk membuka layar-layarnya. Layar yang tidak
+   ada di menu modul, misalnya Profil, hanya menampilkan judulnya.
+8. Tautan ke layar lain di dalam sebuah tab, misalnya nomor dokumen, membuka tab baru.
+9. Tutup tab dengan tanda silang di judulnya, atau dengan klik tengah mouse. Bila tab itu masih
    punya perubahan yang belum disimpan, sistem bertanya "Tab ini memiliki perubahan yang belum
    disimpan. Tetap tutup?"
-7. Paling banyak 10 tab terbuka bersamaan. Membuka layar kesebelas menutup tab yang paling lama
-   tidak dipakai (tidak pernah Dashboard, tab yang sedang tampil, atau tab dengan perubahan yang belum
-   disimpan), lalu muncul pemberitahuan "Paling banyak 10 tab terbuka, jadi "…" ditutup." Bila semua
-   tab lain masih punya perubahan yang belum disimpan, layar baru tidak dibuka sampai salah satu
-   disimpan atau ditutup.
-8. Tombol **Batal** di layar yang baru dibuka sebagai tab kembali ke daftar layar itu, tetap di dalam
-   tab.
-9. Klik lonceng **Menunggu persetujuan Anda** di kanan atas untuk melihat dokumen yang bisa Anda
-   setujui sekarang. Klik sebuah baris untuk membukanya sebagai tab.
-10. Klik lonceng **Notifikasi** untuk membaca pengingat dari sistem. Gunakan **Tandai semua sudah
-   dibaca** atau **Bersihkan** setelah selesai.
-11. Untuk melihat jadwal, buka kelompok **Perusahaan**, ubin **Kalender**. Pilih tampilan **Bulan**,
+10. Paling banyak 10 tab terbuka bersamaan. Membuka layar kesebelas menutup tab yang paling lama
+    tidak dipakai (tidak pernah Dashboard, tab yang sedang tampil, atau tab dengan perubahan yang belum
+    disimpan), lalu muncul pemberitahuan "Paling banyak 10 tab terbuka, jadi "…" ditutup." Bila semua
+    tab lain masih punya perubahan yang belum disimpan, layar baru tidak dibuka sampai salah satu
+    disimpan atau ditutup.
+11. Tombol **Batal** di layar yang baru dibuka sebagai tab kembali ke daftar layar itu, tetap di dalam
+    tab.
+12. Bila perlu ruang lebih lebar, klik **Ciutkan menu**: menu tinggal ikon, dan nama muncul saat kursor
+    berada di atas ikon. Klik lagi untuk membentangkannya; peramban mengingat pilihan Anda. Di layar
+    sempit (di bawah 1024 piksel) menu disembunyikan; buka dengan tombol **Buka menu** di atas.
+    Kolom **Menunggu Anda** berdiri di bawah pintasan dan angka perusahaan setiap kali Dashboard tidak
+    cukup lebar untuk dua kolom. Dengan menu terbentang, itu terjadi pada jendela yang lebih sempit
+    dari sekitar 1280 piksel; **Ciutkan menu** mengembalikan kolom ke sebelah kanan selama jendela
+    tidak lebih sempit dari sekitar 1100 piksel.
+13. Klik lonceng **Menunggu persetujuan Anda** di kanan atas untuk melihat dokumen yang bisa Anda
+    setujui sekarang. Klik sebuah baris untuk membukanya sebagai tab.
+14. Untuk membaca pengingat dari sistem, klik avatar Anda di kanan atas lalu **Notifikasi**. Gunakan
+    **Tandai semua sudah dibaca** atau **Bersihkan** setelah selesai. **Keluar** juga ada di menu
+    avatar ini.
+15. Untuk melihat jadwal, buka modul **Perusahaan**, ubin **Kalender**. Pilih tampilan **Bulan**,
     **Minggu** atau **Agenda** (30 hari ke depan), klik **Hari ini** untuk kembali ke hari ini, dan
     **Buat catatan** untuk menambah catatan sendiri.
 
 ### Layar
 
-![Gambar: Ruang kerja: rel kelompok, menu ubin dan tab layar](img/workspace.jpg)
+![Gambar: Dashboard: menu kiri, pencarian, pintasan, angka perusahaan dan kolom Menunggu Anda](img/workspace.jpg)
+
+![Gambar: Layar modul Penjualan, dipilih dari menu kiri](img/workspace-menu.jpg)
+
+![Gambar: Layar yang terbuka sebagai tab, dengan jejak modul dan layar di atasnya](img/workspace-tab.jpg)
 
 ### Aturan & penolakan
 
-- Tab **Dashboard** selalu menjadi tab pertama dan tidak bisa ditutup. Bagi pengguna yang boleh
-  membaca laporan seluruh perusahaan dan tidak dibatasi cabang, Dashboard menampilkan **Penjualan bulan
-  ini**, **Piutang belum lunas**, **Utang belum lunas** dan **Kas dan bank**.
+- Tab **Dashboard** selalu menjadi tab pertama dan tidak bisa ditutup.
+- Kolom **Menunggu Anda** hanya memuat hal yang boleh Anda kerjakan sendiri: klaim atau permintaan
+  otorisasi yang Anda ajukan tidak muncul di sana, dan bagian yang kosong tidak ditampilkan. Bila
+  tidak ada apa pun: "Tidak ada yang menunggu Anda." Isinya dimuat setelah halaman tampil dan
+  diperbarui saat Anda kembali ke tab Dashboard, paling sering sekali semenit.
+- Warna umur pada **Faktur lewat jatuh tempo** menjadi kuning sejak hari pemberitahuan dan merah
+  setelah lewat hari pembekuan (lihat bab 15). Blok itu hanya tampil bagi yang boleh membuka
+  Penagihan.
 - Daftar tab yang terbuka diingat browser selama Anda masuk dan dibuka lagi saat halaman dimuat ulang.
   Setiap kali masuk (juga setelah berganti akun), ruang kerja dimulai dari Dashboard saja. Isian yang
   belum disimpan tidak ikut diingat; simpan pekerjaan Anda sebelum memuat ulang.
@@ -182,8 +220,8 @@ rel ikon di kiri, menu ubin, layar yang terbuka sebagai tab, lonceng pemberitahu
 
 ### Siapa diberi tahu
 
-Pengingat di lonceng **Notifikasi** diperbarui setiap menit dan juga dikirim lewat email dalam
-bahasa perusahaan.
+Pengingat di **Notifikasi** (menu avatar) diperbarui setiap menit dan juga dikirim lewat email
+dalam bahasa perusahaan.
 
 | Pengingat | Penerima | Kapan |
 |---|---|---|
@@ -204,8 +242,9 @@ bahasa perusahaan.
 
 ### Langkah
 
-1. Buka rel di kiri. Hanya kelompok yang memuat setidaknya satu layar yang boleh Anda buka yang
-   tampil, dan di dalamnya hanya ubin yang boleh Anda buka.
+1. Lihat menu di kiri. Hanya modul yang memuat setidaknya satu layar yang boleh Anda buka yang
+   tampil, dan di dalamnya hanya ubin yang boleh Anda buka. Dashboard pun mengikuti peran:
+   pintasannya berbeda, dan kolom **Menunggu Anda** hanya berisi bagian yang menjadi tugas Anda.
 2. Sales, seperti Budi Santoso, antara lain melihat:
    - **Penjualan**: Penawaran Penjualan, Pesanan Penjualan, Pengiriman Pesanan, Faktur Penjualan,
      Penerimaan Penjualan, Retur Penjualan, Pelanggan, Jenis Pelanggan, Harga Pelanggan, Klaim
@@ -216,16 +255,17 @@ bahasa perusahaan.
 3. Gudang, seperti Joko Susilo, hanya melihat:
    - **Persediaan**: Pemenuhan, Lembar Hitung, Barang per Gudang, Umur Stok;
    - **Penjualan**: Pengiriman Pesanan, untuk mencetak surat jalan.
-   Di setiap layar itu ia hanya melihat gudangnya sendiri, Gudang Jakarta.
+   Di setiap layar itu ia hanya melihat gudangnya sendiri, Gudang Jakarta. Di Dashboard, bagian
+   **Perlu disiapkan** memuat pesanan yang menunggu dikirim dari gudang itu.
 4. Bila ada layar yang Anda butuhkan tetapi tidak tampil, minta Owner menyesuaikan grup Anda di
    **Akses Grup** atau memberi hak pribadi di **Pengguna**. Muat ulang halaman setelah haknya
    diubah.
 
 ### Layar
 
-![Gambar: Ruang kerja seorang Sales](img/ruang-kerja-sales.jpg)
+![Gambar: Dashboard seorang Sales](img/ruang-kerja-sales.jpg)
 
-![Gambar: Ruang kerja akun gudang: hanya layar gudangnya](img/ruang-kerja-gudang.jpg)
+![Gambar: Dashboard akun gudang: hanya layar gudangnya](img/ruang-kerja-gudang.jpg)
 
 ### Aturan & penolakan
 

@@ -5,7 +5,9 @@ namespace Tests\Feature\Client;
 use App\Client\Access\CentralGroups;
 use App\Client\Filament\Pages\OrderApprovals;
 use App\Models\Sales\SalesOrder;
+use Filament\Actions\Action;
 use Filament\Actions\Testing\TestAction;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\Feature\Client\Support\OrderFlow;
@@ -35,6 +37,29 @@ class OrderApprovalsPageTest extends TestCase
             ->assertCanSeeTableRecords([$scattered, $covered])
             ->assertTableColumnStateSet('coverage', '2 warehouses', $scattered)
             ->assertTableColumnStateSet('coverage', 'one warehouse', $covered);
+    }
+
+    public function test_a_rows_decisions_stand_before_the_open_link_which_is_an_icon_that_keeps_its_name(): void
+    {
+        $this->order(5, $this->gudangJakarta);
+
+        $this->actingAs($this->marketing);
+        $actions = array_values(Livewire::test(OrderApprovals::class)->instance()->getTable()->getRecordActions());
+
+        // The two decisions come first; the link follows them as an icon and keeps its spoken name.
+        $this->assertSame(['approve', 'reject', 'open'], array_map(fn (Action $action) => $action->getName(), $actions));
+        $this->assertSame(__('Open order'), $actions[2]->getLabel());
+        $this->assertTrue($actions[2]->isLabelHidden());
+    }
+
+    public function test_a_rows_actions_stand_before_its_columns_so_a_narrow_window_cuts_data_and_never_a_decision(): void
+    {
+        $this->order(5, $this->gudangJakarta);
+
+        $this->actingAs($this->marketing);
+        $table = Livewire::test(OrderApprovals::class)->instance()->getTable();
+
+        $this->assertSame(RecordActionsPosition::BeforeColumns, $table->getRecordActionsPosition());
     }
 
     public function test_free_credit_names_the_company_holding_debt(): void

@@ -5,13 +5,22 @@
  * localStorage and reopened after a reload; a new sign-in starts from the
  * dashboard alone. At the limit, opening a screen closes the tab used least
  * recently (never one with unsaved changes) and says so.
+ *
+ * A module's screens open as a view over the frames, which stay mounted under
+ * it. The workspace owns which module is open; every change of the shell's
+ * state goes out as one window event, ae-shell, for the menu and the bar. A tab
+ * that comes to the front hears of it in its own frame, as ae-tab-shown.
  */
 window.aeWorkspace = function (cfg) {
+    var stripState = null; // where the tabs stood before the changes of this tick, while an animation is due
+
     return {
         cfg: cfg,
         labels: cfg.labels,
         tabs: [],
         active: 'dashboard',
+        openGroup: null,
+        counts: {}, // menu key → how much waits on that screen, as the home's waiting column tells it
 
         init() {
             var self = this;
@@ -20,9 +29,15 @@ window.aeWorkspace = function (cfg) {
                 open: function (url, title) { self.open(url, title); },
                 frameChanged: function (win, info) { self.frameChanged(win, info); },
                 home: function () { self.activate('dashboard'); },
+                group: function (key) { self.group(key); },
+                closeGroup: function () { self.closeGroup(); },
+                counts: function (map) { self.counts = Object.assign({}, map); },
             };
 
             this.restore();
+            // Once the whole page is wired, so a listener anywhere in it hears the first state.
+            this.$nextTick(() => this.announce());
+            this.reveal();
             this.openFromHash();
             window.addEventListener('hashchange', function () { self.openFromHash(); });
         },
@@ -123,8 +138,191 @@ window.aeWorkspace = function (cfg) {
             if (tab) {
                 tab.used = Date.now();
                 this.active = id;
+                this.openGroup = null;
+                this.leaveSearch();
                 this.save();
+                this.announce();
+                this.reveal();
+                this.tellShown();
             }
+        },
+
+        // Tells the screen in front that it is in view again. A frame not made yet has nothing to be told.
+        tellShown() {
+            try {
+                this.frameOf(this.active)?.contentWindow.dispatchEvent(new CustomEvent('ae-tab-shown'));
+            } catch (error) {
+                // A frame that cannot be reached (an error page) goes without.
+            }
+        },
+
+        // The search's results close when the focus leaves it. A result chosen there opens as a tab, which
+        // cancels the navigation that would otherwise have closed them.
+        leaveSearch() {
+            if (document.activeElement?.closest('.fi-global-search')) {
+                document.activeElement.blur();
+            }
+        },
+
+        // Brings the tab in front into view; a change that slides the tabs does it itself, before they move.
+        reveal() {
+            if (!stripState) {
+                this.$nextTick(() => this.scrollToActive());
+            }
+        },
+
+        scrollToActive() {
+            var tab = this.tabOf(this.active);
+
+            if (tab) {
+                tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+        },
+
+        // The box of a tab in the strip: its button and its close button.
+        tabOf(id) {
+            return Array.from(this.$refs.strip.querySelectorAll('.ae-tab')).find((tab) => tab.dataset.tab === id) || null;
+        },
+
+        // Opens a module's view, or closes it when it is the open one.
+        group(key) {
+            if (this.openGroup === key) {
+                this.closeGroup();
+
+                return;
+            }
+
+            var view = this.viewOf(key);
+
+            if (!view) {
+                return;
+            }
+
+            var filter = view.querySelector('.ae-modmenu-filter');
+            filter.value = '';
+            this.filterTiles(view);
+            this.openGroup = key;
+            this.announce();
+            this.$nextTick(() => filter.focus());
+        },
+
+        // Back to the tab that was in front; the focus returns to the module's button.
+        closeGroup() {
+            var key = this.openGroup;
+
+            if (key === null) {
+                return;
+            }
+
+            this.openGroup = null;
+            this.announce();
+            this.$nextTick(() => {
+                // On a narrow screen the module's button is in the closed drawer and takes no focus: the bar's menu button stands in.
+                [document.querySelector('[data-group-btn="' + key + '"]'), document.querySelector('.ae-menu-btn')].some((button) => {
+                    if (button) {
+                        button.focus();
+                    }
+
+                    return button !== null && document.activeElement === button;
+                });
+            });
+        },
+
+        viewOf(key) {
+            return Array.from(this.$root.querySelectorAll('.ae-modmenu')).find((view) => view.dataset.group === key) || null;
+        },
+
+        shownTiles(view) {
+            return Array.from(view.querySelectorAll('.ae-tile:not([hidden])'));
+        },
+
+        // Leaves the tiles whose name holds the text, and the kinds that still have one.
+        filterTiles(view) {
+            var text = view.querySelector('.ae-modmenu-filter').value.trim().toLowerCase();
+
+            view.querySelectorAll('.ae-tile').forEach((tile) => {
+                tile.hidden = !tile.dataset.name.includes(text);
+            });
+            view.querySelectorAll('.ae-modmenu-kind').forEach((kind) => {
+                kind.hidden = this.shownTiles(kind).length === 0;
+            });
+            view.querySelector('.ae-modmenu-none').hidden = this.shownTiles(view).length > 0;
+        },
+
+        openFirstTile(view) {
+            var first = this.shownTiles(view)[0];
+
+            if (first) {
+                this.openTile(first);
+            }
+        },
+
+        openTile(link) {
+            var url = new URL(link.href, window.location.href);
+
+            this.closeGroup();
+            this.open(url.pathname + url.search, link.querySelector('.ae-tile-label').textContent.trim());
+        },
+
+        // Arrow keys move between the tiles in view: left and right in reading order, up and
+        // down to the nearest tile of the next row, over the headings between the kinds.
+        moveFocus(event) {
+            var tiles = this.shownTiles(event.currentTarget);
+            var index = tiles.indexOf(document.activeElement);
+
+            if (index < 0 || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(event.key)) {
+                return;
+            }
+
+            var next;
+
+            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                next = tiles[index + (event.key === 'ArrowRight' ? 1 : -1)];
+            } else {
+                var down = event.key === 'ArrowDown';
+                var place = (tile) => ({ tile: tile, top: tile.offsetTop, left: tile.offsetLeft });
+                var from = place(tiles[index]);
+                var beyond = tiles.map(place).filter((spot) => (down ? spot.top > from.top : spot.top < from.top));
+                var row = down ? Math.min(...beyond.map((spot) => spot.top)) : Math.max(...beyond.map((spot) => spot.top));
+                var nearest = beyond.filter((spot) => spot.top === row)
+                    .sort((a, b) => Math.abs(a.left - from.left) - Math.abs(b.left - from.left))[0];
+                next = nearest && nearest.tile;
+            }
+
+            if (next) {
+                event.preventDefault();
+                next.focus();
+            }
+        },
+
+        // The menu key of the screen an address belongs to: the longest known path it starts with.
+        screenOf(url) {
+            var path = String(url).split(/[?#]/)[0].replace(/\/+$/, '');
+            var prefix = Object.keys(this.cfg.paths)
+                .filter((candidate) => path === candidate || path.indexOf(candidate + '/') === 0)
+                .sort((a, b) => b.length - a.length)[0];
+
+            return prefix === undefined ? null : this.cfg.screens[this.cfg.paths[prefix]] || null;
+        },
+
+        // Tells the menu and the bar what is in front.
+        announce() {
+            var tab = this.tabs.find((candidate) => candidate.id === this.active);
+            var screen = tab ? this.screenOf(tab.url) : null;
+            var group = screen ? screen.group : null;
+
+            window.dispatchEvent(new CustomEvent('ae-shell', {
+                detail: {
+                    openGroup: this.openGroup,
+                    activeGroup: group,
+                    home: this.active === 'dashboard',
+                    crumb: {
+                        group: group,
+                        groupLabel: group === null ? null : this.cfg.groups[group],
+                        screen: screen ? screen.label : tab ? tab.title : '',
+                    },
+                },
+            }));
         },
 
         // The tab to give up for a new one: not the dashboard, not the one in view, nothing unsaved, used longest ago.
@@ -151,39 +349,46 @@ window.aeWorkspace = function (cfg) {
         },
 
         // A tab opening or closing slides the others into place (workspace-motion.js,
-        // when loaded); the change itself never waits for the animation.
+        // when loaded); the change itself never waits for the animation. Changes made
+        // together, as when a new tab takes an old one's place, slide once.
         animateStrip(change) {
             var motion = window.aeMotion;
             var strip = this.$refs.strip;
-            var state = motion ? motion.capture(strip) : null;
-            var result = change();
 
-            if (state) {
-                this.$nextTick(() => motion.play(state, strip));
+            if (motion && !stripState) {
+                stripState = motion.capture(strip);
+
+                if (stripState) {
+                    this.$nextTick(() => {
+                        this.scrollToActive();
+                        motion.play(stripState, strip);
+                        stripState = null;
+                    });
+                }
             }
 
-            return result;
+            return change();
         },
 
         // The strip is a tablist: arrow keys, Home and End move between tabs and show them.
         stripKey(event) {
             var moves = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' };
 
-            if (!(event.key in moves) || !event.target.matches('.ae-tab')) {
+            if (!(event.key in moves) || !event.target.matches('.ae-tab-btn')) {
                 return;
             }
 
-            var index = this.tabs.findIndex((tab) => tab.id === event.target.dataset.tab);
+            var index = this.tabs.findIndex((tab) => tab.id === event.target.parentElement.dataset.tab);
             var move = moves[event.key];
             var next = move === 'first' ? 0 : move === 'last' ? this.tabs.length - 1 : (index + move + this.tabs.length) % this.tabs.length;
 
             event.preventDefault();
             this.activate(this.tabs[next].id);
             this.$nextTick(() => {
-                var target = this.$refs.strip.querySelector('.ae-tab[data-tab="' + this.tabs[next].id + '"]');
+                var target = this.tabOf(this.tabs[next].id);
 
                 if (target) {
-                    target.focus();
+                    target.querySelector('.ae-tab-btn').focus();
                 }
             });
         },
@@ -215,9 +420,12 @@ window.aeWorkspace = function (cfg) {
             if (this.active === id) {
                 var next = this.tabs[index] || this.tabs[index - 1] || this.tabs[0];
                 this.active = next ? next.id : 'dashboard';
+                this.tellShown();
             }
 
             this.save();
+            this.announce();
+            this.reveal();
 
             return true;
         },
@@ -231,8 +439,16 @@ window.aeWorkspace = function (cfg) {
             }
 
             tab.url = info.url;
-            tab.title = this.cleanTitle(info.title) || tab.title;
+            var title = this.cleanTitle(info.title) || tab.title;
+            var renamed = title !== tab.title;
+            tab.title = title;
             this.save();
+            this.announce();
+
+            // Any box that takes a longer name pushes the ones after it along, the tab in front too.
+            if (renamed) {
+                this.reveal();
+            }
         },
 
         cleanTitle(title) {

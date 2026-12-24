@@ -76,7 +76,7 @@ class OrderResource extends PortalResource
                     SalesOrder::REJECTED => Format::code(SalesOrder::REJECTED, 'approval'),
                 ]),
             ])
-            ->recordActions([ViewAction::make()->label(__('Open')), self::reorderAction()])
+            ->recordActions([ViewAction::make()->label(__('Open order')), self::reorderAction()])
             ->emptyStateHeading(__('No orders yet'));
     }
 

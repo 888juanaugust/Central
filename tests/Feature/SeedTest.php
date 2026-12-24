@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Client\Access\CentralGroups;
+use App\Client\Domain\SystemActor;
+use App\Client\Portal\PortalActor;
 use App\Domain\Inventory\StockQuery;
 use App\Models\Inventory\Item;
 use App\Models\Inventory\Unit;
@@ -20,7 +22,12 @@ class SeedTest extends TestCase
     {
         $this->seed();
 
-        $this->assertSame(env('ADMIN_EMAIL') ?: 'admin@example.test', User::query()->value('email'));
+        // The only users are the administrator and the two actors nobody signs in as. The whole set is compared, never
+        // "the first row": without an ORDER BY the table's order is not defined, and it changes with a write to a row.
+        $this->assertEqualsCanonicalizing(
+            [env('ADMIN_EMAIL') ?: 'admin@example.test', SystemActor::email(), PortalActor::email()],
+            User::query()->pluck('email')->all(),
+        );
         $this->assertNotNull(Unit::query()->where('name', 'PCS')->first());
         $this->assertNotNull(Warehouse::default());
         $this->assertEqualsCanonicalizing([...AccessGroupSeeder::GROUPS, CentralGroups::NAMES[CentralGroups::MARKETING], CentralGroups::NAMES[CentralGroups::PORTAL]], AccessGroup::query()->pluck('name')->all());

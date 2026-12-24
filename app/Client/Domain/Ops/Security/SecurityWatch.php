@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Domain\Ops\Security;
 
 use App\Domain\Pengaturan\PreferensiKey;
+use App\Domain\Shared\Format;
 use App\Models\Company\AuditLog;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -127,7 +128,7 @@ class SecurityWatch
     {
         $findings = [];
         foreach ($this->rows($since, 'rights_changed', 'special_rights_changed', 'memberships_changed')->get() as $row) {
-            $findings[] = SecurityFinding::warning('access_changed', __('Access rights changed'), __(':action on :reference by :who', ['action' => $row->action, 'reference' => (string) $row->reference, 'who' => $this->actor($row)]), $row->action.'#'.$row->id);
+            $findings[] = SecurityFinding::warning('access_changed', __('Access rights changed'), __(':action on :reference by :who', ['action' => Format::code($row->action, 'audit'), 'reference' => (string) $row->reference, 'who' => $this->actor($row)]), $row->action.'#'.$row->id);
         }
         foreach ($this->rows($since, 'updated')->where('document_type', 'user')->get() as $row) {
             if (data_get($row->meta, 'after.access_type') === 'administrator') {

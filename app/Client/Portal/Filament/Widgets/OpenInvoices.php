@@ -40,7 +40,7 @@ class OpenInvoices extends TableWidget
                 Rupiah::make('balance')->label(__('Balance'))->state(fn (SalesInvoice $r) => $r->balance())->weight('medium'),
             ])
             ->recordActions([
-                Action::make('open')->label(__('Open'))->url(fn (SalesInvoice $r) => InvoiceResource::getUrl('view', ['record' => $r])),
+                Action::make('open')->label(__('Open invoice'))->url(fn (SalesInvoice $r) => InvoiceResource::getUrl('view', ['record' => $r])),
                 Action::make('pdf')->label(__('PDF'))->icon('heroicon-m-arrow-down-tray')->color('gray')->url(fn (SalesInvoice $r) => PortalDocuments::url($r), shouldOpenInNewTab: true),
             ])
             ->paginated([5, 10])

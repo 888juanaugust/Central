@@ -77,7 +77,7 @@ class GeneralLedgerReport extends ReportPage
             }
             $balance = Ledger::normal($account, $openingNet);
             $rows[] = ['id' => "h-{$account->id}", 'trans_date' => null, 'source' => '', 'description' => '', 'name' => "{$account->no} {$account->name}", 'debit' => null, 'credit' => null, 'balance' => null, 'is_heading' => true];
-            $rows[] = ['id' => "o-{$account->id}", 'trans_date' => $period->fromDate(), 'source' => '', 'description' => 'Opening balance', 'debit' => null, 'credit' => null, 'balance' => $balance];
+            $rows[] = ['id' => "o-{$account->id}", 'trans_date' => $period->fromDate(), 'source' => '', 'description' => __('Opening balance'), 'debit' => null, 'credit' => null, 'balance' => $balance];
             foreach ($accountLines as $line) {
                 $balance += Ledger::normal($account, $line->debit - $line->credit);
                 $rows[] = [
@@ -90,7 +90,7 @@ class GeneralLedgerReport extends ReportPage
                     'balance' => $balance,
                 ];
             }
-            $rows[] = ['id' => "c-{$account->id}", 'trans_date' => $period->untilDate(), 'source' => '', 'description' => 'Closing balance', 'debit' => $accountLines->sum('debit'), 'credit' => $accountLines->sum('credit'), 'balance' => $balance, 'is_total' => true];
+            $rows[] = ['id' => "c-{$account->id}", 'trans_date' => $period->untilDate(), 'source' => '', 'description' => __('Closing balance'), 'debit' => $accountLines->sum('debit'), 'credit' => $accountLines->sum('credit'), 'balance' => $balance, 'is_total' => true];
         }
 
         return $rows;

@@ -99,7 +99,7 @@ persetujuan dan penagihan berjalan benar.
 ### Siapa diberi tahu
 
 - Tiga hari sebelum dan pada hari ulang tahun seorang kontak, tim pelanggan dan administrator
-  menerima pengingat di lonceng dan email. Ulang tahun juga tampil di Kalender bagi yang boleh
+  menerima pengingat sebagai notifikasi di panel dan lewat email. Ulang tahun juga tampil di Kalender bagi yang boleh
   membuka layar Pelanggan.
 
 ## UC 11.2 — Mengatur jenis pelanggan

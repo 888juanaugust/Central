@@ -96,7 +96,7 @@ class SettlementClaimResource extends ErpResource
                     ClaimStatus::REJECTED => ClaimStatus::label(ClaimStatus::REJECTED),
                 ])->default(ClaimStatus::FILED),
             ])
-            ->recordActions([ViewAction::make()->label(__('Open'))])
+            ->recordActions([ViewAction::make()->label(__('Open claim'))])
             ->emptyStateHeading(__('No settlement claims'))
             ->emptyStateDescription(__('A seat files one when a customer has paid an invoice; Finance verifies it into a receipt.'));
     }

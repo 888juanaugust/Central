@@ -33,7 +33,7 @@ final class GiroActions
                     DatePicker::make('on')->label(__('Cleared on'))->required()->native(false)->default(today()),
                 ])
                 ->requiresConfirmation()
-                ->modalDescription(fn (Model $record) => 'Giro '.$record->giro->number.' for '.Format::rupiah($record->giro->amount).' leaves giros receivable/payable for the bank on that day.')
+                ->modalDescription(fn (Model $record) => __('Giro :number for :amount leaves giros receivable/payable for the bank on that day.', ['number' => $record->giro->number, 'amount' => Format::rupiah($record->giro->amount)]))
                 ->action(function (Model $record, array $data): void {
                     try {
                         app(GiroService::class)->clear($record->giro, $data['on']);

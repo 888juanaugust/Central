@@ -203,7 +203,7 @@ enum PreferensiKey: string
         return match ($this) {
             self::FiscalYearStartMonth => collect(Format::months())->mapWithKeys(fn (string $name, int $m) => [(string) $m => $name])->all(),
             self::CogsSource => ['last_purchase_cost' => __('Last purchase price / landed cost'), 'sales_invoice_cogs' => __('Cost of sales on the sales invoice')],
-            self::ReturnCostCharge => ['item_cogs_account' => "Charge to the item's cost of sales account", 'account' => __('Charge to a fixed account')],
+            self::ReturnCostCharge => ['item_cogs_account' => __('Charge to the item\'s cost of sales account'), 'account' => __('Charge to a fixed account')],
             self::AccessRestriction => ['none' => __('Not restricted'), 'all' => __('Restricted for everyone'), 'time_window' => __('Access only within a time window')],
             self::Language => Locales::names(),
             self::DecimalFormat => ['id' => '1.234.567,89', 'en' => '1,234,567.89'],

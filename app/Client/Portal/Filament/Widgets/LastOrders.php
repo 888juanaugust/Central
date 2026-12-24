@@ -37,7 +37,7 @@ class LastOrders extends TableWidget
                 Rupiah::make('total')->label(__('fields.total')),
             ])
             ->recordActions([
-                Action::make('open')->label(__('Open'))->url(fn (SalesOrder $r) => OrderResource::getUrl('view', ['record' => $r])),
+                Action::make('open')->label(__('Open order'))->url(fn (SalesOrder $r) => OrderResource::getUrl('view', ['record' => $r])),
             ])
             ->paginated([5, 10])
             ->emptyStateHeading(__('No orders yet'));

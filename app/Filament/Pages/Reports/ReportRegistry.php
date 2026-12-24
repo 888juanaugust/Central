@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Reports;
 
+use App\Filament\Modul;
 use Illuminate\Support\Collection;
 
 /** The catalogue's contents: every report page, found by class so a new report registers itself. */
@@ -38,6 +39,20 @@ final class ReportRegistry
         return self::all()
             ->filter(fn (string $class) => $search === null || $search === '' || str_contains(strtolower($class::title().' '.$class::description()), strtolower($search)))
             ->groupBy(fn (string $class) => $class::group());
+    }
+
+    /** A group's heading as the menu names it; the statements stand in no single module of the menu. */
+    public static function groupLabel(string $group): string
+    {
+        return match ($group) {
+            'Financial' => __('Financial'),
+            'Sales' => Modul::Sales->getLabel(),
+            'Purchasing' => Modul::Purchasing->getLabel(),
+            'Inventory' => Modul::Inventory->getLabel(),
+            'Cash & Bank' => Modul::CashBank->getLabel(),
+            'Fixed Assets' => Modul::FixedAssets->getLabel(),
+            default => $group,
+        };
     }
 
     private static function groupOrder(string $group): int

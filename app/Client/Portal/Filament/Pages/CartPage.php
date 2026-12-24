@@ -72,6 +72,7 @@ class CartPage extends Page implements HasTable
                 TextColumn::make('item.number')->label(__('Item code'))->fontFamily('mono'),
                 TextColumn::make('item.name')->label(__('Item name'))->weight('medium')->wrap(),
                 TextInputColumn::make('quantity')->label(__('fields.quantity'))->type('number')->rules(['numeric', 'min:0'])
+                    ->state(fn (PortalCartLine $record): string => self::plainQuantity((string) $record->quantity))
                     ->updateStateUsing(function (PortalCartLine $record, $state): string {
                         app(Cart::class)->setQuantity(Portal::buyer(), $record, (string) $state);
 
@@ -142,6 +143,12 @@ class CartPage extends Page implements HasTable
         }
 
         return $this->rows[(int) $line->id] ?? ['unpriced' => true, 'unit_price' => '0', 'amount' => 0, 'availability' => CartEstimate::ASK];
+    }
+
+    /** The stored quantity as a number input takes it: a dot, no grouping, no trailing zeros. */
+    private static function plainQuantity(string $stored): string
+    {
+        return str_contains($stored, '.') ? rtrim(rtrim($stored, '0'), '.') : $stored;
     }
 
     protected function handleRuntime(callable $work): void

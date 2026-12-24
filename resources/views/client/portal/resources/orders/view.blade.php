@@ -50,7 +50,7 @@
                 <div class="flex items-center justify-between border-t border-gray-100 py-1 text-sm first:border-t-0 dark:border-white/5">
                     <span><span class="font-mono">{{ $delivery->number }}</span> · {{ Format::date($delivery->trans_date) }}</span>
                     @if ($url = PortalDocuments::url($delivery))
-                        <a href="{{ $url }}" target="_blank" class="text-primary-600 hover:underline">{{ __('Surat jalan PDF') }}</a>
+                        <x-filament::link :href="$url" target="_blank">{{ __('Surat jalan PDF') }}</x-filament::link>
                     @endif
                 </div>
             @empty
@@ -63,7 +63,7 @@
                 <div class="flex items-center justify-between border-t border-gray-100 py-1 text-sm first:border-t-0 dark:border-white/5">
                     <span><span class="font-mono">{{ $invoice->number }}</span> · {{ Format::date($invoice->trans_date) }} · {{ Format::money((int) $invoice->total) }} · {{ __('balance :amount', ['amount' => Format::money($invoice->balance())]) }}</span>
                     @if ($url = PortalDocuments::url($invoice))
-                        <a href="{{ $url }}" target="_blank" class="text-primary-600 hover:underline">{{ __('Invoice PDF') }}</a>
+                        <x-filament::link :href="$url" target="_blank">{{ __('Invoice PDF') }}</x-filament::link>
                     @endif
                 </div>
             @empty

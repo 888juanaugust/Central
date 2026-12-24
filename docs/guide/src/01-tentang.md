@@ -63,8 +63,9 @@ dan situs publik. Bagi Anda sebagai pengguna, keduanya tampil sebagai satu panel
 
 ## Kelompok layar
 
-Panel dibagi menjadi sepuluh kelompok. Setiap kelompok tampil sebagai ikon di rel gelap di sisi
-kiri ruang kerja (lihat bab 10). Anda hanya melihat layar yang boleh Anda buka.
+Panel dibagi menjadi sepuluh kelompok, yang di menu disebut modul. Setiap modul tampil dengan
+namanya di menu di sisi kiri ruang kerja; memilihnya menampilkan layar-layarnya sebagai ubin (lihat
+bab 10). Anda hanya melihat layar yang boleh Anda buka.
 
 | Kelompok | Layar utama |
 |---|---|

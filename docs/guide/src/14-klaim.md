@@ -58,9 +58,9 @@ memverifikasinya.
 
 ### Langkah: memverifikasi
 
-1. Buka **Penjualan → Klaim Pelunasan**, klik **Terbuka** pada klaim. Halaman klaim memuat status,
-   pelanggan, faktur, **Sisa saat ini**, **Jumlah diterima**, **Diajukan oleh** dan **Cara uang
-   diserahkan**.
+1. Buka **Penjualan → Klaim Pelunasan**, klik **Buka klaim** di baris klaimnya. Halaman klaim memuat
+   status, pelanggan, faktur, **Sisa saat ini**, **Jumlah diterima**, **Diajukan oleh** dan **Cara
+   uang diserahkan**.
 2. Cocokkan dengan rekening koran atau kas.
 3. Klik **Verifikasi dan catat penerimaan**. Jendela menyebut **… untuk INV-…, atas nama Anda.**
 4. Pilih **Uang masuk ke** (akun kas atau bank), isi **Tanggal penerimaan** (bawaan hari ini) dan
@@ -115,7 +115,7 @@ diposting seperti penerimaan biasa: kunci periode berlaku, pembayaran dialokasik
 
 ### Langkah: memverifikasi
 
-1. Buka **Kas & Bank → Klaim Biaya**, klik **Terbuka** pada klaim.
+1. Buka **Kas & Bank → Klaim Biaya**, klik **Buka klaim** di baris klaimnya.
 2. Periksa kuitansinya.
 3. Klik **Verifikasi dan bayar**. Jendela menyebut **… kepada …, sebagai pembayaran kas atas nama Anda,
    hari ini.**
@@ -165,7 +165,7 @@ kecuali perusahaan menetapkan penyetuju untuk pembayaran di **Penyetuju Transaks
 
 ### Langkah: memverifikasi
 
-1. Buka **Penjualan → Klaim Retur**, klik **Terbuka** pada klaim.
+1. Buka **Penjualan → Klaim Retur**, klik **Buka klaim** di baris klaimnya.
 2. Periksa barang fisiknya bersama gudang.
 3. Klik **Verifikasi dan posting retur**. Jendela menyebut **Barang diterima di … dan retur penjualan
    dibuat atas nama Anda.**

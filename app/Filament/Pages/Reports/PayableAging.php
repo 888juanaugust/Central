@@ -28,7 +28,7 @@ class PayableAging extends ReportPage
 
     public static function description(): string
     {
-        return "Open payables per vendor by age at the period's end, in the buckets Preferences set (current, 1–30, 31–60, 61–90 and over 90 days to start).";
+        return __('Open payables per vendor by age at the period\'s end, in the buckets Preferences set (current, 1–30, 31–60, 61–90 and over 90 days to start).');
     }
 
     protected function defaultFilters(): array

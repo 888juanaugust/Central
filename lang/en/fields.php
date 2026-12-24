@@ -135,4 +135,5 @@ return [
     'company' => 'Company',
     'slug' => 'Short name',
     'user_id' => 'Login',
+    'photos' => 'Photos',
 ];

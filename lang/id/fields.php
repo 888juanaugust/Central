@@ -132,4 +132,5 @@ return [
     'company' => 'Perusahaan',
     'slug' => 'Nama singkat',
     'user_id' => 'Akun',
+    'photos' => 'Foto',
 ];

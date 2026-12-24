@@ -21,7 +21,7 @@ class CreateExpenseClaim extends CreateRecord
     {
         $customer = filled($data['customer_id'] ?? null) ? Customer::query()->find((int) $data['customer_id']) : null;
         try {
-            return app(ExpenseClaims::class)->file(auth()->user(), $customer, (string) $data['trans_date'], (int) $data['amount'], (string) $data['description']);
+            return app(ExpenseClaims::class)->file(auth()->user(), $customer, (string) $data['trans_date'], (int) $data['amount'], (string) $data['description'], array_values((array) ($data['photos'] ?? [])));
         } catch (RuntimeException $e) {
             Notification::make()->title(__('Cannot file the claim'))->body($e->getMessage())->danger()->persistent()->send();
             $this->halt();

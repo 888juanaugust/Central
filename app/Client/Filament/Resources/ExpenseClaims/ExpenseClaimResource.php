@@ -9,6 +9,7 @@ use App\Client\Filament\Resources\ExpenseClaims\Pages\CreateExpenseClaim;
 use App\Client\Filament\Resources\ExpenseClaims\Pages\ListExpenseClaims;
 use App\Client\Filament\Resources\ExpenseClaims\Pages\ViewExpenseClaim;
 use App\Client\Models\ExpenseClaim;
+use App\Client\Models\ExpenseClaimPhoto;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Shared\Format;
 use App\Filament\Support\Columns\Rupiah;
@@ -18,6 +19,7 @@ use App\Filament\Support\MoneyInput;
 use App\Models\Sales\Customer;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Section;
@@ -57,7 +59,12 @@ class ExpenseClaimResource extends ErpResource
                     ->options(fn () => Customer::query()->where('is_active', true)->where('sales_user_id', auth()->id())->orderBy('name')->pluck('name', 'id'))
                     ->searchable()->native(false)->placeholder(__('None: road costs'))->columnSpanFull(),
                 Textarea::make('description')->label(__('Spent on'))->rows(3)->required()->columnSpanFull()
-                    ->helperText(__('What, where and for whom; the receipt stays with you for Finance.')),
+                    ->helperText(__('What, where and for whom.')),
+                FileUpload::make('photos')->label(__('Photos of the receipt'))
+                    ->image()->imagePreviewHeight('160')->panelLayout('grid')->acceptedFileTypes(ExpenseClaimPhoto::TYPES)->multiple()->maxFiles(ExpenseClaimPhoto::MAX)->maxSize(5120)
+                    ->disk(ExpenseClaimPhoto::DISK)->directory(ExpenseClaimPhoto::DIRECTORY)->visibility('private')
+                    ->helperText(__('Up to :max photos, as evidence for Finance. Keep the paper receipt too.', ['max' => ExpenseClaimPhoto::MAX]))
+                    ->columnSpanFull(),
             ]),
         ])->columns(1);
     }

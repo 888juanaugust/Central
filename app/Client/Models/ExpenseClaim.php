@@ -11,6 +11,7 @@ use App\Models\Sales\Customer;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** What a sales user spent — on the road, or for one of their customers — awaiting Finance's key to become a cash payment. */
 class ExpenseClaim extends Claim
@@ -28,6 +29,11 @@ class ExpenseClaim extends Claim
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ExpenseClaimPhoto::class);
     }
 
     public function payment(): BelongsTo

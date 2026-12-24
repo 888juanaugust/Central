@@ -22,6 +22,20 @@
             @endif
         </dl>
     </x-filament::section>
+    @if ($record->photos->isNotEmpty())
+        <x-filament::section :heading="__('Photos of the receipt')">
+            <ul class="ae-claim-photos">
+                @foreach ($record->photos as $photo)
+                    @php $photoUrl = \App\Client\Http\ExpenseClaimPhotoController::url($photo); @endphp
+                    <li>
+                        <a href="{{ $photoUrl }}" target="_blank" rel="noopener" title="{{ $photo->original_name }}">
+                            <img src="{{ $photoUrl }}" alt="{{ __('Photo :n of the receipt', ['n' => $loop->iteration]) }}" loading="lazy" width="160" height="120">
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </x-filament::section>
+    @endif
     @if ($record->status === ClaimStatus::FILED && ! $this->mayDecide())
         <p class="text-sm text-gray-500">{{ __('Finance verifies this claim; whoever filed it never does.') }}</p>
     @endif

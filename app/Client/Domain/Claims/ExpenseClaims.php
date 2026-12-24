@@ -6,6 +6,7 @@ namespace App\Client\Domain\Claims;
 
 use App\Client\Access\CentralGroups;
 use App\Client\Models\ExpenseClaim;
+use App\Client\Models\ExpenseClaimPhoto;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Audit\Auditor;
 use App\Domain\Numbering\NumberGenerator;
@@ -19,6 +20,7 @@ use App\Models\Sales\Customer;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
@@ -35,7 +37,8 @@ final class ExpenseClaims
         private readonly DocumentRepository $documents,
     ) {}
 
-    public function file(User $sales, ?Customer $customer, string $date, int $amount, string $description): ExpenseClaim
+    /** @param  list<string>  $photos  paths of the receipt photos on the private disk, as the upload stored them */
+    public function file(User $sales, ?Customer $customer, string $date, int $amount, string $description, array $photos = []): ExpenseClaim
     {
         if (! CentralGroups::isMember($sales, CentralGroups::SALES)) {
             throw new RuntimeException(__('Only a member of the Sales group files an expense claim.'));
@@ -53,16 +56,48 @@ final class ExpenseClaims
         if (trim($description) === '') {
             throw new RuntimeException(__('Say what the money was spent on.'));
         }
+        $photos = $this->uploadedPhotos($photos);
 
-        $claim = ExpenseClaim::query()->create([
-            'sales_user_id' => $sales->id, 'customer_id' => $customer?->id,
-            'branch_id' => $customer?->branch_id ?? Branch::defaultFor($sales)?->id,
-            'trans_date' => $day->toDateString(), 'amount' => $amount, 'description' => trim($description),
-            'status' => ClaimStatus::FILED, 'filed_by' => $sales->id,
-        ]);
-        Auditor::log('claim_filed', $claim, null, ['amount' => $amount, 'customer' => $customer?->name]);
+        return DB::transaction(function () use ($sales, $customer, $day, $amount, $description, $photos): ExpenseClaim {
+            $claim = ExpenseClaim::query()->create([
+                'sales_user_id' => $sales->id, 'customer_id' => $customer?->id,
+                'branch_id' => $customer?->branch_id ?? Branch::defaultFor($sales)?->id,
+                'trans_date' => $day->toDateString(), 'amount' => $amount, 'description' => trim($description),
+                'status' => ClaimStatus::FILED, 'filed_by' => $sales->id,
+            ]);
+            $disk = Storage::disk(ExpenseClaimPhoto::DISK);
+            foreach ($photos as $path) {
+                $claim->photos()->create(['path' => $path, 'original_name' => basename($path), 'size' => (int) $disk->size($path)]);
+            }
+            Auditor::log('claim_filed', $claim, null, ['amount' => $amount, 'customer' => $customer?->name, 'photos' => count($photos)]);
 
-        return $claim;
+            return $claim;
+        });
+    }
+
+    /**
+     * Only what this upload stored: at most five fresh photos in the claims folder, each a JPEG, PNG or
+     * WebP image (an SVG could carry script to the staff who open it), none another claim holds already.
+     *
+     * @param  list<mixed>  $photos
+     * @return list<string>
+     */
+    private function uploadedPhotos(array $photos): array
+    {
+        if (count($photos) > ExpenseClaimPhoto::MAX) {
+            throw new RuntimeException(__('Add at most :max photos of the receipt.', ['max' => ExpenseClaimPhoto::MAX]));
+        }
+        $disk = Storage::disk(ExpenseClaimPhoto::DISK);
+        foreach ($photos as $path) {
+            $fresh = is_string($path) && str_starts_with($path, ExpenseClaimPhoto::DIRECTORY.'/') && ! str_contains($path, '..')
+                && $disk->exists($path) && in_array($disk->mimeType($path), ExpenseClaimPhoto::TYPES, true)
+                && ! ExpenseClaimPhoto::query()->where('path', $path)->exists();
+            if (! $fresh) {
+                throw new RuntimeException(__('A photo of the receipt could not be read; add it again as a JPEG, PNG or WebP image.'));
+            }
+        }
+
+        return array_values($photos);
     }
 
     /** Finance's key: the cash payment is made in the verifier's name, today, on the chosen expense account. */

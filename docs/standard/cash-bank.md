@@ -49,6 +49,7 @@ Menu key `client__expense-claims` · module `central-claims`
 | Amount | `amount` | number | yes |
 | For a customer | `customer_id` | select |  |
 | Spent on | `description` | textarea | yes |
+| Photos of the receipt | `photos` | file |  |
 
 ## Payments
 

@@ -17,6 +17,7 @@ use App\Client\Domain\Ops\Launch\LaunchReadiness;
 use App\Client\Domain\Ops\Security\RecordsAuthEvents;
 use App\Client\Domain\Pricing\CentralPrices;
 use App\Client\Domain\Stock\Reservations;
+use App\Client\Http\ExpenseClaimPhotoController;
 use App\Client\Http\OpenCompany;
 use App\Client\Http\ReturnClaimPhotoController;
 use App\Client\Portal\PortalPanelProvider;
@@ -164,6 +165,9 @@ class ClientServiceProvider extends ServiceProvider
             // A buyer's photo on a return claim, for staff: a signed link from the claim's page, the right checked again.
             Route::middleware(['web', 'signed'])->get('/admin/return-claim-photos/{photo}', ReturnClaimPhotoController::class)
                 ->whereNumber('photo')->name('client.return-claim-photo');
+            // A receipt photo on an expense claim, the same way.
+            Route::middleware(['web', 'signed'])->get('/admin/expense-claim-photos/{photo}', ExpenseClaimPhotoController::class)
+                ->whereNumber('photo')->name('client.expense-claim-photo');
         });
     }
 }

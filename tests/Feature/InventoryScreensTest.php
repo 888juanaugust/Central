@@ -78,6 +78,16 @@ class InventoryScreensTest extends TestCase
         Livewire::test(MinimumStock::class)->assertSee('Oil filter');
     }
 
+    public function test_an_item_never_stocked_shows_nothing_in_every_warehouse_not_the_pick_an_item_state(): void
+    {
+        Livewire::test(StockByWarehouse::class)
+            ->assertSee('Pick an item')
+            ->fillForm(['item_id' => $this->item->id])
+            ->assertDontSee('Pick an item')
+            ->assertSee('Main Warehouse')
+            ->assertSee('0 PCS · 0 CTN');
+    }
+
     public function test_a_transfer_is_sent_from_the_form_and_received_from_the_list(): void
     {
         $branch = Warehouse::query()->create(['name' => 'Branch B']);

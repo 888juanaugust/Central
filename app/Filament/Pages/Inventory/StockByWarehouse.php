@@ -12,6 +12,7 @@ use App\Domain\Shared\Format;
 use App\Filament\Support\ErpPage;
 use App\Models\Inventory\Item;
 use App\Models\Inventory\ItemCost;
+use App\Models\Inventory\Warehouse;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Filament\Forms\Components\Select;
@@ -80,8 +81,8 @@ class StockByWarehouse extends ErpPage implements HasTable
                 TextColumn::make('address')->label(__('Address'))->limit(50),
             ])
             ->paginated(false)
-            ->emptyStateHeading(__('Pick an item'))
-            ->emptyStateDescription(__('Its stock in every warehouse, counted in every unit it has.'));
+            ->emptyStateHeading(fn () => ($this->filters['item_id'] ?? null) ? __('No warehouse to show') : __('Pick an item'))
+            ->emptyStateDescription(fn () => ($this->filters['item_id'] ?? null) ? null : __('Its stock in every warehouse, counted in every unit it has.'));
     }
 
     /** @return Collection<int, array<string, mixed>> */
@@ -96,7 +97,14 @@ class StockByWarehouse extends ErpPage implements HasTable
             return collect();
         }
 
-        return StockQuery::byWarehouse($item->id)
+        // Every working warehouse is listed, the ones that never held the item at nothing; a system
+        // warehouse only while it holds some.
+        $costs = StockQuery::byWarehouse($item->id);
+        $held = $costs->pluck('warehouse_id')->all();
+        $never = Warehouse::query()->where('is_system', false)->where('is_active', true)->whereNotIn('id', $held)->get()
+            ->map(fn (Warehouse $w) => (new ItemCost(['item_id' => $item->id, 'warehouse_id' => $w->id, 'qty_on_hand' => 0, 'avg_cost' => 0, 'total_value' => 0]))->setRelation('warehouse', $w));
+
+        return $costs->concat($never)->sortBy('warehouse.name')
             ->filter(fn (ItemCost $c) => ! $c->warehouse->is_system || BigDecimal::of((string) $c->qty_on_hand)->isPositive())
             ->map(function (ItemCost $c) use ($item) {
                 $base = BigDecimal::of((string) $c->qty_on_hand);
@@ -107,7 +115,7 @@ class StockByWarehouse extends ErpPage implements HasTable
 
                 return [
                     'id' => $c->warehouse_id,
-                    'warehouse' => $c->warehouse->name.($c->warehouse->is_system ? ' (system)' : ''),
+                    'warehouse' => $c->warehouse->name.($c->warehouse->is_system ? ' ('.__('system').')' : ''),
                     'multi_unit' => implode(' · ', $parts),
                     'available' => Format::quantity((string) $base),
                     'avg_cost' => Format::number((int) round((float) $c->avg_cost)),

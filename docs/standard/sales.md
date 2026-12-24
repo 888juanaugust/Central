@@ -607,7 +607,7 @@ Menu key `customer__customer` · module `sales`
 
 ### List
 
-**Columns:** Name · Primary contact · Customer ID · Category · Customer type · Price category · Discount category · Tax address · Branch · Address · Payment term · Discount · Credit limit · Credit left
+**Columns:** Name · Primary contact · Customer ID · Discount · Credit limit · Credit left · Category · Customer type · Price category · Discount category · Tax address · Branch · Address · Payment term
 
 **Filters:** Active · Category · Branch
 

@@ -202,14 +202,6 @@ class CustomerResource extends MasterResource
                 TextColumn::make('name')->label(__('fields.name'))->searchable()->sortable()->weight('medium'),
                 TextColumn::make('primary_contact')->label(__('Primary contact'))->state(fn (Customer $r) => $r->contacts->first()?->name)->placeholder('—'),
                 TextColumn::make('number')->label(__('Customer ID'))->searchable()->sortable()->fontFamily('mono'),
-                TextColumn::make('category.name')->label(__('Category'))->placeholder('—'),
-                TextColumn::make('customerType.name')->label(__('Customer type'))->placeholder('—')->toggleable(),
-                TextColumn::make('priceCategory.name')->label(__('Price category'))->placeholder('—'),
-                TextColumn::make('discountCategory.name')->label(__('Discount category'))->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('tax_address')->label(__('Tax address'))->state(fn (Customer $r) => $r->taxAddress())->limit(40)->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('branch.name')->label(__('fields.branch'))->placeholder('—'),
-                TextColumn::make('bill_address')->label(__('Address'))->state(fn (Customer $r) => $r->billAddress())->limit(40)->placeholder('—'),
-                TextColumn::make('paymentTerm.name')->label(__('fields.payment_term'))->placeholder('—'),
                 TextColumn::make('default_sales_disc')->label(__('Discount'))->alignEnd()
                     ->formatStateUsing(fn ($state): string => (float) $state > 0 ? Format::percent((string) $state) : '—')
                     ->description(fn (Customer $r): ?string => $r->discountCategory?->name)->toggleable(),
@@ -220,6 +212,14 @@ class CustomerResource extends MasterResource
                     ->state(fn (Customer $r): ?int => app(CreditCheck::class)->remainingCredit($r))
                     ->color(fn (?int $state): ?string => $state !== null && $state < 0 ? 'danger' : null)
                     ->toggleable()->visible(fn () => HakAkses::canSpecial(HakKhusus::SeeCreditData)),
+                TextColumn::make('category.name')->label(__('Category'))->placeholder('—'),
+                TextColumn::make('customerType.name')->label(__('Customer type'))->placeholder('—')->toggleable(),
+                TextColumn::make('priceCategory.name')->label(__('Price category'))->placeholder('—'),
+                TextColumn::make('discountCategory.name')->label(__('Discount category'))->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('tax_address')->label(__('Tax address'))->state(fn (Customer $r) => $r->taxAddress())->limit(40)->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('branch.name')->label(__('fields.branch'))->placeholder('—'),
+                TextColumn::make('bill_address')->label(__('Address'))->state(fn (Customer $r) => $r->billAddress())->limit(40)->placeholder('—'),
+                TextColumn::make('paymentTerm.name')->label(__('fields.payment_term'))->placeholder('—'),
             ])
             ->defaultSort('name')
             ->filters([

@@ -10,6 +10,7 @@ use App\Domain\Access\MenuKey;
 use App\Domain\Numbering\TransactionType;
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
+use App\Domain\Sales\CreditCheck;
 use App\Domain\Shared\Enums\AccountType;
 use App\Domain\Shared\Enums\TaxDocumentCode;
 use App\Domain\Shared\Enums\WpType;
@@ -209,7 +210,16 @@ class CustomerResource extends MasterResource
                 TextColumn::make('branch.name')->label(__('fields.branch'))->placeholder('—'),
                 TextColumn::make('bill_address')->label(__('Address'))->state(fn (Customer $r) => $r->billAddress())->limit(40)->placeholder('—'),
                 TextColumn::make('paymentTerm.name')->label(__('fields.payment_term'))->placeholder('—'),
-                Rupiah::make('credit_limit_amount')->label(__('Credit limit'))->toggleable(isToggledHiddenByDefault: true)->visible(fn () => HakAkses::canSpecial(HakKhusus::SeeCreditData)),
+                TextColumn::make('default_sales_disc')->label(__('Discount'))->alignEnd()
+                    ->formatStateUsing(fn ($state): string => (float) $state > 0 ? Format::percent((string) $state) : '—')
+                    ->description(fn (Customer $r): ?string => $r->discountCategory?->name)->toggleable(),
+                Rupiah::make('credit_limit_amount')->label(__('Credit limit'))->state(fn (Customer $r) => $r->credit_limit_amount_enabled ? (int) $r->credit_limit_amount : null)
+                    ->placeholder('—')->toggleable()->visible(fn () => HakAkses::canSpecial(HakKhusus::SeeCreditData)),
+                // What is left after the open invoices in every company and the approved orders not yet invoiced.
+                Rupiah::make('remaining_credit')->label(__('Credit left'))->sortable(false)->placeholder('—')
+                    ->state(fn (Customer $r): ?int => app(CreditCheck::class)->remainingCredit($r))
+                    ->color(fn (?int $state): ?string => $state !== null && $state < 0 ? 'danger' : null)
+                    ->toggleable()->visible(fn () => HakAkses::canSpecial(HakKhusus::SeeCreditData)),
             ])
             ->defaultSort('name')
             ->filters([

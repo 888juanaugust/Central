@@ -130,6 +130,20 @@ final class CreditCheck
         return OpeningBalance::query()->where('party_type', (new Customer)->getMorphClass())->whereIn('party_id', $ids)->where('payment_status', '!=', 'paid');
     }
 
+    /**
+     * What is left of the customer's credit limit (its parent's, when the parent holds it) after its open
+     * receivables in every company and its approved orders not yet invoiced; null when no amount limit applies.
+     */
+    public function remainingCredit(Customer $customer): ?int
+    {
+        $holder = $customer->credit_limit_mode === 'parent' && $customer->parentCustomer ? $customer->parentCustomer : $customer;
+        if (! $holder->credit_limit_amount_enabled) {
+            return null;
+        }
+
+        return (int) $holder->credit_limit_amount - $this->exposure($customer) - $this->openOrders($customer);
+    }
+
     /** @throws RuntimeException when the customer must not take on $newAmount more */
     public function assert(Customer $customer, int $newAmount, ?int $excludeOrderId = null): void
     {

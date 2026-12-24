@@ -151,16 +151,7 @@ class OrderApprovals extends ErpPage implements HasTable
 
     private function freeCreditAmount(?Customer $customer): ?int
     {
-        if ($customer === null) {
-            return null;
-        }
-        $holder = $customer->credit_limit_mode === 'parent' && $customer->parentCustomer ? $customer->parentCustomer : $customer;
-        if (! $holder->credit_limit_amount_enabled) {
-            return null;
-        }
-        $check = app(CreditCheck::class);
-
-        return (int) $holder->credit_limit_amount - $check->exposure($customer) - $check->openOrders($customer);
+        return $customer === null ? null : app(CreditCheck::class)->remainingCredit($customer);
     }
 
     /** The customer's debt held by the other companies, named; null when there is none. */

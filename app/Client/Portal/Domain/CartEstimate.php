@@ -83,12 +83,7 @@ final class CartEstimate
     /** The customer's free credit when the amount limit is on: the limit less exposure and open orders; null when off. */
     public function freeCredit(Customer $customer): ?int
     {
-        $holder = $customer->credit_limit_mode === 'parent' && $customer->parentCustomer ? $customer->parentCustomer : $customer;
-        if (! $holder->credit_limit_amount_enabled) {
-            return null;
-        }
-
-        return (int) $holder->credit_limit_amount - $this->credit->exposure($customer) - $this->credit->openOrders($customer);
+        return $this->credit->remainingCredit($customer);
     }
 
     public function frozen(Customer $customer): bool

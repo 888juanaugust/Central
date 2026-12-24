@@ -2987,5 +2987,7 @@
     "Yours faithfully": "Hormat kami",
     "Zakat or religious donations through the employer": "Zakat atau sumbangan keagamaan melalui pemberi kerja",
     "Zero drops a line. Prices are set when the order is placed; it goes to your marketing for approval.": "Nol menghapus baris. Harga ditetapkan saat pesanan diajukan; pesanan menunggu persetujuan marketing Anda.",
-    "Up to :max tabs stay open. Close “:title” to open this screen?": "Paling banyak :max tab terbuka. Tutup “:title” untuk membuka layar ini?"
+    "Up to :max tabs stay open. Close “:title” to open this screen?": "Paling banyak :max tab terbuka. Tutup “:title” untuk membuka layar ini?",
+    "Not enough stock of :item in :warehouse on :date: the quantity would fall to :quantity.": "Stok :item di :warehouse pada :date tidak cukup: jumlahnya akan menjadi :quantity.",
+    ":customer would owe :owed with this order, over its credit limit of :limit.": "Utang :customer akan menjadi :owed dengan pesanan ini, melewati batas kreditnya sebesar :limit."
 }

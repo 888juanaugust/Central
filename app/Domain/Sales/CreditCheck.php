@@ -146,7 +146,7 @@ final class CreditCheck
         if ($limitHolder->credit_limit_amount_enabled) {
             $would = $this->exposure($customer) + $this->openOrders($customer, $excludeOrderId) + $newAmount;
             if ($would > $limitHolder->credit_limit_amount && ! $this->akses->allowsSpecial(auth()->user(), HakKhusus::OverrideCreditLimit)) {
-                throw new RuntimeException(sprintf('%s would owe %s with this order, over its credit limit of %s.', $customer->name, Format::rupiah($would), Format::rupiah((int) $limitHolder->credit_limit_amount)));
+                throw new RuntimeException(__(':customer would owe :owed with this order, over its credit limit of :limit.', ['customer' => $customer->name, 'owed' => Format::rupiah($would), 'limit' => Format::rupiah((int) $limitHolder->credit_limit_amount)]));
             }
         }
     }

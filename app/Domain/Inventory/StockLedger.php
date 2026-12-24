@@ -109,13 +109,12 @@ final class StockLedger
             if ($running->isNegative()) {
                 $item = Item::query()->find($itemId);
                 $warehouse = Warehouse::query()->find($warehouseId);
-                throw new NegativeStockException(sprintf(
-                    'Not enough stock of %s in %s on %s: the quantity would fall to %s.',
-                    $item?->name ?? $itemId,
-                    $warehouse?->name ?? $warehouseId,
-                    Format::date($m['date']),
-                    Format::quantity((string) $running),
-                ));
+                throw new NegativeStockException(__('Not enough stock of :item in :warehouse on :date: the quantity would fall to :quantity.', [
+                    'item' => $item?->name ?? $itemId,
+                    'warehouse' => $warehouse?->name ?? $warehouseId,
+                    'date' => Format::date($m['date']),
+                    'quantity' => Format::quantity((string) $running),
+                ]));
             }
         }
     }

@@ -192,6 +192,23 @@ class StockLedgerTest extends TestCase
         $this->assertSame(50_000, StockMovement::query()->active()->where('posting_id', $more->posting->id)->value('total_cost'), 'with nothing on hand, at the purchase price');
     }
 
+    public function test_the_negative_stock_refusal_reads_in_the_language_of_the_screen(): void
+    {
+        $this->adjust('2026-11-01', [[3, 50_000, null]]);
+        app()->setLocale('id');
+
+        try {
+            $this->adjust('2026-11-02', [[-5, 0, null]]);
+            $this->fail('expected a negative stock refusal');
+        } catch (NegativeStockException $e) {
+            $this->assertStringStartsWith('Stok Widget di ', $e->getMessage());
+            $this->assertStringContainsString('2 Nov 2026', $e->getMessage());
+            $this->assertStringContainsString('-2', $e->getMessage());
+        } finally {
+            app()->setLocale('en');
+        }
+    }
+
     public function test_a_transfer_moves_goods_through_in_transit_at_their_cost(): void
     {
         $this->adjust('2026-11-01', [[10, 60_000, null]]);

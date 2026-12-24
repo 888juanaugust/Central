@@ -79,6 +79,13 @@ final class CombinedCreditTest extends TestCase
         $this->invoice('company_other', 9_500_000);
 
         $this->assertThrows(fn () => app(CreditCheck::class)->assert($this->customer, 600_000), RuntimeException::class, 'over its credit limit');
+
+        app()->setLocale('id');
+        try {
+            $this->assertThrows(fn () => app(CreditCheck::class)->assert($this->customer, 600_000), RuntimeException::class, 'melewati batas kreditnya');
+        } finally {
+            app()->setLocale('en');
+        }
     }
 
     public function test_two_companies_of_one_name_are_both_counted(): void

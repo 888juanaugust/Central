@@ -100,6 +100,10 @@ class RightsMatrixTest extends TestCase
         }
         $this->assertEqualsCanonicalizing(['view', 'create', 'update', 'delete', 'print'], $this->rights(CentralGroups::FINANCE, MenuKey::PaymentTerms), 'credit terms are Finance\'s');
         $this->assertEqualsCanonicalizing(['view', 'print'], $this->rights(CentralGroups::FINANCE, CentralScreen::BuyerAccounts), 'Marketing and the Owner manage portal logins; Finance reads them');
+        foreach ([CentralGroups::SALES, CentralGroups::MARKETING, CentralGroups::FINANCE, CentralGroups::PURCHASING] as $group) {
+            $this->assertEqualsCanonicalizing(['view', 'print'], $this->rights($group, CentralScreen::SalesReport), "{$group} reads the Sales Report");
+        }
+        $this->assertSame([], $this->rights(CentralGroups::WAREHOUSE, CentralScreen::SalesReport), 'the warehouse sells nothing');
         $this->assertEqualsCanonicalizing(['view', 'create', 'update', 'delete', 'print'], $this->rights(CentralGroups::FINANCE, MenuKey::TaxCodes), 'tax codes are Finance\'s');
 
         // Reading is all: stock work stays with Purchasing, prices with Purchasing and the Owner, requests with the Owner.

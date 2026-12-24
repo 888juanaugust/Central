@@ -36,13 +36,14 @@ enum CentralScreen: string implements ScreenKey
     case MySales = 'client__my-sales';
     case Authorizations = 'client__authorizations';
     case Companies = 'client__companies';
+    case SalesReport = 'client__sales-report';
 
     public function modul(): Modul
     {
         return match ($this) {
             self::Teams, self::OrderApprovals, self::DeliveryWatch, self::CustomerPrices, self::CustomerTypes, self::SettlementClaims, self::ReturnClaims, self::Collections, self::BuyerAccounts, self::MySales => Modul::Sales,
             self::PriceList, self::WarehouseAccounts, self::Fulfilment, self::StockAge, self::CountSheets, self::DamagedGoods => Modul::Inventory,
-            self::ProductAnalytics => Modul::Reports,
+            self::ProductAnalytics, self::SalesReport => Modul::Reports,
             self::ExpenseClaims => Modul::CashBank,
             self::Website, self::SiteImages, self::YearEnd, self::Authorizations, self::Companies => Modul::Company,
             self::LaunchReadiness, self::Operations => Modul::Settings,
@@ -77,6 +78,7 @@ enum CentralScreen: string implements ScreenKey
             self::MySales => __('My Sales'),
             self::Authorizations => __('Authorization Requests'),
             self::Companies => __('Companies'),
+            self::SalesReport => __('Sales Report'),
         };
     }
 
@@ -108,6 +110,7 @@ enum CentralScreen: string implements ScreenKey
             self::MySales => 27,
             self::Authorizations => 20,
             self::Companies => 500,
+            self::SalesReport => 88,
         };
     }
 
@@ -115,7 +118,7 @@ enum CentralScreen: string implements ScreenKey
     {
         return match ($this) {
             self::OrderApprovals, self::DeliveryWatch, self::PriceList, self::CountSheets, self::DamagedGoods, self::SettlementClaims, self::ExpenseClaims, self::ReturnClaims, self::Collections, self::Fulfilment, self::Authorizations => ScreenKind::Work,
-            self::Operations, self::StockAge, self::ProductAnalytics, self::MySales => ScreenKind::Tool,
+            self::Operations, self::StockAge, self::ProductAnalytics, self::MySales, self::SalesReport => ScreenKind::Tool,
             self::Teams, self::CustomerPrices, self::CustomerTypes, self::WarehouseAccounts, self::BuyerAccounts, self::Website, self::SiteImages, self::LaunchReadiness, self::YearEnd, self::Companies => ScreenKind::Setup,
         };
     }

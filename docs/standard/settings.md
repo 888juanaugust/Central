@@ -336,6 +336,7 @@ Menu key `company__access-privilege` · module `settings`
 
 | Field | Column | Type | Required |
 |---|---|---|---|
+| Sales Report | `rights.client__sales-report` | checkbox list |  |
 | Product Analytics | `rights.client__product-analytics` | checkbox list |  |
 | Report Catalogue | `rights.report__report` | checkbox list |  |
 | VAT Return | `rights.report__spt-masa` | checkbox list |  |

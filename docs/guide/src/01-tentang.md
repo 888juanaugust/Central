@@ -78,7 +78,7 @@ bab 10). Anda hanya melihat layar yang boleh Anda buka.
 | Persediaan | Barang & Jasa, Gudang, Satuan Barang, Daftar Harga, Pemenuhan, Lembar Hitung, Barang Rusak, Umur Stok, Akun Gudang, Pemindahan Barang, Penyesuaian Persediaan, Perintah Stok Opname, Barang per Gudang, Barang Stok Minimum |
 | Aset Tetap | Aset Tetap, Kategori Aset, Perubahan Aset Tetap, Disposisi Aset Tetap, Pindah Aset |
 | Pajak | e-Faktur CTAS (berkas XML faktur pajak untuk diimpor ke Coretax), Email Faktur Pajak |
-| Laporan | Daftar Laporan (antara lain neraca, buku besar dan umur piutang), SPT PPN / PPNBM, Analisis Produk |
+| Laporan | Daftar Laporan (antara lain neraca, buku besar dan umur piutang), SPT PPN / PPNBM, Analisis Produk, Laporan Penjualan |
 
 Modul tambahan penjualan (Check In, Komisi Penjual, Target Penjualan), aset tetap, pajak,
 persetujuan transaksi, anggaran dan penggajian menyala. Departemen dan proyek tidak dipakai.

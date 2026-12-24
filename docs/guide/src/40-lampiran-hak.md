@@ -170,6 +170,7 @@ Gudang dan Umur Stok; Purchasing dan Owner memilih gudang.
 | Email Faktur Pajak | ALL | — | — | — | — | ALL |
 | e-Faktur Legacy | ALL | — | — | — | — | ALL |
 | Analisis Produk\* | ALL | READ | READ | ALL | — | READ |
+| Laporan Penjualan\* | ALL | READ | READ | READ | — | READ |
 | Daftar Laporan | ALL | — | — | — | — | ALL |
 | SPT PPN / PPNBM | ALL | — | — | — | — | ALL |
 | SPT PPh Ps.21, Bukti Potong PPh Ps.21 | ALL | — | — | — | — | ALL |

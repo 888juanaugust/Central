@@ -49,7 +49,7 @@ Confirm with the client's accountant before relying on these figures:
 | Inventory | `central-warehouse` (always on)<br>`purchasing` (always on)<br>`inventory` (always on)<br>`central-price-list` (always on) | 19 | [inventory.md](inventory.md) |
 | Fixed Assets | `fixed-assets` (Preferences → Features → Fixed assets) | 7 | [fixed-assets.md](fixed-assets.md) |
 | Tax | `tax` (Preferences → Features → Tax) | 3 | [tax.md](tax.md) |
-| Reports | `central-warehouse` (always on)<br>`reports` (always on)<br>`tax` (Preferences → Features → Tax)<br>`payroll` (Preferences → Features → Payroll entries and salary components) | 5 | [reports.md](reports.md) |
+| Reports | `central-salespeople` (always on)<br>`central-warehouse` (always on)<br>`reports` (always on)<br>`tax` (Preferences → Features → Tax)<br>`payroll` (Preferences → Features → Payroll entries and salary components) | 6 | [reports.md](reports.md) |
 | Settings | `settings` (always on)<br>`approval` (Preferences → Features → Transaction approval)<br>`central-ops` (always on) | 8 | [settings.md](settings.md) |
 
 ## How to read a page

@@ -16,7 +16,8 @@ use Illuminate\Console\Scheduling\Schedule;
 /**
  * Salespeople as logins: every Sales login is a salesperson (Penjual) its
  * lines, commission and targets can name, and each sales or marketing seat
- * reads its own receivables and sales on My Sales. Always on.
+ * reads its own receivables and sales on My Sales, and its own sales in
+ * charts on the Sales Report. Always on.
  */
 final class SalespeopleModule extends BaseModule
 {
@@ -27,7 +28,7 @@ final class SalespeopleModule extends BaseModule
 
     public static function menuKeys(): array
     {
-        return [CentralScreen::MySales];
+        return [CentralScreen::MySales, CentralScreen::SalesReport];
     }
 
     public static function boot(ModuleContext $context): void

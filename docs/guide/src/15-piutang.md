@@ -349,3 +349,33 @@ Faktur masuk ke penjual baris pertamanya; bila kosong, ke penjual pelanggannya.
 > **Tips** — Setelah login Sales dibuat atau diimpor, perintah `central:salespeople` (berjalan setiap
 > hari pukul 06.40, dan otomatis setelah `central:import-staff`) menghubungkan login ke penjual dan
 > mengisi penjual pelanggan yang masih kosong dari kursi sales-nya.
+
+## UC 15.7 — Grafik penjualan
+
+| | |
+|---|---|
+| **Aktor** | Sales dan Marketing (pelanggannya sendiri); Owner, Keuangan dan Pembelian (semua penjualan) |
+| **Pemicu** | Rapat penjualan, rencana kunjungan, atau rencana belanja stok |
+| **Prasyarat** | Hak Lihat pada **Laporan Penjualan** |
+| **Hasil** | Terlihat bulan mana yang ramai, barang mana yang paling laku, dan merek serta kategori mana yang paling banyak terjual |
+
+### Langkah
+
+1. Buka **Laporan**, lalu **Laporan Penjualan**.
+2. Pilih periode di **Dari** dan **Sampai** (bawaan: awal tahun sampai hari ini). Di **Diukur
+   dengan**, pilih **Nilai bersih** (sebelum PPN) atau **Kuantitas** (dalam satuan dasar).
+3. Bila perlu, batasi pada satu **Cabang**, **Merek** atau **Kategori**. Semua grafik ikut berubah.
+4. Empat angka di atas memuat penjualan neto, jumlah faktur, jumlah pelanggan dan jumlah barang
+   yang terjual.
+5. Baca empat grafik: **Penjualan per bulan** (setiap bulan dalam periode, termasuk bulan tanpa
+   penjualan), **Barang terlaris** (sepuluh teratas), **Per merek** dan **Per kategori**.
+6. Arahkan kursor ke batang (atau pindah dengan Tab) untuk melihat nilai bersih, kuantitas dan
+   porsinya. Klik **Tampilkan sebagai tabel** untuk melihat angkanya; tabel Barang terlaris
+   memuat semua barang yang terjual.
+
+![Gambar: Laporan Penjualan bagi Sales](img/laporan-penjualan.jpg)
+
+> **Aturan** — Laporan Penjualan dihitung dari faktur penjualan, sebelum PPN. Retur tidak
+> dikurangkan; lihat retur di Analisis Produk (tampilan Paling banyak diretur). Sales dan Marketing
+> hanya melihat pelanggannya sendiri, sama seperti di Penjualan Saya. Laporan ini tidak memuat harga
+> pokok atau laba.

@@ -2412,6 +2412,65 @@ html.ae-framed .ae-home {
 .ae-bars-value { text-align: right; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .ae-bars-fill { transition: none; } }
 
+/* The Sales Report: four figures, then the charts on cards, two by two (the months across the top). One hue, the accent;
+   the text in the text inks; each mark answers hover and focus with its figures, and each chart has its table. */
+.ae-report-note { margin: 0; font-size: 12px; line-height: 18px; color: var(--ae-muted); text-wrap: pretty; }
+.ae-report-note strong { color: var(--ae-ink-2); font-weight: 600; }
+.ae-report-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ae-gap-card); margin: 0; }
+.ae-report-figure { padding: var(--ae-pad-card); border-radius: var(--ae-radius); background: var(--ae-surface); box-shadow: 0 0 0 1px var(--ae-card-edge), var(--ae-shadow-card); }
+.ae-report-figure dt { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ae-muted); }
+.ae-report-figure dd { margin: 4px 0 0; font-size: 20px; line-height: 26px; font-weight: 600; color: var(--ae-ink); font-variant-numeric: tabular-nums; }
+.ae-report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ae-gap-card); align-items: start; }
+.ae-chart { min-width: 0; padding: var(--ae-pad-card); border-radius: var(--ae-radius); background: var(--ae-surface); box-shadow: 0 0 0 1px var(--ae-card-edge), var(--ae-shadow-card); }
+.ae-chart--wide { grid-column: 1 / -1; }
+.ae-chart-head { margin: 0 0 12px; }
+.ae-chart-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ae-ink); text-wrap: balance; }
+.ae-chart-caption { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: var(--ae-muted); }
+.ae-chart-empty { margin: 0; padding: 24px 0; font-size: 13px; color: var(--ae-muted); text-align: center; }
+
+.ae-hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ae-hbar { position: relative; display: grid; grid-template-columns: minmax(0, 11rem) 1fr minmax(5.5rem, auto); align-items: center; gap: 10px; min-height: 28px; padding: 0 4px; border-radius: var(--ae-radius-sm); font-size: 12px; color: var(--ae-ink); outline: none; transition-property: background-color; transition-duration: var(--duration-quick); transition-timing-function: var(--ease-out); }
+.ae-hbar:hover, .ae-hbar:focus-visible { background: var(--ae-surface-sunken); }
+.ae-hbar:focus-visible { box-shadow: 0 0 0 2px var(--ae-focus-ring); }
+.ae-hbar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ae-hbar-track { height: 10px; border-radius: 0 4px 4px 0; background: var(--ae-neutral-bg); overflow: hidden; }
+.ae-hbar-fill { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--ae-accent-fill); transition: width var(--duration-slow) var(--ease-out); }
+.ae-hbar-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--ae-ink-2); }
+
+.ae-vbars { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; }
+.ae-vbar { position: relative; display: grid; gap: 6px; justify-items: center; padding: 4px 0 0; border-radius: var(--ae-radius-sm); outline: none; transition-property: background-color; transition-duration: var(--duration-quick); transition-timing-function: var(--ease-out); }
+.ae-vbar:hover, .ae-vbar:focus-visible { background: var(--ae-surface-sunken); }
+.ae-vbar:focus-visible { box-shadow: 0 0 0 2px var(--ae-focus-ring); }
+.ae-vbar-plot { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 168px; padding-top: 20px; border-bottom: 1px solid var(--ae-rule); }
+.ae-vbar-fill { display: block; width: min(28px, 70%); border-radius: 4px 4px 0 0; background: var(--ae-accent-fill); transition: height var(--duration-slow) var(--ease-out); }
+.ae-vbar-peak { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 11px; line-height: 16px; white-space: nowrap; color: var(--ae-ink-2); font-variant-numeric: tabular-nums; }
+.ae-vbar-label { padding-bottom: 4px; font-size: 11px; line-height: 16px; color: var(--ae-muted); white-space: nowrap; }
+
+.ae-chart-tip { position: absolute; z-index: 20; left: 50%; bottom: calc(100% + 6px); display: grid; gap: 2px; min-width: 11rem; padding: 8px 10px; border-radius: var(--ae-radius); background: var(--tt-bg); color: var(--tt-fg); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: var(--ae-shadow-pop); pointer-events: none; opacity: 0; transform: translateX(-50%) scale(var(--scale-small)); transform-origin: bottom center; transition-property: opacity, transform; transition-duration: var(--tt-out-dur); transition-timing-function: var(--tt-out-ease); }
+.ae-chart-tip strong { font-weight: 600; }
+.ae-hbar:hover .ae-chart-tip, .ae-hbar:focus-visible .ae-chart-tip, .ae-vbar:hover .ae-chart-tip, .ae-vbar:focus-visible .ae-chart-tip { opacity: 1; transform: translateX(-50%) scale(1); transition-duration: var(--tt-in-dur); transition-delay: var(--tt-delay); transition-timing-function: var(--tt-in-ease); }
+
+/* The months at either end open their figures inward, so the card's edge never cuts them. */
+.ae-vbar:nth-child(-n+2) .ae-chart-tip { left: 0; transform: scale(var(--scale-small)); transform-origin: bottom left; }
+.ae-vbar:nth-last-child(-n+2) .ae-chart-tip { left: auto; right: 0; transform: scale(var(--scale-small)); transform-origin: bottom right; }
+.ae-vbar:nth-child(-n+2):hover .ae-chart-tip, .ae-vbar:nth-child(-n+2):focus-visible .ae-chart-tip,
+.ae-vbar:nth-last-child(-n+2):hover .ae-chart-tip, .ae-vbar:nth-last-child(-n+2):focus-visible .ae-chart-tip { transform: scale(1); }
+
+.ae-chart-data { margin-top: 12px; border-top: 1px solid var(--ae-line); padding-top: 8px; }
+.ae-chart-data summary { cursor: pointer; width: fit-content; min-height: 28px; display: flex; align-items: center; font-size: 12px; font-weight: 600; color: var(--ae-accent); }
+.ae-chart-data summary:focus-visible { outline: 2px solid var(--ae-focus-ring); outline-offset: 2px; border-radius: var(--ae-radius-sm); }
+.ae-chart-data[open] summary { margin-bottom: 6px; }
+.ae-chart-table { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--ae-ink); }
+.ae-chart-table th { padding: 6px 8px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ae-muted); border-bottom: 1px solid var(--ae-line); }
+.ae-chart-table td { padding: 6px 8px; border-bottom: 1px solid var(--ae-line); }
+.ae-chart-table .ae-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ae-chart-table .ae-mono { font-family: var(--font-mono, ui-monospace, monospace); }
+
+@media (max-width: 1279.98px) { .ae-report-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767.98px) { .ae-report-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ae-hbar { grid-template-columns: minmax(0, 7rem) 1fr auto; } }
+@media (prefers-reduced-motion: reduce) { .ae-hbar-fill, .ae-vbar-fill { transition: none; } .ae-chart-tip { transition: none; } }
+@media (forced-colors: active) { .ae-hbar-fill, .ae-vbar-fill { background: CanvasText; } .ae-chart-tip { border: 1px solid CanvasText; } }
+
 /* ---------- Topbar: the brand, approvals bell, who is signed in ---------- */
 
 /* The company's mark (filament.shell.brand): alone, sized to the topbar, or beside its name in the workspace's menu. */

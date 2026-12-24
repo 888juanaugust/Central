@@ -159,6 +159,7 @@ dicantumkan.
 | Layar | Nama Inggris | Fungsi | Catatan |
 |---|---|---|---|
 | Analisis Produk\* | Product Analytics | Paling laku, paling jarang diambil, tidak pernah terjual, stok tertua, paling banyak diretur, perputaran | |
+| Laporan Penjualan\* | Sales Report | Grafik penjualan per bulan, barang terlaris, per merek dan per kategori, masing-masing dengan tabelnya; Sales dan Marketing melihat pelanggannya sendiri | |
 | Daftar Laporan | Report Catalogue | Katalog laporan (neraca, laba rugi, buku besar, umur piutang dan utang, laporan per penjual, laporan pembelian, dan lainnya), dihitung saat dibuka, ekspor Excel | |
 | SPT PPN / PPNBM | VAT Return | Rekap pajak keluaran dan masukan per masa | |
 | SPT PPh Ps.21 | Income Tax Art. 21 Return | Penggajian sebulan dan ekspor BPMP | |

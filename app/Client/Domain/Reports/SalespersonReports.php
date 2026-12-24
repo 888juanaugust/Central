@@ -169,23 +169,32 @@ final class SalespersonReports
                 if ($visible !== null && ($doc['type'] !== 'sales_invoice' || ! $visible->has($doc['id']))) {
                     continue;
                 }
+                // Whether the customer has paid the invoice in full, today: its commission is then in hand;
+                // otherwise it waits on the balance. A return settles at once.
+                $isInvoice = $doc['type'] === 'sales_invoice';
+                $balance = $isInvoice ? max(0, $document->balance()) : null;
+                $settled = ! $isInvoice || $document->payment_status === 'paid' || $balance === 0;
                 $rows[] = [
                     'id' => $doc['type'].$doc['id'].'-'.$id,
                     'salesman_id' => (int) $id,
                     'salesman' => $names[(int) $id] ?? '?',
                     'trans_date' => $document->trans_date?->toDateString(),
                     'number' => $document->number,
-                    'kind' => $doc['type'] === 'sales_invoice' ? __('Invoice') : __('Return'),
+                    'kind' => $isInvoice ? __('Invoice') : __('Return'),
                     'customer' => $document->customer?->name ?? '—',
                     'sales' => $doc['sales'],
                     'profit' => $doc['profit'],
                     'commission' => $shares[$i],
+                    'customer_paid' => $isInvoice ? ($settled ? __('Paid in full') : __('Not yet paid')) : '—',
+                    'balance' => $balance,
+                    'commission_paid' => $settled ? $shares[$i] : 0,
+                    'commission_unpaid' => $settled ? 0 : $shares[$i],
                 ];
             }
         }
         usort($rows, fn ($a, $b) => [$a['salesman'], $a['trans_date'], $a['number']] <=> [$b['salesman'], $b['trans_date'], $b['number']]);
 
-        return $this->grouped($rows, ['sales', 'profit', 'commission']);
+        return $this->grouped($rows, ['sales', 'profit', 'commission', 'balance', 'commission_paid', 'commission_unpaid']);
     }
 
     /**

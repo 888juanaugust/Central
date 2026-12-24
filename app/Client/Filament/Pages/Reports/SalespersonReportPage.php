@@ -133,6 +133,9 @@ abstract class SalespersonReportPage extends ReportPage
                 static::money('sales', __('Sales')),
                 $this->showsProfit() ? static::money('profit', __('Gross profit')) : null,
                 static::money('commission', __('Commission')),
+                static::money('balance', __('Balance')),
+                static::money('commission_paid', __('Commission, paid')),
+                static::money('commission_unpaid', __('Commission, not yet paid')),
             ])),
         };
     }
@@ -143,7 +146,7 @@ abstract class SalespersonReportPage extends ReportPage
             'unpaid' => [__('fields.salesman'), __('Date'), __('Invoice No.'), __('Customer'), __('Ages from'), __('Due date'), __('Days'), __('Total'), __('Paid'), __('Balance')],
             'aging' => [__('fields.salesman'), __('Customer'), __('Open'), ...array_column(AgingBuckets::all(), 'label'), __('Total'), __('Oldest (days)')],
             'invoices' => [__('fields.salesman'), __('Date'), __('Invoice No.'), __('Customer'), __('Tax base'), __('VAT'), __('Total'), __('Balance'), __('Status')],
-            default => array_values(array_filter([__('fields.salesman'), __('Date'), __('Document No.'), __('Document'), __('Customer'), __('Sales'), $this->showsProfit() ? __('Gross profit') : null, __('Commission')])),
+            default => array_values(array_filter([__('fields.salesman'), __('Date'), __('Document No.'), __('Document'), __('Customer'), __('Sales'), $this->showsProfit() ? __('Gross profit') : null, __('Commission'), __('Customer paid'), __('Balance'), __('Commission, paid'), __('Commission, not yet paid')])),
         };
     }
 
@@ -156,7 +159,7 @@ abstract class SalespersonReportPage extends ReportPage
             'unpaid' => [$name, $get('trans_date'), $get('number'), $get('customer'), $get('accepted'), $get('due_date'), $get('days'), $get('total'), $get('paid'), $get('balance')],
             'aging' => [$name, $get('customer'), $get('invoices'), ...array_map(fn (array $bucket) => $get($bucket['key']), AgingBuckets::all()), $get('total'), $get('oldest_days')],
             'invoices' => [$name, $get('trans_date'), $get('number'), $get('customer'), $get('amount'), $get('tax'), $get('total'), $get('balance'), $get('status')],
-            default => array_values(array_merge([$name, $get('trans_date'), $get('number'), $get('kind'), $get('customer'), $get('sales')], $this->showsProfit() ? [$get('profit')] : [], [$get('commission')])),
+            default => array_values(array_merge([$name, $get('trans_date'), $get('number'), $get('kind'), $get('customer'), $get('sales')], $this->showsProfit() ? [$get('profit')] : [], [$get('commission'), $get('customer_paid'), $get('balance'), $get('commission_paid'), $get('commission_unpaid')])),
         };
     }
 }

@@ -127,6 +127,31 @@ class SalespersonReportsTest extends TestCase
         $this->assertSame([$this->budi->id], array_values(array_unique(array_column($own, 'salesman_id'))), 'a seat sees only its own pay');
     }
 
+    public function test_commission_per_invoice_tells_what_the_customer_has_paid_from_what_is_still_owed(): void
+    {
+        SalesmanCommission::query()->create(['name' => 'Three percent', 'active_period' => 'forever', 'salesman_scope' => 'all', 'requirement' => 'none', 'gain_type' => 'percent', 'gain_basis' => 'sales_value', 'gain_value' => 3, 'is_active' => true]);
+        $paid = $this->sell(1, 100_000, $this->budi, '2026-10-05');
+        $open = $this->sell(2, 100_000, $this->budi, '2026-10-06');
+        $this->receive($paid, 100_000);
+        $this->receive($open, 50_000);
+
+        $rows = app(SalespersonReports::class)->commission(new Period('2026-10-01', '2026-10-31'));
+        $detail = collect($this->detail($rows))->keyBy('number');
+
+        $this->assertSame(__('Paid in full'), $detail[$paid->number]['customer_paid']);
+        $this->assertSame(0, $detail[$paid->number]['balance']);
+        $this->assertSame(3_000, $detail[$paid->number]['commission_paid']);
+        $this->assertSame(0, $detail[$paid->number]['commission_unpaid']);
+        $this->assertSame(__('Not yet paid'), $detail[$open->number]['customer_paid']);
+        $this->assertSame(150_000, $detail[$open->number]['balance']);
+        $this->assertSame(0, $detail[$open->number]['commission_paid']);
+        $this->assertSame(6_000, $detail[$open->number]['commission_unpaid']);
+        $grand = collect($rows)->firstWhere('id', 'grand');
+        $this->assertSame(3_000, $grand['commission_paid']);
+        $this->assertSame(6_000, $grand['commission_unpaid']);
+        $this->assertSame($grand['commission'], $grand['commission_paid'] + $grand['commission_unpaid']);
+    }
+
     public function test_a_seat_reads_only_its_own_customers(): void
     {
         $stranger = $this->sampleCustomer(['number' => 'C-OTHER', 'name' => 'Toko Lain', 'branch_id' => $this->jakarta->id]);

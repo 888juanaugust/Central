@@ -222,7 +222,8 @@
 
     ['input', 'change', 'keydown', 'paste'].forEach(function (type) {
         document.addEventListener(type, function (event) {
-            if (event.isTrusted) {
+            // Into the page's own form: a search box, a filter or a dialog's form (which goes with its dialog) is no unsaved work.
+            if (event.isTrusted && event.target instanceof Element && event.target.closest('form') && !event.target.closest('.fi-modal')) {
                 typed = true;
             }
         }, true);
@@ -250,6 +251,7 @@
                     // A new hash from the server means the form was just saved or reset.
                     if (wire && wire.savedDataHash !== before) {
                         snapshot(payload.component);
+                        typed = false; // saved: what was typed is kept
                     }
                 }, 600);
             });
@@ -275,21 +277,31 @@
         // there is one, else the test Filament's unsaved-changes alert uses (the saved hash).
         isDirty: function () {
             try {
-                if (!window.Livewire || !window.jsMd5) {
-                    return false;
+                if (!window.Livewire) {
+                    return typed;
                 }
 
-                return window.Livewire.all().some(function (component) {
+                var tracked = window.Livewire.all().filter(function (component) {
                     var wire = component.$wire;
 
-                    if (!wire || typeof wire.savedDataHash !== 'string' || wire.savedDataHash === '') {
-                        return false;
-                    }
+                    return wire && typeof wire.savedDataHash === 'string' && wire.savedDataHash !== '';
+                });
 
+                // A page whose form Filament does not track (a page of its own) counts as changed once someone typed on it.
+                if (tracked.length === 0) {
+                    return typed;
+                }
+
+                return tracked.some(function (component) {
+                    var wire = component.$wire;
                     var now = JSON.stringify(wire.data);
                     var base = baselines.get(component);
 
-                    return base !== undefined ? now !== base : window.jsMd5(now.replace(/\\/g, '')) !== wire.savedDataHash;
+                    if (base !== undefined) {
+                        return now !== base;
+                    }
+
+                    return window.jsMd5 ? window.jsMd5(now.replace(/\\/g, '')) !== wire.savedDataHash : typed;
                 });
             } catch (error) {
                 return false;

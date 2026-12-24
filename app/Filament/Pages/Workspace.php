@@ -53,7 +53,7 @@ class Workspace extends Page
                 'dashboard' => __('Dashboard'),
                 'close' => __('Close tab'),
                 'loading' => __('Loading…'),
-                'closedOldest' => __('Up to :max tabs stay open, so “:title” was closed.', ['max' => self::MAX_TABS]),
+                'makeRoom' => __('Up to :max tabs stay open. Close “:title” to open this screen?', ['max' => self::MAX_TABS]),
                 'full' => __('Up to :max tabs stay open, and every other tab has unsaved changes. Save or close one first.', ['max' => self::MAX_TABS]),
                 'unsaved' => __('This tab has unsaved changes. Close it anyway?'),
             ],

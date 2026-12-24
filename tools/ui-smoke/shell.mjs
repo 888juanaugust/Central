@@ -398,6 +398,17 @@ try {
         await page.waitForTimeout(400);
     }
     const before = await tabs();
+    // A screen already open comes to the front, however its address was written.
+    await page.evaluate(() => window.aeShell.open('/admin/company/branch/'));
+    await page.waitForTimeout(400);
+    check((await tabs()).length === before.length, 'a screen already open is not opened twice');
+    // At the limit nothing closes unasked: saying no keeps every tab, saying yes makes room.
+    let roomAsked = '';
+    page.once('dialog', (dialog) => { roomAsked = dialog.message(); dialog.dismiss(); });
+    await page.evaluate(() => window.aeShell.open('/admin/general-ledger/journal-voucher'));
+    await page.waitForTimeout(800);
+    check(roomAsked !== '' && (await tabs()).length === 10 && !(await tabs()).some((title) => /journal|jurnal/i.test(title)), `at the limit a tab closes only when the person says so (${roomAsked})`);
+    page.once('dialog', (dialog) => dialog.accept());
     await page.evaluate(() => window.aeShell.open('/admin/general-ledger/journal-voucher'));
     await page.waitForTimeout(2500);
     const after = await tabs();
@@ -405,7 +416,6 @@ try {
     check((await gaps()).every((gap) => gap === 6), `the tabs stand side by side again after one took another's place (${(await gaps()).join()})`);
     check(after.includes('Create Sales Invoice'), 'the tab with unsaved changes is never the one closed');
     check(await page.locator('.ae-tab [role="tab"]').last().getAttribute('aria-selected') === 'true', 'the new screen is in front');
-    check(await page.locator('.fi-no-notification').first().isVisible().catch(() => false), 'a notice says which tab was closed');
     await page.screenshot({ path: path.join(out, 'shell-limit.png') });
 
     // Ten tabs do not fit a 1024px window: the row scrolls to the tab in front, wherever it was before.

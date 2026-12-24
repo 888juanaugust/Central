@@ -3,8 +3,9 @@
  * page, created once and only shown or hidden, so its screen keeps its live
  * state. The list of tabs (not what was typed) is kept per sign-in in
  * localStorage and reopened after a reload; a new sign-in starts from the
- * dashboard alone. At the limit, opening a screen closes the tab used least
- * recently (never one with unsaved changes) and says so.
+ * dashboard alone. A screen already open is brought to the front, never opened
+ * twice. At the limit, opening a screen asks before the tab used least recently
+ * (never one with unsaved changes) gives way.
  *
  * A module's screens open as a view over the frames, which stay mounted under
  * it. The workspace owns which module is open; every change of the shell's
@@ -106,7 +107,7 @@ window.aeWorkspace = function (cfg) {
                 return;
             }
 
-            var existing = this.tabs.find((tab) => tab.url === url || tab.src === url);
+            var existing = this.tabFor(url);
 
             if (existing) {
                 this.activate(existing.id);
@@ -114,6 +115,7 @@ window.aeWorkspace = function (cfg) {
                 return;
             }
 
+            // At the limit a tab gives way only when the person says so: the one used longest ago that holds nothing unsaved.
             if (this.tabs.length >= this.cfg.maxTabs) {
                 var spare = this.leastRecent();
 
@@ -123,13 +125,30 @@ window.aeWorkspace = function (cfg) {
                     return;
                 }
 
-                this.close(spare.id);
-                this.notify(this.labels.closedOldest.replace(':title', spare.title));
+                if (!window.confirm(this.labels.makeRoom.replace(':title', spare.title)) || !this.close(spare.id)) {
+                    return;
+                }
             }
 
             var id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
             this.animateStrip(() => this.tabs.push({ id: id, url: url, src: url, title: title || this.labels.loading, pinned: false, used: Date.now() }));
             this.activate(id);
+        },
+
+        // The tab already showing an address. An address without a query is the screen itself: a tab on that
+        // screen is it, whatever its list's search or page. One with a query (a filter, a source document) is
+        // that address only.
+        tabFor(url) {
+            var bare = (address) => String(address).split('#')[0].replace(/\/+(?=\?|$)/, '');
+            var path = (address) => bare(address).split('?')[0];
+            var wanted = bare(url);
+            var exact = this.tabs.find((tab) => bare(tab.url) === wanted || bare(tab.src) === wanted);
+
+            if (exact || wanted.indexOf('?') >= 0) {
+                return exact || null;
+            }
+
+            return this.tabs.find((tab) => path(tab.url) === wanted || path(tab.src) === wanted) || null;
         },
 
         activate(id) {
@@ -342,9 +361,10 @@ window.aeWorkspace = function (cfg) {
             }
         },
 
+        // The strip's notices share one id, so a new one takes the place of the last instead of piling up.
         notify(message) {
             if (typeof window.FilamentNotification === 'function') {
-                new window.FilamentNotification().title(message).info().persistent().send(); // every notice stays until closed
+                new window.FilamentNotification().id('ae-tab-strip').title(message).info().persistent().send(); // every notice stays until closed
             }
         },
 

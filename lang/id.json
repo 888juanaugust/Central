@@ -2803,7 +2803,6 @@
     "Until": "Sampai",
     "Until the bank honours the giro, the receipt posts nothing and the invoice stays open in aging and collections; it settles on the clearing day, straight to the bank. A bounced giro leaves the invoice open.": "Sampai bank mencairkan giro, penerimaan tidak memposting apa pun dan faktur tetap terbuka di umur piutang dan penagihan; faktur lunas pada hari giro cair, langsung ke bank. Giro yang ditolak membiarkan faktur tetap terbuka.",
     "Up to :max tabs stay open, and every other tab has unsaved changes. Save or close one first.": "Paling banyak :max tab terbuka, dan tab lainnya punya perubahan yang belum disimpan. Simpan atau tutup salah satu dulu.",
-    "Up to :max tabs stay open, so “:title” was closed.": "Paling banyak :max tab terbuka, jadi “:title” ditutup.",
     "Up to the month of": "Sampai dengan bulan",
     "UPC / barcode": "UPC / barcode",
     "Update item cost when a sales return is saved again": "Perbarui biaya barang saat retur penjualan disimpan ulang",
@@ -2987,5 +2986,6 @@
     "Your sales will contact you; the status shows under Claims.": "Sales Anda akan menghubungi Anda; statusnya tampil di menu Klaim.",
     "Yours faithfully": "Hormat kami",
     "Zakat or religious donations through the employer": "Zakat atau sumbangan keagamaan melalui pemberi kerja",
-    "Zero drops a line. Prices are set when the order is placed; it goes to your marketing for approval.": "Nol menghapus baris. Harga ditetapkan saat pesanan diajukan; pesanan menunggu persetujuan marketing Anda."
+    "Zero drops a line. Prices are set when the order is placed; it goes to your marketing for approval.": "Nol menghapus baris. Harga ditetapkan saat pesanan diajukan; pesanan menunggu persetujuan marketing Anda.",
+    "Up to :max tabs stay open. Close “:title” to open this screen?": "Paling banyak :max tab terbuka. Tutup “:title” untuk membuka layar ini?"
 }

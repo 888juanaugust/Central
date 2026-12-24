@@ -91,7 +91,7 @@ class CentralGroupSeeder extends Seeder
         // Payroll is Finance's: the employees and their pay components. The payroll entries (General Ledger) and the
         // Art. 21 return and slips (Reports) come with the groups Finance holds whole.
         $payroll = [MenuKey::Employees, MenuKey::SalaryComponents];
-        $salesRead = [MenuKey::DeliveryOrders, MenuKey::SalesInvoices, MenuKey::SalesReceipts, MenuKey::SalesReturns, MenuKey::ItemsAndServices, MenuKey::StockByWarehouse, MenuKey::OrderFulfilment, MenuKey::PriceCategories, MenuKey::SalesTargets, MenuKey::SalesmanCommissions, CentralScreen::PriceList, CentralScreen::CustomerPrices, CentralScreen::CustomerTypes, CentralScreen::BuyerAccounts, CentralScreen::ProductAnalytics, CentralScreen::MySales, CentralScreen::Authorizations, MenuKey::Calendar, MenuKey::Contacts];
+        $salesRead = [MenuKey::DeliveryOrders, MenuKey::SalesInvoices, MenuKey::SalesReceipts, MenuKey::SalesReturns, MenuKey::ItemsAndServices, MenuKey::StockByWarehouse, MenuKey::PriceCategories, MenuKey::SalesTargets, MenuKey::SalesmanCommissions, CentralScreen::PriceList, CentralScreen::CustomerPrices, CentralScreen::CustomerTypes, CentralScreen::BuyerAccounts, CentralScreen::ProductAnalytics, CentralScreen::MySales, CentralScreen::Authorizations, MenuKey::Calendar, MenuKey::Contacts];
 
         return [
             self::ADMINISTRATOR => [
@@ -103,7 +103,7 @@ class CentralGroupSeeder extends Seeder
                 [HakKhusus::SeeCreditData],
             ],
             CentralGroups::MARKETING => [
-                $this->grant([MenuKey::SalesOrders, CentralScreen::BuyerAccounts, CentralScreen::SiteImages], self::ALL) + $this->grant([...$salesWork, CentralScreen::OrderApprovals, CentralScreen::DeliveryWatch, MenuKey::SalesInvoices, MenuKey::InvoiceExchanges], self::WORK) + $this->grant([CentralScreen::SettlementClaims], self::FILE) + $this->grant($salesRead, self::READ),
+                $this->grant([MenuKey::SalesOrders, CentralScreen::BuyerAccounts, CentralScreen::SiteImages], self::ALL) + $this->grant([...$salesWork, CentralScreen::OrderApprovals, CentralScreen::DeliveryWatch, MenuKey::SalesInvoices, MenuKey::InvoiceExchanges], self::WORK) + $this->grant([CentralScreen::SettlementClaims], self::FILE) + $this->grant([...$salesRead, MenuKey::OrderFulfilment], self::READ),
                 [HakKhusus::SeeCreditData, HakKhusus::ApproveTransactions],
             ],
             CentralGroups::PURCHASING => [

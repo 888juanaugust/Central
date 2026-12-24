@@ -44,6 +44,8 @@ class RightsMatrixTest extends TestCase
         $this->assertEqualsCanonicalizing(['view', 'print'], $this->rights(CentralGroups::SALES, CentralScreen::PriceList));
         $this->assertSame([], $this->rights(CentralGroups::SALES, CentralScreen::OrderApprovals));
         $this->assertSame([HakKhusus::SeeCreditData->value], $this->special(CentralGroups::SALES));
+        $this->assertSame([], $this->rights(CentralGroups::SALES, MenuKey::OrderFulfilment), 'the warehouse fulfils; a salesperson follows the order itself');
+        $this->assertEqualsCanonicalizing(['view', 'print'], $this->rights(CentralGroups::MARKETING, MenuKey::OrderFulfilment));
 
         // Marketing approves and erases drafts, sees credit data, sets no price.
         $this->assertEqualsCanonicalizing(['view', 'create', 'update', 'delete', 'print'], $this->rights(CentralGroups::MARKETING, MenuKey::SalesOrders));

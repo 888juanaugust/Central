@@ -250,7 +250,7 @@ dalam bahasa perusahaan.
      Penerimaan Penjualan, Retur Penjualan, Pelanggan, Jenis Pelanggan, Harga Pelanggan, Klaim
      Pelunasan, Klaim Retur, Penagihan, Check In, Komisi Penjual, Target Penjualan;
    - **Kas & Bank**: Klaim Biaya;
-   - **Persediaan**: Barang & Jasa, Daftar Harga, Barang per Gudang, Pemenuhan Pesanan;
+   - **Persediaan**: Barang & Jasa, Daftar Harga, Barang per Gudang;
    - **Perusahaan**: Kalender, Kontak; **Laporan**: Analisis Produk.
 3. Gudang, seperti Joko Susilo, hanya melihat:
    - **Persediaan**: Pemenuhan, Lembar Hitung, Barang per Gudang, Umur Stok;

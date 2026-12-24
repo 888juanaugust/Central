@@ -2472,7 +2472,7 @@ html.ae-framed .ae-home {
 
 /* The customer's credit tab: where the customer stands, in words and an icon, then the figures. */
 .ae-customer-credit { display: grid; gap: var(--ae-gap-card); }
-.ae-standing { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0; padding: 6px 12px; border-radius: var(--ae-radius-full); font-size: 13px; line-height: 20px; font-weight: 600; }
+.ae-standing { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0; padding: 6px 12px; border-radius: var(--ae-radius-sm); font-size: 13px; line-height: 20px; font-weight: 600; }
 .ae-standing-icon { width: 18px; height: 18px; flex: none; }
 .ae-standing--good { background: var(--ae-success-bg); color: var(--ae-success-fg); }
 .ae-standing--warning { background: var(--ae-warning-bg); color: var(--ae-warning-fg); }

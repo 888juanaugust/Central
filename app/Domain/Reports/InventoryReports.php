@@ -26,7 +26,7 @@ final class InventoryReports
             ->first();
         $qty = BigDecimal::of((string) ($before->qty ?? '0'));
         $value = (int) ($before->value ?? 0);
-        $rows = [['id' => 0, 'trans_date' => $period->from, 'source' => 'Opening balance', 'warehouse' => '', 'in' => '', 'out' => '', 'unit_cost' => '', 'balance_qty' => (string) $qty->toScale(4), 'balance_value' => $value]];
+        $rows = [['id' => 0, 'trans_date' => $period->from, 'source' => __('Opening balance'), 'warehouse' => '', 'in' => '', 'out' => '', 'unit_cost' => '', 'balance_qty' => (string) $qty->toScale(4), 'balance_value' => $value]];
 
         $movements = StockMovement::query()->active()
             ->with(['warehouse', 'posting.document'])

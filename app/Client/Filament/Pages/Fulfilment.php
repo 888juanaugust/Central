@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Client\Filament\Pages;
 
 use App\Client\Domain\Warehouse\DeliveryMaker;
+use App\Client\Domain\Warehouse\FulfilmentQueue;
 use App\Client\Domain\Warehouse\WarehouseScope;
-use App\Client\Models\StockReservation;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Shared\Format;
 use App\Filament\Resources\Sales\Deliveries\DeliveryResource;
@@ -145,19 +145,11 @@ class Fulfilment extends ErpPage implements HasTable
             ->emptyStateDescription(__('Approved orders whose goods are held in this warehouse appear here until they are delivered.'));
     }
 
-    /** Approved orders holding stock in the warehouse. */
     private function queue(): Builder
     {
         $warehouse = $this->warehouse();
-        if ($warehouse === null) {
-            return SalesOrder::query()->whereRaw('1 = 0');
-        }
-        $holding = StockReservation::query()->select('sales_order_id')
-            ->where('warehouse_id', $warehouse->id)
-            ->groupBy('sales_order_id')
-            ->havingRaw('SUM(quantity) > 0');
 
-        return SalesOrder::query()->with(['customer', 'branch'])->where('approval_status', SalesOrder::APPROVED)->whereIn('id', $holding);
+        return $warehouse === null ? SalesOrder::query()->whereRaw('1 = 0') : FulfilmentQueue::for($warehouse);
     }
 
     /** @var array<int, list<array{line: SalesOrderLine, quantity: string}>> */

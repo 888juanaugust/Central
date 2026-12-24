@@ -16,7 +16,7 @@
                                 <td class="py-1 pe-3">{{ $line->item?->number }} — {{ $line->item?->name }}</td>
                                 <td class="py-1 pe-3 text-end">
                                     <x-filament::input.wrapper class="inline-block w-28">
-                                        <x-filament::input type="number" min="0" step="any" wire:model="quantities.{{ $line->id }}" />
+                                        <x-filament::input type="number" min="0" step="any" wire:model="quantities.{{ $line->id }}" aria-label="{{ __('fields.quantity') }}: {{ $line->item?->number }} — {{ $line->item?->name }}" />
                                     </x-filament::input.wrapper>
                                 </td>
                                 <td class="py-1">{{ $line->unit?->name }}</td>

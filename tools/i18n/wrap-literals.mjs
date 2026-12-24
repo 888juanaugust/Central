@@ -11,17 +11,19 @@
  * What it wraps (the TranslationGuardTest fails on the same things):
  *  - the literal argument of ->label(), ->placeholder(), ->title() and the other
  *    label-like Filament methods listed in METHODS, single- or double-quoted;
- *    an interpolated "{$x} approved" becomes __(':x approved', ['x' => $x]);
+ *    an interpolated "{$x} approved" becomes __(':x approved', ['x' => $x]); also when a
+ *    closure makes it: ->modalHeading(fn ($record) => "Order {$record->number}");
  *  - Tab::make('Text'), Section::make('Text') and the other MAKES, when the text
  *    has an uppercase letter or a space (a key-like name is left alone);
  *  - the right-hand literals of => inside ->options([...]) arrays and match (...) {...}
  *    blocks under app/Filament, and inside label(), getLabel(), help(), options(),
  *    description(), title(), heading() methods anywhere under app/, when the
- *    text has an uppercase letter or a space;
+ *    text has an uppercase letter or a space (double-quoted ones too);
  *  - the message of new RuntimeException('...'), shown to the user in notifications;
  *  - the label of the column helpers (static::money('total', 'Total') and the like), the
  *    texts of $fail('...') in validation rules, and the headers listed in exportHeaders();
- *  - in Blade views, text between tags (>Text<) and placeholder="Text" attributes.
+ *  - in Blade views, text between tags (>Text<), placeholder="Text" attributes, and the
+ *    heading="Text" and description="Text" of a component (bound, so an apostrophe is escaped once).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +35,7 @@ const check = args.includes('--check');
 const targets = args.filter((a) => a !== '--check');
 const roots = targets.length ? targets.map((t) => path.resolve(root, t)) : [path.join(root, 'app'), path.join(root, 'resources/views')];
 
-export const METHODS = ['label', 'placeholder', 'helperText', 'hint', 'title', 'heading', 'description', 'modalHeading', 'modalDescription', 'modalSubmitActionLabel', 'modalCancelActionLabel', 'emptyStateHeading', 'emptyStateDescription', 'body', 'tooltip', 'successNotificationTitle', 'navigationLabel', 'addActionLabel'];
+export const METHODS = ['label', 'placeholder', 'helperText', 'hint', 'title', 'heading', 'description', 'modalHeading', 'modalDescription', 'modalSubmitActionLabel', 'modalCancelActionLabel', 'emptyStateHeading', 'emptyStateDescription', 'body', 'tooltip', 'successNotificationTitle', 'navigationLabel', 'addActionLabel', 'trueLabel', 'falseLabel'];
 export const MAKES = ['Tab', 'Section', 'Fieldset', 'Stat', 'TableColumn', 'Step'];
 export const LABEL_METHODS = ['label', 'getLabel', 'help', 'options', 'description', 'title', 'heading', 'statuses'];
 // Column helpers whose second argument is the column's label: static::money('total', 'Total').
@@ -92,6 +94,11 @@ function rewritePhp(src, file) {
         const converted = convertDoubleQuoted(lit);
         return converted === null ? m : `${open}${converted}${close}`;
     });
+
+    // ->modalHeading(fn (Order $record) => "Order {$record->number}"): the same methods, their text made by a closure.
+    const closure = String.raw`(->(?:${METHODS.join('|')})\(\s*(?:static\s+)?fn\s*\([^()]*\)(?:\s*:\s*\??\w+)?\s*=>\s*)`;
+    out = out.replace(new RegExp(String.raw`${closure}(${SQ})(?=\s*\))`, 'g'), (m, open, lit) => (isLabelish(inner(lit)) ? `${open}__(${lit})` : m));
+    out = out.replace(new RegExp(String.raw`${closure}(${DQ})(?=\s*\))`, 'g'), wrapWritten);
 
     // 3. Tab::make('Text') and the other label-carrying makes.
     out = out.replace(new RegExp(String.raw`((?:${MAKES.join('|')})::make\(\s*)(${SQ})`, 'g'), (m, open, lit) =>
@@ -186,7 +193,15 @@ function matchBracket(src, start, open, close) {
 function wrapArrowValues(block) {
     return block
         .replace(new RegExp(String.raw`(=>\s*)(${SQ})`, 'g'), (m, arrow, lit) => (isLabelish(inner(lit)) ? `${arrow}__(${lit})` : m))
-        .replace(new RegExp(String.raw`(\breturn\s+)(${SQ})(\s*;)`, 'g'), (m, ret, lit, end) => (isLabelish(inner(lit)) ? `${ret}__(${lit})${end}` : m));
+        .replace(new RegExp(String.raw`(\breturn\s+)(${SQ})(\s*;)`, 'g'), (m, ret, lit, end) => (isLabelish(inner(lit)) ? `${ret}__(${lit})${end}` : m))
+        .replace(new RegExp(String.raw`(\breturn\s+)(${DQ})(?=\s*;)`, 'g'), wrapWritten)
+        .replace(new RegExp(String.raw`(=>\s*)(${DQ})(?=\s*[,\])}])`, 'g'), wrapWritten);
+}
+
+/** Wraps a double-quoted literal when what is written between its interpolations is text: "{$from}-{$to}" has none. */
+function wrapWritten(m, before, lit) {
+    const converted = isLabelish(inner(lit).replace(/\{\$[^}]*\}|\$\w+(?:->\w+)*/g, '').trim()) ? convertDoubleQuoted(lit) : null;
+    return converted === null ? m : `${before}${converted}`;
 }
 
 /** "Giro {$record->giro->number} cleared" → __('Giro :number cleared', ['number' => $record->giro->number]); null when not worth it. */
@@ -239,5 +254,7 @@ function rewriteBlade(src) {
     });
     // placeholder="Text"
     out = out.replace(/(\splaceholder=")([A-Z][^"{}@]*)(")/g, (m, open, text, close) => `${open}{{ __('${text.replace(/'/g, "\\'")}') }}${close}`);
+    // heading="Text" and description="Text" of a component.
+    out = out.replace(/(\s)(heading|description)="([A-Z][^"{}@]*)"/g, (m, space, name, text) => `${space}:${name}="__('${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')"`);
     return out;
 }

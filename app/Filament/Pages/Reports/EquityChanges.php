@@ -31,7 +31,7 @@ class EquityChanges extends ReportPage
 
     public static function description(): string
     {
-        return "Equity at the start, capital movements, the period's income, equity at the end.";
+        return __('Equity at the start, capital movements, the period\'s income, equity at the end.');
     }
 
     protected function rows(): array

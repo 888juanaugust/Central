@@ -170,16 +170,19 @@ Motion uses the token scale in `theme.css` (DESIGN.md, Motion); the one JavaScri
 animation is the tab strip's GSAP Flip (`resources/js/workspace-motion.js`, bundled by
 Vite).
 
-**The shell is the workspace** (`App\Filament\Pages\Workspace`, the panel's home): a dark
-icon rail of the module groups, a tile menu per group built by `App\Filament\Shell\Menu`
-(tiles coloured by `MenuKey::kind()`), and every screen opened as a live tab in its own
-frame. Filament's sidebar is off (`->navigation(false)`). Screens need nothing special to
+**The shell is the workspace** (`App\Filament\Pages\Workspace`, the panel's home): a light
+menu on the left that names every module group (it folds to icons, and is a drawer under
+1024px), a navy band across the top with the bar on it, and over the band the sheet: a row of
+boxed tabs, each a live screen in its own frame. A module opens as a view in the sheet, over
+the frames: its tiles, built by `App\Filament\Shell\Menu`, grouped by `MenuKey::kind()` and
+coloured by `App\Filament\Shell\Hue`. Filament's sidebar is off (`->navigation(false)`). Screens need nothing special to
 live in a tab: `resources/js/shell/bridge.js` hides the chrome in a frame, opens links to
 other screens as new tabs and reports the tab's title. Form tabs stand down the left side as
 icons; a base form tab name has its icon in `App\Filament\Support\SideTabIcons`, a Central
 tab sets `->icon()` itself (`ShellMenuTest` fails otherwise). `npm run smoke:shell` drives
 the shell in Chromium. The buyer portal and the public site are built from the same
-tokens and typeface; they are not the workspace.
+tokens and typeface; they are not the workspace. The portal carries the menu, the band and the
+sheet on Filament's own layout (`resources/css/filament/portal/theme.css`, `npm run smoke:portal`).
 
 **UI work uses the design skills in `.claude/skills/`**: `impeccable`,
 `make-interfaces-feel-better`, `transitions-dev`, `transitions-polish` and the eight
@@ -194,6 +197,14 @@ set. This file wins over any skill: tokens from DESIGN.md, Geist only and nothin
 from a third party, both themes checked, every string through `__()`, and the content
 security policy. Motion respects `prefers-reduced-motion`. GSAP is added only when CSS
 cannot do the job, and only as an npm dependency bundled by Vite, never from a CDN.
+
+Beside them stand three framework skills, `filament-development`, `livewire-development`
+and `tailwindcss-development`, written from the installed packages for the versions the app
+runs (Filament 5, Livewire 4, Tailwind 4). Laravel Boost is a development dependency: its
+MCP server (`php artisan boost:mcp`, registered by an assistant's Laravel Boost plugin)
+searches the documentation of those versions with `search-docs`; its page script stays off
+(`config/boost.php`). `npm run a11y` runs the axe-core rules (WCAG A and AA) on running
+pages of the panel, the portal and the public site, in either theme.
 
 ## Invariants
 

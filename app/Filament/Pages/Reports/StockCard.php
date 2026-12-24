@@ -30,7 +30,7 @@ class StockCard extends ReportPage
 
     public static function description(): string
     {
-        return "One item's movements in and out with the running quantity and value, per warehouse or across all.";
+        return __('One item\'s movements in and out with the running quantity and value, per warehouse or across all.');
     }
 
     protected function usesBranch(): bool

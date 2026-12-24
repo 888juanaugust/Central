@@ -127,7 +127,7 @@ Selain email, faktur yang lewat 120 hari terlihat di beberapa tempat:
 ### Siapa diberi tahu
 
 Pelanggan (alamat email di data pelanggan), kursi sales dan kursi marketing pelanggan yang aktif.
-Tidak ada lonceng di panel untuk pemberitahuan ini.
+Tidak ada notifikasi di panel untuk pemberitahuan ini.
 
 ## UC 15.3 — Beku kredit setelah 150 hari
 

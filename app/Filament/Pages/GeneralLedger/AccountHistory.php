@@ -118,7 +118,7 @@ class AccountHistory extends ErpPage implements HasTable
             'trans_date' => $from ? Format::date($from) : '',
             'source_number' => '',
             'source_type' => '',
-            'description' => 'Opening balance',
+            'description' => __('Opening balance'),
             'amount' => '',
             'side' => '',
             'balance' => Format::number($balance),

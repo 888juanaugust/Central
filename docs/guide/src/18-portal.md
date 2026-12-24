@@ -5,15 +5,18 @@ sisa kredit, dan mengunduh faktur serta surat jalan. Alamatnya `/portal`. Portal
 pelanggan Central adalah bengkel, toko sparepart dan distributor yang membeli ulang 15–20 SKU yang
 sama, bukan pembeli eceran.
 
-Di portal, pelanggan selalu melihat nama dagang **Javaindo**: pada merek portal ("Javaindo ·
-Portal"), pada email undangan dan email lain yang dikirim kepada mereka. Nama **Central** hanya
-dipakai di panel staf. Nama legal perusahaan tetap tercetak pada dokumen PDF.
+Di portal, pelanggan selalu melihat nama dagang **Javaindo**: di kepala menu, pada judul tab
+peramban ("Javaindo · Portal Pelanggan"), pada email undangan dan email lain yang dikirim kepada
+mereka. Nama **Central** hanya dipakai di panel staf. Nama legal perusahaan tetap tercetak pada
+dokumen PDF.
 
 Bab ini ditulis untuk dua pembaca: staf yang membuka akses portal (Marketing, Keuangan, Pemilik)
 dan staf yang mendampingi pelanggan memakai portal. Contoh di bab ini memakai akun demo **Pembeli
 Acme (demo)** (buyer@example.test) dari pelanggan Acme Trading.
 
-| Bagian portal | Isi |
+Menu portal berisi:
+
+| Baris menu | Isi |
 |---|---|
 | **Beranda** | Pesan ulang pesanan terakhir, faktur terbuka, pesanan terakhir |
 | **Keranjang** | Barang yang akan dipesan, dengan harga hari ini dan ketersediaan |
@@ -21,9 +24,36 @@ Acme (demo)** (buyer@example.test) dari pelanggan Acme Trading.
 | **Pesanan** | Riwayat pesanan, status, surat jalan dan faktur |
 | **Faktur** | Faktur terbuka dan lunas, dengan jatuh tempo dan saldo; **Ajukan klaim** atas barang yang rusak, kurang atau salah kirim |
 | **Klaim** | Klaim retur atas faktur pelanggan itu, dengan statusnya |
-| **Profil** | Nama, telepon, email, bahasa dan kata sandi |
 
-Di atas setiap halaman ada tiga angka: **Sisa kredit**, **Tagihan Anda** dan **Dipesan**.
+**Profil** (nama, telepon, email, bahasa dan kata sandi) dibuka dari menu avatar di kanan atas.
+
+## Susunan halaman portal
+
+Tampilan portal sama dengan panel staf (bab 10), tetapi lebih sederhana: tidak ada tab dan tidak ada
+lonceng, dan setiap baris menu langsung membuka halamannya.
+
+- **Menu di sisi kiri.** Di kepalanya ada logo dan nama **Javaindo**, lalu **Beranda**,
+  **Keranjang**, **Katalog**, **Pesanan**, **Faktur** dan **Klaim**. Angka di baris **Keranjang**
+  adalah banyaknya baris di keranjang. **Ciutkan menu** di bagian bawah menyisakan ikonnya saja, dan
+  nama muncul saat kursor berada di atas ikon; klik lagi untuk membentangkannya. Peramban mengingat
+  pilihan pembeli.
+- **Jejak di kiri atas.** Ikon rumah, nama halaman, lalu nomor dokumen bila sebuah pesanan atau
+  faktur sedang dibuka. Klik ikon rumah untuk kembali ke Beranda, atau nama halaman untuk kembali ke
+  daftarnya.
+- **Kotak Cari di bagian atas.** Mencari pesanan dan faktur menurut nomornya, dari halaman mana pun.
+  Untuk mencari barang, pakai kotak **Cari** di atas tabel **Katalog**.
+- **Nama pembeli dan perusahaannya**, di kanan atas, di samping avatar berisi inisialnya. Klik
+  avatar untuk membuka **Profil**, memilih **Mode Terang**, **Mode Gelap** atau **Sesuai tema
+  perangkat**, dan **Keluar**.
+- **Tiga angka**, paling atas di setiap halaman: **Sisa kredit**, **Tagihan Anda** dan **Dipesan**.
+  Judul dan isi halaman ada di bawahnya.
+
+Di ponsel dan layar sempit (di bawah 1024 piksel) menu disembunyikan; buka dengan tombol bergaris
+tiga di kiri atas. Jejak di sana hanya menampilkan bagian terakhirnya, dan di ponsel nama pembeli
+tidak tampil, hanya avatarnya. Tabel yang lebar digeser ke samping di dalam kotaknya.
+
+Halaman masuk, halaman kata sandi dan **Profil** tidak memakai menu ini. Dari **Profil**, klik
+**Kembali** untuk kembali ke portal.
 
 ## UC 18.1 — Mengundang pembeli ke portal
 
@@ -110,15 +140,17 @@ mengatur kata sandi.
 1. Buka `/portal`, atau klik **Masuk sebagai pelanggan** dari halaman **Masuk** di situs publik.
 2. Isi **Alamat email** dan **Kata sandi**, lalu klik **Masuk**. Bila lupa kata sandi, klik **Lupa
    kata sandi?** dan ikuti email yang dikirim.
-3. Beranda terbuka. Baca tiga angka di atas: **Sisa kredit** (tertulis "tanpa batas" bila pelanggan
-   tidak memakai batas kredit), **Tagihan Anda** dan **Dipesan**.
+3. Beranda terbuka. Baca tiga angka paling atas: **Sisa kredit** (tertulis "tanpa batas" bila
+   pelanggan tidak memakai batas kredit), **Tagihan Anda** dan **Dipesan**.
 4. Pada kartu **Pesan ulang pesanan terakhir Anda**, periksa barang dari pesanan terakhir pelanggan,
    termasuk pesanan yang dibuat oleh sales. Ubah **Kuantitas** bila perlu. Kuantitas nol menghapus
    baris itu.
 5. Klik **Pesan ulang**. Pesan "Pesanan … diajukan" muncul: pesanan menunggu persetujuan marketing.
 6. Gulir ke **Faktur terbuka** untuk melihat faktur yang belum lunas, dengan tanggal, jatuh tempo,
-   hari, total dan saldo; klik **PDF** untuk mengunduh faktur.
-7. Gulir ke **Pesanan terakhir** untuk melihat pesanan terbaru dan statusnya.
+   hari, total dan saldo. Klik **Buka faktur** untuk melihat rinciannya, atau **PDF** untuk
+   mengunduhnya.
+7. Gulir ke **Pesanan terakhir** untuk melihat pesanan terbaru dan statusnya; klik **Buka pesanan**
+   untuk melihat rinciannya.
 
 ### Layar
 
@@ -131,7 +163,7 @@ mengatur kata sandi.
 - Harga pesanan ulang ditetapkan saat pesanan diajukan, dari aturan harga pelanggan pada hari itu,
   bukan dari harga pesanan lama.
 - Pesanan ulang melewati pemeriksaan yang sama dengan checkout (UC 18.4).
-- Bila ada faktur yang umurnya melewati hari pemberitahuan (120 hari), spanduk di atas halaman
+- Bila ada faktur yang umurnya melewati hari pemberitahuan (120 hari), spanduk di atas tiga angka
   menyebut nomor faktur, umurnya dan tanggal mulai pesanan baru dikunci. Bila sudah lewat 150 hari,
   spanduk menyatakan akun terkunci untuk pesanan baru sampai faktur itu dilunasi.
 - Umur faktur dihitung sejak barangnya diterima (tanggal surat jalan).
@@ -149,12 +181,13 @@ mengatur kata sandi.
 
 ### Langkah
 
-1. Buka **Katalog**.
-2. Cari dengan nama, kode barang, nomor part atau mobil; saring dengan **Merek** dan **Kategori**.
+1. Buka **Katalog** di menu kiri.
+2. Di kotak **Cari** di atas tabel, cari dengan nama, kode barang, nomor part atau mobil. Klik ikon
+   corong di sampingnya untuk menyaring dengan **Merek** dan **Kategori**.
 3. Baca kolom **Kode barang**, **Merek**, **Nama barang**, **Kategori**, **Mobil**, **Nomor part**,
    **Satuan**, **Per dus**, **Harga Anda** dan **Stok**.
-4. Klik ikon keranjang (**Tambah ke keranjang**) di baris barang. Pilih **Satuan** (satuan dasar
-   atau satuan lain barang itu, misalnya dus) dan isi **Kuantitas**, lalu simpan.
+4. Klik **Tambah ke keranjang** di ujung kanan baris barang. Pilih **Satuan** (satuan dasar atau
+   satuan lain barang itu, misalnya dus) dan isi **Kuantitas**, lalu simpan.
 
 ### Layar
 
@@ -181,19 +214,19 @@ mengatur kata sandi.
 
 ### Langkah
 
-1. Buka **Keranjang**. Angka di samping menu menunjukkan jumlah baris di keranjang.
+1. Buka **Keranjang** di menu kiri. Angka di baris menunya menunjukkan jumlah baris di keranjang.
 2. Periksa setiap baris: **Kode barang**, **Nama barang**, **Kuantitas**, **Satuan**, **Harga
    Anda**, **Nilai** dan **Stok**. Ubah **Kuantitas** langsung di tabel; klik **Hapus** untuk
    membuang baris.
-3. Baca ringkasan di bawah: **Subtotal**, **PPN**, **Total** dan **Sisa kredit**.
-4. Klik **Ajukan pesanan**. Jendela konfirmasi menyebut total dan menjelaskan bahwa pesanan menunggu
-   persetujuan marketing serta harga ditetapkan saat diajukan.
+3. Baca ringkasan di bawah tabel: **Subtotal**, **PPN**, **Total** dan **Sisa kredit**.
+4. Klik **Ajukan pesanan** di kanan judul halaman. Jendela konfirmasi menyebut total dan menjelaskan
+   bahwa pesanan menunggu persetujuan marketing serta harga ditetapkan saat diajukan.
 5. Isi **Nomor PO Anda** dan **Catatan untuk kami** bila perlu.
 6. Centang **Saya memesan dengan syarat kredit yang disepakati dengan perusahaan.**, lalu
    konfirmasi.
 7. Pesan "Pesanan … diajukan" muncul dan Beranda terbuka. Keranjang kosong kembali.
 
-Untuk membatalkan isi keranjang sebelum memesan, klik **Kosongkan keranjang**.
+Untuk membatalkan isi keranjang sebelum memesan, klik **Kosongkan keranjang** di sebelahnya.
 
 ### Layar
 
@@ -239,9 +272,9 @@ Tidak ada notifikasi otomatis saat pembeli mengajukan pesanan. Pesanan muncul di
 
 ### Langkah
 
-1. Buka **Pesanan**. Daftar menampilkan **No. Pesanan**, **Tanggal**, **PO Anda**, **Status** dan
-   **Total**; saring dengan **Status** bila perlu.
-2. Klik **Terbuka** untuk melihat satu pesanan: baris barang, total, status, dan alasan bila
+1. Buka **Pesanan** di menu kiri. Daftar menampilkan **No. Pesanan**, **Tanggal**, **PO Anda**,
+   **Status** dan **Total**; saring dengan **Status** bila perlu.
+2. Klik **Buka pesanan** untuk melihat satu pesanan: baris barang, total, status, dan alasan bila
    ditolak.
 3. Pada bagian **Pengiriman**, klik **PDF surat jalan** untuk setiap pengiriman. Pada bagian
    **Faktur**, klik **PDF faktur**.
@@ -280,11 +313,11 @@ Tidak ada notifikasi otomatis saat pembeli mengajukan pesanan. Pesanan muncul di
 
 ### Langkah
 
-1. Buka **Faktur**. Penyaring **Terbuka** terisi **Hanya yang terbuka**; ubah ke **Semua** atau
-   **Hanya yang lunas** bila perlu.
+1. Buka **Faktur** di menu kiri. Penyaring **Terbuka** terisi **Hanya yang terbuka**; ubah ke
+   **Semua** atau **Hanya yang lunas** bila perlu.
 2. Baca kolom **Faktur**, **Tanggal**, **Jatuh tempo**, **Status**, **Total**, **Dibayar** dan
    **Saldo**. Daftar diurutkan menurut jatuh tempo.
-3. Klik **Terbuka** untuk melihat rincian faktur: baris barang, subtotal, PPN, uang muka yang
+3. Klik **Buka faktur** untuk melihat rincian faktur: baris barang, subtotal, PPN, uang muka yang
    dipotong, pembayaran dan saldo.
 4. Klik **PDF** atau **PDF faktur** untuk mengunduh faktur.
 
@@ -313,9 +346,9 @@ Tidak ada notifikasi otomatis saat pembeli mengajukan pesanan. Pesanan muncul di
 
 ### Langkah
 
-1. Buka **Faktur**, klik **Terbuka** pada faktur barang itu.
-2. Klik **Ajukan klaim**. Tombol hanya tampil selama klaim atas faktur itu masih dibuka. Jendela
-   menyebut tanggal klaim ditutup.
+1. Buka **Faktur**, klik **Buka faktur** di baris faktur barang itu.
+2. Klik **Ajukan klaim** di kanan nomor faktur. Tombol hanya tampil selama klaim atas faktur itu
+   masih dibuka. Jendela menyebut tanggal klaim ditutup.
 3. Pilih **Masalahnya**: **Rusak**, **Kurang kirim** atau **Salah kirim**.
 4. Di **Barang**, isi **Jumlah diklaim** pada baris yang bermasalah; biarkan kosong baris yang tidak.
    **Di faktur** menunjukkan jumlah yang difakturkan.
@@ -352,5 +385,5 @@ notifikasi; Agus Pratama (Pembelian) memeriksa barangnya dan memverifikasi klaim
 
 ### Siapa diberi tahu
 
-Kursi sales dan marketing pelanggan mendapat notifikasi di lonceng. Notifikasi untuk yang berhak
+Kursi sales dan marketing pelanggan mendapat notifikasi di panel. Notifikasi untuk yang berhak
 membuka **Klaim Retur** (kursi sales) membawa tautan ke klaim itu.

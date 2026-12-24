@@ -9,6 +9,7 @@ use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Shared\Format;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Workspace;
+use App\Filament\Shell\ScreenSearch;
 use App\Filament\Support\InitialsAvatar;
 use App\Filament\Support\SafeDelete;
 use App\Filament\Support\SideTabIcons;
@@ -44,7 +45,6 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\Model;
@@ -58,7 +58,7 @@ use Illuminate\View\View;
 /**
  * The one panel. Its look is docs/design/DESIGN.md (tokens in
  * resources/css/filament/admin/theme.css), its colours overridable per client
- * in config/client.php. Its shell is the workspace: an icon rail of the ten
+ * in config/client.php. Its shell is the workspace: a named menu of the ten
  * module groups (App\Filament\Modul), a tile menu per group, and every
  * screen opened as a live tab (App\Filament\Pages\Workspace). Forms show
  * their tabs as icons down the left side. The brand is the company's name
@@ -83,13 +83,14 @@ class AdminPanelProvider extends PanelProvider
         return trim($company) !== '' ? $company : (string) config('app.name');
     }
 
-    /** The company's mark beside a name, for a panel's header. */
-    public static function brand(string $name): View
+    /** The company's mark for a panel's header; the name beside it is for screen readers alone unless it is to be shown. */
+    public static function brand(string $name, bool $named = false): View
     {
         return view('filament.shell.brand', [
             'logo' => (string) config('client.theme.logo', 'images/logo.svg'),
             'logoDark' => (string) config('client.theme.logo_dark', ''),
             'name' => $name,
+            'named' => $named,
         ]);
     }
 
@@ -203,12 +204,12 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('1.75rem')
             ->favicon(fn (): string => asset((string) config('client.theme.logo', 'images/logo.svg')))
             ->colors(array_merge([
-                'primary' => '#2f5bea',
+                'primary' => '#4467d3',
                 'gray' => Color::Slate,
                 'success' => '#166534',
                 'warning' => '#8a5a00',
                 'danger' => '#a11d1d',
-                'info' => '#2f5bea',
+                'info' => '#4467d3',
             ], array_filter((array) config('client.theme.colors', []))))
             ->font('Geist Variable', provider: LocalFontProvider::class)
             ->monoFont('Geist Mono Variable', provider: LocalFontProvider::class)
@@ -223,6 +224,8 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
             ->databaseTransactions()
+            // The bar's search finds a screen by its name, before the records.
+            ->globalSearch(ScreenSearch::class)
             ->unsavedChangesAlerts()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -230,10 +233,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Client/Filament/Resources'), for: 'App\Client\Filament\Resources')
             ->discoverPages(in: app_path('Client/Filament/Pages'), for: 'App\Client\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                CompanyPulse::class,
-                AccountWidget::class,
-            ])
+            ->widgets([CompanyPulse::class])
             // Where a login with several companies chooses one; signed in, but no company needed yet.
             ->routes(fn () => Route::get('/choose-company', ChooseCompany::class)->name('pages.choose-company'))
             // Beside "Sign out": back to the choice of company.
@@ -255,11 +255,13 @@ class AdminPanelProvider extends PanelProvider
                 // A page opened on its own reopens in the workspace, except while the user must first change their
                 // password or set up a second factor: then the profile page stands alone (the workspace would only send
                 // them back to it).
-                fn (array $scopes): View|string => in_array(Workspace::class, $scopes, true) ? view('filament.shell.rail')
+                fn (array $scopes): View|string => in_array(Workspace::class, $scopes, true) ? view('filament.shell.side')
                     : (auth()->user()?->profileFirst() !== null ? '' : view('filament.shell.deep-link')),
             )
-            // The topbar is its own component and renders hooks without page scopes; the button shows on narrow screens only.
+            // The topbar is its own component and renders hooks without page scopes; the button shows on narrow screens only,
+            // and the breadcrumb on the workspace only (theme.css).
             ->renderHook(PanelsRenderHook::TOPBAR_START, fn (): View => view('filament.shell.menu-button'))
+            ->renderHook(PanelsRenderHook::TOPBAR_START, fn (): View => view('filament.shell.crumb'))
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('filament.shell.user-bar'))
             ->middleware([
                 EncryptCookies::class,

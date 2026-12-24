@@ -8,8 +8,10 @@ use App\Client\Domain\Authorization\Authorizations;
 use App\Client\Domain\Authorization\KeyDataGuard;
 use App\Client\Models\AuthorizationRequest;
 use App\Client\Screens\CentralScreen;
+use App\Client\Shell\AuthorizationsSection;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
+use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Filament\Support\DocumentPages;
 use App\Models\Inventory\Item;
 use App\Models\Inventory\ItemUnit;
@@ -50,6 +52,8 @@ final class AuthorizationModule extends BaseModule
 
     public static function boot(ModuleContext $context): void
     {
+        $context->app->make(WaitingRegistry::class)->register(new AuthorizationsSection);
+
         foreach ([Customer::class, Item::class, ItemUnit::class] as $class) {
             $class::saving(fn (Model $model) => $context->app->make(KeyDataGuard::class)->holdBack($model));
             $class::saved(fn (Model $model) => $context->app->make(KeyDataGuard::class)->file($model));

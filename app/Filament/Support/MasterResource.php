@@ -28,8 +28,8 @@ abstract class MasterResource extends ErpResource
         return TernaryFilter::make('is_active')
             ->label(__('Active'))
             ->placeholder(__('All'))
-            ->trueLabel('Active only')
-            ->falseLabel('Inactive only')
+            ->trueLabel(__('Active only'))
+            ->falseLabel(__('Inactive only'))
             ->default(true);
     }
 

@@ -74,7 +74,7 @@ Menu key `client__order-approvals` · module `central-orders`
 
 **Columns:** Customer · Order No. · Date · Branch · Total · Free credit · Price · Stock
 
-**Actions:** Open · Approve · Reject
+**Actions:** Approve · Reject · Open order
 
 ## Delivery Watch
 
@@ -98,7 +98,7 @@ Menu key `client__settlement-claims` · module `central-claims`
 
 **Filters:** Status
 
-**Actions:** Open
+**Actions:** Open claim
 
 ### Form
 
@@ -133,7 +133,7 @@ Menu key `client__return-claims` · module `central-claims`
 
 **Filters:** Status
 
-**Actions:** Open
+**Actions:** Open claim
 
 ### Form
 

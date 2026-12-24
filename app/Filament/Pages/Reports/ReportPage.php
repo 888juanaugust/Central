@@ -216,7 +216,7 @@ abstract class ReportPage extends ErpPage implements HasTable
                 ->color('gray')
                 ->action(fn (): BinaryFileResponse => ExcelExport::download(
                     static::title(),
-                    $this->usesPeriod() ? $this->period()->label() : 'As of '.Format::date(today()),
+                    $this->usesPeriod() ? $this->period()->label() : __('As of :date', ['date' => Format::date(today())]),
                     $this->exportHeaders(),
                     array_map(fn (array $row) => $this->exportRow($row), $this->rows()),
                 )),

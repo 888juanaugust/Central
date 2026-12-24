@@ -82,7 +82,7 @@ class Authorizations extends ErpPage implements HasTable
             ])
             ->recordActions([
                 Action::make('approve')->label(__('Approve'))->icon(Heroicon::OutlinedCheck)->color('success')
-                    ->visible(fn (AuthorizationRequest $r) => self::decides($r))
+                    ->visible(fn (AuthorizationRequest $r) => $r->decidableBy(auth()->user()))
                     ->requiresConfirmation()
                     ->modalDescription(fn (AuthorizationRequest $r) => $r->kind === AuthorizationRequest::DELETE_INVOICE
                         ? __('The invoice :number is deleted, with its postings.', ['number' => $r->subject_label])
@@ -99,7 +99,7 @@ class Authorizations extends ErpPage implements HasTable
                         }
                     }),
                 Action::make('reject')->label(__('Reject'))->icon(Heroicon::OutlinedXMark)->color('danger')
-                    ->visible(fn (AuthorizationRequest $r) => self::decides($r))
+                    ->visible(fn (AuthorizationRequest $r) => $r->decidableBy(auth()->user()))
                     ->schema([Textarea::make('note')->label(__('Reason'))->required()->maxLength(1000)])
                     ->action(function (AuthorizationRequest $r, array $data): void {
                         try {
@@ -130,13 +130,6 @@ class Authorizations extends ErpPage implements HasTable
                     })->openUrlInNewTab(),
             ])
             ->emptyStateHeading(__('No request for authorisation'));
-    }
-
-    private static function decides(AuthorizationRequest $request): bool
-    {
-        $user = auth()->user();
-
-        return $request->isWaiting() && $user !== null && $user->isAdministrator() && (int) $request->requested_by !== (int) $user->id;
     }
 
     /** @return list<string> "Field: from → to" per change, then the reason */

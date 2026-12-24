@@ -41,6 +41,12 @@ final class OwnersCall
         ]));
     }
 
+    /** Whether the user may approve the invoice: the Owner, else one that neither sells below cost nor is a revision. */
+    public function mayApprove(SalesInvoice $invoice, User $approver): bool
+    {
+        return $approver->isAdministrator() || $this->reasons($invoice) === [];
+    }
+
     /** The invoice was changed after its first save in a way that superseded its earlier approval request. */
     public static function isRevision(SalesInvoice $invoice): bool
     {

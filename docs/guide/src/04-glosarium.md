@@ -42,7 +42,7 @@ membantu, misalnya bila Anda memakai panel dalam bahasa Inggris.
 | Rata-rata bergerak | Moving average | Cara menghitung harga pokok: setiap barang masuk mengubah rata-rata harga pokok di gudangnya |
 | Rem pengaman | Safety brake | Penahan penerbitan daftar harga bila lebih dari 20 % harga berubah atau satu harga bergerak lebih dari 50 %. Butuh konfirmasi kedua yang diketik |
 | Reservasi stok | Stock reservation | Stok yang dipesan untuk pesanan yang sudah disetujui. Tercatat di buku reservasi tersendiri dan tidak pernah kedaluwarsa |
-| Ruang kerja | Workspace | Halaman utama panel: rel ikon kelompok, menu ubin, dan setiap layar terbuka sebagai tab |
+| Ruang kerja | Workspace | Halaman utama panel: menu modul di kiri, Dashboard, dan setiap layar terbuka sebagai tab |
 | Satuan dasar | Base unit | Satuan terkecil barang: PCS atau SET. Buku stok selalu dalam satuan dasar |
 | Segregasi tugas | Segregation of duties | Lihat pemisahan tugas |
 | Surat jalan | Delivery note | Cetakan pengiriman (nomor SJ-): kode barang, jumlah, satuan, nama barang, ekspedisi, tiga kolom tanda tangan, tanpa harga |

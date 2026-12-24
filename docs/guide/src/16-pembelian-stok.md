@@ -270,7 +270,7 @@ saat lembar dibuat.
    sistem diposting sebagai penyesuaian persediaan. Hasilnya **Disetujui; selisih … diposting**
    atau **Disetujui; tidak ada selisih**.
 7. Bila perlu melihat dokumen lengkapnya, Pembelian dapat membuka **Hasil Stok Opname** lewat
-   tombol **Terbuka** di baris lembar.
+   tombol **Buka lembar hitung** di baris lembar.
 
 ### Layar
 
@@ -305,7 +305,7 @@ Kolom daftar: **Nomor**, **Jenis** (**Harian** atau **Semester**), **Gudang**, *
 ### Siapa diberi tahu
 
 - Setiap pagi pukul 08.00 WIB, lembar bertanggal sebelum hari ini yang belum dihitung dikirim
-  sebagai notifikasi lonceng dan email kepada akun gudang yang bersangkutan dan anggota grup
+  sebagai notifikasi di panel dan email kepada akun gudang yang bersangkutan dan anggota grup
   Pembelian.
 - Pada saat yang sama, lembar yang sudah dihitung tetapi belum disetujui dikirim kepada anggota
   grup Pembelian.

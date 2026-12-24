@@ -90,6 +90,23 @@ class IndonesianTranslationTest extends TestCase
         }
     }
 
+    /** A grouped key without its entry shows as itself ("fields.date"); a key built from a variable is not read here. */
+    public function test_every_grouped_key_in_the_code_has_its_english(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $missing = [];
+        foreach ((new Finder)->files()->in([$root.'/app', $root.'/resources/views'])->name('*.php') as $file) {
+            preg_match_all("/__\\(\\s*(['\"])((?:menu|fields|status)(?:\\.\\w+)+)\\1\\s*[,)]/", $file->getContents(), $found);
+            foreach (array_unique($found[2]) as $key) {
+                if (! is_string(Lang::get($key, [], 'en')) || Lang::get($key, [], 'en') === $key) {
+                    $missing[] = $file->getRelativePathname().': '.$key;
+                }
+            }
+        }
+
+        $this->assertSame([], $missing, 'Keys without an entry in lang/en:');
+    }
+
     public function test_every_screen_shows_in_indonesian(): void
     {
         $this->seed();

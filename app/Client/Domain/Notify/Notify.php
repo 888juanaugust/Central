@@ -58,7 +58,7 @@ final class Notify
         foreach ($users as $user) {
             $notification = Notification::make()->title($title)->body($body);
             if ($url !== null) {
-                $notification->actions([Action::make('open')->label(__('Open'))->url($url)->markAsRead()]);
+                $notification->actions([Action::make('open')->label(__('View'))->url($url)->markAsRead()]);
             }
             $notification->sendToDatabase($user);
         }

@@ -14,9 +14,11 @@ use App\Client\Screens\CentralScreen;
 use App\Client\Seeders\PrintLayoutSeeder;
 use App\Client\Seeders\ScrapWarehouseSeeder;
 use App\Client\Seeders\SystemUserSeeder;
+use App\Client\Shell\ReadyToPickSection;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
 use App\Domain\Company\CalendarFeed;
+use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Models\Inventory\Item;
 use App\Models\Inventory\StockOpnameOrder;
 use App\Models\Inventory\StockOpnameResult;
@@ -50,7 +52,7 @@ final class WarehouseModule extends BaseModule
         StockOpnameResult::resolveRelationUsing('countedBy', fn (StockOpnameResult $result) => $result->belongsTo(User::class, 'counted_by', 'id', 'countedBy'));
 
         // Count sheets due show in the calendar for whoever may open the Count Sheets screen.
-        CalendarFeed::extend('count-sheet', fn () => __('Count sheet due'), 'bg-teal-50 text-teal-800', function (CarbonImmutable $from, CarbonImmutable $until, callable $add): void {
+        CalendarFeed::extend('count-sheet', fn () => __('Count sheet due'), 'bg-(--ae-hue-teal-soft) text-(--ae-ink) dark:text-(--ae-hue-teal)', function (CarbonImmutable $from, CarbonImmutable $until, callable $add): void {
             $user = auth()->user();
             if ($user !== null && ! app(HakAkses::class)->allows($user, CentralScreen::CountSheets, Hak::View)) {
                 return;
@@ -74,6 +76,9 @@ final class WarehouseModule extends BaseModule
                 $context->app->make(WarehouseBinder::class)->assertFree($warehouse, $user);
             }
         });
+
+        // The home lists, for a warehouse's own account, what it has to pick.
+        $context->app->make(WaitingRegistry::class)->register(new ReadyToPickSection);
     }
 
     public static function defaultSeeders(): array

@@ -27,7 +27,7 @@ enum HakKhusus: string
             self::OverrideCreditLimit => __('Save a document over the credit limit'),
             self::OpenClosedPeriod => __('Reopen a closed period'),
             self::BackdateTransactions => __('Save a transaction dated before today'),
-            self::EditOthersTransactions => "Edit other users' transactions",
+            self::EditOthersTransactions => __('Edit other users\' transactions'),
             self::DeletePostedTransactions => __('Delete a posted transaction'),
             self::ApproveTransactions => __('Approve transactions'),
             self::ExportData => __('Export lists and reports'),

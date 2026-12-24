@@ -168,7 +168,9 @@ Pesanan**; tab **Menunggu persetujuan** di **Pesanan Penjualan** menampilkan jum
 ### Langkah
 
 1. Buka **Penjualan → Persetujuan Pesanan**.
-2. Periksa **Sisa kredit** dan **Stok**. Klik **Terbuka** bila ingin membaca pesanan lengkap.
+2. Periksa **Sisa kredit** dan **Stok**. **Setujui** dan **Tolak** berada di awal baris, sebelum
+   nama pelanggan, sehingga tetap terlihat di jendela sempit. Bila ingin membaca pesanan lengkap,
+   klik ikon panah keluar kotak di sebelah **Tolak** (petunjuknya berbunyi **Buka pesanan**).
 3. Klik **Setujui**. Jendela **Setujui SO-…** menampilkan rencananya: satu kotak per gudang dengan
    barang dan kuantitasnya. Kotak pertama bertanda **tetap di pesanan ini**, kotak lainnya **menjadi
    pesanan sendiri**. Kekurangan yang tidak tertutup gudang mana pun tampil di kotak merah **Kurang
@@ -524,8 +526,8 @@ faktur tetap **Belum dibayar** dan tetap muncul di umur piutang dan **Penagihan*
 
 > **Perhatian** — Pencairan atau penolakan giro dicatat oleh orang lain selain yang memasukkan
 > penerimaan (pemisahan tugas). Orang itu memerlukan hak Ubah pada **Penerimaan Penjualan** dan, karena
-> penerimaannya dimasukkan pengguna lain, hak khusus *Edit other users' transactions* (labelnya
-> tampil dalam bahasa Inggris). Di matriks Central hak itu dipegang Owner.
+> penerimaannya dimasukkan pengguna lain, hak khusus **Ubah transaksi pengguna
+> lain**. Di matriks Central hak itu dipegang Owner.
 
 ### Aturan & penolakan
 
@@ -571,7 +573,7 @@ lewat 30 hari**).
 
 ### Langkah
 
-1. Baca lonceng di panel atau email berjudul **… pesanan diterima 30 hari lalu atau lebih**.
+1. Baca **Notifikasi** (menu avatar) atau email berjudul **… pesanan diterima 30 hari lalu atau lebih**.
 2. Buka **Penjualan → Pantauan Pengiriman** dan saring **Barang** ke **belum terkirim** atau
    **terkirim sebagian**.
 3. Klik **Buka pesanan** dan cari tahu sebabnya bersama gudang dan marketing pelanggan.
@@ -587,7 +589,7 @@ lewat 30 hari**).
 
 ### Siapa diberi tahu
 
-Setiap pagi, semua pesanan yang jatuh hari itu dikirim dalam satu ringkasan, lewat lonceng di panel
+Setiap pagi, semua pesanan yang jatuh hari itu dikirim dalam satu ringkasan, lewat notifikasi di panel
 dan email dalam bahasa perusahaan, kepada setiap administrator aktif dan kursi marketing pelanggan
 masing-masing. Isinya per pesanan: nomor, pelanggan, umur dalam hari, status kirim dengan nomor surat
 jalan, dan gudang yang masih menahan barang. Setiap pesanan dilaporkan sekali saja.

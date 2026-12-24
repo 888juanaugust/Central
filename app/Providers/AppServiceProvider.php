@@ -19,6 +19,8 @@ use App\Domain\Sales\InvoiceDateAging;
 use App\Domain\Sales\ListPrices;
 use App\Domain\Setup\Contracts\InstallTarget;
 use App\Domain\Setup\SingleInstallTarget;
+use App\Filament\Shell\Waiting\ApprovalsSection;
+use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Models\User;
 use App\Modules\ModuleContext;
 use App\Modules\ModuleRegistry;
@@ -43,6 +45,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Recoster::class);
         $this->app->singleton(FulfilmentService::class);
         $this->app->singleton(ApprovalEngine::class);
+        // What waits for a user, read by the home; a module adds its sections when it boots.
+        $this->app->singleton(WaitingRegistry::class, function (): WaitingRegistry {
+            $registry = new WaitingRegistry;
+            $registry->register(new ApprovalsSection);
+
+            return $registry;
+        });
         $this->app->singleton(GiroService::class);
         $this->app->bind(Prices::class, ListPrices::class); // the price source every selling line reads; an installation may bind its own
         $this->app->bind(AgingDate::class, InvoiceDateAging::class); // the day a receivable ages from; an installation may bind its own

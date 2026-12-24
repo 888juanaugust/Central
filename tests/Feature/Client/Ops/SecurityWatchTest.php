@@ -108,6 +108,7 @@ class SecurityWatchTest extends TestCase
             ['access_changed', 'access_changed', 'access_changed', 'sod_off', 'price_brake_published', 'receipt_amount_edited', 'document_deleted_off_hours'],
             array_map(fn ($f) => $f->rule, $findings),
         );
+        $this->assertSame('Rights changed on Finance by '.$this->admin->name, $findings[0]->detail, 'the action in words, not its code');
         $this->assertStringContainsString('Rina, by '.$this->admin->name, $findings[2]->detail);
         $this->assertStringContainsString('21 % of prices changed', $findings[4]->detail);
         $this->assertStringContainsString('RCP-1 by '.$this->admin->name.': amount', $findings[5]->detail);

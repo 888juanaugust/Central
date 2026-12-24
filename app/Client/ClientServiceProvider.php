@@ -98,6 +98,15 @@ class ClientServiceProvider extends ServiceProvider
                 'replace_placeholders' => true,
             ]);
         }
+        // Kept files are written by the web server (www-data) and read by the app user (central, in group www-data)
+        // for backups, and the other way round for exports the workers write: private stays out of reach of every
+        // other account, but open to the group. Defined here rather than in config/filesystems.php, the base's.
+        if (! config()->has('filesystems.disks.local.permissions')) {
+            config()->set('filesystems.disks.local.permissions', [
+                'file' => ['public' => 0664, 'private' => 0660],
+                'dir' => ['public' => 0775, 'private' => 0770],
+            ]);
+        }
         $this->app->bind(AgingDate::class, AcceptanceAging::class); // an invoice ages from the delivery of its goods
         // Employees import in the layout of the previous system's employee list (Karyawan → Import).
         $this->app->bind('imports.employees', EmployeeImport::class);

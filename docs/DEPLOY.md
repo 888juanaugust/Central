@@ -58,6 +58,7 @@ php artisan erp:install --no-interaction --company="PT Example" --currency=IDR \
 php artisan storage:link                     # the public site's images
 php artisan optimize && php artisan filament:optimize
 sudo chown -R central:www-data storage bootstrap/cache && sudo chmod -R 775 storage bootstrap/cache
+sudo find storage bootstrap/cache -type d -exec chmod g+s {} +   # new files keep the group
 systemctl reload caddy                       # once the domain's A record points here
 ```
 

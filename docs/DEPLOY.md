@@ -156,8 +156,10 @@ required reviewer). By hand, as `central`:
 cd /srv/central && bash deploy/deploy.sh
 ```
 
-The script refuses to start with under 1 GB free, puts the maintenance page up, pulls,
-installs, builds and checks the build, adopts a single-company database once (below), migrates (migrations only ever add), relinks
+The script refuses to start with under 1 GB free, puts the maintenance page up, pulls
+(and, when the pull changed `deploy.sh` itself, starts again on the new one), installs,
+builds and checks the build, adopts a single-company database once (below) with the config
+read afresh, migrates (migrations only ever add), relinks
 `public/storage`, clears the cached config before rebuilding it, restarts the workers,
 takes the maintenance page down and prints the launch check. On a failure it lifts the
 maintenance page only when the code on disk can still serve.

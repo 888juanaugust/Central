@@ -75,7 +75,16 @@ finish() {
 ADOPTING=false
 trap finish EXIT
 
+# Bash keeps reading the copy of this script it started with, so a pull that
+# changes it would finish the release with the old steps. Start again on the
+# new one (once): it puts the maintenance page up again and pulls nothing.
+BEFORE=$(git hash-object deploy/deploy.sh)
 git pull --ff-only
+if [ "$(git hash-object deploy/deploy.sh)" != "$BEFORE" ] && [ -z "${CENTRAL_DEPLOY_RESTARTED:-}" ]; then
+    echo "deploy.sh changed with this pull; running the new one."
+    trap - EXIT
+    CENTRAL_DEPLOY_RESTARTED=1 exec bash deploy/deploy.sh "$@"
+fi
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 
@@ -91,6 +100,9 @@ fi
 # first company, once, after a backup (docs/DEPLOY.md, "Several companies").
 # Nothing happens on a database that is already adopted or new.
 ADOPTING=true
+# The config cached by the last release may predate a .env change (a new
+# BACKUP_ENCRYPTION_KEY, say) or the new code; adopt with the config as it is now.
+rm -f bootstrap/cache/config.php
 php artisan central:adopt-companies --if-needed --slug="${CENTRAL_FIRST_COMPANY:-javaindo}"
 ADOPTING=false
 

@@ -13,6 +13,10 @@ use App\Client\Portal\Domain\PortalClaims;
 use App\Client\Portal\Filament\Resources\Claims\Pages\ListClaims;
 use App\Client\Portal\Filament\Resources\Invoices\Pages\ViewInvoice;
 use App\Client\Portal\PortalActor;
+use App\Client\Screens\CentralScreen;
+use App\Domain\Access\Hak;
+use App\Domain\Access\HakAkses;
+use App\Models\Settings\UserRightOverride;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
@@ -72,6 +76,9 @@ class PortalClaimTest extends TestCase
         $invoice = $this->invoice(5, 100_000);
         $buyer = $this->buyer();
         $line = $invoice->lines()->first();
+        // Marketing reads Return Claims; this one has the screen taken away, so it hears of the claim without the link.
+        UserRightOverride::query()->create(['user_id' => $this->marketing->id, 'menu_key' => CentralScreen::ReturnClaims->value, 'right' => Hak::View->value, 'allowed' => false]);
+        app(HakAkses::class)->forget($this->marketing);
 
         $claim = $this->claims()->file($buyer, $invoice, [$line->id => '2'], 'damaged', 'Cracked housing', $this->photos(2));
 
@@ -92,7 +99,7 @@ class PortalClaimTest extends TestCase
             $this->assertTrue(DB::table('notifications')->where('notifiable_id', $seat->id)->where('data', 'like', '%'.$invoice->number.'%')->exists(), 'the team hears of it');
         }
         $this->assertStringContainsString('return-claims', (string) DB::table('notifications')->where('notifiable_id', $this->sales->id)->value('data'), 'the sales seat gets the link');
-        $this->assertStringNotContainsString('return-claims', (string) DB::table('notifications')->where('notifiable_id', $this->marketing->id)->value('data'), 'marketing has no right on the screen, so no link');
+        $this->assertStringNotContainsString('return-claims', (string) DB::table('notifications')->where('notifiable_id', $this->marketing->id)->value('data'), 'a seat without the screen gets no link');
 
         // Purchasing's key decides it like any other claim; the Portal account never could.
         $this->actingAs($this->inventory);

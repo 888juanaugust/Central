@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Client;
 
+use App\Client\Access\CentralGroups;
 use App\Client\Domain\Claims\ClaimStatus;
 use App\Client\Domain\Claims\ReturnClaims;
 use App\Client\Filament\Resources\ReturnClaims\Pages\CreateReturnClaim;
 use App\Client\Filament\Resources\ReturnClaims\Pages\ViewReturnClaim;
+use App\Client\Filament\Resources\ReturnClaims\ReturnClaimResource;
 use App\Client\Models\ReturnClaim;
 use App\Domain\Inventory\StockQuery;
 use App\Models\Sales\SalesInvoice;
@@ -15,7 +17,7 @@ use RuntimeException;
 use Tests\Feature\Client\Support\OrderFlow;
 use Tests\TestCase;
 
-/** Returns on two keys: the sales seat files which goods come back, Inventory verifies into a sales return; only then does stock move. */
+/** Returns on two keys: the sales or marketing seat files which goods come back, Inventory verifies into a sales return; only then does stock move. */
 class ReturnClaimTest extends TestCase
 {
     use OrderFlow;
@@ -89,12 +91,21 @@ class ReturnClaimTest extends TestCase
     public function test_who_files_and_who_verifies(): void
     {
         $invoice = $this->invoice(5, 100_000);
+        $stranger = $this->member(CentralGroups::MARKETING);
         try {
-            $this->claims()->file($invoice, $this->gudangJakarta, [$this->lineOf($invoice)], 'x', $this->marketing);
-            $this->fail('marketing filed a return');
+            $this->claims()->file($invoice, $this->gudangJakarta, [$this->lineOf($invoice)], 'x', $stranger);
+            $this->fail('a marketing login off the customer\'s team filed a return');
         } catch (RuntimeException $e) {
-            $this->assertStringContainsString('sales seat', $e->getMessage());
+            $this->assertStringContainsString('sales or marketing seat', $e->getMessage());
         }
+        // The customer's marketing seat files a return for its own customer (REV-022); Inventory still verifies it.
+        $byMarketing = $this->claims()->file($invoice, $this->gudangJakarta, [['sales_invoice_line_id' => $invoice->lines()->first()->id, 'quantity' => 1]], 'wrong part sent', $this->marketing);
+        $this->assertSame(ClaimStatus::FILED, $byMarketing->status);
+        $this->actingAs($this->marketing);
+        $this->assertSame([$this->customer->id], ReturnClaimResource::customers()->pluck('id')->all());
+        $this->actingAs($stranger);
+        $this->assertSame([], ReturnClaimResource::customers()->pluck('id')->all());
+        $this->claims()->reject($byMarketing, $this->inventory, 'not this time');
         try {
             $this->claims()->file($invoice, $this->gudangJakarta, [], 'x', $this->sales);
             $this->fail('no lines');

@@ -77,7 +77,7 @@ Transaksi Berulang, Transaksi Favorit, Log Aktifitas, dan Situs web\*.
 | Pantauan Pengiriman\* | ALL | — | WORK | — | — | READ |
 | Klaim Pelunasan\* | ALL | FILE | FILE | — | — | ALL |
 | Penagihan\* | ALL | WORK | WORK | — | — | ALL |
-| Klaim Retur\* | ALL | FILE | — | WORK | — | — |
+| Klaim Retur\* | ALL | FILE | FILE | WORK | — | — |
 | Penjualan Saya\* | ALL | READ | READ | — | — | — |
 | Penawaran Penjualan | ALL | WORK | WORK | — | — | READ |
 | Pesanan Penjualan | ALL | WORK | ALL | READ | — | READ |

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Domain\Claims;
 
 use App\Client\Domain\Stock\DamagedGoods;
+use App\Client\Domain\Teams\TeamAssigner;
 use App\Client\Models\CustomerUser;
 use App\Client\Models\ReturnClaim;
 use App\Client\Models\ReturnClaimLine;
@@ -51,8 +52,9 @@ final class ReturnClaims
     {
         $customer = $invoice->customer;
         $fromPortal = $buyer !== null && (int) $filer->id === (int) PortalActor::user()->id && (int) $buyer->customer_id === (int) $customer->id;
-        if (! $filer->isAdministrator() && (int) $customer->sales_user_id !== (int) $filer->id && ! $fromPortal) {
-            throw new RuntimeException(__('Only :name\'s sales seat or an administrator files a return for this customer.', ['name' => $customer->name]));
+        // The customer's sales seat, its marketing seat (in the Marketing role) or an administrator; a buyer from the portal.
+        if (! $filer->isAdministrator() && (int) $customer->sales_user_id !== (int) $filer->id && ! TeamAssigner::holdsSeat($filer, $customer) && ! $fromPortal) {
+            throw new RuntimeException(__('Only :name\'s sales or marketing seat or an administrator files a return for this customer.', ['name' => $customer->name]));
         }
         if (! $this->approvals->isApproved($invoice)) {
             throw new RuntimeException(__(':number is not approved; nothing can be made from it yet.', ['number' => $invoice->number]));

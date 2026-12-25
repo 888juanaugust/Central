@@ -103,7 +103,7 @@ class CentralGroupSeeder extends Seeder
                 [HakKhusus::SeeCreditData],
             ],
             CentralGroups::MARKETING => [
-                $this->grant([MenuKey::SalesOrders, CentralScreen::BuyerAccounts, CentralScreen::SiteImages], self::ALL) + $this->grant([...$salesWork, CentralScreen::OrderApprovals, CentralScreen::DeliveryWatch, MenuKey::SalesInvoices, MenuKey::InvoiceExchanges], self::WORK) + $this->grant([CentralScreen::SettlementClaims], self::FILE) + $this->grant([...$salesRead, MenuKey::OrderFulfilment], self::READ),
+                $this->grant([MenuKey::SalesOrders, CentralScreen::BuyerAccounts, CentralScreen::SiteImages], self::ALL) + $this->grant([...$salesWork, CentralScreen::OrderApprovals, CentralScreen::DeliveryWatch, MenuKey::SalesInvoices, MenuKey::InvoiceExchanges], self::WORK) + $this->grant([CentralScreen::SettlementClaims, CentralScreen::ReturnClaims], self::FILE) + $this->grant([...$salesRead, MenuKey::OrderFulfilment], self::READ),
                 [HakKhusus::SeeCreditData, HakKhusus::ApproveTransactions],
             ],
             CentralGroups::PURCHASING => [

@@ -7,6 +7,7 @@ namespace App\Client\Filament\Resources\ReturnClaims;
 use App\Client\Domain\Claims\ClaimStatus;
 use App\Client\Domain\Claims\ReturnClaims;
 use App\Client\Domain\Stock\DamagedGoods;
+use App\Client\Domain\Teams\TeamAssigner;
 use App\Client\Filament\Resources\ReturnClaims\Pages\CreateReturnClaim;
 use App\Client\Filament\Resources\ReturnClaims\Pages\ListReturnClaims;
 use App\Client\Filament\Resources\ReturnClaims\Pages\ViewReturnClaim;
@@ -117,16 +118,16 @@ class ReturnClaimResource extends ErpResource
             ])
             ->recordActions([ViewAction::make()->label(__('Open claim'))])
             ->emptyStateHeading(__('No return claims'))
-            ->emptyStateDescription(__('The sales seat files which goods come back; Inventory verifies the claim into a sales return.'));
+            ->emptyStateDescription(__('The sales or marketing seat files which goods come back; Inventory verifies the claim into a sales return.'));
     }
 
-    /** The customers this user files for: their own as the sales seat, every active one for an administrator. */
+    /** The customers this user files for: their own as the sales or the marketing seat, every active one for an administrator. */
     public static function customers(): Collection
     {
         $user = auth()->user();
         $query = BranchLimit::apply(Customer::query()->where('is_active', true)->orderBy('name'), $user);
         if ($user !== null && ! $user->isAdministrator()) {
-            $query->where('sales_user_id', $user->id);
+            $query->where(fn ($q) => $q->where('sales_user_id', $user->id)->orWhere(fn ($m) => TeamAssigner::whereSeat($m, $user)));
         }
 
         return $query->get();

@@ -182,7 +182,7 @@ dan dokumen yang menggerakkan uang atau barang dibuat atas nama pemverifikasi.
 |---|---|---|---|
 | Klaim Pelunasan | Kursi sales atau marketing pelanggan, atau Owner | Keuangan | Penerimaan penjualan yang melunasi faktur |
 | Klaim Biaya | Anggota grup Sales | Keuangan | Pembayaran kas pada akun biaya yang dipilih Keuangan |
-| Klaim Retur | Kursi sales pelanggan, atau Owner | Pembelian | Retur penjualan; stok masuk dan pelanggan mendapat kredit |
+| Klaim Retur | Kursi sales atau marketing pelanggan, atau Owner | Pembelian | Retur penjualan; stok masuk dan pelanggan mendapat kredit |
 
 > **Aturan:** Yang mengajukan klaim tidak pernah memverifikasinya, Owner juga. Penolakan klaim
 > wajib disertai catatan.

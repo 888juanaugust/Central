@@ -78,12 +78,12 @@ final class CustomersModule extends BaseModule
         // One page per customer: its orders, invoices, credit and claims in tabs after its own (REV-004/015).
         CustomerResource::extendTabs('central', fn () => CustomerPageTabs::make());
         // A salesperson reads its own customers and the new ones not yet given a sales seat, never another salesperson's;
-        // Marketing (global), Finance, Purchasing and the Owner read every customer of their branches.
+        // Marketing (global), Finance, Purchasing, a Manager and the Owner read every customer of their branches.
         CustomerResource::narrowUsing('central-sales-seat', function (Builder $query, ?User $user): void {
             if ($user === null || $user->isAdministrator() || ! CentralGroups::isMember($user, CentralGroups::SALES)) {
                 return;
             }
-            foreach ([CentralGroups::MARKETING, CentralGroups::FINANCE, CentralGroups::PURCHASING] as $wider) {
+            foreach ([CentralGroups::MARKETING, CentralGroups::FINANCE, CentralGroups::PURCHASING, CentralGroups::MANAGER] as $wider) {
                 if (CentralGroups::isMember($user, $wider)) {
                     return;
                 }

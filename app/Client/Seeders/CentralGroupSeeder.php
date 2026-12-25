@@ -106,6 +106,12 @@ class CentralGroupSeeder extends Seeder
                 $this->grant([MenuKey::SalesOrders, CentralScreen::BuyerAccounts, CentralScreen::SiteImages], self::ALL) + $this->grant([...$salesWork, CentralScreen::OrderApprovals, CentralScreen::DeliveryWatch, MenuKey::SalesInvoices, MenuKey::InvoiceExchanges], self::WORK) + $this->grant([CentralScreen::SettlementClaims, CentralScreen::ReturnClaims], self::FILE) + $this->grant([...$salesRead, MenuKey::OrderFulfilment], self::READ),
                 [HakKhusus::SeeCreditData, HakKhusus::ApproveTransactions],
             ],
+            // The head of sales in its branches (REV-003): reads what Sales and Marketing work on and how each salesperson does;
+            // approves, files, prices and records nothing, and sees no cost.
+            CentralGroups::MANAGER => [
+                $this->grant([...$salesRead, ...$salesWork, ...$salesFiles, MenuKey::OrderFulfilment, MenuKey::InvoiceExchanges, CentralScreen::DeliveryWatch, CentralScreen::Teams], self::READ),
+                [HakKhusus::SeeCreditData],
+            ],
             CentralGroups::PURCHASING => [
                 $this->grant([...$this->byModule(Modul::Inventory), ...$purchasingChain, CentralScreen::PriceList, CentralScreen::CustomerPrices, CentralScreen::Fulfilment, CentralScreen::StockAge, CentralScreen::ProductAnalytics, CentralScreen::CountSheets, CentralScreen::DamagedGoods], self::ALL)
                     + $this->grant([MenuKey::DeliveryOrders, MenuKey::SalesReturns, CentralScreen::ReturnClaims], self::WORK)

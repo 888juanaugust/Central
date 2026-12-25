@@ -2,7 +2,7 @@
 
 Setiap orang di Central bekerja dalam satu peran. Peran menentukan layar apa yang tampil di
 ruang kerja Anda, tombol apa yang bisa Anda tekan, dan data apa yang boleh Anda lihat. Bab ini
-menjelaskan ketujuh peran, tim pelanggan, dan aturan "dua kunci" yang menjaga uang dan barang.
+menjelaskan kedelapan peran, tim pelanggan, dan aturan "dua kunci" yang menjaga uang dan barang.
 
 ## Cara hak akses bekerja
 
@@ -19,12 +19,13 @@ menjelaskan ketujuh peran, tim pelanggan, dan aturan "dua kunci" yang menjaga ua
 
 ![Peran dan hak akses di Central](diagrams/peran-akses.svg)
 
-## Tujuh peran
+## Delapan peran
 
 | Peran | Boleh | Tidak boleh |
 |---|---|---|
 | **Sales** | Check In; membuat dan mengubah penawaran dan pesanan; mengelola data pelanggan; melihat harga (Daftar Harga, Harga Pelanggan, Jenis Pelanggan); mengajukan Klaim Pelunasan, Klaim Retur dan Klaim Biaya untuk pelanggannya sendiri; mengejar piutang pelanggannya di Penagihan; membaca piutang dan komisinya sendiri di Penjualan Saya; melihat Analisis Produk dan grafik penjualan pelanggannya sendiri di Laporan Penjualan | Menyetujui pesanan atau kredit; mencatat pembayaran; melihat HPP; memverifikasi klaim apa pun; menghapus pesanan |
 | **Marketing** | Melihat semua cabang; semua pekerjaan Sales; menyetujui atau menolak pesanan pelanggan yang kursi marketingnya ia pegang (Persetujuan Pesanan); memantau utang pelanggan (Pantauan Pengiriman, Penjualan Saya); mengajukan Klaim Pelunasan dan Klaim Retur untuk pelanggannya sendiri; menghapus pesanan yang belum jadi; membuat dan mencetak Faktur Penjualan dan Tanda Terima Faktur; mengelola Akun Pembeli dan Gambar Situs | Mengatur harga; mencatat pembayaran; melihat HPP |
+| **Manager** | Kepala penjualan di cabang yang ditugaskan kepadanya: membaca semua pelanggan, penawaran, pesanan, faktur, penerimaan, retur, klaim dan Penagihan milik setiap Sales di cabang itu; melihat kinerja tiap penjual di Penjualan Saya (piutang, umur piutang, faktur dan komisi, dengan pilihan penjual), grafik **Per penjual** di Laporan Penjualan, Target Penjualan, Komisi Penjual dan Check In; membaca data kredit pelanggan | Mengubah apa pun: membuat atau menyetujui pesanan, mengajukan atau memverifikasi klaim, mengatur harga, mencatat pembayaran; melihat HPP; cabang yang tidak ditugaskan kepadanya |
 | **Pembelian** | Barang & Jasa dan seluruh layar persediaan; Daftar Harga dan Harga Pelanggan; Pemenuhan; Umur Stok dan Analisis Produk termasuk HPP; menyetujui Lembar Hitung; menghapusbukukan Barang Rusak; rantai pembelian (Pesanan Pembelian, Penerimaan Barang, Retur Pembelian, Klaim Pemasok, Harga Pemasok, Pemasok); memverifikasi Klaim Retur | Melihat data kredit pelanggan; Faktur Pembelian dan Pembayaran Pembelian (milik Keuangan); menyetujui pesanan penjualan |
 | **Gudang** | Terikat pada satu gudang. Antrean Pemenuhan gudangnya: daftar siapkan dan tombol Kirim; mencetak surat jalan; menghitung Lembar Hitung; melihat Barang per Gudang dan Umur Stok gudangnya | Apa pun di luar gudangnya; HPP; data kredit; katalog; pesanan |
 | **Keuangan** | Mencatat penerimaan dan pembayaran (Kas & Bank, Penerimaan Penjualan); memverifikasi Klaim Pelunasan dan Klaim Biaya; mengelola kredit dan piutang (Penagihan, Jenis Pelanggan); Faktur Penjualan dan Tukar Faktur; Faktur Pembelian dan Pembayaran Pembelian; Buku Besar, Proses Akhir Bulan, Aset Tetap, Pajak, semua laporan; komisi dan target penjualan; Syarat Pembayaran dan kode pajak; Karyawan dan penggajian (Gaji/Tunjangan, Pencatatan Gaji, SPT PPh Ps.21, Bukti Potong PPh Ps.21); membaca layar persediaan, Penawaran, Retur Pembelian, Kategori Pemasok, Kategori Penjualan, Penyesuaian Harga/Diskon, Daftar Harga, Harga Pelanggan, Akun Pembeli dan Cabang | Mengubah harga; membuat retur penjualan (nota kredit); membuka kembali periode yang sudah ditutup; menyetujui pesanan |
@@ -37,7 +38,8 @@ Gudang Jakarta).
 
 > **Aturan:** Seorang Sales bekerja di cabang yang ditugaskan kepadanya. Klaim dan daftar
 > Penagihan yang ia lihat hanya milik pelanggan yang ia pegang kursi sales-nya. Marketing selalu
-> melihat semua cabang.
+> melihat semua cabang. Manager membaca semua Sales di cabang yang ditugaskan Owner kepadanya di
+> layar Pengguna; Manager yang memegang semua cabang membaca semua Sales.
 
 > **Aturan:** Akun Gudang terikat pada tepat satu gudang, dan satu gudang hanya punya satu akun
 > gudang yang aktif. Saat serah terima, akun lama dinonaktifkan dulu sebelum akun baru diikat di

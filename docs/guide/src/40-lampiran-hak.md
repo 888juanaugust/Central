@@ -26,6 +26,19 @@ milik Central.
 > pada semua layar. Aturan dua kunci tetap berlaku bagi administrator: Owner pun tidak pernah
 > memverifikasi klaim yang ia ajukan sendiri.
 
+## Manager
+
+Manager tidak punya kolom sendiri di tabel di bawah karena haknya seragam: **READ** (Lihat, Cetak)
+pada setiap layar yang dibaca atau dikerjakan Sales dan Marketing, dan tidak ada hak lain di layar
+mana pun. Layarnya: Pelanggan, Penawaran Penjualan, Pesanan Penjualan, Pengiriman Pesanan,
+Pemenuhan Pesanan, Faktur Penjualan, Penerimaan Penjualan, Retur Penjualan, Tukar Faktur, Check In,
+Penagihan, Klaim Pelunasan\*, Klaim Retur\*, Klaim Biaya\*, Pantauan Pengiriman\*, Tim
+Pelanggan\*, Barang & Jasa, Barang per Gudang, Kategori Penjualan, Daftar Harga\*, Harga
+Pelanggan\*, Jenis Pelanggan\*, Akun Pembeli\*, Analisis Produk\*, Penjualan Saya\*, Laporan
+Penjualan\*, Target Penjualan, Komisi Penjual, Permintaan Otorisasi\*, Kalender dan Kontak. Hak
+khusus: Lihat data kredit pelanggan. Manager tidak menyetujui pesanan (tidak punya Persetujuan
+Pesanan) dan tidak melihat HPP.
+
 ## Perusahaan
 
 | Layar | Administrator | Sales | Marketing | Purchasing | Warehouse | Finance |

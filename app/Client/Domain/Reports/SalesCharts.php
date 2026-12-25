@@ -11,12 +11,15 @@ use App\Models\Sales\SalesInvoiceLine;
 use Brick\Math\BigDecimal;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The Sales Report's figures: the sales invoices of a period, before VAT
  * (each line's amount less its share of the header discount, as Product
- * Analytics counts them), added up by month, by item, by brand and by
- * category. A scope narrows them to a seat's own invoices (SeatScope).
+ * Analytics counts them), added up by month, by item, by brand, by category
+ * and by salesperson (the line's, else the customer's, as the salesperson
+ * reports attribute them). A scope narrows them to a seat's own invoices
+ * (SeatScope) or a Manager's branches (SalesManager).
  * Returns are not deducted: they are their own report.
  *
  * A row is ['key', 'label', 'amount' (rupiah), 'quantity' (base units, scale 4)].
@@ -25,10 +28,13 @@ final class SalesCharts
 {
     public const MEASURES = ['value', 'quantity'];
 
+    /** Who a line's sale counts for: the line's salesperson, else the customer's. */
+    private const SALESPERSON = 'COALESCE(sales_invoice_lines.salesman_id, customers.salesman_id)';
+
     private const SUMS = 'SUM(sales_invoice_lines.amount - sales_invoice_lines.header_discount) AS amount, SUM(sales_invoice_lines.base_quantity) AS quantity';
 
     /**
-     * @param  array{brand_id?: int|string|null, category_id?: int|string|null}  $filters
+     * @param  array{brand_id?: int|string|null, category_id?: int|string|null, salesman_id?: int|string|null}  $filters
      * @return array{amount: int, invoices: int, customers: int, items: int}
      */
     public function totals(Period $period, array $filters = [], ?Closure $scope = null): array
@@ -91,6 +97,24 @@ final class SalesCharts
         return $this->grouped('item_categories', 'category_id', __('No category'), $period, $filters, $scope, $measure);
     }
 
+    /**
+     * By salesperson: the line's salesperson, else the customer's; a sale that names none under "No salesperson".
+     *
+     * @return list<array{key: string, label: string, amount: int, quantity: string}>
+     */
+    public function bySalesperson(Period $period, array $filters = [], ?Closure $scope = null, string $measure = 'value'): array
+    {
+        $rows = $this->lines($period, $filters, $scope)
+            ->leftJoin('employees', 'employees.id', '=', DB::raw(self::SALESPERSON))
+            ->selectRaw('employees.id AS key, employees.name, '.self::SUMS)
+            ->groupBy('employees.id', 'employees.name')
+            ->toBase()->get()
+            ->map(fn (object $r) => $this->row((string) ($r->key ?? 'none'), (string) ($r->name ?? __('No salesperson')), $r))
+            ->all();
+
+        return $this->ranked($rows, $measure, null);
+    }
+
     /** @return list<array{key: string, label: string, amount: int, quantity: string}> */
     private function grouped(string $table, string $column, string $none, Period $period, array $filters, ?Closure $scope, string $measure): array
     {
@@ -110,10 +134,12 @@ final class SalesCharts
         $query = SalesInvoiceLine::query()
             ->join('sales_invoices', 'sales_invoices.id', '=', 'sales_invoice_lines.sales_invoice_id')
             ->join('items', 'items.id', '=', 'sales_invoice_lines.item_id')
+            ->leftJoin('customers', 'customers.id', '=', 'sales_invoices.customer_id')
             ->whereBetween('sales_invoices.trans_date', [$period->fromDate(), $period->untilDate()])
             ->when($period->branchId, fn (Builder $q, int $id) => $q->where('sales_invoices.branch_id', $id))
             ->when($filters['brand_id'] ?? null, fn (Builder $q, $id) => $q->where('items.brand_id', (int) $id))
-            ->when($filters['category_id'] ?? null, fn (Builder $q, $id) => $q->where('items.category_id', (int) $id));
+            ->when($filters['category_id'] ?? null, fn (Builder $q, $id) => $q->where('items.category_id', (int) $id))
+            ->when($filters['salesman_id'] ?? null, fn (Builder $q, $id) => $q->whereRaw(self::SALESPERSON.' = ?', [(int) $id]));
         // Not through when(): it would call the scope itself, on the lines.
         if ($scope !== null) {
             $invoices = SalesInvoice::query()->select('sales_invoices.id');

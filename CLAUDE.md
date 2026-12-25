@@ -280,7 +280,8 @@ warehouses. Central's seeded groups are its roles:
 | Role | Can | Cannot |
 |---|---|---|
 | Sales | Check-ins, orders for own customers, see prices, file pelunasan-piutang claims, returns and expense claims for own customers, customer insight, My Sales (own receivables and commission) | Approve credit, record payment, see cost, verify anything they filed |
-| Marketing | **Global — reads every branch.** Approve/reject orders of own customers, watch their debt, file pelunasan claims, erase draft orders, make and print sales invoices and tanda terima faktur (office practice), My Sales for own customers | Set prices, record payment, see cost |
+| Marketing | **Global — reads every branch.** Approve/reject orders of own customers, watch their debt, file pelunasan and return claims for own customers, erase draft orders, make and print sales invoices and tanda terima faktur (office practice), My Sales for own customers | Set prices, record payment, see cost |
+| Manager | **Head of sales in its branches.** Reads every salesperson's customers, quotations, orders, invoices, receipts, returns, claims and collections there; their performance (My Sales with a salesperson picker, the Sales Report's By salesperson chart, targets, commissions, check-ins); customer credit data (`SalesManager`) | Change anything: approve, file, verify, price, record money; see cost; branches not assigned to it |
 | Purchasing (pembelian) | Stock work, catalogue, price list, stock statistics incl. cost, post returns, the purchasing chain (orders, receipts, returns, vendors, vendor prices) | See customer credit data; purchase invoices and vendor payments (Finance's) |
 | Warehouse (gudang) | **Bound to one warehouse, one active account per warehouse.** Its warehouse's fulfilment queue, pick list, surat jalan, deliver | Anything outside its warehouse; cost; credit; catalogue; orders |
 | Finance (keuangan) | Record receipts and payments, verify claims, manage credit and AR, books, month-end close, fixed assets, commission rates and targets, tax export, payment terms and tax codes, employees and payroll (salary components, payroll entries, the Art. 21 return and slips); read the stock and catalogue screens, quotations, purchase returns and the price masters | Edit prices, issue credit notes, reopen a closed period |
@@ -288,7 +289,7 @@ warehouses. Central's seeded groups are its roles:
 | Customer | The buyer portal only: a `customer_users` login on the `customer` guard, invited from Buyer Accounts; files return claims on its own invoices within the claim days, with photos (a real return claim in the Portal user's name, verified by Purchasing) | The staff panel |
 
 Code reads a role through `App\Client\Access\CentralGroups` by the group's `role_key`
-(administrator, finance, purchasing, warehouse, marketing, sales, portal), never by its
+(administrator, finance, purchasing, warehouse, marketing, manager, sales, portal), never by its
 name: the Owner may rename a group (Keuangan, Pembelian, Gudang, Penjualan) on the Access
 Groups screen; a role group cannot be deleted. `CentralGroupSeeder` shapes the groups
 once; `central:reshape-groups` re-applies the matrix to an installed company, audited.

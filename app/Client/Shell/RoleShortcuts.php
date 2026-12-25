@@ -20,6 +20,7 @@ final class RoleShortcuts implements ShortcutSource
         CentralGroups::FINANCE,
         CentralGroups::PURCHASING,
         CentralGroups::WAREHOUSE,
+        CentralGroups::MANAGER,
         CentralGroups::MARKETING,
         CentralGroups::SALES,
     ];

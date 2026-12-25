@@ -128,6 +128,18 @@ return [
                 MenuKey::DeliveryOrders->value,
                 MenuKey::StockByWarehouse->value,
             ],
+            'manager' => [
+                CentralScreen::SalesReport->value,
+                CentralScreen::MySales->value,
+                MenuKey::SalesTargets->value,
+                MenuKey::SalesmanCommissions->value,
+                MenuKey::Customers->value,
+                MenuKey::SalesOrders->value,
+                MenuKey::SalesInvoices->value,
+                CentralScreen::Collections->value,
+                MenuKey::CheckIns->value,
+                MenuKey::StockByWarehouse->value,
+            ],
             'marketing' => [
                 CentralScreen::OrderApprovals->value,
                 CentralScreen::DeliveryWatch->value,

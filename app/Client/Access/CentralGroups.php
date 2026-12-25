@@ -29,6 +29,9 @@ final class CentralGroups
 
     public const FINANCE = 'finance';
 
+    /** The head of sales in its branches: reads every salesperson's customers, documents and performance there; changes nothing. */
+    public const MANAGER = 'manager';
+
     /** The portal's own staff identity, never a person's. */
     public const PORTAL = 'portal';
 
@@ -40,6 +43,7 @@ final class CentralGroups
         self::PURCHASING => 'Purchasing',
         self::WAREHOUSE => 'Warehouse',
         self::FINANCE => 'Finance',
+        self::MANAGER => 'Manager',
         self::PORTAL => 'Portal',
     ];
 

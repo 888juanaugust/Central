@@ -88,5 +88,8 @@
         @include('client.pages.partials.sales-bars', ['id' => 'sales-items', 'title' => __('Top items'), 'caption' => __('The :n best sellers; the table lists every item sold.', ['n' => $this::TOP]).' '.$measureName, 'rows' => array_slice($r['items'], 0, $this::TOP), 'all' => $r['items'], 'total' => $whole, 'name' => __('Item name'), 'code' => true])
         @include('client.pages.partials.sales-bars', ['id' => 'sales-brands', 'title' => __('By brand'), 'caption' => $measureName, 'rows' => $r['brands'], 'all' => $r['brands'], 'total' => $whole, 'name' => __('Brand')])
         @include('client.pages.partials.sales-bars', ['id' => 'sales-categories', 'title' => __('By category'), 'caption' => $measureName, 'rows' => $r['categories'], 'all' => $r['categories'], 'total' => $whole, 'name' => __('Category')])
+        @if ($this->seesPeople())
+            @include('client.pages.partials.sales-bars', ['id' => 'sales-people', 'title' => __('By salesperson'), 'caption' => $measureName, 'rows' => $r['people'], 'all' => $r['people'], 'total' => $whole, 'name' => __('fields.salesman')])
+        @endif
     </div>
 </x-filament-panels::page>

@@ -433,6 +433,12 @@
     font-weight: 500;
 }
 
+/* A column that wraps (a name, a note) keeps room for a few words a line: when the table is wider than its card,
+   the browser otherwise squeezes it to its longest word and a short name stands one word a line. */
+.fi-ta-cell .fi-ta-text.fi-wrapped {
+    min-width: 13rem;
+}
+
 .fi-ta-header,
 .fi-ta-header-toolbar,
 .fi-ta-content {
@@ -858,11 +864,18 @@
         min-width: 1280px;
     }
 
-    /* The first field of a line (the item or the account), not the reorder handle before it. */
+    /* The first field of a line (the item or the account), not the reorder handle before it:
+       room for the code and most of the name, the one thing on the line a person reads. */
     .fi-fo-table-repeater td:first-child:not(:has(> .fi-fo-table-repeater-actions)),
     .fi-fo-table-repeater td:has(> .fi-fo-table-repeater-actions) + td {
-        min-width: 18rem;
+        min-width: 22rem;
     }
+}
+
+/* A header stands over its field's start edge: a browser centres a header cell, and the fields start at the left.
+   A column set to the end (a quantity, a price) keeps Filament's end alignment. */
+.fi-fo-table-repeater > table > thead th:not(.fi-align-end, .fi-align-right, .fi-align-center) {
+    text-align: start;
 }
 
 /* The line grid's header reads like a list's: small capitals, muted, on the sunken row. */
@@ -919,8 +932,9 @@
         min-width: 11rem;
     }
 
-    .fi-fo-table-repeater td:first-child .fi-select-input {
-        min-width: 16rem;
+    .fi-fo-table-repeater td:first-child .fi-select-input,
+    .fi-fo-table-repeater td:has(> .fi-fo-table-repeater-actions) + td .fi-select-input {
+        min-width: 20rem;
     }
 
     /* Money: a price field with its currency prefix, and a line's read-only amount. */

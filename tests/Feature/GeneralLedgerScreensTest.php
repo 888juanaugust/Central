@@ -3,13 +3,16 @@
 namespace Tests\Feature;
 
 use App\Domain\Posting\AccountBalances;
+use App\Domain\Posting\DocumentRepository;
 use App\Domain\Posting\PeriodLock;
 use App\Domain\Posting\PostingService;
 use App\Filament\Pages\GeneralLedger\AccountHistory;
 use App\Filament\Resources\GeneralLedger\ExpenseAccruals\Pages\CreateExpenseAccrual;
+use App\Filament\Resources\GeneralLedger\JournalVouchers\JournalVoucherResource;
 use App\Filament\Resources\GeneralLedger\JournalVouchers\Pages\CreateJournalVoucher;
 use App\Filament\Resources\GeneralLedger\JournalVouchers\Pages\EditJournalVoucher;
 use App\Filament\Resources\GeneralLedger\JournalVouchers\Pages\ListJournalVouchers;
+use App\Models\CashBank\CashReceipt;
 use App\Models\GeneralLedger\Account;
 use App\Models\GeneralLedger\ExpenseAccrual;
 use App\Models\GeneralLedger\JournalEntry;
@@ -174,5 +177,29 @@ class GeneralLedgerScreensTest extends TestCase
             ->assertOk()
             ->assertSee('JV-1')
             ->assertSee('JV-2');
+    }
+
+    public function test_a_row_of_the_journal_list_opens_its_own_document_and_never_a_voucher_with_the_entrys_id(): void
+    {
+        // A receipt posts first, so journal entry ids and voucher ids part ways: entry 1 is the receipt's, voucher 1 writes entry 2.
+        $receipt = CashReceipt::query()->create(['number' => 'CR-1', 'trans_date' => '2026-11-01', 'bank_account_id' => $this->cash->id, 'payer' => 'Owner', 'created_by' => auth()->id()]);
+        $receipt->lines()->create(['sort' => 0, 'account_id' => $this->rent->id, 'amount' => 2_000_000]);
+        $receipt->refreshTotal();
+        app(DocumentRepository::class)->created($receipt);
+        $voucher = JournalVoucher::query()->create(['number' => 'JV-1', 'trans_date' => '2026-11-03', 'description' => 'JV-1']);
+        $voucher->lines()->createMany([
+            ['sort' => 0, 'account_id' => $this->cash->id, 'debit' => 1_000_000, 'credit' => 0],
+            ['sort' => 1, 'account_id' => $this->rent->id, 'debit' => 0, 'credit' => 1_000_000],
+        ]);
+        app(PostingService::class)->post($voucher->fresh());
+        $ofReceipt = JournalEntry::query()->active()->where('source_type', 'cash_receipt')->firstOrFail();
+        $ofVoucher = JournalEntry::query()->active()->where('source_type', 'journal_voucher')->firstOrFail();
+        $this->assertNotSame($voucher->id, $ofVoucher->id);
+
+        $table = Livewire::test(ListJournalVouchers::class)->assertCanSeeTableRecords([$ofReceipt, $ofVoucher])->instance()->getTable();
+
+        $this->assertSame(JournalVoucherResource::getUrl('edit', ['record' => $voucher->id]), $table->getRecordUrl($ofVoucher), 'a voucher opens by its own id');
+        $this->assertNull($table->getRecordUrl($ofReceipt), 'a receipt\'s entry is no voucher: no voucher page stands behind its id');
+        $this->assertSame('view', $table->getRecordAction($ofReceipt), 'the row shows its lines instead');
     }
 }

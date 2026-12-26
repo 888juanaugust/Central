@@ -4,6 +4,7 @@ namespace Tests\Feature\Client\Portal;
 
 use App\Client\Portal\PortalDocuments;
 use App\Domain\Approval\ApprovalEngine;
+use App\Domain\Printing\PdfRenderer;
 use App\Models\Sales\SalesInvoice;
 use Illuminate\Support\Facades\URL;
 use Tests\Feature\Client\Support\Buyer;
@@ -39,6 +40,21 @@ class PortalDocumentsTest extends TestCase
             $this->assertStringContainsString('attachment', (string) $response->headers->get('Content-Disposition'));
         }
         $this->assertFalse($invoice->fresh()->is_printed, 'a download is not the staff Print button');
+    }
+
+    /** REV-039: the Surat Jalan layout prints three copies for the office (customer, expedition, file); the buyer downloads one. */
+    public function test_the_buyer_downloads_one_copy_of_the_surat_jalan(): void
+    {
+        $order = $this->order(3, $this->gudangJakarta);
+        app(ApprovalEngine::class)->approve($order, $this->marketing);
+        $delivery = $this->deliver($order, 3);
+        $pages = fn (string $pdf): int => preg_match_all('#/Type\s*/Page(?![a-z])#', $pdf);
+
+        $this->assertSame(3, $pages(app(PdfRenderer::class)->render('delivery', $delivery->id, $this->owner)), 'the office prints its three copies');
+
+        $this->actingAsBuyer($this->buyer());
+        $response = $this->get((string) PortalDocuments::url($delivery))->assertOk();
+        $this->assertSame(1, $pages($response->getContent()));
     }
 
     public function test_an_unsigned_an_expired_or_another_customers_link_fails(): void

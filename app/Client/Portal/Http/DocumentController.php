@@ -38,7 +38,8 @@ class DocumentController
         }
 
         try {
-            $pdf = PortalActor::run(fn ($portal) => app(PdfRenderer::class)->render($alias, $id, $portal));
+            // One copy: the layout's others (the expedition's, the file's) are the office's.
+            $pdf = PortalActor::run(fn ($portal) => app(PdfRenderer::class)->render($alias, $id, $portal, ['copies' => 1]));
         } catch (RuntimeException $e) {
             throw new HttpException(403, $e->getMessage());
         }

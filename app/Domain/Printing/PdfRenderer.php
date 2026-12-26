@@ -16,9 +16,11 @@ final class PdfRenderer
 {
     public function __construct(private readonly PrintJob $job) {}
 
-    public function render(string $alias, int $id, User $user): string
+    /** @param  array<string, mixed>  $layout  settings that replace the layout's for this rendering (one copy for a buyer, say) */
+    public function render(string $alias, int $id, User $user, array $layout = []): string
     {
         $print = $this->job->data($alias, $id, $user);
+        $print['layout'] = $layout + $print['layout'];
         $paper = $print['layout']['paper'] ?? 'A4';
         $template = (string) ($print['layout']['template'] ?? '');
 

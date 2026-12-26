@@ -251,14 +251,14 @@ class ItemResource extends MasterResource
             ->modifyQueryUsing(fn ($query) => $query->with(['unit1', 'brand', 'category']))
             ->columns([
                 TextColumn::make('number')->label(__('Item code'))->searchable()->sortable()->fontFamily('mono'),
-                TextColumn::make('item_type')->label(__('Type'))->badge()->color('gray'),
+                TextColumn::make('item_type')->label(__('Type'))->badge()->color('gray')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('unit1.name')->label(__('fields.unit')),
                 TextColumn::make('name')->label(__('Item name'))->searchable(['name', 'aliases'])->sortable()->weight('medium')->wrap()
                     ->description(fn (Item $r): ?string => $r->aliases ? __('Also: :names', ['names' => $r->aliases]) : null),
                 TextColumn::make('brand.name')->label(__('Brand'))->placeholder('—'),
                 TextColumn::make('category.name')->label(__('Category'))->placeholder('—')->toggleable(),
                 TextColumn::make('stock')->label(__('Available stock'))->state(fn (Item $r) => Format::quantity($onHand()[$r->id] ?? '0'))->alignEnd()
-                    ->url(fn (Item $r) => StockByWarehouse::getUrl(['item' => $r->id])),
+                    ->url(fn (Item $r) => StockByWarehouse::canAccess() ? StockByWarehouse::getUrl(['item' => $r->id]) : null),
                 TextColumn::make('my_stock')->label(__('In my warehouses'))->state(fn (Item $r) => Format::quantity((string) ($mine()[$r->id] ?? '0')))->alignEnd()->toggleable(),
                 Rupiah::make('purchase_price')->label(__('Purchase price'))->visible($seesCost),
                 Rupiah::make('sell_price')->label(__('Selling price')),

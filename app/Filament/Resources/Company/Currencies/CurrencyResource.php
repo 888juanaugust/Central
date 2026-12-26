@@ -60,9 +60,9 @@ class CurrencyResource extends MasterResource
                     TableColumn::make(__('Tax rate (KMK)'))->alignment(Alignment::End),
                 ])
                 ->schema([
-                    DatePicker::make('valid_from')->required()->native(false)->default(today())->distinct(),
-                    TextInput::make('rate')->numeric()->required()->minValue(0.00000001),
-                    TextInput::make('tax_rate')->numeric()->minValue(0.00000001)->placeholder(__('The rate')),
+                    DatePicker::make('valid_from')->label(__('From'))->required()->native(false)->default(today())->distinct(),
+                    TextInput::make('rate')->label(__('Rate'))->numeric()->required()->minValue(0.00000001),
+                    TextInput::make('tax_rate')->label(__('Tax rate (KMK)'))->numeric()->minValue(0.00000001)->placeholder(__('The rate')),
                 ])
                 ->helperText(__('Base currency per one unit. A document takes the latest rate on or before its date; the tax rate is the Minister of Finance\'s weekly rate for VAT.'))
                 ->defaultItems(0)

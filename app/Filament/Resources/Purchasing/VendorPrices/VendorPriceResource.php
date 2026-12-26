@@ -62,7 +62,7 @@ class VendorPriceResource extends ErpResource
                     ->afterStateHydrated(fn (Toggle $component, ?VendorPrice $record) => $component->state($record?->end_date !== null)),
                 DatePicker::make('end_date')->label(__('Ends on'))->native(false)->visible(fn (Get $get) => (bool) $get('has_end_date')),
             ]),
-            Tabs::make('prices')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('fields.lines'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()

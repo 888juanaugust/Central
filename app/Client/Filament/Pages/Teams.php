@@ -40,6 +40,7 @@ class Teams extends ErpPage implements HasTable
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Customer'))
             ->query(fn () => BranchLimit::apply(TeamCustomer::query(), auth()->user())->with(['branch', 'salesUser', 'marketingUser']))
             ->columns([
                 TextColumn::make('number')->label(__('Customer No.'))->fontFamily('mono')->searchable()->sortable(),

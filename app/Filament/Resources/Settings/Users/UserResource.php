@@ -87,7 +87,7 @@ class UserResource extends ErpResource
                             }
                         }),
                 ]),
-            Tabs::make('access')->tabs([
+            Tabs::make(__('Access'))->tabs([
                 Tab::make(__('Access groups'))->schema([
                     CheckboxList::make('accessGroups')
                         ->label(__('Groups'))

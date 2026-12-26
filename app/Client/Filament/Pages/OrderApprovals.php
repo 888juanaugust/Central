@@ -57,6 +57,7 @@ class OrderApprovals extends ErpPage implements HasTable
         $seesCredit = HakAkses::canSpecial(HakKhusus::SeeCreditData);
 
         return $table
+            ->modelLabel(__('Sales order'))
             ->query(fn () => BranchLimit::apply(SalesOrder::query(), auth()->user())->with(['customer', 'branch', 'lines.item'])->where('approval_status', SalesOrder::AWAITING))
             ->columns([
                 TextColumn::make('customer.name')->label(__('fields.customer'))->weight('medium')->searchable()

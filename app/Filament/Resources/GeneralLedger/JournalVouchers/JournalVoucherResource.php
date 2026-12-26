@@ -66,7 +66,7 @@ class JournalVoucherResource extends ErpResource
                     BranchFields::select(),
                     ...TagFields::header(),
                 ]),
-            Tabs::make('voucher')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Journal lines'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()

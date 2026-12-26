@@ -187,14 +187,14 @@ class IndonesianTranslationTest extends TestCase
         $this->assertSame([], $shown, 'Shown in English on an Indonesian screen (not passed through __()):');
     }
 
-    /** @return list<string> the page's text nodes and placeholders, whitespace collapsed */
+    /** @return list<string> the page's text nodes, placeholders and spoken names (aria-label, title, alt), whitespace collapsed */
     private function visibleTexts(string $html): array
     {
         $dom = new \DOMDocument;
         @$dom->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NOERROR | LIBXML_NOWARNING);
         $xpath = new \DOMXPath($dom);
         $texts = [];
-        foreach ($xpath->query('//body//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::template)] | //body//@placeholder') as $node) {
+        foreach ($xpath->query('//body//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::template)] | //body//@placeholder | //body//@aria-label | //body//@title | //body//@alt') as $node) {
             $text = trim(preg_replace('/\s+/u', ' ', $node->nodeValue ?? '') ?? '');
             if ($text !== '') {
                 $texts[] = $text;

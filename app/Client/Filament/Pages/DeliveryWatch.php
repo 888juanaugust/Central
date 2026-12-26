@@ -44,6 +44,7 @@ class DeliveryWatch extends ErpPage implements HasTable
         $watch = app(Watch::class);
 
         return $table
+            ->modelLabel(__('Sales order'))
             ->query(fn () => BranchLimit::apply($watch->overdue(), auth()->user()))
             ->columns([
                 TextColumn::make('number')->label(__('Number'))->fontFamily('mono')->searchable()->sortable()->weight('medium'),

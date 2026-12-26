@@ -96,7 +96,7 @@ class AssetsByLocation extends ErpPage implements HasTable
 
         $unassigned = $held->get(0, collect());
         if ($unassigned->isNotEmpty()) {
-            $rows->push(self::row('unassigned', 'No location', null, $unassigned));
+            $rows->push(self::row('unassigned', __('No location'), null, $unassigned));
         }
 
         return $rows;

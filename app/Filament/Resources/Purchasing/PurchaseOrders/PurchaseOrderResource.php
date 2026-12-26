@@ -55,7 +55,7 @@ class PurchaseOrderResource extends ErpResource
     {
         return $schema->components([
             PricedDocumentForm::header(VendorFields::select(), TransactionType::PurchaseOrder),
-            Tabs::make('order')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 PricedDocumentForm::linesTab(
                     before: [PullAction::make(__('Pull from requisitions'), 'vendor_id',
                         fn (Get $get) => PurchaseRequisition::query()->whereIn('status', ['pending', 'partial'])->orderByDesc('trans_date')->get(),

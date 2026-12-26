@@ -16,12 +16,17 @@
  *  - Tab::make('Text'), Section::make('Text') and the other MAKES, when the text
  *    has an uppercase letter or a space (a key-like name is left alone);
  *  - the right-hand literals of => inside ->options([...]) arrays and match (...) {...}
- *    blocks under app/Filament, and inside label(), getLabel(), help(), options(),
- *    description(), title(), heading() methods anywhere under app/, when the
+ *    blocks on a screen, and inside label(), help(), options(), description(), title(),
+ *    heading(), getTitle(), getSubheading() and every …Label() method anywhere under app/, when the
  *    text has an uppercase letter or a space (double-quoted ones too);
  *  - the message of new RuntimeException('...'), shown to the user in notifications;
  *  - the label of the column helpers (static::money('total', 'Total') and the like), the
  *    texts of $fail('...') in validation rules, and the headers listed in exportHeaders();
+ *  - on a screen (app/Filament, app/Client/Filament, app/Client/Portal): the two words of a
+ *    ternary ($paid ? 'Collected' : 'Pending'), the texts of ->validationMessages([...]) and a
+ *    phrase handed to a helper (self::row('unassigned', 'No location')); the first also inside
+ *    the label-like methods anywhere, the fallback after ?? also in the reports;
+ *  - the message of abort(403, '...'), and the title and headings handed to ExcelExport::download();
  *  - in Blade views, text between tags (>Text<), placeholder="Text" attributes, and the
  *    heading="Text" and description="Text" of a component (bound, so an apostrophe is escaped once).
  */
@@ -37,7 +42,10 @@ const roots = targets.length ? targets.map((t) => path.resolve(root, t)) : [path
 
 export const METHODS = ['label', 'placeholder', 'helperText', 'hint', 'title', 'heading', 'description', 'modalHeading', 'modalDescription', 'modalSubmitActionLabel', 'modalCancelActionLabel', 'emptyStateHeading', 'emptyStateDescription', 'body', 'tooltip', 'successNotificationTitle', 'navigationLabel', 'addActionLabel', 'trueLabel', 'falseLabel'];
 export const MAKES = ['Tab', 'Section', 'Fieldset', 'Stat', 'TableColumn', 'Step'];
-export const LABEL_METHODS = ['label', 'getLabel', 'help', 'options', 'description', 'title', 'heading', 'statuses'];
+// Methods whose body is text for the screen; a pattern (\w+Label) names a family of them.
+export const LABEL_METHODS = ['label', 'help', 'options', 'description', 'title', 'heading', 'statuses', 'getSubheading', 'getHeading', 'getTitle', String.raw`\w+Label`];
+// Where a person looks: the panel, Central's screens and the buyer portal.
+export const SCREENS = /(?:^|\/)app\/(?:Filament|Client\/Filament|Client\/Portal)\//;
 // Column helpers whose second argument is the column's label: static::money('total', 'Total').
 export const LABEL_HELPERS = String.raw`(?:static|self|PricedDocumentForm|SettlementLineFields)::(?:money|text|date|quantity|amount)`;
 
@@ -46,6 +54,8 @@ const DQ = String.raw`"(?:[^"\\]|\\.)*"`; // a PHP double-quoted literal
 
 const isText = (s) => /[A-Za-z]/.test(s) && !/^heroicon/.test(s) && !s.startsWith('App\\') && !/^[a-z-]+:\s*$/.test(s);
 const isLabelish = (s) => isText(s) && /[A-Z ]/.test(s);
+// A word or a phrase said to a person: it starts a sentence or stands in brackets ("Collected", "(no salesperson)").
+const isSaid = (s) => isLabelish(s) && /^(?:[A-Z][a-z]|\([A-Za-z])/.test(s) && !/[/\\:,]/.test(s);
 
 const files = [];
 for (const r of roots) walk(r);
@@ -104,13 +114,36 @@ function rewritePhp(src, file) {
     out = out.replace(new RegExp(String.raw`((?:${MAKES.join('|')})::make\(\s*)(${SQ})`, 'g'), (m, open, lit) =>
         isLabelish(inner(lit)) ? `${open}__(${lit})` : m);
 
-    // 4. => 'Text' inside ->options([...]) and match (...) {...} blocks (Filament), and inside label-like methods (anywhere).
-    const inFilament = file.includes(`${path.sep}app${path.sep}Filament${path.sep}`);
-    if (inFilament) {
+    // 4. => 'Text' inside ->options([...]), ->validationMessages([...]) and match (...) {...} blocks (screens), and inside label-like methods (anywhere).
+    const rel = file.split(path.sep).join('/');
+    const onScreen = SCREENS.test(rel);
+    const labelMethods = new RegExp(String.raw`\bfunction\s+(?:${LABEL_METHODS.join('|')})\s*\(`, 'g');
+    if (onScreen) {
         out = rewriteBlocks(out, /->options\(\s*\[/g, '[', ']');
+        out = rewriteBlocks(out, /->validationMessages\(\s*\[/g, '[', ']');
         out = rewriteBlocks(out, /\bmatch\s*\(/g, '(', ')', true);
     }
-    out = rewriteBlocks(out, new RegExp(String.raw`\bfunction\s+(?:${LABEL_METHODS.join('|')})\s*\(`, 'g'), '(', ')', true);
+    out = rewriteBlocks(out, labelMethods, '(', ')', true);
+
+    // $state === 'processed' ? 'Collected' : 'Pending': the two words of a ternary (screens, and label-like methods anywhere).
+    out = onScreen ? wrapTernaries(out) : rewriteBlocks(out, labelMethods, '(', ')', true, wrapTernaries);
+
+    // abort(403, 'An approved count cannot be changed.'): the error page shows the message.
+    out = out.replace(new RegExp(String.raw`(\babort(?:_if|_unless)?\((?:[^;()]|\([^()]*\))*?,\s*)(${SQ})(?=\s*\))`, 'g'), (m, open, lit) => (isText(inner(lit)) ? `${open}__(${lit})` : m));
+
+    // $row->name ?? '(no salesperson)': the word a report or a screen falls back on.
+    if (onScreen || rel.includes('Reports/')) {
+        out = out.replace(new RegExp(String.raw`(\?\?\s*)(${SQ})`, 'g'), (m, open, lit) => (isSaid(inner(lit)) ? `${open}__(${lit})` : m));
+    }
+
+    // ExcelExport::download('VAT Return', …, ['Tax', 'Date', …], …): a sheet's title and headings.
+    out = rewriteBlocks(out, /\bExcelExport::download\(/g, '(', ')', false, (block) =>
+        block.replace(new RegExp(String.raw`((?:(?<!__)\(|[\[,])\s*)(${SQ})(?=\s*[,\])])`, 'g'), (m, before, lit) => (isLabelish(inner(lit)) ? `${before}__(${lit})` : m)));
+
+    // self::row('unassigned', 'No location', …): a phrase handed to a helper on a screen.
+    if (onScreen) {
+        out = out.replace(/((?:(?<!__)(?<![fF]ont)\(|,)\s*)('\(?[A-Z][a-z]+(?: [A-Za-z]+)+\)?')(?=\s*[,)])/g, (m, before, lit) => `${before}__(${lit})`);
+    }
 
     // 5. Messages the user reads: new RuntimeException('...') and $fail('...'), single- or double-quoted.
     for (const opener of [String.raw`new\s+\\?RuntimeException\(\s*`, String.raw`\$fail\(\s*`]) {
@@ -128,6 +161,12 @@ function rewritePhp(src, file) {
     out = rewriteBlocks(out, /\bfunction\s+exportHeaders\s*\(/g, '(', ')', true, wrapListValues);
 
     return out;
+}
+
+function wrapTernaries(block) {
+    return block
+        .replace(new RegExp(String.raw`(\?\s*)(${SQ})(?=\s*:(?!:))`, 'g'), (m, before, lit) => (isSaid(inner(lit)) ? `${before}__(${lit})` : m))
+        .replace(new RegExp(String.raw`(\?[^?:;\n]*?[^:]:\s*)(${SQ})`, 'g'), (m, before, lit) => (isSaid(inner(lit)) ? `${before}__(${lit})` : m));
 }
 
 function wrapListValues(block) {

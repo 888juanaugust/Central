@@ -93,7 +93,7 @@ class ItemResource extends MasterResource
                         ->default(fn () => ItemCategory::query()->where('is_default', true)->value('id')),
                     self::activeToggle()->inline(false),
                 ]),
-            Tabs::make('item')
+            Tabs::make(static::getModelLabel())
                 ->persistTabInQueryString()
                 ->tabs([
                     Tab::make(__('Sales / Purchasing'))->schema([
@@ -141,8 +141,8 @@ class ItemResource extends MasterResource
                                 TableColumn::make(__('Selling price')),
                             ])
                             ->schema([
-                                Select::make('unit_id')->relationship('unit', 'name')->required()->native(false)->distinct(),
-                                TextInput::make('ratio')->numeric()->minValue(0.000001)->required()->default(1),
+                                Select::make('unit_id')->label(__('Unit'))->relationship('unit', 'name')->required()->native(false)->distinct(),
+                                TextInput::make('ratio')->label(__('Contains (base units)'))->numeric()->minValue(0.000001)->required()->default(1),
                                 self::money('sell_price', __('Selling price')),
                             ])
                             ->addActionLabel(__('Add unit'))
@@ -159,8 +159,8 @@ class ItemResource extends MasterResource
                                 TableColumn::make(__('Price')),
                             ])
                             ->schema([
-                                Select::make('price_category_id')->relationship('priceCategory', 'name')->required()->native(false),
-                                Select::make('unit_id')->relationship('unit', 'name')->native(false)->placeholder(__('Base unit')),
+                                Select::make('price_category_id')->label(__('Price category'))->relationship('priceCategory', 'name')->required()->native(false),
+                                Select::make('unit_id')->label(__('Unit'))->relationship('unit', 'name')->native(false)->placeholder(__('Base unit')),
                                 self::money('price', __('Price')),
                             ])
                             ->addActionLabel(__('Add price'))
@@ -186,7 +186,7 @@ class ItemResource extends MasterResource
                                 ->schema([
                                     DatePicker::make('trans_date')->label(__('fields.trans_date'))->required()->native(false)->default(fn () => DataStart::openingDate()),
                                     TextInput::make('quantity')->label(__('Quantity'))->numeric()->required(),
-                                    Select::make('unit_id')->relationship('unit', 'name')->native(false)->placeholder(__('Base unit')),
+                                    Select::make('unit_id')->label(__('Unit'))->relationship('unit', 'name')->native(false)->placeholder(__('Base unit')),
                                     TextInput::make('unit_cost')->label(__('Unit cost'))->numeric()->prefix(Format::symbol())->default(0)
                                         ->disabled(fn () => ! app(HakAkses::class)->allowsSpecial(auth()->user(), HakKhusus::SeeCost))->dehydrated(),
                                     Select::make('warehouse_id')->label(__('Warehouse'))->relationship('warehouse', 'name', fn ($query) => $query->where('is_active', true))->required()->native(false),
@@ -209,9 +209,9 @@ class ItemResource extends MasterResource
                                     TableColumn::make(__('Unit')),
                                 ])
                                 ->schema([
-                                    Select::make('item_id')->relationship('item', 'name', fn ($query) => $query->where('item_type', '!=', ItemType::Group->value))->searchable()->required()->native(false),
+                                    Select::make('item_id')->label(__('Item'))->relationship('item', 'name', fn ($query) => $query->where('item_type', '!=', ItemType::Group->value))->searchable()->required()->native(false),
                                     TextInput::make('quantity')->label(__('Quantity'))->numeric()->required()->default(1),
-                                    Select::make('unit_id')->relationship('unit', 'name')->native(false)->placeholder(__('Base unit')),
+                                    Select::make('unit_id')->label(__('Unit'))->relationship('unit', 'name')->native(false)->placeholder(__('Base unit')),
                                 ])
                                 ->addActionLabel(__('Add component'))
                                 ->defaultItems(0),

@@ -37,7 +37,7 @@ class BranchResource extends MasterResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('branch')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('General'))->schema([
                     TextInput::make('code')->label(__('Branch code'))->required()->maxLength(8)->alphaNum()->unique(ignoreRecord: true)
                         ->dehydrateStateUsing(fn (?string $state) => strtoupper(trim((string) $state)))

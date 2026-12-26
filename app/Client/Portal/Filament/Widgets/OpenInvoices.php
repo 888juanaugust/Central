@@ -27,6 +27,7 @@ class OpenInvoices extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Invoice'))
             ->heading(__('Open invoices'))
             ->query(fn () => SalesInvoice::query()->where('customer_id', Portal::customer()->id)->where('payment_status', '!=', 'paid')->orderBy('due_date')->orderBy('trans_date'))
             ->columns([

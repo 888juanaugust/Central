@@ -429,7 +429,7 @@ final class PricedDocumentForm
         ];
         if ($allocateToCost) {
             $columns[] = TableColumn::make(__('Into item cost'));
-            $fields[] = Toggle::make('allocate_to_cost')->default(false);
+            $fields[] = Toggle::make('allocate_to_cost')->label(__('Into item cost'))->default(false);
         }
 
         return Tab::make(__('fields.other_charges'))->schema([

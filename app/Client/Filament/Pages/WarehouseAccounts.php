@@ -43,6 +43,7 @@ class WarehouseAccounts extends ErpPage implements HasTable
         $binder = app(WarehouseBinder::class);
 
         return $table
+            ->modelLabel(__('Warehouse'))
             ->query(fn () => Warehouse::query()->with('branch')->where('is_system', false)->orderBy('name'))
             ->columns([
                 TextColumn::make('name')->label(__('Warehouse'))->weight('medium')->searchable(),

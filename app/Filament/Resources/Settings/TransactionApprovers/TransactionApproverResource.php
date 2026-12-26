@@ -92,7 +92,7 @@ class TransactionApproverResource extends MasterResource
                 // Saved after the two lists above: the order is the pivots' sort.
                 Repeater::make('approval_order')
                     ->label(__('Approval order'))
-                    ->schema([Select::make('slot')->hiddenLabel()->options(fn (Get $get) => self::slotOptions(fn ($path) => $get('../../'.$path)))->disabled()->dehydrated()])
+                    ->schema([Select::make('slot')->label(__('Approver'))->hiddenLabel()->options(fn (Get $get) => self::slotOptions(fn ($path) => $get('../../'.$path)))->disabled()->dehydrated()])
                     ->addable(false)->deletable(false)->reorderable()->reorderableWithButtons()
                     ->visible(fn (Get $get) => $get('rule') === TransactionApprover::IN_ORDER)
                     ->dehydrated(false)
@@ -131,7 +131,7 @@ class TransactionApproverResource extends MasterResource
                 TextColumn::make('approved_by')->label(__('Approved by'))->limit(60)
                     ->state(fn ($record): string => $record->groups->pluck('name')->merge($record->approvers->pluck('name'))->join(', ')),
                 TextColumn::make('requested_by')->label(__('Requested by'))->limit(60)
-                    ->state(fn ($record): string => $record->requesters->isEmpty() ? 'Everyone' : $record->requesters->pluck('name')->join(', ')),
+                    ->state(fn ($record): string => $record->requesters->isEmpty() ? __('Everyone') : $record->requesters->pluck('name')->join(', ')),
                 TextColumn::make('branch.name')->label(__('Branch'))->placeholder(__('Every branch')),
                 TextColumn::make('rule')->label(__('Condition'))
                     ->formatStateUsing(fn (string $state): string => TransactionApprover::rules()[$state] ?? $state),

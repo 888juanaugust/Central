@@ -152,7 +152,7 @@ class BankStatements extends ErpPage implements HasTable
                 'trans_date' => Format::date($line->trans_date),
                 'description' => $line->description,
                 'amount' => Format::number(abs($line->amount)),
-                'side' => $line->amount >= 0 ? 'In' : 'Out',
+                'side' => $line->amount >= 0 ? __('In') : __('Out'),
                 'balance' => $line->balance === null ? '' : Format::number($line->balance),
                 'matched' => $line->reconciliationItem ? '✓' : '',
             ])->values();

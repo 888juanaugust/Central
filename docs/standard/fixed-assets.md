@@ -72,7 +72,7 @@ Menu key `fixed-asset__fixed-asset` · module `fixed-assets` · switched by Pref
 
 | Field | Column | Type | Required |
 |---|---|---|---|
-| Fiscal schedule | `fiscal_schedule` | computed |  |
+| Fiscal depreciation schedule | `fiscal_schedule` | computed |  |
 
 #### Tab: Expenditure accounts
 

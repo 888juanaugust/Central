@@ -48,7 +48,7 @@ class AccountResource extends MasterResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('account')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('General'))->schema([
                     Select::make('account_type')->label(__('Account type'))->options(AccountType::class)->required()->native(false)->live(),
                     Toggle::make('is_sub')->label(__('Sub-account'))->live()->inline(false),

@@ -62,7 +62,7 @@ class PurchaseRequisitionResource extends ErpResource
                 Select::make('requisition_type')->label(__('Request type'))->options(['buy' => __('Buy items'), 'send' => __('Send items')])->default('buy')->required()->native(false),
                 NumberFields::make(TransactionType::PurchaseRequisition),
             ]),
-            Tabs::make('requisition')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('fields.lines'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()
@@ -102,7 +102,7 @@ class PurchaseRequisitionResource extends ErpResource
             ->columns([
                 TextColumn::make('number')->label(__('Number'))->searchable()->sortable()->fontFamily('mono'),
                 Tanggal::make('trans_date')->label(__('fields.trans_date')),
-                TextColumn::make('requisition_type')->label(__('Request type'))->badge()->color('gray')->formatStateUsing(fn (string $state) => $state === 'buy' ? 'Buy items' : 'Send items'),
+                TextColumn::make('requisition_type')->label(__('Request type'))->badge()->color('gray')->formatStateUsing(fn (string $state) => $state === 'buy' ? __('Buy items') : __('Send items')),
                 TextColumn::make('description')->label(__('fields.description'))->limit(50)->placeholder('—'),
                 TextColumn::make('status')->label(__('fields.status'))->badge()->formatStateUsing(fn (string $state) => __('status.fulfilment.'.$state))
                     ->color(fn (string $state) => match ($state) {

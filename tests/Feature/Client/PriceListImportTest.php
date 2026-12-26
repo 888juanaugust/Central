@@ -12,6 +12,8 @@ use App\Client\Models\PriceListImport;
 use App\Client\Models\PriceListImportRow;
 use App\Client\Models\PriceListItem;
 use App\Client\Models\PriceListVersion;
+use App\Domain\Pengaturan\Preferensi;
+use App\Domain\Pengaturan\PreferensiKey;
 use App\Models\Company\AuditLog;
 use App\Models\Inventory\Item;
 use App\Models\Inventory\StockMovement;
@@ -124,6 +126,19 @@ class PriceListImportTest extends TestCase
         $this->assertSame(200_000, $import->rows()->where('kode', 'A2')->value('harga_lama'));
         $this->assertEquals(['kode' => 'A2', 'harga_lama' => 200_000, 'harga_baru' => 250_000, 'delta_bps' => 2_500], $import->diff['biggest_moves'][0]);
         $this->assertTrue($import->diff['brake_tripped'], 'half the prices changed');
+    }
+
+    public function test_the_brakes_reasons_are_kept_in_the_companys_language_whoever_uploads(): void
+    {
+        app(Preferensi::class)->set(PreferensiKey::Language, 'id');
+        app()->setLocale('en'); // the uploader's own choice, or a queue worker's
+        $this->published([$this->supplierRow('A1', 100_000), $this->supplierRow('A2', 100_000)]);
+        $import = $this->import($this->supplierWorkbook([$this->supplierRow('A1', 300_000), $this->supplierRow('A2', 150_000)]));
+
+        $this->assertCount(2, $import->diff['brake_reasons']);
+        $this->assertStringContainsString('harga berubah', $import->diff['brake_reasons'][0]);
+        $this->assertStringStartsWith('Perubahan terbesar A1', $import->diff['brake_reasons'][1]);
+        $this->assertSame('en', app()->getLocale());
     }
 
     public function test_the_brake_trips_on_one_price_moving_more_than_half_and_publishing_needs_the_acknowledgement(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Pages\Reports;
 
 use App\Domain\Reports\TradeReports;
+use App\Domain\Shared\Format;
 
 /** Open Sales Orders (open-sales-orders). */
 class OpenSalesOrders extends ReportPage
@@ -45,7 +46,7 @@ class OpenSalesOrders extends ReportPage
             static::quantity('processed', __('Processed')),
             static::quantity('remaining', __('Remaining')),
             static::money('value', __('Open value')),
-            static::text('status', __('Status')),
+            static::text('status', __('Status'))->formatStateUsing(fn (?string $state): string => Format::code($state, 'fulfilment')),
         ];
     }
 
@@ -65,7 +66,7 @@ class OpenSalesOrders extends ReportPage
             $row['processed'],
             $row['remaining'],
             $row['value'],
-            $row['status'],
+            Format::code($row['status'], 'fulfilment'),
         ];
     }
 }

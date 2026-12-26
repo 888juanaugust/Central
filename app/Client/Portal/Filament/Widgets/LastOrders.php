@@ -26,6 +26,7 @@ class LastOrders extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Order'))
             ->heading(__('Last orders'))
             ->query(fn () => SalesOrder::query()->where('customer_id', Portal::customer()->id)->orderByDesc('trans_date')->orderByDesc('id'))
             ->columns([

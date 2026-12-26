@@ -38,7 +38,7 @@ class WarehouseResource extends MasterResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('warehouse')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('General'))->schema([
                     TextInput::make('name')->label(__('fields.name'))->required()->maxLength(100)->unique(ignoreRecord: true),
                     Textarea::make('description')->label(__('Description'))->rows(2),

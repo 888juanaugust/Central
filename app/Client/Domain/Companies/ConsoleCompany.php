@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Companies;
 
+use App\Domain\Shared\Locales;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Console\Input\InputOption;
@@ -14,7 +15,9 @@ use Throwable;
  * shell opens that company, or the home company; a command called while a
  * company is open (the installer's seeders, a scheduled task's) keeps it
  * unless `--in-company` names another. The commands that manage the schemas
- * themselves open none.
+ * themselves open none. A command that opens its company speaks that company's
+ * language: nobody is signed in, and what it writes (a bell notification, a
+ * stored sentence) is read on that company's screens.
  */
 final class ConsoleCompany
 {
@@ -56,5 +59,6 @@ final class ConsoleCompany
             return;
         }
         $this->context->open($company);
+        Locales::apply(Locales::companyDefault());
     }
 }

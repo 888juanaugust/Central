@@ -68,7 +68,7 @@ class Website extends ErpPage
     {
         return $schema
             ->components([
-                Tabs::make('website')->extraAttributes(['class' => 'ae-tabs-labelled'])->persistTabInQueryString()->tabs([
+                Tabs::make($this->getTitle())->extraAttributes(['class' => 'ae-tabs-labelled'])->persistTabInQueryString()->tabs([
                     Tab::make('contact')->label(__('Contact'))->icon(Heroicon::OutlinedPhone)->schema([
                         Section::make()->columns(2)->schema([
                             TextInput::make('contact.phone')->label(__('Phone'))->maxLength(40),

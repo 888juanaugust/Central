@@ -89,7 +89,7 @@ class SalesReceiptResource extends ErpResource
                 TextInput::make('cheque_no')->label(__('Cheque / giro No.'))->maxLength(40)->visible(fn (Get $get) => $get('payment_method') === PaymentMethod::Cheque->value || $get('payment_method') === PaymentMethod::Cheque),
                 DatePicker::make('cheque_date')->label(__('Cheque date'))->native(false)->visible(fn (Get $get) => $get('payment_method') === PaymentMethod::Cheque->value || $get('payment_method') === PaymentMethod::Cheque),
             ]),
-            Tabs::make('receipt')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Invoices'))->schema([
                     Action::make('pullOpen')
                         ->label(__('Pull every open document'))
@@ -118,7 +118,7 @@ class SalesReceiptResource extends ErpResource
                             TableColumn::make(__('Discount account')),
                         ])
                         ->schema([
-                            Select::make('receivable_key')
+                            Select::make('receivable_key')->label(__('Invoice'))
                                 ->options(fn (Get $get) => ReceivableFields::openFor((int) $get('../../customer_id'), (bool) $get('../../use_credit'), $get('../../currency_id'))->map(fn ($o) => $o['label'])->all())
                                 ->getOptionLabelUsing(fn ($value) => $value && ($doc = ReceivableFields::resolve($value)) ? $doc->number : null)
                                 ->required()->native(false)->live()
@@ -135,7 +135,7 @@ class SalesReceiptResource extends ErpResource
                             SettlementLineFields::amount('amount', __('Pay'))->required()->live(onBlur: true)
                                 ->rule(fn (Get $get) => SettlementLineFields::notNegativeUnlessCredit(fn () => ($key = $get('receivable_key')) ? ReceivableFields::resolve($key) : null)),
                             SettlementLineFields::amount('discount', __('Discount'))->live(onBlur: true),
-                            Select::make('discount_account_id')->options(fn () => Account::options(AccountType::Revenue, AccountType::OtherExpense, AccountType::Expense))->native(false)->placeholder(__('Sales Discounts')),
+                            Select::make('discount_account_id')->label(__('Discount account'))->options(fn () => Account::options(AccountType::Revenue, AccountType::OtherExpense, AccountType::Expense))->native(false)->placeholder(__('Sales Discounts')),
                             Hidden::make('receivable_type'),
                             Hidden::make('receivable_id'),
                         ])

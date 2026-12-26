@@ -10,6 +10,7 @@ use App\Domain\Reports\FinancialStatements;
 use App\Domain\Reports\InventoryReports;
 use App\Domain\Reports\Period;
 use App\Domain\Reports\TradeReports;
+use App\Domain\Shared\Locales;
 use App\Models\CashBank\CashReceipt;
 use App\Models\Company\TaxCode;
 use App\Models\FixedAssets\AssetCategory;
@@ -130,6 +131,7 @@ class ReportsTest extends TestCase
         $this->assertSame(1_665_000, $this->row($byCustomer, 'total')['total']);
         $this->assertSame('ITM-00001 · Widget', TradeReports::salesBy('item', $november)[0]['name']);
         $this->assertSame('(no salesperson)', TradeReports::salesBy('salesman', $november)[0]['name']);
+        $this->assertSame('(tanpa penjual)', Locales::using('id', fn () => TradeReports::salesBy('salesman', $november)[0]['name']), 'named in the reader\'s language');
 
         $open = TradeReports::openSalesOrders($november);
         $this->assertSame('SO-1', $open[0]['number']);

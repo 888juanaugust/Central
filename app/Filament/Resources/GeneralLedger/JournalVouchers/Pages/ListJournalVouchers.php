@@ -60,7 +60,7 @@ class ListJournalVouchers extends ListRecords
                 SelectFilter::make('source_type')->label(__('Transaction type'))
                     ->options(fn () => collect(array_keys(Relation::morphMap()))->mapWithKeys(fn (string $k) => [$k => self::typeLabel($k)])->sort()->all())
                     ->multiple(),
-                Filter::make('trans_date')
+                Filter::make('trans_date')->label(__('fields.trans_date'))
                     ->schema([
                         DatePicker::make('from')->label(__('From'))->native(false),
                         DatePicker::make('until')->label(__('Until'))->native(false),

@@ -64,7 +64,7 @@ class PurchaseInvoiceResource extends ErpResource
             PricedDocumentForm::header(VendorFields::select(), TransactionType::PurchaseInvoice, __('Form No.'), [
                 TextInput::make('bill_number')->label(__('Vendor\'s invoice No.'))->maxLength(60),
             ]),
-            Tabs::make('invoice')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 PricedDocumentForm::linesTab(
                     before: [
                         PullAction::make(__('Pull from receipts'), 'vendor_id',

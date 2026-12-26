@@ -63,7 +63,7 @@ class PrintLayoutResource extends MasterResource
                     Select::make('transaction_type')->label(__('Document'))->options(self::documentOptions())->required()->searchable()->native(false),
                     Toggle::make('is_default')->label(__('Default for this document'))->inline(false),
                 ]),
-            Tabs::make('layout')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Layout'))->schema([
                     Grid::make(4)->schema([
                         Select::make('settings.paper')->label(__('Paper'))

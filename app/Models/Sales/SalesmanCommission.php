@@ -28,6 +28,6 @@ class SalesmanCommission extends Model implements HasAuditReference
 
     public function periodLabel(): string
     {
-        return $this->active_period === 'forever' ? 'Always' : Format::date($this->from_date).' – '.Format::date($this->to_date);
+        return $this->active_period === 'forever' ? __('Always') : Format::date($this->from_date).' – '.Format::date($this->to_date);
     }
 }

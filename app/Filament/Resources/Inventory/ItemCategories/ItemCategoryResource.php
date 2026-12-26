@@ -39,7 +39,7 @@ class ItemCategoryResource extends MasterResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('category')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('General'))->schema([
                     TextInput::make('name')->label(__('fields.name'))->required()->maxLength(100),
                     Select::make('parent_id')

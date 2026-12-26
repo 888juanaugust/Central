@@ -25,6 +25,7 @@ class CustomerOrders extends CustomerTab
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Sales order'))
             ->query(fn () => SalesOrderResource::getEloquentQuery()->where('customer_id', $this->customerId))
             ->columns([
                 TextColumn::make('number')->label(__('Number'))->searchable()->fontFamily('mono'),

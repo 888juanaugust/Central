@@ -67,10 +67,10 @@ class BankTransferResource extends ErpResource
                 PricedDocumentForm::money('amount', __('Amount transferred'))->required()->live(onBlur: true),
                 Select::make('to_bank_account_id')->label(__('To cash / bank'))->options(fn () => Account::options(AccountType::CashBank))->searchable()->required()->native(false)
                     ->different('from_bank_account_id')
-                    ->validationMessages(['different' => 'Pick two different accounts.']),
+                    ->validationMessages(['different' => __('Pick two different accounts.')]),
                 Textarea::make('description')->label(__('Notes'))->rows(2)->columnSpanFull(),
             ]),
-            Tabs::make('transfer')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Transfer fees'))->schema([
                     Repeater::make('fees')->label(__('Fees'))
                         ->hiddenLabel()
@@ -84,7 +84,7 @@ class BankTransferResource extends ErpResource
                         ])
                         ->schema([
                             Select::make('account_id')->label(__('Account'))->options(fn () => Account::options(AccountType::Expense, AccountType::OtherExpense))->searchable()->required()->native(false),
-                            Select::make('charged_to')->options(['from' => __('The sending account'), 'to' => __('The receiving account')])->default('from')->required()->native(false),
+                            Select::make('charged_to')->label(__('Charged to'))->options(['from' => __('The sending account'), 'to' => __('The receiving account')])->default('from')->required()->native(false),
                             PricedDocumentForm::money('amount', __('Amount'))->required()->live(onBlur: true),
                             TextInput::make('memo')->label(__('Memo'))->maxLength(255),
                         ])

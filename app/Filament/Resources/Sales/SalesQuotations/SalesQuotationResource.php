@@ -51,7 +51,7 @@ class SalesQuotationResource extends ErpResource
     {
         return $schema->components([
             PricedDocumentForm::header(CustomerFields::select(label: __('Ordered by')), TransactionType::SalesQuotation),
-            Tabs::make('quotation')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 SalesLinesTab::make(warehouse: false, processed: true),
                 PricedDocumentForm::otherInfoTab([CustomerFields::paymentTerm()], shipping: false),
                 PricedDocumentForm::chargesTab(),

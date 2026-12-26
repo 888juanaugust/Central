@@ -62,7 +62,7 @@ class VendorClaimResource extends ErpResource
                 NumberFields::make(TransactionType::VendorClaim, __('Claim No.')),
                 DatePicker::make('trans_date')->label(__('fields.trans_date'))->required()->native(false)->default(today()),
             ]),
-            Tabs::make('claim')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('fields.lines'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()
@@ -97,7 +97,7 @@ class VendorClaimResource extends ErpResource
             ->columns([
                 TextColumn::make('number')->label(__('Number'))->searchable()->sortable()->fontFamily('mono'),
                 Tanggal::make('trans_date')->label(__('fields.trans_date')),
-                TextColumn::make('claim_type')->label(__('Claim type'))->badge()->color('gray')->formatStateUsing(fn (string $state) => $state === 'send' ? 'Send goods' : 'Receive goods'),
+                TextColumn::make('claim_type')->label(__('Claim type'))->badge()->color('gray')->formatStateUsing(fn (string $state) => $state === 'send' ? __('Send goods') : __('Receive goods')),
                 TextColumn::make('vendor.name')->label(__('fields.vendor'))->searchable(),
                 TextColumn::make('description')->label(__('fields.description'))->limit(40)->placeholder('—'),
                 TextColumn::make('status')->label(__('Delivery status'))->badge()->formatStateUsing(fn (string $state) => __('status.fulfilment.'.$state))

@@ -502,7 +502,7 @@ Menu key `company__audit` · module `company`
 
 **Columns:** Transaction date · Reference · Action · Transaction type · Timestamp · User · Email · IP address
 
-**Filters:** Trans date · Created at · Transaction type · User · Action
+**Filters:** Date · Logged · Transaction type · User · Action
 
 **Actions:** View
 

@@ -46,6 +46,7 @@ class VendorTransfers extends ErpPage implements HasTable
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Vendor transfer'))
             ->query(fn () => PaymentOrderLine::query()->with(['paymentOrder.bankAccount', 'vendor.bankAccounts.bank'])->whereNull('purchase_payment_id')
                 ->whereHas('paymentOrder', fn ($query) => $query->where('status', '!=', 'processed')))
             ->columns([

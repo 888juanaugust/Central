@@ -64,7 +64,7 @@ class SellingPriceAdjustmentResource extends ErpResource
                 DatePicker::make('end_date')->label(__('Ends on'))->native(false),
                 Toggle::make('is_active')->label(__('fields.is_active'))->default(true)->inline(false),
             ]),
-            Tabs::make('adjustment')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('fields.lines'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()

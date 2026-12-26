@@ -5,16 +5,20 @@ namespace Tests\Feature;
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
 use App\Domain\Posting\DocumentRepository;
+use App\Domain\Shared\Enums\PtkpStatus;
 use App\Filament\Pages\Company\Calendar;
 use App\Filament\Pages\GeneralLedger\AccountHistory;
 use App\Filament\Pages\Reports\GeneralLedgerReport;
 use App\Filament\Pages\Reports\InventoryValue;
+use App\Filament\Pages\Reports\OpenSalesOrders;
 use App\Filament\Pages\Reports\ReceivableAging;
 use App\Filament\Pages\Reports\ReportCatalogue;
 use App\Filament\Pages\Reports\StockCard;
 use App\Filament\Pages\Tax\ETaxInvoiceExport;
 use App\Models\CashBank\CashReceipt;
 use App\Models\GeneralLedger\Account;
+use App\Models\Inventory\Warehouse;
+use App\Models\Sales\SalesOrder;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use OpenSpout\Reader\XLSX\Reader;
@@ -113,5 +117,29 @@ class IndonesianReportTest extends TestCase
 
         $expected = ['Keuangan', 'Penjualan', 'Pembelian', 'Persediaan', 'Kas & Bank', 'Aset Tetap'];
         $this->assertEqualsCanonicalizing($expected, $headings);
+    }
+
+    public function test_the_open_order_report_names_an_orders_status(): void
+    {
+        $item = $this->sampleItem();
+        $order = SalesOrder::query()->create(['number' => 'SO-1', 'trans_date' => '2026-11-10', 'customer_id' => $this->sampleCustomer()->id, 'taxable' => false, 'inclusive_tax' => false, 'approval_status' => 'approved', 'created_by' => auth()->id()]);
+        $order->lines()->create(['sort' => 0, 'item_id' => $item->id, 'quantity' => 4, 'unit_id' => $item->unit1_id, 'base_quantity' => 4, 'unit_price' => 150_000, 'warehouse_id' => Warehouse::default()->id]);
+        $order->refreshTotal();
+        app(DocumentRepository::class)->created($order);
+
+        $page = Livewire::test(OpenSalesOrders::class)
+            ->set('filters.from', '2026-11-01')->set('filters.until', '2026-11-30')
+            ->assertSee('SO-1')
+            ->assertSee('Menunggu')->assertDontSee('pending');
+
+        $row = (fn () => $this->exportRow($this->rows()[0]))->call($page->instance());
+        $this->assertSame('Menunggu', end($row), 'the sheet says it as the screen does');
+    }
+
+    public function test_an_employees_tax_status_reads_in_indonesian(): void
+    {
+        $this->assertSame('TK/0 · Tidak kawin, tanpa tanggungan', PtkpStatus::from('TK/0')->getLabel());
+        $this->assertSame('K/1 · Kawin, 1 tanggungan', PtkpStatus::from('K/1')->getLabel());
+        $this->assertSame('K/3 · Kawin, 3 tanggungan', PtkpStatus::from('K/3')->getLabel());
     }
 }

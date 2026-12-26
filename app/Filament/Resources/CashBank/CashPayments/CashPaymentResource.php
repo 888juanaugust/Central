@@ -78,7 +78,7 @@ class CashPaymentResource extends ErpResource
                 NumberFields::make(TransactionType::CashBankVoucher, __('Voucher No.')),
                 Placeholder::make('amount_preview')->label(__('Amount'))->content(fn (Get $get) => Format::rupiah(LineTotals::sum($get('lines'), 'amount'))),
             ]),
-            Tabs::make('payment')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Payment details'))->schema([
                     Action::make('pullAccruals')
                         ->label(__('Pull open accruals and payroll'))

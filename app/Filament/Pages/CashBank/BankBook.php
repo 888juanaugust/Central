@@ -141,7 +141,7 @@ class BankBook extends ErpPage implements HasTable
                 'source_type' => Format::documentType($line->entry?->source_type),
                 'description' => $line->memo ?: $line->entry?->description,
                 'amount' => Format::number($line->debit ?: $line->credit),
-                'side' => $line->debit ? 'Debit' : 'Credit',
+                'side' => $line->debit ? __('Debit') : __('Credit'),
                 'balance' => Format::number($balance),
                 'reconciled' => $line->reconciliationItem ? '✓' : '',
             ];

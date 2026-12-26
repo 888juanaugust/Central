@@ -55,7 +55,7 @@ class Preferences extends ErpPage
     {
         return $schema
             ->components([
-                Tabs::make('preferences')
+                Tabs::make($this->getTitle())
                     ->extraAttributes(['class' => 'ae-tabs-labelled'])
                     ->persistTabInQueryString()
                     ->tabs(array_map(fn (PreferensiTab $tab) => $this->tab($tab), array_values(array_filter(PreferensiTab::cases(), fn (PreferensiTab $tab) => $tab->offeredKeys() !== [])))),
@@ -108,7 +108,7 @@ class Preferences extends ErpPage
             PreferensiType::Select => Select::make($name)->options($key->options())->native(false)->selectablePlaceholder(false),
             PreferensiType::Account => Select::make($name)->options(fn () => Account::options())->searchable()->native(false),
             PreferensiType::TextList => Repeater::make($name)
-                ->simple(TextInput::make('label')->maxLength(60))
+                ->simple(TextInput::make('label')->label($key->label())->maxLength(60))
                 ->addable(false)
                 ->deletable(false)
                 ->reorderable(false)

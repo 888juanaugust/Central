@@ -62,7 +62,7 @@ class InvoiceExchangeResource extends ErpResource
                 DatePicker::make('collect_date')->label(__('Exchange date'))->required()->native(false)->default(today()),
                 DatePicker::make('due_date')->label(__('Due date'))->required()->native(false)->default(fn () => today()->addDays(30)),
             ]),
-            Tabs::make('exchange')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Invoices'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()
@@ -95,7 +95,7 @@ class InvoiceExchangeResource extends ErpResource
                 Tanggal::make('trans_date')->label(__('fields.trans_date')),
                 Tanggal::make('collect_date')->label(__('Exchange date')),
                 TextColumn::make('number')->label(__('Number'))->searchable()->sortable()->fontFamily('mono'),
-                TextColumn::make('status')->label(__('fields.status'))->badge()->formatStateUsing(fn (string $state) => $state === 'processed' ? 'Collected' : 'Pending')->color(fn (string $state) => $state === 'processed' ? 'success' : 'info'),
+                TextColumn::make('status')->label(__('fields.status'))->badge()->formatStateUsing(fn (string $state) => $state === 'processed' ? __('Collected') : __('Pending'))->color(fn (string $state) => $state === 'processed' ? 'success' : 'info'),
                 Rupiah::make('total')->label(__('Invoice total')),
             ])
             ->defaultSort('trans_date', 'desc')

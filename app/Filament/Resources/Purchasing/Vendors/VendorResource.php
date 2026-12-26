@@ -76,7 +76,7 @@ class VendorResource extends MasterResource
                     Toggle::make('service_seller')->label(__('Individual service provider (subject to income tax Art. 21)'))->inline(false)->columnSpan(2),
                     self::activeToggle()->inline(false),
                 ]),
-            Tabs::make('vendor')
+            Tabs::make(static::getModelLabel())
                 ->persistTabInQueryString()
                 ->tabs([
                     Tab::make(__('Address'))->schema([AddressFields::make('bill', __('Payment address'))]),
@@ -92,10 +92,10 @@ class VendorResource extends MasterResource
                                 TableColumn::make(__('Mobile')),
                             ])
                             ->schema([
-                                TextInput::make('name')->required()->maxLength(150),
-                                TextInput::make('position')->maxLength(100),
-                                TextInput::make('email')->email()->maxLength(150),
-                                TextInput::make('mobile_phone')->tel()->maxLength(30),
+                                TextInput::make('name')->label(__('Full name'))->required()->maxLength(150),
+                                TextInput::make('position')->label(__('Position'))->maxLength(100),
+                                TextInput::make('email')->label(__('Email'))->email()->maxLength(150),
+                                TextInput::make('mobile_phone')->label(__('Mobile'))->tel()->maxLength(30),
                             ])
                             ->addActionLabel(__('Add contact'))
                             ->defaultItems(0),
@@ -119,9 +119,9 @@ class VendorResource extends MasterResource
                                 TableColumn::make(__('Bank')),
                             ])
                             ->schema([
-                                TextInput::make('bank_account')->required()->maxLength(50),
-                                TextInput::make('bank_account_name')->maxLength(150),
-                                Select::make('bank_id')->relationship('bank', 'name')->native(false)->searchable()->preload(),
+                                TextInput::make('bank_account')->label(__('Bank account number'))->required()->maxLength(50),
+                                TextInput::make('bank_account_name')->label(__('Account holder'))->maxLength(150),
+                                Select::make('bank_id')->label(__('Bank'))->relationship('bank', 'name')->native(false)->searchable()->preload(),
                             ])
                             ->addActionLabel(__('Add bank account'))
                             ->defaultItems(0),

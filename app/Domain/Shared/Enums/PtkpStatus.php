@@ -21,11 +21,11 @@ enum PtkpStatus: string implements HasLabel
     public function getLabel(): string
     {
         [$status, $dependants] = explode('/', $this->value);
-        $married = $status === 'K' ? 'Married' : 'Single';
+        $married = $status === 'K' ? __('Married') : __('Single');
         $dep = match ($dependants) {
             '0' => __('no dependants'),
             '1' => __('1 dependant'),
-            default => "{$dependants} dependants",
+            default => __(':n dependants', ['n' => $dependants]),
         };
 
         return "{$this->value} · {$married}, {$dep}";

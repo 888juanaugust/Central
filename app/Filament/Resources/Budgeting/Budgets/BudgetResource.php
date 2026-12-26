@@ -69,11 +69,11 @@ class BudgetResource extends ErpResource
             Section::make()->columns(3)->schema([
                 Select::make('month')->label(__('Month'))->options(Months::options())->required()->native(false)
                     ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, Get $get) => $rule->where('year', $get('year'))->where('scope', $get('scope')))
-                    ->validationMessages(['unique' => 'A budget for that month exists.']),
+                    ->validationMessages(['unique' => __('A budget for that month exists.')]),
                 TextInput::make('year')->label(__('Year'))->numeric()->required()->minValue(2000)->maxValue(2100)->default(today()->year),
                 Select::make('scope')->label(__('Type'))->options(['general' => __('General')])->default('general')->required()->native(false),
             ]),
-            Tabs::make('budget')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Budget lines'))->schema([
                     Action::make('pullAccounts')
                         ->label(__('Pull every income and expense account'))
@@ -102,7 +102,7 @@ class BudgetResource extends ErpResource
                         ->schema([
                             Select::make('account_id')->label(__('Account'))->options(fn () => self::accountOptions())->searchable()->required()->native(false)->live()
                                 ->distinct()
-                                ->validationMessages(['distinct' => 'That account is already on the budget.']),
+                                ->validationMessages(['distinct' => __('That account is already on the budget.')]),
                             Placeholder::make('code')->label(__('Code'))->hiddenLabel()
                                 ->content(fn (Get $get): string => $get('account_id') ? (string) (Account::query()->find($get('account_id'))?->no ?? '—') : '—'),
                             PricedDocumentForm::money('amount', __('Budget'))->required()->live(onBlur: true),

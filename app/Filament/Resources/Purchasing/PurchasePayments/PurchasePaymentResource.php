@@ -87,7 +87,7 @@ class PurchasePaymentResource extends ErpResource
                 TextInput::make('cheque_no')->label(__('Cheque / giro No.'))->maxLength(40)->visible(fn (Get $get) => $get('payment_method') === PaymentMethod::Cheque->value || $get('payment_method') === PaymentMethod::Cheque),
                 DatePicker::make('cheque_date')->label(__('Cheque date'))->native(false)->visible(fn (Get $get) => $get('payment_method') === PaymentMethod::Cheque->value || $get('payment_method') === PaymentMethod::Cheque),
             ]),
-            Tabs::make('payment')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Invoices'))->schema([
                     Action::make('pullOpen')
                         ->label(__('Pull every open document'))
@@ -129,7 +129,7 @@ class PurchasePaymentResource extends ErpResource
                             SettlementLineFields::amount('amount', __('Pay'))->required()->live(onBlur: true)
                                 ->rule(fn (Get $get) => SettlementLineFields::notNegativeUnlessCredit(fn () => ($key = $get('payable_key')) ? PayableFields::resolve($key) : null)),
                             SettlementLineFields::amount('discount', __('Discount'))->live(onBlur: true),
-                            Select::make('discount_account_id')->options(fn () => Account::options(AccountType::CostOfSales, AccountType::OtherIncome, AccountType::OtherExpense))->native(false)->placeholder(__('Purchase Discounts')),
+                            Select::make('discount_account_id')->label(__('Discount account'))->options(fn () => Account::options(AccountType::CostOfSales, AccountType::OtherIncome, AccountType::OtherExpense))->native(false)->placeholder(__('Purchase Discounts')),
                             Hidden::make('payable_type'),
                             Hidden::make('payable_id'),
                         ])

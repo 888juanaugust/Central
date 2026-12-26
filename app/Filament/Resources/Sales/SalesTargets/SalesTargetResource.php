@@ -62,7 +62,7 @@ class SalesTargetResource extends ErpResource
                 DatePicker::make('from_date')->label(__('From'))->native(false)->default(fn () => FiscalYear::startOf()->toDateString()),
                 DatePicker::make('to_date')->label(__('Until'))->required()->native(false)->default(fn () => FiscalYear::endOf()->toDateString()),
             ]),
-            Tabs::make('target')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Targets'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()
@@ -71,7 +71,7 @@ class SalesTargetResource extends ErpResource
                         ->table([TableColumn::make(__('For')), TableColumn::make(__('Quantity'))->alignment(Alignment::End)->width('7rem'), TableColumn::make(__('Value'))->alignment(Alignment::End)])
                         ->schema([
                             LineItemFields::item()->visible(fn (Get $get) => $get('../../target_type') === 'per_item')->required(false),
-                            Select::make('item_category_id')->relationship('itemCategory', 'name')->native(false)->visible(fn (Get $get) => $get('../../target_type') === 'per_category'),
+                            Select::make('item_category_id')->label(__('Item category'))->relationship('itemCategory', 'name')->native(false)->visible(fn (Get $get) => $get('../../target_type') === 'per_category'),
                             Select::make('salesman_id')->label(__('fields.salesman'))->options(fn () => Employee::query()->salesmen()->orderBy('name')->pluck('name', 'id'))->native(false)->visible(fn (Get $get) => $get('../../target_type') === 'per_salesman'),
                             Select::make('month')->label(__('Month'))->options(Format::months())->native(false)->visible(fn (Get $get) => $get('../../target_type') === 'per_month'),
                             TextInput::make('quantity')->label(__('Quantity'))->numeric()->default(0),
@@ -82,7 +82,7 @@ class SalesTargetResource extends ErpResource
                 Tab::make(__('Progress'))
                     ->visible(fn (?SalesTarget $record) => $record !== null)
                     ->schema([
-                        Placeholder::make('progress')->hiddenLabel()
+                        Placeholder::make('progress')->label(__('Progress'))->hiddenLabel()
                             ->content(fn (?SalesTarget $record) => $record ? new HtmlString(view('filament.sales.target-progress', ['rows' => SalesTargetProgress::of($record)])->render()) : null),
                     ]),
                 Tab::make(__('Notes'))->schema([

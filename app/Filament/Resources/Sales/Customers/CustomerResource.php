@@ -118,7 +118,7 @@ class CustomerResource extends MasterResource
                     BranchFields::select(__('Used in branch'), defaulted: false),
                     self::activeToggle()->inline(false),
                 ]),
-            Tabs::make('customer')
+            Tabs::make(static::getModelLabel())
                 ->persistTabInQueryString()
                 ->tabs([
                     Tab::make(__('Billing address'))->schema([AddressFields::make('bill', __('Billing address'))]),
@@ -135,11 +135,11 @@ class CustomerResource extends MasterResource
                                 TableColumn::make(__('Birthday')),
                             ])
                             ->schema([
-                                TextInput::make('name')->required()->maxLength(150),
-                                TextInput::make('position')->maxLength(100),
-                                TextInput::make('email')->email()->maxLength(150),
-                                TextInput::make('mobile_phone')->tel()->maxLength(30),
-                                DatePicker::make('birth_date')->native(false)->maxDate(today()),
+                                TextInput::make('name')->label(__('Full name'))->required()->maxLength(150),
+                                TextInput::make('position')->label(__('Position'))->maxLength(100),
+                                TextInput::make('email')->label(__('Email'))->email()->maxLength(150),
+                                TextInput::make('mobile_phone')->label(__('Mobile'))->tel()->maxLength(30),
+                                DatePicker::make('birth_date')->label(__('Birthday'))->native(false)->maxDate(today()),
                             ])
                             ->addActionLabel(__('Add contact'))
                             ->defaultItems(0),
@@ -151,7 +151,7 @@ class CustomerResource extends MasterResource
                             ->label(__('Other delivery addresses'))
                             ->relationship()
                             ->orderColumn('sort')
-                            ->simple(Textarea::make('address')->rows(2)->required())
+                            ->simple(Textarea::make('address')->label(__('Address'))->rows(2)->required())
                             ->addActionLabel(__('Add address'))
                             ->defaultItems(0),
                     ]),

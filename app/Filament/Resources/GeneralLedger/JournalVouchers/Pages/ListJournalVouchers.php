@@ -43,6 +43,12 @@ class ListJournalVouchers extends ListRecords
         return [CreateAction::make()->label(__('New journal voucher'))];
     }
 
+    /** A manual voucher the user may change: the one kind of row that has an edit page. */
+    private static function editable(JournalEntry $record): bool
+    {
+        return $record->source_type === 'journal_voucher' && $record->posting?->document !== null && JournalVoucherResource::canEdit($record->posting->document);
+    }
+
     public function table(Table $table): Table
     {
         return $table
@@ -70,11 +76,15 @@ class ListJournalVouchers extends ListRecords
                         ->when($data['until'] ?? null, fn ($q, $d) => $q->whereDate('trans_date', '<=', $d))),
             ])
             ->persistFiltersInSession()
+            // A row is a journal entry, not a voucher: left to the resource, its link would be the voucher edit page
+            // under the entry's id (another voucher, or none). A manual voucher opens to edit; any other row shows its lines.
+            ->recordUrl(fn (JournalEntry $record): ?string => self::editable($record) ? JournalVoucherResource::getUrl('edit', ['record' => $record->posting->document_id]) : null)
+            ->recordAction('view')
             ->recordActions([
                 Action::make('edit')
                     ->label(__('Edit'))
                     ->icon('heroicon-m-pencil-square')
-                    ->visible(fn (JournalEntry $record) => $record->source_type === 'journal_voucher' && JournalVoucherResource::canEdit($record->posting->document))
+                    ->visible(fn (JournalEntry $record): bool => self::editable($record))
                     ->url(fn (JournalEntry $record) => JournalVoucherResource::getUrl('edit', ['record' => $record->posting->document_id])),
                 Action::make('view')
                     ->label(__('Lines'))

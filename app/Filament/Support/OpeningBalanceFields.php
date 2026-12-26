@@ -49,18 +49,18 @@ final class OpeningBalanceFields
                 TableColumn::make(__('Open')),
             ])
             ->schema([
-                DatePicker::make('document_date')->required()->native(false)->default(fn () => DataStart::openingDate())
+                DatePicker::make('document_date')->label(__('Invoice date'))->required()->native(false)->default(fn () => DataStart::openingDate())
                     ->maxDate(fn () => DataStart::date()),
-                DatePicker::make('due_date')->native(false)->placeholder(__('From the payment term')),
+                DatePicker::make('due_date')->label(__('Due date'))->native(false)->placeholder(__('From the payment term')),
                 ...($currencies ? [
-                    Select::make('currency_id')->options(fn () => Currencies::foreignOptions())->placeholder(fn () => Currencies::base()?->code)->native(false)->live()
+                    Select::make('currency_id')->label(__('Currency'))->options(fn () => Currencies::foreignOptions())->placeholder(fn () => Currencies::base()?->code)->native(false)->live()
                         ->default(fn (Get $get) => $get('../../currency_id'))
                         ->afterStateUpdated(fn (Set $set, $state) => $set('exchange_rate', CurrencyFields::state($state, DataStart::openingDate())['exchange_rate'])),
-                    TextInput::make('exchange_rate')->numeric()->minValue(0.00000001)->default(1)->disabled(fn (Get $get) => ! Currencies::isForeign($get('currency_id'))),
+                    TextInput::make('exchange_rate')->label(__('Rate'))->numeric()->minValue(0.00000001)->default(1)->disabled(fn (Get $get) => ! Currencies::isForeign($get('currency_id'))),
                 ] : []),
-                MoneyInput::inCurrency('amount', fn (Get $get) => Currencies::decimals($get('currency_id')))->required()->prefix(fn (Get $get) => CurrencyFields::symbol($get('currency_id'))),
-                Select::make('payment_term_id')->relationship('paymentTerm', 'name')->native(false),
-                TextInput::make('number')->maxLength(40),
+                MoneyInput::inCurrency('amount', fn (Get $get) => Currencies::decimals($get('currency_id')))->label(__('Amount'))->required()->prefix(fn (Get $get) => CurrencyFields::symbol($get('currency_id'))),
+                Select::make('payment_term_id')->label(__('Payment term'))->relationship('paymentTerm', 'name')->native(false),
+                TextInput::make('number')->label(__('Number'))->maxLength(40),
                 TextInput::make('description')->label(__('Description'))->maxLength(255),
                 Placeholder::make('open')->label(__('Open'))->hiddenLabel()->content(fn (?OpeningBalance $record): string => $record === null
                     ? '—'

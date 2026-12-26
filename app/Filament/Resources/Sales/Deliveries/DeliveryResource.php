@@ -60,7 +60,7 @@ class DeliveryResource extends ErpResource
             PricedDocumentForm::header(CustomerFields::select(label: __('Ship to')), TransactionType::DeliveryOrder, __('Delivery No.'), [
                 Select::make('shipment_id')->label(__('fields.shipment'))->relationship('shipment', 'name')->preload()->native(false),
             ]),
-            Tabs::make('delivery')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 SalesLinesTab::make(
                     before: [PullAction::make(__('Pull from orders'), 'customer_id',
                         fn (Get $get) => SalesOrder::query()->where('customer_id', $get('customer_id'))->where('approval_status', SalesOrder::APPROVED)->whereIn('status', ['pending', 'partial'])->orderByDesc('trans_date')->get(),

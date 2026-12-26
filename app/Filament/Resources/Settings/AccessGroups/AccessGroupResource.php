@@ -70,7 +70,7 @@ class AccessGroupResource extends ErpResource
                         ->visible(fn (Get $get) => $get('restriction_type') === 'time_window'),
                     Textarea::make('memo')->label(__('fields.memo'))->rows(2),
                 ]),
-            Tabs::make('group')
+            Tabs::make(static::getModelLabel())
                 ->persistTabInQueryString()
                 ->tabs([
                     Tab::make(__('Users'))->schema([

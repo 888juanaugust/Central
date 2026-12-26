@@ -72,7 +72,7 @@ class ExpenseAccrualResource extends ErpResource
                     DatePicker::make('trans_date')->label(__('fields.trans_date'))->required()->native(false)->default(today())->live(onBlur: true),
                     NumberFields::make(TransactionType::ExpenseAccrual, __('Expense No.')),
                 ]),
-            Tabs::make('accrual')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Expense lines'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()
@@ -134,7 +134,7 @@ class ExpenseAccrualResource extends ErpResource
             ->defaultSort('trans_date', 'desc')
             ->filters([
                 SelectFilter::make('payment_status')->label(__('fields.status'))->options(['unpaid' => __('Unpaid'), 'partial' => __('Partially paid'), 'paid' => __('Paid')]),
-                Filter::make('trans_date')
+                Filter::make('trans_date')->label(__('fields.trans_date'))
                     ->schema([
                         DatePicker::make('from')->label(__('From'))->native(false),
                         DatePicker::make('until')->label(__('Until'))->native(false),

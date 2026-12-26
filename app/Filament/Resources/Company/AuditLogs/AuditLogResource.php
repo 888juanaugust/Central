@@ -100,7 +100,7 @@ class AuditLogResource extends ErpResource
             ])
             ->defaultSort('id', 'desc')
             ->filters([
-                Filter::make('trans_date')
+                Filter::make('trans_date')->label(__('fields.trans_date'))
                     ->schema([
                         DatePicker::make('trans_from')->label(__('Transaction date from'))->native(false),
                         DatePicker::make('trans_until')->label(__('until'))->native(false),
@@ -108,7 +108,7 @@ class AuditLogResource extends ErpResource
                     ->query(fn (Builder $q, array $data) => $q
                         ->when($data['trans_from'] ?? null, fn ($query, $d) => $query->whereDate('trans_date', '>=', $d))
                         ->when($data['trans_until'] ?? null, fn ($query, $d) => $query->whereDate('trans_date', '<=', $d))),
-                Filter::make('created_at')
+                Filter::make('created_at')->label(__('Logged'))
                     ->schema([
                         DatePicker::make('from')->label(__('Logged from'))->native(false),
                         DatePicker::make('until')->label(__('until'))->native(false),

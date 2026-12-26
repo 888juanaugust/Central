@@ -34,7 +34,7 @@ class UnitResource extends MasterResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('unit')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('General'))->schema([
                     TextInput::make('name')->label(__('fields.name'))->required()->maxLength(30)->unique(ignoreRecord: true),
                 ]),

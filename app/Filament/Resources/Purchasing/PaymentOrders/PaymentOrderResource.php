@@ -69,7 +69,7 @@ class PaymentOrderResource extends ErpResource
                 Select::make('payment_method')->label(__('Payment method'))->options([PaymentMethod::BankTransfer->value => __('Bank transfer'), PaymentMethod::VirtualAccount->value => __('Virtual account'), PaymentMethod::Cheque->value => __('Cheque / giro')])->default('bank_transfer')->required()->native(false),
                 Select::make('bank_account_id')->label(__('Pay from bank'))->options(fn () => Account::options(AccountType::CashBank))->searchable()->native(false),
             ]),
-            Tabs::make('order')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Invoices'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()

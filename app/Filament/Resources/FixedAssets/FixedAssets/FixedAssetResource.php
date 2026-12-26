@@ -101,7 +101,7 @@ class FixedAssetResource extends ErpResource
                     TextInput::make('useful_life_months')->label(__('Useful life (months)'))->numeric()->integer()->required()->default(48)->minValue(0),
                     PricedDocumentForm::money('salvage_value', __('Salvage value')),
                 ]),
-            Tabs::make('asset')
+            Tabs::make(static::getModelLabel())
                 ->persistTabInQueryString()
                 ->tabs([
                     Tab::make(__('General'))->columns(3)->schema([
@@ -130,7 +130,7 @@ class FixedAssetResource extends ErpResource
                     Tab::make(__('Fiscal'))
                         ->visible(fn (?FixedAsset $record) => $record?->fiscal && $record->fiscal_asset_category_id)
                         ->schema([
-                            Placeholder::make('fiscal_schedule')->hiddenLabel()
+                            Placeholder::make('fiscal_schedule')->label(__('Fiscal depreciation schedule'))->hiddenLabel()
                                 ->content(fn (?FixedAsset $record) => $record ? new HtmlString(view('filament.fixed-assets.fiscal-schedule', ['years' => FiscalDepreciator::years($record->loadMissing('fiscalCategory'))])->render()) : null),
                         ]),
                     Tab::make(__('Expenditure accounts'))->schema([
@@ -183,7 +183,7 @@ class FixedAssetResource extends ErpResource
                     ->alignEnd()
                     ->extraCellAttributes(['class' => 'ae-money']),
                 TextColumn::make('status')->label(__('Status'))->badge()
-                    ->formatStateUsing(fn (string $state): string => $state === FixedAsset::ACTIVE ? 'In use' : 'Disposed')
+                    ->formatStateUsing(fn (string $state): string => $state === FixedAsset::ACTIVE ? __('In use') : __('Disposed'))
                     ->color(fn (string $state): string => $state === FixedAsset::ACTIVE ? 'success' : 'gray'),
             ])
             ->defaultSort('number')

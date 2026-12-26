@@ -71,7 +71,7 @@ class BudgetTransferResource extends ErpResource
                 Select::make('to_month')->label(__('Month'))->options(Months::options())->required()->native(false),
                 Select::make('to_account_id')->label(__('Budget account'))->options(fn () => self::accountOptions())->searchable()->required()->native(false),
             ]),
-            Tabs::make('transfer')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Notes'))->schema([
                     Textarea::make('description')->label(__('Notes'))->rows(2)->maxLength(255),
                 ]),

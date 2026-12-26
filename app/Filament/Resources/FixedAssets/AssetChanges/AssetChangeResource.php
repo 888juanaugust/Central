@@ -72,7 +72,7 @@ class AssetChangeResource extends ErpResource
                 TextInput::make('new_useful_life_months')->label(__('New useful life (months)'))->numeric()->integer()->nullable(),
                 Textarea::make('description')->label(__('What changed'))->rows(2)->columnSpanFull(),
             ]),
-            Tabs::make('change')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Expenditure'))->schema([
                     Repeater::make('expenditures')->label(__('Expenditures'))
                         ->hiddenLabel()

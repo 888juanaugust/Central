@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Companies;
 
+use App\Domain\Shared\Locales;
 use App\Modules\ModuleRegistry;
 use App\Modules\ModuleSchedule;
 use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\App;
 use ReflectionProperty;
 use Throwable;
 
 /**
  * Every module's scheduled tasks once per active company: each registered with
  * the company open (so a time read from its preferences is its own), each
- * command run with `--in-company=<slug>`, each callback run with the company open,
- * each with its own overlap lock and its own module switch. What watches the
+ * command run with `--in-company=<slug>`, each callback run with the company open
+ * and in its language, each with its own overlap lock and its own module switch. What watches the
  * server rather than a company's books (the heartbeat, the health sweep, the
  * nightly dump of the whole database) runs once, in the home company; so does
  * the birthday mail, since every company holds the same customer contacts.
@@ -82,12 +84,18 @@ final class CompanySchedule extends ModuleSchedule
             $event->name(($event->description ?? 'task').' ['.$company->slug.']');
         }
         $before = null;
-        $event->before(function () use ($company, &$before): void {
+        $spoke = null;
+        $event->before(function () use ($company, &$before, &$spoke): void {
             $before = $this->context->current();
+            $spoke = App::getLocale();
             $this->context->open($company);
+            Locales::apply(Locales::companyDefault());
         });
-        $event->after(function () use (&$before): void {
+        $event->after(function () use (&$before, &$spoke): void {
             $before === null ? $this->context->close() : $this->context->open($before);
+            if ($spoke !== null) {
+                Locales::apply($spoke);
+            }
         });
     }
 }

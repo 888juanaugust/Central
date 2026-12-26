@@ -9,6 +9,7 @@ use App\Client\Models\PriceListImportRow;
 use App\Client\Models\PriceListItem;
 use App\Client\Models\PriceListVersion;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\Locales;
 use App\Models\Inventory\Item;
 
 /**
@@ -68,14 +69,20 @@ final class ImportDiff
         $changedShareBps = $comparable === 0 ? 0 : (int) round($counts[PriceListImportRow::CHANGED] * 10_000 / $comparable);
         $maxShare = (int) config('pricelist.brake.max_changed_share_bps', 2_000);
         $maxMove = (int) config('pricelist.brake.max_single_move_bps', 5_000);
-        $reasons = [];
-        if ($changedShareBps > $maxShare) {
-            $reasons[] = __(':changed of :comparable prices change (:share%, the limit is :limit%).', ['changed' => $counts[PriceListImportRow::CHANGED], 'comparable' => $comparable, 'share' => number_format($changedShareBps / 100, 1), 'limit' => number_format($maxShare / 100, 0)]);
-        }
-        if ($biggest > $maxMove && $moves !== []) {
-            $top = $moves[0];
-            $reasons[] = __('The biggest move is :kode: :old → :new (:delta%).', ['kode' => $top['kode'], 'old' => Format::number($top['harga_lama']), 'new' => Format::number($top['harga_baru']), 'delta' => ($top['delta_bps'] >= 0 ? '+' : '').number_format($top['delta_bps'] / 100, 1)]);
-        }
+        // The reasons are kept with the import and with the published version's record: they are written in the
+        // company's language, whoever uploaded the file and whichever worker parsed it.
+        $reasons = Locales::using(Locales::companyDefault(), function () use ($changedShareBps, $maxShare, $biggest, $maxMove, $moves, $counts, $comparable): array {
+            $reasons = [];
+            if ($changedShareBps > $maxShare) {
+                $reasons[] = __(':changed of :comparable prices change (:share%, the limit is :limit%).', ['changed' => $counts[PriceListImportRow::CHANGED], 'comparable' => $comparable, 'share' => number_format($changedShareBps / 100, 1), 'limit' => number_format($maxShare / 100, 0)]);
+            }
+            if ($biggest > $maxMove && $moves !== []) {
+                $top = $moves[0];
+                $reasons[] = __('The biggest move is :kode: :old → :new (:delta%).', ['kode' => $top['kode'], 'old' => Format::number($top['harga_lama']), 'new' => Format::number($top['harga_baru']), 'delta' => ($top['delta_bps'] >= 0 ? '+' : '').number_format($top['delta_bps'] / 100, 1)]);
+            }
+
+            return $reasons;
+        });
 
         $diff = [
             'buckets' => $counts,

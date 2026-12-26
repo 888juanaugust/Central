@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Domain\Docs\StandardWriter;
 use App\Domain\Pengaturan\Preferensi;
+use App\Domain\Shared\Locales;
 use App\Modules\ModuleRegistry;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -72,7 +73,8 @@ class StandardDocsCommand extends Command
         try {
             app(ModuleRegistry::class)->enableAll();
 
-            return (new StandardWriter(base_path('docs/standard/_notes'), app(ModuleRegistry::class)))->pages();
+            // The standard is written in English, whatever language the company or the server speaks.
+            return Locales::using('en', fn (): array => (new StandardWriter(base_path('docs/standard/_notes'), app(ModuleRegistry::class)))->pages());
         } finally {
             DB::rollBack();
             app(Preferensi::class)->forget();

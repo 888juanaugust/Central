@@ -23,7 +23,7 @@ class EditStockOpnameResult extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        abort_if($this->record->isApproved(), 403, 'An approved count cannot be changed.');
+        abort_if($this->record->isApproved(), 403, __('An approved count cannot be changed.'));
 
         return $data;
     }

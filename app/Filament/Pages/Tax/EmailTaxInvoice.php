@@ -63,6 +63,7 @@ class EmailTaxInvoice extends ErpPage implements HasTable
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('tax invoice'))
             ->query(fn () => SalesInvoiceResource::getEloquentQuery()->whereNotNull('nsfp')->where('nsfp', '!=', '')->with('customer'))
             ->columns([
                 TextColumn::make('number')->label(__('Number'))->searchable()->sortable()->fontFamily('mono'),

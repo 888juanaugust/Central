@@ -61,9 +61,9 @@ class AssetTransferResource extends ErpResource
                 Select::make('from_location_id')->label(__('From location'))->options(fn () => AssetLocation::options())->required()->native(false)->live(),
                 Select::make('to_location_id')->label(__('To location'))->options(fn () => AssetLocation::options())->required()->native(false)
                     ->different('from_location_id')
-                    ->validationMessages(['different' => 'Pick two different locations.']),
+                    ->validationMessages(['different' => __('Pick two different locations.')]),
             ]),
-            Tabs::make('transfer')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Asset details'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()

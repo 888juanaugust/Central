@@ -90,7 +90,7 @@ class EmployeeResource extends MasterResource
                     self::activeToggle()->inline(false),
                     Textarea::make('notes')->label(__('fields.memo'))->rows(2)->columnSpanFull(),
                 ]),
-            Tabs::make('employee')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Address'))->schema([AddressFields::make('', __('Home address'))]),
                 Tab::make(__('Income tax'))->schema([
                     Toggle::make('withhold_income_tax')->label(__('Withhold income tax (Art. 21)'))->live(),

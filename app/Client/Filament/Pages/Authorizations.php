@@ -57,6 +57,7 @@ class Authorizations extends ErpPage implements HasTable
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Authorization request'))
             ->query(fn () => AuthorizationRequest::query()->with(['requester', 'decider', 'subject'])->visibleTo(auth()->user()))
             ->columns([
                 Tanggal::make('created_at')->label(__('Asked on'))->sortable(),

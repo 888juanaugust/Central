@@ -77,7 +77,7 @@ class ItemTransferResource extends ErpResource
                     NumberFields::make(TransactionType::ItemTransfer, __('Transfer No.')),
                     BranchFields::select(),
                 ]),
-            Tabs::make('transfer')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('fields.lines'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()
@@ -119,7 +119,7 @@ class ItemTransferResource extends ErpResource
             ->columns([
                 TextColumn::make('number')->label(__('Number'))->searchable()->sortable()->fontFamily('mono'),
                 Tanggal::make('trans_date')->label(__('fields.trans_date')),
-                TextColumn::make('item_transfer_type')->label(__('Process'))->badge()->formatStateUsing(fn (string $state) => $state === 'send' ? 'Send' : 'Receive')->color(fn (string $state) => $state === 'send' ? 'info' : 'success'),
+                TextColumn::make('item_transfer_type')->label(__('Process'))->badge()->formatStateUsing(fn (string $state) => $state === 'send' ? __('Send') : __('Receive'))->color(fn (string $state) => $state === 'send' ? 'info' : 'success'),
                 TextColumn::make('referenceWarehouse.name')->label(__('To / from')),
                 TextColumn::make('warehouse.name')->label(__('Warehouse')),
                 TextColumn::make('description')->label(__('fields.description'))->limit(40)->placeholder('—'),
@@ -160,8 +160,8 @@ class ItemTransferResource extends ErpResource
                     ->label(__('Quantities received'))
                     ->table([TableColumn::make(__('Item')), TableColumn::make(__('Still in transit')), TableColumn::make(__('Receive now'))])
                     ->schema([
-                        TextInput::make('item')->disabled()->dehydrated(false),
-                        TextInput::make('remaining')->disabled()->dehydrated(false),
+                        TextInput::make('item')->label(__('Item'))->disabled()->dehydrated(false),
+                        TextInput::make('remaining')->label(__('Still in transit'))->disabled()->dehydrated(false),
                         TextInput::make('quantity')->label(__('Quantity'))->numeric()->minValue(0)->required(),
                         Hidden::make('line_id'),
                     ])

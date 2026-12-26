@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Companies;
 
+use App\Domain\Shared\Locales;
 use Illuminate\Contracts\Queue\Job;
+use Illuminate\Queue\Jobs\SyncJob;
+use Illuminate\Support\Facades\App;
 
 /**
  * A queued job runs in the company that queued it: the payload carries the
  * company's id, and the worker opens it for the job and reopens what was open
  * before once it ends (a sync job runs inside the request that queued it).
+ * A worker's job speaks its company's language, as nobody is signed in; a sync
+ * job keeps the language of its request.
  */
 final class QueueCompany
 {
@@ -17,6 +22,9 @@ final class QueueCompany
 
     /** @var array<string, ?Company> what was open before each running job, by the job */
     private array $before = [];
+
+    /** @var array<string, string> the language spoken before each running worker job, by the job */
+    private array $spoke = [];
 
     public function __construct(private readonly CompanyContext $context) {}
 
@@ -35,11 +43,19 @@ final class QueueCompany
         if ($company !== null && ! $company->is($this->context->current())) {
             $this->context->open($company);
         }
+        if (! $job instanceof SyncJob) {
+            $this->spoke[$this->key($job)] = App::getLocale();
+            Locales::apply(Locales::companyDefault());
+        }
     }
 
     public function ended(Job $job): void
     {
         $key = $this->key($job);
+        if (isset($this->spoke[$key])) {
+            Locales::apply($this->spoke[$key]);
+            unset($this->spoke[$key]);
+        }
         if (! array_key_exists($key, $this->before)) {
             return;
         }

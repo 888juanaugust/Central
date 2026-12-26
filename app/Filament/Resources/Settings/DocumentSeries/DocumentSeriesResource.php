@@ -52,7 +52,7 @@ class DocumentSeriesResource extends MasterResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('series')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Numbering'))->schema([
                     Section::make(__('Format'))
                         ->columns(2)
@@ -106,7 +106,7 @@ class DocumentSeriesResource extends MasterResource
         try {
             return NumberPattern::fromArray(array_values((array) $pattern))->render(CarbonImmutable::today(), 412, $digits, 'JKT');
         } catch (Throwable) {
-            return 'Add exactly one counter component to see an example.';
+            return __('Add exactly one counter component to see an example.');
         }
     }
 

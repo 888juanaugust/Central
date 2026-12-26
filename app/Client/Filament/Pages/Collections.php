@@ -61,6 +61,7 @@ class Collections extends ErpPage implements HasTable
         $desk = app(CollectionDesk::class);
 
         return $table
+            ->modelLabel(__('Sales invoice'))
             ->query(fn () => $desk->chaseable(auth()->user()))
             ->columns([
                 TextColumn::make('customer.name')->label(__('fields.customer'))->weight('medium')->searchable(),

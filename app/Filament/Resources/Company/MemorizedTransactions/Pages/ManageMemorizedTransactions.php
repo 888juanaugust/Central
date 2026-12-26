@@ -19,6 +19,6 @@ class ManageMemorizedTransactions extends ManageMaster
 
     public function getSubheading(): ?string
     {
-        return 'Memorize a journal voucher, payment or receipt from its list; use it again from here or from the document\'s create page.';
+        return __('Memorize a journal voucher, payment or receipt from its list; use it again from here or from the document\'s create page.');
     }
 }

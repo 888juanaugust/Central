@@ -30,6 +30,7 @@ class CustomerInvoices extends CustomerTab
         $aging = app(AgingDate::class);
 
         return $table
+            ->modelLabel(__('Sales invoice'))
             ->query(fn () => SalesInvoiceResource::getEloquentQuery()->where('customer_id', $this->customerId))
             ->columns([
                 TextColumn::make('number')->label(__('Number'))->searchable()->fontFamily('mono'),

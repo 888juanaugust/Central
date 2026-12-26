@@ -39,6 +39,7 @@ class InvoicesAwaitingOwner extends TableWidget
         $call = app(OwnersCall::class);
 
         return $table
+            ->modelLabel(__('Sales invoice'))
             ->heading(__('Sales invoices waiting for the Owner'))
             ->query(fn () => BranchLimit::apply(SalesInvoice::query()->with('customer')->whereIn('id', ApprovalRequest::query()
                 ->where('approvable_type', (new SalesInvoice)->getMorphClass())

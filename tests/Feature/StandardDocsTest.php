@@ -23,6 +23,17 @@ class StandardDocsTest extends TestCase
         $this->assertSame([], $stale, 'docs/standard is stale; run php artisan erp:standard.');
     }
 
+    public function test_the_standard_is_written_in_english_whatever_the_company_speaks(): void
+    {
+        $this->seed();
+        app()->setLocale('id'); // a command started for an Indonesian company speaks Indonesian
+
+        $pages = StandardDocsCommand::generate();
+
+        $this->assertSame(file_get_contents(base_path('docs/standard/README.md')), $pages['README.md']);
+        $this->assertSame('id', app()->getLocale());
+    }
+
     public function test_every_module_group_has_a_page_with_its_notes(): void
     {
         foreach (Modul::cases() as $modul) {

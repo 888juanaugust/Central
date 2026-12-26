@@ -80,7 +80,7 @@ class PurchaseReturnResource extends ErpResource
                 Hidden::make('source_type')->dehydrated(),
                 Hidden::make('source_id')->dehydrated(),
             ]),
-            Tabs::make('return')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 PricedDocumentForm::linesTab(
                     before: [PullAction::make(__('Pull the lines of the document'), 'vendor_id',
                         function (Get $get) {

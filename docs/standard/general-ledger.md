@@ -85,7 +85,7 @@ Menu key `general-ledger__expense-accrual` · module `general-ledger`
 
 **Columns:** Number · Date · Due date · Total · Paid · Status · Notes · Approval
 
-**Filters:** Status · Trans date
+**Filters:** Status · Date
 
 **Actions:** Approve · Reject · Edit · Pay
 

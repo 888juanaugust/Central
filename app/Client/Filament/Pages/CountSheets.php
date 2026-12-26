@@ -53,6 +53,7 @@ class CountSheets extends ErpPage implements HasTable
         $approver = app(OpnameApprover::class);
 
         return $table
+            ->modelLabel(__('Stock opname result'))
             ->query(fn () => StockOpnameResult::query()->with(['order.warehouse', 'countedBy'])->withCount('lines')
                 ->whereHas('order', fn (Builder $q) => $q->whereIn('kind', [OpnameScheduler::DAILY, OpnameScheduler::SEMESTER])
                     ->when($bound, fn (Builder $w) => $w->where('warehouse_id', $bound->id))

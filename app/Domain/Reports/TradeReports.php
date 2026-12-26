@@ -77,7 +77,7 @@ final class TradeReports
         $out = [];
         $sum = ['invoices' => 0, 'quantity' => BigDecimal::zero(), 'amount' => 0, 'tax' => 0];
         foreach ($rows as $row) {
-            $out[] = ['id' => $row->key_id ?? 'none', 'name' => $row->name ?? '(no salesperson)', 'invoices' => (int) $row->invoices, 'quantity' => (string) BigDecimal::of((string) $row->quantity)->toScale(4), 'amount' => (int) $row->amount, 'tax' => (int) $row->tax, 'total' => (int) $row->amount + (int) $row->tax];
+            $out[] = ['id' => $row->key_id ?? 'none', 'name' => $row->name ?? __('(no salesperson)'), 'invoices' => (int) $row->invoices, 'quantity' => (string) BigDecimal::of((string) $row->quantity)->toScale(4), 'amount' => (int) $row->amount, 'tax' => (int) $row->tax, 'total' => (int) $row->amount + (int) $row->tax];
             $sum['invoices'] += (int) $row->invoices;
             $sum['quantity'] = $sum['quantity']->plus((string) $row->quantity);
             $sum['amount'] += (int) $row->amount;

@@ -522,7 +522,7 @@ Menu key `company__user-approval` · module `approval` · switched by Preference
 | Access groups | `groups` | multi-select |  |
 | Users | `approvers` | multi-select |  |
 
-**Line grid "Approval order":** Slot
+**Line grid "Approval order":** Approver
 
 | Field | Column | Type | Required |
 |---|---|---|---|

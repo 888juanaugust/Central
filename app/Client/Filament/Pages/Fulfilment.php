@@ -76,6 +76,7 @@ class Fulfilment extends ErpPage implements HasTable
         $maker = app(DeliveryMaker::class);
 
         return $table
+            ->modelLabel(__('Sales order'))
             ->query(fn () => $this->queue())
             ->columns([
                 TextColumn::make('number')->label(__('Order No.'))->fontFamily('mono')->searchable(),

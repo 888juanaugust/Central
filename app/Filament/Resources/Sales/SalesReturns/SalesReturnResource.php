@@ -80,7 +80,7 @@ class SalesReturnResource extends ErpResource
                 Hidden::make('source_type')->dehydrated(),
                 Hidden::make('source_id')->dehydrated(),
             ]),
-            Tabs::make('return')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 SalesLinesTab::make(
                     before: [PullAction::make(__('Pull the lines of the document'), 'customer_id', fn () => [], fn () => [])->action(function (Set $set, Get $get): void {
                         $key = (string) $get('source_key');

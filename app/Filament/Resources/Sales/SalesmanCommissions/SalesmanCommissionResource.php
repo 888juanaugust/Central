@@ -46,7 +46,7 @@ class SalesmanCommissionResource extends MasterResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('commission')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Commission'))->schema([
                     TextInput::make('name')->label(__('Rule name'))->required()->maxLength(100),
                     Radio::make('active_period')->label(__('In force'))->options(['forever' => __('Always'), 'period' => __('For a period')])->default('forever')->live()->inline(),
@@ -59,7 +59,7 @@ class SalesmanCommissionResource extends MasterResource
                         ->visible(fn (Get $get) => $get('salesman_scope') === 'specific'),
                     CheckboxList::make('levels')->label(__('Applies to levels'))->options([1 => __('First'), 2 => __('Second'), 3 => __('Third'), 4 => __('Fourth'), 5 => __('Fifth')])->columns(5),
                     Fieldset::make(__('Requirement'))->schema([
-                        Radio::make('requirement')->hiddenLabel()->options([
+                        Radio::make('requirement')->label(__('Requirement'))->hiddenLabel()->options([
                             'none' => __('No requirement'),
                             'sales_value' => __('Sales value between'),
                             'sales_qty' => __('Sales quantity between'),

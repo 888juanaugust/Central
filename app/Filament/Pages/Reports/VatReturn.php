@@ -143,9 +143,9 @@ class VatReturn extends ErpPage implements HasTable
                 ->icon('heroicon-m-arrow-down-tray')
                 ->color('gray')
                 ->action(fn (): BinaryFileResponse => ExcelExport::download(
-                    'VAT Return',
+                    __('VAT Return'),
                     trim(Format::date($this->from()).' – '.Format::date($this->until()).'   '.app(CompanyIdentity::class)->taxIdentityLine()),
-                    ['Tax', 'Tax invoice No.', 'Transaction No.', 'Date', 'Document kind', 'Description', 'Tax base (DPP)', 'VAT', 'Customer / Vendor'],
+                    [__('Tax'), __('Tax invoice No.'), __('Transaction No.'), __('Date'), __('Document kind'), __('Description'), __('Tax base (DPP)'), __('VAT'), __('Customer / Vendor')],
                     array_map(fn (array $row) => [$row['kind'], $row['serial'], $row['number'], $row['trans_date'], $row['document'], $row['description'], $row['dpp'], $row['tax'], $row['party']], $this->rows()),
                 )),
         ];

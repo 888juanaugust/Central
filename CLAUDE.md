@@ -135,18 +135,25 @@ screen's ownership, reachability and switch.
 Other → Language (`erp:install --locale=id`); each user may choose their own on their
 profile, and `SetLocale` applies it to the app and Carbon on every panel request. Anything
 sent to a customer (the tax invoice email and its PDF) goes in the company's language
-through `Locales::using()`. Every string the UI shows passes through `__()`; the English
+through `Locales::using()`. Work nobody is signed in for (a scheduled task, a worker's job)
+speaks the company's language too (`ConsoleCompany`, `CompanySchedule`, `QueueCompany`), and a sentence kept with
+a record is written in it; `erp:standard` always writes English. Every string the UI shows passes through `__()`; the English
 text is the key, so no `lang/en.json` is needed, and `lang/id.json` holds the Indonesian.
 Grouped keys live in `lang/{en,id}/{menu,fields,status}.php`; `Format::code($value, $group)`
 reads the status groups and `Format::monthName()` / `Format::months()` give month names.
 Every field, entry, column and filter gets an explicit `->label(__('…'))`: Filament's
 default label is made from the column name and is never translated. Helpers take the
-label already translated (`NumberFields::make($type, __('Invoice No.'))`).
+label already translated (`NumberFields::make($type, __('Invoice No.'))`). A field in a
+repeater's table row needs its own too (hidden, and still what a screen reader says and what a
+validation message names); a tab group is named by a translated label
+(`Tabs::make(static::getModelLabel())`), and a table outside a resource names its rows with
+`->modelLabel(__('…'))`.
 
 After adding strings run `node tools/i18n/wrap-literals.mjs` (wraps literals a developer
 left bare) and `node tools/i18n/extract-strings.mjs id` (adds the new keys to
 `lang/id.json` empty, to translate). `TranslationGuardTest` fails the build on a literal
-it would have wrapped; `IndonesianTranslationTest` fails it on a key without Indonesian,
+it would have wrapped, on a field without a label of its own, on a tab group named by a bare
+word and on a page's table that does not name its rows; `IndonesianTranslationTest` fails it on a key without Indonesian,
 on a field without a label, and on English text on any screen rendered in Indonesian.
 Buttons are verbs ("Save order", "Record payment"), never "Submit".
 

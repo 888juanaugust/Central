@@ -72,7 +72,7 @@ class CompanyResource extends ErpResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('company')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Company'))->icon(Heroicon::OutlinedBuildingOffice2)->schema([
                     TextInput::make('name')->label(__('fields.name'))->required()->maxLength(255),
                     TextInput::make('slug')->label(__('Short name'))->disabled()->dehydrated(false)

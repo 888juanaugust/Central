@@ -71,7 +71,7 @@ class SalesDownPaymentResource extends ErpResource
                 NumberFields::make(TransactionType::SalesInvoice, __('Invoice No.')),
                 ...CurrencyFields::header(),
             ]),
-            Tabs::make('down-payment')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Down payment'))->columns(2)->schema([
                     MoneyInput::inCurrency('amount', fn (Get $get) => CurrencyFields::decimals($get('currency_id')))->label(__('Down payment'))->default(0)->required()
                         ->rule(fn (): Closure => fn (string $attribute, mixed $value, Closure $fail) => CurrencyFields::isPositive($value) ? null : $fail(__('Enter an amount above zero.')))

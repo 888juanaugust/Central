@@ -115,7 +115,7 @@ class PayrollEntryResource extends ErpResource
                 DatePicker::make('due_date')->label(__('Due date'))->required()->native(false)->default(today()),
                 Placeholder::make('totals')->label(__('Net to pay'))->content(fn (Get $get): string => Format::rupiah(LineTotals::sum($get('lines'), 'net_amount'))),
             ]),
-            Tabs::make('payroll')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('Employees'))->schema([
                     Action::make('pullEmployees')
                         ->label(__('Pull every active employee'))
@@ -214,7 +214,7 @@ class PayrollEntryResource extends ErpResource
                 Tanggal::make('due_date')->label(__('Due')),
                 TextColumn::make('period')->label(__('Period'))->state(fn (PayrollEntry $record): string => $record->periodLabel()),
                 TextColumn::make('payment_type')->label(__('Payment type'))->badge()->color('gray')
-                    ->formatStateUsing(fn ($state): string => $state === 'non_monthly' ? 'Non-monthly' : 'Monthly'),
+                    ->formatStateUsing(fn ($state): string => $state === 'non_monthly' ? __('Non-monthly') : __('Monthly')),
                 TextColumn::make('payment_status')->label(__('Status'))->badge()
                     ->formatStateUsing(fn ($state): string => Format::code((string) $state, 'payment'))
                     ->color(fn ($state): string => match ($state) {

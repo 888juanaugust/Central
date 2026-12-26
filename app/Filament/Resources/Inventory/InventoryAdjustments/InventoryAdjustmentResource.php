@@ -75,7 +75,7 @@ class InventoryAdjustmentResource extends ErpResource
                     BranchFields::select(),
                     ...TagFields::header(),
                 ]),
-            Tabs::make('adjustment')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('fields.lines'))->schema([
                     Repeater::make('lines')->label(__('fields.lines'))
                         ->hiddenLabel()

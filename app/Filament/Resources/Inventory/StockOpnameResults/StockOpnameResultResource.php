@@ -70,7 +70,7 @@ class StockOpnameResultResource extends ErpResource
                         ->disabled(fn (?StockOpnameResult $record) => $record !== null)->dehydrated(),
                     NumberFields::make(TransactionType::StockOpnameResult, __('Count No.')),
                 ]),
-            Tabs::make('result')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 Tab::make(__('fields.lines'))->schema([
                     Action::make('pull')
                         ->label(__('Pull the items of the order'))
@@ -106,7 +106,7 @@ class StockOpnameResultResource extends ErpResource
                             LineItemFields::item(stockedOnly: true),
                             LineItemFields::quantity('counted_qty', __('Counted'))->minValue(0),
                             LineItemFields::unit(),
-                            TextInput::make('system_qty')->numeric()->disabled()->dehydrated(false)->default(0), // read from stock on every save, never from the form
+                            TextInput::make('system_qty')->label(__('System'))->numeric()->disabled()->dehydrated(false)->default(0), // read from stock on every save, never from the form
                             LineItemFields::baseQuantity(),
                         ])
                         ->minItems(1)

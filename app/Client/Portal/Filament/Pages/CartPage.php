@@ -67,6 +67,7 @@ class CartPage extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Cart line'))
             ->query(fn () => PortalCartLine::query()->whereHas('cart', fn ($q) => $q->where('customer_user_id', Portal::buyer()->id))->with(['item.units', 'item.unit1', 'unit']))
             ->columns([
                 TextColumn::make('item.number')->label(__('Item code'))->fontFamily('mono'),

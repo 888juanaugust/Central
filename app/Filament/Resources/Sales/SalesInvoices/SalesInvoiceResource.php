@@ -69,7 +69,7 @@ class SalesInvoiceResource extends ErpResource
     {
         return $schema->components([
             PricedDocumentForm::header(CustomerFields::select(), TransactionType::SalesInvoice, __('Invoice No.')),
-            Tabs::make('invoice')->tabs([
+            Tabs::make(static::getModelLabel())->tabs([
                 SalesLinesTab::make(
                     before: [
                         PullAction::make(__('Pull from deliveries'), 'customer_id',

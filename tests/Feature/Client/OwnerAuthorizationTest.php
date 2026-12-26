@@ -6,10 +6,15 @@ use App\Client\Access\CentralGroups;
 use App\Client\Domain\Authorization\Authorizations;
 use App\Client\Filament\Pages\Authorizations as AuthorizationsPage;
 use App\Client\Models\AuthorizationRequest;
+use App\Client\Screens\CentralScreen;
+use App\Domain\Access\Hak;
+use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
+use App\Domain\Access\MenuKey;
 use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Printing\PrintJob;
 use App\Domain\Shared\Enums\AccountType;
+use App\Filament\Resources\Inventory\Items\ItemResource;
 use App\Filament\Resources\Sales\SalesInvoices\Pages\EditSalesInvoice;
 use App\Models\GeneralLedger\Account;
 use App\Models\Inventory\ItemUnit;
@@ -18,6 +23,7 @@ use App\Models\Sales\Customer;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesReceipt;
 use App\Models\Settings\AccessGroup;
+use App\Models\Settings\UserRightOverride;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -230,6 +236,43 @@ class OwnerAuthorizationTest extends TestCase
         $ratio = AuthorizationRequest::query()->orderByDesc('id')->first();
         $this->assertSame(AuthorizationRequest::APPROVED, app(Authorizations::class)->approve($ratio, $this->owner));
         $this->assertSame('24.000000', (string) $unit->fresh()->ratio);
+    }
+
+    /** REV-034/036: the answer's View opens what was asked about, where the requester may open it, else the requests, else nothing. */
+    public function test_the_owners_answer_links_to_a_page_the_requester_may_open(): void
+    {
+        $answer = function (string $name): ?string {
+            DB::table('notifications')->where('notifiable_id', $this->inventory->id)->delete();
+            $this->actingAs($this->inventory);
+            $item = $this->item->fresh();
+            $item->name = $name;
+            $item->save();
+            $this->actingAs($this->owner);
+            app(Authorizations::class)->approve(AuthorizationRequest::query()->latest('id')->first(), $this->owner);
+            $told = DB::table('notifications')->where('notifiable_id', $this->inventory->id)->pluck('data');
+            $this->assertCount(1, $told, 'told every time');
+            $data = json_decode((string) $told->first(), true);
+
+            return $data['actions'][0]['url'] ?? null;
+        };
+        $revoke = function (MenuKey|CentralScreen $screen): void {
+            foreach ([Hak::View, Hak::Update] as $right) {
+                UserRightOverride::query()->create(['user_id' => $this->inventory->id, 'menu_key' => $screen->value, 'right' => $right->value, 'allowed' => false]);
+            }
+            app(HakAkses::class)->forget($this->inventory);
+        };
+
+        $url = $answer('Widget Pro');
+        $this->assertSame(ItemResource::getUrl('edit', ['record' => $this->item]), $url, 'the item itself');
+        $this->actingAs($this->inventory)->get($url)->assertOk();
+
+        // A group that predates the Authorizations screen (an install before it came) still gets a page it may open.
+        $revoke(CentralScreen::Authorizations);
+        $url = $answer('Widget Max');
+        $this->actingAs($this->inventory)->get($url)->assertOk();
+
+        $revoke(MenuKey::ItemsAndServices);
+        $this->assertNull($answer('Widget Mini'), 'no page it may open, no link');
     }
 
     public function test_the_invoice_page_asks_and_the_owner_reads_the_requests(): void

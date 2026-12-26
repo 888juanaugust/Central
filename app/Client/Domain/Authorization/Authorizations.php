@@ -9,10 +9,12 @@ use App\Client\Filament\Pages\Authorizations as AuthorizationsPage;
 use App\Client\Models\AuthorizationRequest;
 use App\Domain\Audit\Auditor;
 use App\Domain\Posting\DocumentRepository;
+use App\Filament\Shell\SignedInAs;
 use App\Models\Inventory\ItemUnit;
 use App\Models\Sales\Customer;
 use App\Models\Sales\SalesInvoice;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -167,7 +169,7 @@ final class Authorizations
                 AuthorizationRequest::REJECTED => __('The Owner rejected your request: :subject', ['subject' => $request->subject_label]),
                 default => __('Your request needs asking again: :subject', ['subject' => $request->subject_label]),
             };
-            $this->notify->send([$requester], $title, $request->decision_note, $this->url());
+            $this->notify->send([$requester], $title, $request->decision_note, $this->answerUrl($request, $requester));
         }
 
         return $status;
@@ -188,6 +190,29 @@ final class Authorizations
     {
         $owners = $this->notify->administrators()->reject(fn (User $u) => (int) $u->id === (int) $request->requested_by);
         $this->notify->send($owners, $title, $body, $this->url());
+    }
+
+    /**
+     * Where the requester's View goes: the record asked about when they may
+     * open it, else the requests screen when they hold it, else nowhere. A
+     * group shaped before the requests screen came still opens the record.
+     */
+    private function answerUrl(AuthorizationRequest $request, User $requester): ?string
+    {
+        return SignedInAs::run($requester, function () use ($request): ?string {
+            $subject = $request->subject()->first();
+            $resource = $subject === null ? null : Filament::getModelResource($subject);
+            try {
+                if ($resource !== null && $resource::hasPage('edit') && $resource::canEdit($subject)
+                    && $resource::getEloquentQuery()->whereKey($subject->getKey())->exists()) {
+                    return $resource::getUrl('edit', ['record' => $subject]);
+                }
+
+                return AuthorizationsPage::canAccess() ? AuthorizationsPage::getUrl() : null;
+            } catch (Throwable) {
+                return null;
+            }
+        });
     }
 
     private function url(): ?string

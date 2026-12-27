@@ -7,7 +7,7 @@
 
 @section('content')
 
-    @include('client.site.partials.page-hero', ['title' => __('About us'), 'lede' => Copy::text('tagline'), 'drawing' => 'hydraulic'])
+    @include('client.site.partials.page-head', ['title' => __('About us'), 'lede' => Copy::text('tagline')])
 
     {{-- The profile and the company's details share one card: two real halves, nothing placed to fill a corner. --}}
     <section class="site-section">

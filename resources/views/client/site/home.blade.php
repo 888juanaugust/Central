@@ -10,22 +10,16 @@
 
 @section('content')
 
-    {{-- The company in one card: the workspace's rail colour, one statement, two actions, and a bearing that turns as the page scrolls. --}}
-    <section class="site-hero">
-        <div class="site-hero__body">
-            <h1 class="site-hero__title">{{ Copy::text('tagline') }}</h1>
-            <p class="site-hero__lede">{{ Copy::text('summary') }}</p>
-            <div class="site-hero__actions">
-                <a href="{{ route('site.contact') }}" class="site-btn site-btn--primary site-btn--lg">{{ __('Become a customer') }}</a>
-                <a href="{{ route('site.sign_in') }}" class="site-btn site-btn--secondary site-btn--lg">{{ __('Sign in to your account') }}</a>
+    {{-- The first carton: the menu lies over its top. --}}
+    <section class="site-box site-box--blue site-first site-head">
+        <div class="site-in site-head__in">
+            <div class="site-head__words">
+                <h1 class="site-display">{{ Copy::text('tagline') }}</h1>
+                <p class="site-lede">{{ Copy::text('summary') }}</p>
             </div>
-            @if ($whatsapp)
-                <p class="site-hero__whatsapp">
-                    <a href="{{ $whatsapp }}" target="_blank" rel="noopener">@include('client.site.partials.whatsapp-icon')<span>{{ __('Or message us on WhatsApp') }}</span></a>
-                </p>
-            @endif
+            @include('client.site.partials.marks')
         </div>
-        @include('client.site.partials.drawings.hero-bearing', ['class' => 'site-hero__drawing', 'spin' => 'site-hero__spin'])
+        @include('client.site.partials.tape', ['class' => 'site-tape--foot'])
     </section>
 
     @include('client.site.partials.glance')

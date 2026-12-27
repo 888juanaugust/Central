@@ -8,11 +8,9 @@
 @section('content')
 
     {{-- Two doors, not one form that guesses: staff and buyers sign in on different guards against different tables. --}}
-    <section class="site-section site-section--top site-section--narrow">
-        <div class="site-center">
-            <h1 class="site-page-hero__title">{{ __('Sign in') }}</h1>
-            <p class="site-page-hero__lede">{{ __('Choose the door that is yours.') }}</p>
-        </div>
+    @include('client.site.partials.page-head', ['title' => __('Sign in'), 'lede' => __('Choose the door that is yours.')])
+
+    <section class="site-box site-box--board">
 
         <div class="site-doors">
             <a href="{{ $portalLogin }}" class="site-door site-door--primary">

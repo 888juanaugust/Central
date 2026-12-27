@@ -8,6 +8,7 @@
         "smoke": "node tools/ui-smoke/smoke.mjs",
         "smoke:shell": "node tools/ui-smoke/shell.mjs",
         "smoke:portal": "node tools/ui-smoke/portal.mjs",
+        "smoke:site": "node tools/ui-smoke/site.mjs",
         "a11y": "node tools/ui-smoke/a11y.mjs",
         "guide": "node tools/guide/build.mjs",
         "guide:shots": "node tools/guide/capture.mjs"

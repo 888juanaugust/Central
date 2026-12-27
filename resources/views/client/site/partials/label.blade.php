@@ -26,8 +26,8 @@
     </div>
     @if ($whatsapp)
         <div class="site-label__row">
-            <label class="site-k" for="label-business">{{ __('To') }}</label>
-            <input type="text" id="label-business" name="business" maxlength="80" placeholder="{{ __('Your business name') }}" autocomplete="organization" data-line="{{ __('To') }}">
+            <label class="site-k" for="label-business">{{ Copy::text('label.to') }}</label>
+            <input type="text" id="label-business" name="business" maxlength="80" placeholder="{{ __('Your business name') }}" autocomplete="organization" data-line="{{ Copy::text('label.to') }}">
         </div>
         <div class="site-label__row site-label__row--two">
             <label class="site-k" for="label-city">{{ __('City') }}</label>

@@ -92,8 +92,9 @@ Corners stay almost square (2 to 6px). Nothing is round except a radio's dot.
    questions on the right as today (`<details>`, the first open, the numbers filled from the
    system, the FAQPage data block).
 9. **The last carton**, taped across its head: "Buka akun grosir.", a sentence, a white
-   sticker with the green WhatsApp mark that goes back up to the label, "Already a customer?
-   Sign in", and the handling marks.
+   sticker with the green WhatsApp mark that goes back up to the label (from another page,
+   to the label on the home; with no WhatsApp number, to the contact page, without the
+   mark), "Already a customer? Sign in", and the handling marks.
 10. **The footer**, in the deeper blue: the mark and name with the summary, the pages
     (Roadmap among them, as today), the legal pages, the contact lines and branches, and the
     two closing lines.
@@ -114,13 +115,17 @@ A white paper label in the first carton, with a corner of tape. Rows, each with 
 - The action: "Kirim lewat WhatsApp" with the green mark, and the sentence that prices are
   agreed per customer and do not appear on this site.
 
+Nothing is chosen when the page opens (the mockup showed some boxes ticked only to show the
+ticked look): the message never says something the visitor did not choose.
+
 What it does: the button is a link to the company's WhatsApp chat. With the script, the link
-carries a message made from what was typed and chosen, in the language being read ("Halo
-Javaindo, saya dari {usaha} di {kota} ({jenis}). Saya ingin membuka akun grosir. Kebutuhan:
-{kelompok}."); parts left empty are left out of the sentence. Nothing typed is sent to or
-kept by the site: it leaves only inside the visitor's own WhatsApp message. Without the
-script the link opens the chat with no message. With no WhatsApp number set, the label keeps
-its From row and offers "Contact us" (the contact page) instead of the fields.
+carries a message made from what was typed and chosen, in the language being read: a
+greeting ("Halo Javaindo, saya ingin membuka akun grosir."), then one line for each part
+that was filled in, written as on the label ("Kepada: …", "Kota: …", "Jenis usaha: …",
+"Isi: …"); a part left empty has no line. Nothing typed is sent to or kept by the site: it
+leaves only inside the visitor's own WhatsApp message. Without the script the link opens
+the chat with no message. With no WhatsApp number set, the label keeps its From row and
+offers "Contact us" (the contact page) instead of the fields.
 
 ### The hanging row
 

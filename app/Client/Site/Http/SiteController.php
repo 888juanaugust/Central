@@ -14,41 +14,33 @@ use Filament\Facades\Filament;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use NumberFormatter;
 
 /** The public pages. Open, indexed, bilingual; no price anywhere. */
 class SiteController
 {
     public function home(): View
     {
-        $categories = Copy::records('categories');
-        $branches = $this->branches();
-        $term = PaymentTerm::default();
+        $groups = Copy::records('groups');
 
         return view('client.site.home', [
             'promos' => SiteImage::query()->live(SiteImage::PROMO)->get(),
             'photos' => SiteImage::query()->live(SiteImage::PHOTO)->get(),
-            'categories' => $categories,
-            'partners' => array_slice(Copy::records('partners'), 0, 3),
-            'branches' => $branches,
-            'facts' => $this->facts(count($categories), $branches->count()),
-            'faq' => $this->faq($term),
+            'groups' => $groups,
+            'groupCount' => $this->inWords(count($groups)),
+            'branches' => $this->branches(),
+            'faq' => $this->faq(PaymentTerm::default()),
         ]);
     }
 
-    /**
-     * The company at a glance, read from the system rather than typed: what it sells, the
-     * brands and the branches it ships from. The credit term is not among them: it is agreed
-     * per customer, and the terms of sale state it in full.
-     *
-     * @return list<array{value: string, label: string}>
-     */
-    private function facts(int $categories, int $branches): array
+    /** A count as the heading says it ("delapan kelompok"), in the language being read; in figures where the intl extension is missing. */
+    private function inWords(int $count): string
     {
-        return array_values(array_filter([
-            $categories > 0 ? ['value' => (string) $categories, 'label' => __('Product categories')] : null,
-            ['value' => (string) count(Copy::list('brands')), 'label' => __('Brands')],
-            $branches > 0 ? ['value' => (string) $branches, 'label' => __('Branches')] : null,
-        ]));
+        if (! class_exists(NumberFormatter::class)) {
+            return (string) $count;
+        }
+
+        return (string) ((new NumberFormatter(app()->getLocale(), NumberFormatter::SPELLOUT))->format($count) ?: $count);
     }
 
     /**
@@ -73,7 +65,7 @@ class SiteController
 
     public function about(): View
     {
-        return view('client.site.about', ['categories' => Copy::records('categories')]);
+        return view('client.site.about', ['groups' => Copy::records('groups')]);
     }
 
     public function partners(): View

@@ -18,33 +18,36 @@
 
     @include('client.site.partials.page-head', ['title' => __('Partners'), 'lede' => __('The companies we build our supply and our reach with.')])
 
-    <section class="site-section site-section--top">
-        <ul class="site-partners">
-            @forelse ($partners as $partner)
-                <li class="site-partner">
-                    <span class="site-partner__tile" aria-hidden="true">{{ $initials($partner['name']) }}</span>
-                    <h2 class="site-partner__name">{{ $partner['name'] }}</h2>
-                    <p class="site-partner__text">{{ $partner['description'] }}</p>
-                    <p class="site-partner__meta">
-                        <span class="site-partner__field">{{ $partner['field'] }}</span>
-                        @if (! empty($partner['country']))
-                            <span>{{ $partner['country'] }}</span>
-                        @endif
-                        @if (! empty($partner['since']))
-                            <span>{{ __('Since :year', ['year' => $partner['since']]) }}</span>
-                        @endif
-                    </p>
-                </li>
-            @empty
-                <li class="site-partners__empty">{{ __('No partners listed yet.') }}</li>
-            @endforelse
-        </ul>
+    {{-- Each partner on a paper slip, stamped with its initials until partners carry logos. --}}
+    <section class="site-box site-box--board">
+        <div class="site-in site-partners">
+            <ul class="site-partners__list">
+                @forelse ($partners as $partner)
+                    <li class="site-partner site-paper">
+                        <span class="site-partner__stamp" aria-hidden="true">{{ $initials($partner['name']) }}</span>
+                        <h2>{{ $partner['name'] }}</h2>
+                        <p>{{ $partner['description'] }}</p>
+                        <p class="site-k site-partner__meta">
+                            <span>{{ $partner['field'] }}</span>
+                            @if (! empty($partner['country']))
+                                <span>{{ $partner['country'] }}</span>
+                            @endif
+                            @if (! empty($partner['since']))
+                                <span>{{ __('Since :year', ['year' => $partner['since']]) }}</span>
+                            @endif
+                        </p>
+                    </li>
+                @empty
+                    <li class="site-partners__empty">{{ __('No partners listed yet.') }}</li>
+                @endforelse
+            </ul>
+        </div>
     </section>
 
-    @include('client.site.partials.closing-band', [
+    @include('client.site.partials.closing', [
         'title' => __('Work with us'),
         'lede' => __('Suppliers and regional distributors who want to carry or supply our brands are welcome to get in touch.'),
-        'action' => __('Contact us'),
+        'contact' => true,
     ])
 
 @endsection

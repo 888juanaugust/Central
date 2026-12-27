@@ -129,28 +129,18 @@ class SiteRoutesTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Surabaya')->assertDontSee('Closed');
     }
 
-    public function test_the_home_shows_the_company_at_a_glance_read_from_the_system(): void
-    {
-        PaymentTerm::query()->create(['name' => 'Net 30', 'due_days' => 30, 'is_default' => true]);
-        Branch::query()->create(['name' => 'Jakarta', 'code' => 'JKT', 'used_all_user' => true, 'is_active' => true]);
-        Branch::query()->create(['name' => 'Surabaya', 'code' => 'SBY', 'used_all_user' => false, 'is_active' => true]);
-
-        $html = $this->withCookie('bahasa', 'en')->get('/')->assertOk()
-            ->assertSee('site-glance', false)
-            ->assertSeeInOrder(['Product categories', '4', 'Brands', '7'])
-            ->assertSee('Branches')
-            ->assertDontSee('Credit term')
-            ->getContent();
-        $this->assertMatchesRegularExpression('/<dt[^>]*>\s*Branches\s*<\/dt>\s*<dd[^>]*>\s*2\s*<\/dd>/', $html, 'the active branches are counted');
-        $this->withCookie('bahasa', 'id')->get('/')->assertOk()->assertDontSee('Tempo kredit');
-    }
-
     public function test_the_home_shows_what_a_buyer_gets_in_the_portal_without_an_amount(): void
     {
-        $this->withCookie('bahasa', 'en')->get('/')->assertOk()
-            ->assertSee('What you get after sign-in')
-            ->assertSeeInOrder(['Repeat your last order', 'Your free credit', 'your own prices', 'surat jalan', 'Open invoices'])
-            ->assertSee('site-portal-mock', false);
+        $html = (string) $this->withCookie('bahasa', 'en')->get('/')->assertOk()
+            ->assertSee('Next month, order the same carton without a phone call.')
+            ->assertSeeInOrder(['Repeat your last order', 'Your free credit', 'your own prices', 'Order history', 'Open invoices'])
+            ->getContent();
+        $slip = substr($html, (int) strpos($html, 'class="site-slip site-paper"'));
+        $slip = substr($slip, 0, (int) strpos($slip, '</figure>'));
+
+        $this->assertStringContainsString('64%', $slip);
+        $this->assertStringContainsString('aria-hidden="true"', $slip, 'the picture is named once and its insides are not read out');
+        $this->assertDoesNotMatchRegularExpression('/Rp|IDR|\d{4,}/', strip_tags($slip), 'parts and quantities only, never an amount');
         $this->withCookie('bahasa', 'id')->get('/')->assertOk()->assertSee('Ulangi pesanan terakhir');
     }
 

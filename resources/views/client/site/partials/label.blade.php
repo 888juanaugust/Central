@@ -34,7 +34,8 @@
             <input type="text" id="label-city" name="city" maxlength="60" placeholder="{{ __('Your city') }}" autocomplete="address-level2" data-line="{{ __('City') }}">
             <div class="site-picks" role="radiogroup" aria-label="{{ __('Kind of business') }}" data-line="{{ __('Kind of business') }}">
                 @foreach (Copy::records('serves') as $segment)
-                    <label class="site-pick"><input type="radio" name="kind" value="{{ $segment['title'] }}">{{ $segment['title'] }}</label>
+                    @php($kind = $segment['short'] ?? $segment['title'])
+                    <label class="site-pick"><input type="radio" name="kind" value="{{ $kind }}">{{ $kind }}</label>
                 @endforeach
             </div>
         </div>

@@ -61,14 +61,17 @@ return [
     'serves' => [
         [
             'title' => ['id' => 'Bengkel', 'en' => 'Workshops'],
+            'short' => ['id' => 'Bengkel', 'en' => 'Workshop'],
             'text' => ['id' => 'Suku cadang yang paling sering diganti, siap kirim dalam jumlah yang masuk akal untuk bengkel.', 'en' => 'The parts replaced most often, ready to ship in quantities that make sense for a workshop.'],
         ],
         [
             'title' => ['id' => 'Toko sparepart', 'en' => 'Parts shops'],
+            'short' => ['id' => 'Toko', 'en' => 'Parts shop'],
             'text' => ['id' => 'Stok tetap untuk rak toko, dalam dus dan karton, dengan harga grosir yang disepakati.', 'en' => 'Steady stock for the shelf, by the box and the carton, at agreed wholesale prices.'],
         ],
         [
             'title' => ['id' => 'Distributor', 'en' => 'Distributors'],
+            'short' => ['id' => 'Distributor', 'en' => 'Distributor'],
             'text' => ['id' => 'Pasokan berkala dalam volume besar, dengan termin kredit dan dokumen yang rapi.', 'en' => 'Regular supply in volume, on credit terms, with the paperwork in order.'],
         ],
     ],

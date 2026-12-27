@@ -434,6 +434,9 @@
     .site-top :focus-visible {
         outline-color: var(--site-on-blue);
     }
+    .site-top .site-paper :focus-visible {
+        outline-color: var(--site-blue);
+    }
     .site-top__nav {
         display: flex;
         align-items: center;
@@ -750,6 +753,7 @@
         padding-top: 8px;
     }
     .site-label {
+        container: label / inline-size;
         position: relative;
         scroll-margin-top: 24px;
         grid-column: 1 / 8;
@@ -781,8 +785,17 @@
     .site-label__tape + .site-label__row {
         border-top: 0;
     }
-    .site-label__row--two {
-        grid-template-columns: 104px minmax(0, 1fr) auto;
+    /* The kinds of business stand under the City field, and beside it once the label has room for both. */
+    .site-label__row--two .site-picks {
+        grid-column: -2 / -1;
+    }
+    @container label (min-width: 760px) {
+        .site-label__row--two {
+            grid-template-columns: 104px minmax(11rem, 1fr) auto;
+        }
+        .site-label__row--two .site-picks {
+            grid-column: auto;
+        }
     }
     .site-label__from {
         font-weight: 600;
@@ -915,14 +928,25 @@
         margin-top: 22px;
         color: var(--site-on-board);
     }
+    /*
+     * The row measures itself (--row is its own width), not the window: a scrollbar that takes
+     * room is not part of it. A browser without container units falls back to the window.
+     */
     .site-shelf-wrap {
-        --edge: max(var(--site-pad), calc((100vw - 1440px) / 2));
+        --row: 100vw;
+        --edge: max(var(--site-pad), calc((var(--row) - 1440px) / 2));
         --lift: 46px;
         --drop: 64px;
         --gap: 28px;
-        --cw: clamp(272px, 29.4vw, 424px);
+        --cw: clamp(272px, calc(var(--row) * 0.294), 424px);
         position: relative;
         margin: clamp(0px, 1.2vw, 14px) calc(var(--site-pad) * -1) 0;
+    }
+    @supports (width: 1cqw) {
+        .site-shelf-wrap {
+            --row: 100cqw;
+            container-type: inline-size;
+        }
     }
     /* With one sheet, with every sheet in view, or without the script there is no foot under the row. */
     .site-shelf-wrap:last-child,
@@ -2235,7 +2259,7 @@
     @media (min-width: 600px) and (max-width: 1099px) {
         .site-shelf-wrap {
             --edge: 70px;
-            --cw: calc((100vw - 140px - var(--gap)) / 2);
+            --cw: calc((var(--row) - 140px - var(--gap)) / 2);
         }
         .site-shelf__btn--prev {
             left: 6px;
@@ -2245,11 +2269,31 @@
         }
     }
 
+    /* The narrowest windows (a small phone, a page zoomed to 400%): the bar's parts draw closer so the menu button stays on the page. */
+    @media (max-width: 359px) {
+        .site-top__nav {
+            gap: 10px;
+        }
+        .site-top__end {
+            gap: 6px;
+        }
+        .site-brand {
+            gap: 8px;
+            font-size: 1.25rem;
+        }
+        .site-brand svg {
+            height: 22px;
+        }
+        .site-top .site-sticker {
+            padding: 0 12px;
+        }
+    }
+
     /* One sheet between the arrows. */
     @media (max-width: 599px) {
         .site-shelf-wrap {
             --edge: 58px;
-            --cw: calc(100vw - 116px);
+            --cw: calc(var(--row) - 116px);
         }
         .site-shelf__btn {
             width: 44px;

@@ -97,6 +97,67 @@ class SiteHomeTest extends TestCase
         $this->assertStringNotContainsString('Tutup', $label());
     }
 
+    public function test_the_from_row_names_one_branch_and_joins_six_with_or(): void
+    {
+        $label = fn (): string => $this->between((string) $this->get('/')->assertOk()->getContent(), 'id="label"', 'site-label__send');
+
+        Branch::query()->create(['name' => 'Jakarta (Pusat)', 'code' => 'JKT', 'used_all_user' => true, 'is_active' => true, 'is_default' => true]);
+
+        $this->assertStringContainsString('Gudang cabang: Jakarta (Pusat)', $label(), 'one branch is named, with no "nearest" and no list');
+
+        foreach (['Surabaya' => 'SBY', 'Medan' => 'MDN', 'Makassar' => 'MKS', 'Semarang' => 'SMG', 'Bandung' => 'BDG'] as $name => $code) {
+            Branch::query()->create(['name' => $name, 'code' => $code, 'used_all_user' => false, 'is_active' => true]);
+        }
+
+        $this->assertStringContainsString(
+            'Gudang cabang terdekat: Bandung, Jakarta (Pusat), Medan, Makassar, Surabaya atau Semarang',
+            $label(),
+            'six branches read as one sentence, in the order of their codes',
+        );
+    }
+
+    public function test_one_group_drops_the_count_and_no_group_draws_neither_the_row_nor_the_contents(): void
+    {
+        config(['site.contact.whatsapp' => '+62 812-3456-7890']);
+        config(['site.groups' => [[
+            'drawing' => 'bearing',
+            'name' => ['id' => 'Bearing', 'en' => 'Bearings'],
+            'short' => ['id' => 'Bearing', 'en' => 'Bearings'],
+            'parts' => ['id' => ['Nap roda'], 'en' => ['Wheel hubs']],
+        ]]]);
+
+        $one = (string) $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Isi kardusnya.</h2>', $one);
+        $this->assertSame(1, substr_count($one, 'data-sheet="group"'));
+        $this->assertStringContainsString('id="label-contents"', $one);
+
+        config(['site.groups' => []]);
+
+        $none = (string) $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('id="groups-h"', $none);
+        $this->assertStringNotContainsString('data-sheet="group"', $none);
+        $this->assertStringNotContainsString('id="label-contents"', $none, 'a label with nothing to tick has no Contents row');
+        $this->assertStringContainsString('data-label-send', $none, 'the label still sends its request');
+    }
+
+    public function test_the_labels_kinds_of_business_are_short_and_name_one_business(): void
+    {
+        config(['site.contact.whatsapp' => '+62 812-3456-7890']);
+        $kinds = fn (string $html): string => $this->between($html, 'role="radiogroup"', '</div>');
+
+        $indonesian = $kinds((string) $this->get('/')->assertOk()->getContent());
+        foreach (['Bengkel', 'Toko', 'Distributor'] as $kind) {
+            $this->assertStringContainsString('value="'.$kind.'">'.$kind.'</label>', $indonesian);
+        }
+
+        $english = $kinds((string) $this->withCookie('bahasa', 'en')->get('/')->assertOk()->getContent());
+        foreach (['Workshop', 'Parts shop', 'Distributor'] as $kind) {
+            $this->assertStringContainsString('value="'.$kind.'">'.$kind.'</label>', $english, 'the message names one business, not a plural');
+        }
+    }
+
     public function test_the_label_dials_the_whatsapp_number_and_names_every_group(): void
     {
         config(['site.contact.whatsapp' => '+62 812-3456-7890']);

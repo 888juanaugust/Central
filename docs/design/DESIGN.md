@@ -268,13 +268,16 @@ one. `SiteLookTest` holds the typeface, the tokens and the frame of every page.
   and sends nothing to the site.
 - **The hanging row** (the eight groups of parts, and the Owner's promotions as posters): sheets of ruled
   notebook paper on a 32px row, each hanging from one piece of tape. Three show from 1100px, two from 600px, one
-  below; the arrows stand at the two sides and never cover a sheet's words or drawing. See Motion.
+  below; the arrows stand at the two sides and never cover a sheet's words or drawing. The row measures itself
+  in container units (`--row` is `100cqw`), not the window: a scrollbar that takes room is not part of the row;
+  a browser without container units falls back to `100vw`. See Motion.
 - **Dark.** The board is a deep blue-black with light words; the cartons stay the logo's blue; paper stays paper,
   a step dimmer, with dark ink; the tape is a step darker. The site follows the system's scheme.
 - **Focus.** The ring is the colour that leads on the ground it stands on: the board's accent on the board, white
   on a carton, the carton's blue on paper.
-- **Checks.** `npm run smoke:site` drives the row, the label and every width in Chromium; `npm run a11y --
-  --public` runs the accessibility rules in either theme.
+- **Checks.** `npm run smoke:site` drives the home in Chromium: the row, the label, the folded menu's focus ring,
+  every width from 320px, dark, and a window whose scrollbars take room. `npm run a11y -- --public` runs the
+  accessibility rules in either theme; they do not see whether a focus ring shows, the browser check does.
 
 ---
 

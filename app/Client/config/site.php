@@ -38,6 +38,12 @@ return [
         'en' => 'We supply automotive spare parts wholesale to workshops, parts shops and distributors across Indonesia. Stock ships from the nearest branch, prices are set per customer, and invoicing is kept in order.',
     ],
 
+    // The sentence printed large on the home's first carton.
+    'headline' => [
+        'id' => 'Grosir suku cadang otomotif, dikirim dari cabang terdekat.',
+        'en' => 'Wholesale automotive spare parts, shipped from the nearest branch.',
+    ],
+
     'profile' => [
         'id' => [
             'Kami adalah distributor grosir suku cadang otomotif. Kami melayani bengkel, toko sparepart, dan distributor, bukan pembeli eceran.',
@@ -115,6 +121,86 @@ return [
 
     // Brand names are proper nouns: one spelling only.
     'brands' => ['YUHOLI', 'OSBORN', 'ASTRO', 'STAVO', 'STAVIX', 'SERVO', 'BDAX'],
+
+    // What is in the carton: the groups of parts on the home's hanging sheets, on the shipping
+    // label (their short names) and on the About page. Read from the price list (2026-12): every
+    // part type it prices falls in one of these. "drawing" names a drawing under
+    // partials/drawings; a name with none gets the carton. The four categories below stay the
+    // price list's own (KATEGORI); these groups are how a buyer looks for a part.
+    'groups' => [
+        [
+            'drawing' => 'hydraulic',
+            'name' => ['id' => 'Rem & hidraulik', 'en' => 'Brakes & hydraulics'],
+            'short' => ['id' => 'Rem', 'en' => 'Brakes'],
+            'parts' => [
+                'id' => ['Brake master', 'Blok rem', 'Master kopling', 'Booster rem', 'Kaliper', 'Piringan cakram', 'Tromol', 'Kampas rem', 'Repair kit'],
+                'en' => ['Brake master', 'Wheel cylinder', 'Clutch master', 'Brake booster', 'Caliper', 'Brake disc', 'Brake drum', 'Brake pads', 'Repair kit'],
+            ],
+        ],
+        [
+            'drawing' => 'suspension',
+            'name' => ['id' => 'Kaki-kaki & kemudi', 'en' => 'Suspension & steering'],
+            'short' => ['id' => 'Kaki-kaki', 'en' => 'Suspension'],
+            'parts' => [
+                'id' => ['Shock absorber', 'Ball joint', 'Link stabilizer', 'Rack end', 'Tie rod end', 'Lower & upper arm', 'Bushing', 'Pompa power steering'],
+                'en' => ['Shock absorber', 'Ball joint', 'Stabilizer link', 'Rack end', 'Tie rod end', 'Lower & upper arm', 'Bushing', 'Power steering pump'],
+            ],
+        ],
+        [
+            'drawing' => 'bearing',
+            'name' => ['id' => 'Penggerak roda & bearing', 'en' => 'Wheel drive & bearings'],
+            'short' => ['id' => 'Penggerak roda', 'en' => 'Wheel drive'],
+            'parts' => [
+                'id' => ['CV joint', 'As roda', 'Nap roda', 'Center bearing', 'Oil seal'],
+                'en' => ['CV joint', 'Axle shaft', 'Wheel hub', 'Center bearing', 'Oil seal'],
+            ],
+        ],
+        [
+            'drawing' => 'electric',
+            'name' => ['id' => 'Kelistrikan & bahan bakar', 'en' => 'Electrics & fuel'],
+            'short' => ['id' => 'Kelistrikan', 'en' => 'Electrics'],
+            'parts' => [
+                'id' => ['Ignition coil', 'Busi pemanas', 'Kabel busi', 'Fuel pump', 'Pelampung tangki', 'Motor wiper'],
+                'en' => ['Ignition coil', 'Glow plug', 'Spark plug cable', 'Fuel pump', 'Fuel level sender', 'Wiper motor'],
+            ],
+        ],
+        [
+            'drawing' => 'radiator',
+            'name' => ['id' => 'Mesin & pendingin', 'en' => 'Engine & cooling'],
+            'short' => ['id' => 'Mesin', 'en' => 'Engine'],
+            'parts' => [
+                'id' => ['Radiator', 'Water pump', 'Thermostat', 'Turbo', 'As kruk', 'Dekrup', 'Roda gila'],
+                'en' => ['Radiator', 'Water pump', 'Thermostat', 'Turbo', 'Crankshaft', 'Clutch cover', 'Flywheel'],
+            ],
+        ],
+        [
+            'drawing' => 'gear',
+            'name' => ['id' => 'Transmisi & gardan', 'en' => 'Transmission & differential'],
+            'short' => ['id' => 'Transmisi', 'en' => 'Transmission'],
+            'parts' => [
+                'id' => ['Final gear', 'Gigi transmisi', 'Synchronizer', 'Gigi bolu', 'Salib gardan'],
+                'en' => ['Final gear', 'Transmission gear', 'Synchronizer', 'Gigi bolu', 'Salib gardan'],
+            ],
+        ],
+        [
+            'drawing' => 'cable',
+            'name' => ['id' => 'Kabel', 'en' => 'Cables'],
+            'short' => ['id' => 'Kabel', 'en' => 'Cables'],
+            'parts' => [
+                'id' => ['Kabel transmisi', 'Kabel rem tangan', 'Kabel rem', 'Kabel gas', 'Kabel speedometer', 'Kabel kap mesin'],
+                'en' => ['Transmission cable', 'Hand brake cable', 'Brake cable', 'Throttle cable', 'Speedometer cable', 'Bonnet cable'],
+            ],
+        ],
+        [
+            'drawing' => 'wiper',
+            'name' => ['id' => 'Bodi & eksterior', 'en' => 'Body & exterior'],
+            'short' => ['id' => 'Bodi', 'en' => 'Body'],
+            'parts' => [
+                'id' => ['Liner fender', 'Mud guard', 'Wiper blade', 'Shock bagasi'],
+                'en' => ['Fender liner', 'Mud guard', 'Wiper blade', 'Tailgate strut'],
+            ],
+        ],
+    ],
 
     // Category names are the industry's own terms, used verbatim in the price list.
     'categories' => [

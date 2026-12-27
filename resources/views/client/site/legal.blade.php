@@ -13,7 +13,9 @@
         'fine' => __('Effective since :date · Version :version', ['date' => $page['effective'], 'version' => $page['version']]),
     ])
 
-    <article class="site-article">
+    <section class="site-box site-box--board site-reading">
+        <div class="site-in">
+            <article class="site-article">
         @foreach ($page['sections'] as $section)
             <section id="{{ $section['id'] }}">
                 @if ($section['heading'] !== '')
@@ -55,6 +57,8 @@
                 {{ __('These terms are read with our') }} <a href="{{ route('site.privacy') }}">{{ __('Privacy policy') }}</a>.
             @endif
         </p>
-    </article>
+            </article>
+        </div>
+    </section>
 
 @endsection

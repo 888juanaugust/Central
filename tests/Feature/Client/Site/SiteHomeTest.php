@@ -4,54 +4,144 @@ namespace Tests\Feature\Client\Site;
 
 use App\Client\Models\SiteImage;
 use App\Client\Site\Copy;
+use App\Models\Company\Branch;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/** The home: one slot under the hero, promos when live, the categories until then; a category never shows twice. */
+/** The home: the first carton with the shipping label, then the row of hanging sheets, one for each group of parts; a live promo hangs above them. */
 class SiteHomeTest extends TestCase
 {
-    public function test_with_no_live_promo_the_categories_take_the_carousel_and_show_once(): void
+    private const PAGES = ['/', '/tentang-kami', '/mitra', '/rencana-pengembangan', '/kontak', '/masuk', '/kebijakan-privasi', '/syarat-penjualan'];
+
+    public function test_the_eight_groups_each_hang_once_with_their_parts(): void
     {
-        $this->promo(['show_until' => today()->subDay()]); // over: as good as none
-
         $html = $this->get('/')->assertOk()->getContent();
-        $categories = count(Copy::records('categories'));
+        $groups = Copy::records('groups');
 
-        $this->assertGreaterThan(1, $categories);
-        $this->assertStringContainsString('site-promos--categories', $html);
-        $this->assertSame($categories, substr_count($html, 'site-promo--category'), 'one slide each');
-        $this->assertSame($categories, substr_count($html, 'class="site-promos__tab"'), 'one tab each');
-        $this->assertStringContainsString('data-prev', $html);
-        $this->assertStringContainsString('data-next', $html);
-        $this->assertStringNotContainsString('class="site-categories"', $html, 'no second list of the same four');
-        $this->assertStringNotContainsString('site-promo--poster', $html);
+        $this->assertCount(8, $groups);
+        $this->assertSame(8, substr_count($html, 'data-sheet="group"'));
+        foreach ($groups as $group) {
+            $this->assertSame(1, preg_match_all('~<h3[^>]*>\s*'.preg_quote(e($group['name']), '~').'\s*</h3>~', $html), $group['name']);
+        }
+        $this->assertStringContainsString('Kampas rem', $html);
+        $this->assertStringContainsString('Shock bagasi', $html);
+        $this->assertStringContainsString('delapan kelompok', $html, 'the heading counts them in words');
     }
 
-    public function test_a_live_promo_takes_the_carousel_whole_and_the_categories_stand_as_cards(): void
+    public function test_the_heading_counts_the_groups_and_an_unknown_drawing_is_the_carton(): void
+    {
+        config(['site.groups' => [
+            ['drawing' => 'bearing', 'name' => ['id' => 'Satu', 'en' => 'One'], 'short' => ['id' => 'Satu', 'en' => 'One'], 'parts' => ['id' => ['Oil seal'], 'en' => ['Oil seal']]],
+            ['drawing' => 'nothing', 'name' => ['id' => 'Dua', 'en' => 'Two'], 'short' => ['id' => 'Dua', 'en' => 'Two'], 'parts' => ['id' => ['Baut'], 'en' => ['Bolt']]],
+            ['drawing' => 'wiper', 'name' => ['id' => 'Tiga', 'en' => 'Three'], 'short' => ['id' => 'Tiga', 'en' => 'Three'], 'parts' => []],
+        ]]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match_all('~<li class="site-slot" data-sheet="group".*?</article>~s', $html, $sheets);
+
+        $this->assertCount(3, $sheets[0]);
+        $this->assertStringContainsString('tiga kelompok', $html);
+        $this->assertSame(1, substr_count($html, 'site-drawing--carton'), 'the one drawing nobody drew');
+        $this->assertStringContainsString('site-drawing--carton', $sheets[0][1]);
+        $this->assertStringContainsString('<ul', $sheets[0][0]);
+        $this->assertStringNotContainsString('<ul', $sheets[0][2], 'a group with no parts draws no list');
+        $this->assertSame(3, substr_count($html, 'name="needs"'), 'the label offers the same groups');
+    }
+
+    public function test_a_drawing_shown_twice_on_a_page_keeps_its_hatching_apart(): void
+    {
+        $group = ['drawing' => 'hydraulic', 'name' => ['id' => 'Rem', 'en' => 'Brakes'], 'short' => ['id' => 'Rem', 'en' => 'Brakes'], 'parts' => ['id' => ['Kaliper'], 'en' => ['Caliper']]];
+        config(['site.groups' => [$group, $group]]);
+
+        preg_match_all('/<pattern id="([^"]+)"/', $this->get('/')->assertOk()->getContent(), $patterns);
+
+        $this->assertGreaterThan(1, count($patterns[1]));
+        $this->assertSame($patterns[1], array_values(array_unique($patterns[1])), 'an id repeated takes the first drawing\'s colour');
+    }
+
+    public function test_a_live_promo_hangs_as_a_poster_and_the_groups_still_show(): void
     {
         $promo = $this->promo(['show_until' => today()->addDays(10)]);
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('site-promo--poster', $html);
+        $this->assertSame(1, substr_count($html, 'data-sheet="promo"'));
         $this->assertStringContainsString('src="'.$promo->url().'"', $html);
         $this->assertStringContainsString('alt="Promo akhir tahun"', $html, 'the words inside an image are said in text too');
         $this->assertStringContainsString('Berlaku sampai', $html);
-        $this->assertStringContainsString('class="site-categories"', $html);
-        $this->assertStringNotContainsString('site-promos--categories', $html);
-        $this->assertStringNotContainsString('data-prev', $html, 'one slide has nothing to page through');
+        $this->assertSame(8, substr_count($html, 'data-sheet="group"'));
     }
 
-    public function test_several_live_promos_page_with_arrows_and_dots(): void
+    public function test_a_promo_that_is_over_does_not_hang(): void
     {
-        $this->promo();
-        $this->promo();
+        $this->promo(['show_until' => today()->subDay()]);
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('data-prev', $html);
-        $this->assertStringContainsString('data-next', $html);
-        $this->assertSame(2, substr_count($html, 'data-dot'));
+        $this->assertStringNotContainsString('data-sheet="promo"', $html);
+        $this->assertSame(8, substr_count($html, 'data-sheet="group"'));
+    }
+
+    public function test_the_labels_from_row_reads_the_active_branches_or_the_head_office_city(): void
+    {
+        $label = fn (): string => $this->between((string) $this->get('/')->assertOk()->getContent(), 'id="label"', 'site-label__send');
+
+        $this->assertStringContainsString(e((string) Copy::value('contact.city')), $label(), 'with no branch on file the head office city stands in');
+
+        Branch::query()->create(['name' => 'Jakarta (Pusat)', 'code' => 'JKT', 'used_all_user' => true, 'is_active' => true, 'is_default' => true]);
+        Branch::query()->create(['name' => 'Surabaya', 'code' => 'SBY', 'used_all_user' => false, 'is_active' => true]);
+        Branch::query()->create(['name' => 'Tutup', 'code' => 'OLD', 'used_all_user' => false, 'is_active' => false]);
+
+        $this->assertStringContainsString('Jakarta (Pusat)', $label());
+        $this->assertStringContainsString('Surabaya', $label());
+        $this->assertStringNotContainsString('Tutup', $label());
+    }
+
+    public function test_the_label_dials_the_whatsapp_number_and_names_every_group(): void
+    {
+        config(['site.contact.whatsapp' => '+62 812-3456-7890']);
+
+        $label = $this->between((string) $this->get('/')->assertOk()->getContent(), 'id="label"', '</section>');
+
+        $this->assertStringContainsString('data-wa="https://wa.me/6281234567890"', $label);
+        $this->assertStringContainsString('href="https://wa.me/6281234567890"', $label, 'without the script the link still opens the chat');
+        $this->assertSame(count(Copy::records('groups')), substr_count($label, 'name="needs"'));
+        foreach (Copy::records('groups') as $group) {
+            $this->assertStringContainsString('value="'.e($group['short']).'"', $label);
+        }
+        $this->assertSame(3, substr_count($label, 'name="kind"'));
+        $this->assertStringNotContainsString(' checked', $label, 'nothing is chosen for the visitor');
+        $this->assertStringContainsString('name="business"', $label);
+        $this->assertStringContainsString('name="city"', $label);
+    }
+
+    public function test_without_a_whatsapp_number_the_label_and_the_last_carton_point_to_the_contact_page(): void
+    {
+        config(['site.contact.whatsapp' => '']);
+
+        $html = (string) $this->get('/')->assertOk()->getContent();
+        $label = $this->between($html, 'id="label"', '</section>');
+        $closing = $this->between($html, 'site-closing', '</section>');
+        $contact = 'href="'.route('site.contact').'"';
+
+        $this->assertStringNotContainsString('name="business"', $label);
+        $this->assertStringContainsString($contact, $label);
+        $this->assertStringContainsString($contact, $closing);
+        $this->assertStringNotContainsString('wa.me', $html);
+        $this->assertStringNotContainsString('class="site-whatsapp"', $html);
+    }
+
+    public function test_no_public_page_shows_an_amount(): void
+    {
+        $this->promo();
+
+        foreach (self::PAGES as $path) {
+            foreach (['id', 'en'] as $language) {
+                $text = strip_tags((string) preg_replace('~<(script|style)\b.*?</\1>~s', '', (string) $this->withCookie('bahasa', $language)->get($path)->assertOk()->getContent()));
+
+                $this->assertDoesNotMatchRegularExpression('/\bRp\.?\s?\d|\bIDR\b/', $text, "{$path} in {$language}");
+            }
+        }
     }
 
     public function test_the_brands_are_on_the_about_page_not_the_home(): void
@@ -71,14 +161,13 @@ class SiteHomeTest extends TestCase
         $this->assertStringContainsString($roadmap, $bottom);
     }
 
-    public function test_a_category_with_no_drawing_of_its_own_gets_the_carton(): void
+    /** The part of a page from one marker up to the next. */
+    private function between(string $html, string $from, string $to): string
     {
-        $known = view('client.site.partials.category-drawing', ['name' => 'BEARING PART', 'class' => 'x'])->render();
-        $other = view('client.site.partials.category-drawing', ['name' => 'BRAKE PART', 'class' => 'x'])->render();
+        $this->assertStringContainsString($from, $html);
+        $rest = substr($html, (int) strpos($html, $from));
 
-        $this->assertStringContainsString('class="x"', $other);
-        $this->assertNotSame($known, $other);
-        $this->assertStringContainsString('M180 30', $other);
+        return substr($rest, 0, strpos($rest, $to) ?: null);
     }
 
     /** @param array<string, mixed> $attributes */

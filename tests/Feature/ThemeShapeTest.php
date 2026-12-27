@@ -36,7 +36,7 @@ class ThemeShapeTest extends TestCase
     /** The public site draws nothing round but a radio. */
     public function test_only_a_radio_is_round_on_the_public_site(): void
     {
-        $this->assertSame([], $this->roundSelectors(self::SITE));
+        $this->assertSame([".site-pick input[type='radio']"], $this->roundSelectors(self::SITE));
     }
 
     public function test_no_view_or_class_asks_for_a_pill(): void

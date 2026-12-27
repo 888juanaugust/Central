@@ -12,8 +12,9 @@ class SiteLanguageTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('<html lang="id"', false)
             ->assertSee('Distributor grosir suku cadang otomotif')
-            ->assertSee('Tentang kami')->assertSee('Kategori produk')
-            ->assertDontSee('Wholesale distributor')->assertDontSee('Product categories');
+            ->assertSee('Grosir suku cadang otomotif, dikirim dari cabang terdekat.')
+            ->assertSee('Tentang kami')->assertSee('Kelompok suku cadang')->assertSee('Rem &amp; hidraulik', false)
+            ->assertDontSee('Wholesale distributor')->assertDontSee('Groups of spare parts')->assertDontSee('Brakes &amp; hydraulics', false);
     }
 
     public function test_english_is_one_link_away_and_then_remembered(): void
@@ -27,8 +28,9 @@ class SiteLanguageTest extends TestCase
         $this->withCookie('bahasa', 'en')->get('/')->assertOk()
             ->assertSee('<html lang="en"', false)
             ->assertSee('Wholesale distributor of automotive spare parts')
-            ->assertSee('About us')->assertSee('Product categories')
-            ->assertDontSee('Distributor grosir')->assertDontSee('Kategori produk');
+            ->assertSee('Wholesale automotive spare parts, shipped from the nearest branch.')
+            ->assertSee('About us')->assertSee('Groups of spare parts')->assertSee('Brakes &amp; hydraulics', false)
+            ->assertDontSee('Distributor grosir')->assertDontSee('Kelompok suku cadang')->assertDontSee('Rem &amp; hidraulik', false);
 
         $this->withCookie('bahasa', 'en')->get('/kontak')->assertOk()->assertSee('Business hours')->assertSee('Monday to Friday');
     }

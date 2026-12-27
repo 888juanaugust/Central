@@ -1,5 +1,5 @@
 {{-- A hydraulic cylinder in section. A generic drawing, not a catalogue item: no text, no dimensions. --}}
-@php $hatch = 'hh-'.\Illuminate\Support\Str::slug($class); @endphp
+@php $hatch = 'hh-'.($uid ?? \Illuminate\Support\Str::slug($class)); @endphp
 <svg class="{{ $class }}" viewBox="0 0 360 220" fill="none" aria-hidden="true"><defs><pattern id="{{ $hatch }}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="currentColor" stroke-width=".9"/></pattern></defs>
 <path d="M8 110H352" class="site-line--center"/>
 <circle cx="34" cy="110" r="17"/><circle cx="34" cy="110" r="7"/><path d="M46 98 58 92M46 122l12 6"/>

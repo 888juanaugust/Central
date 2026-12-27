@@ -9,76 +9,55 @@
 
     @include('client.site.partials.page-head', ['title' => __('About us'), 'lede' => Copy::text('tagline')])
 
-    {{-- The profile and the company's details share one card: two real halves, nothing placed to fill a corner. --}}
-    <section class="site-section">
-        <div class="site-profile">
-            <div class="site-profile__text">
-                <h2 class="site-h2">{{ __('Company profile') }}</h2>
+    {{-- The profile beside the company's details, which stand on a paper slip as on a carton's side. --}}
+    <section class="site-box site-box--board" aria-labelledby="profile-h">
+        <div class="site-in site-about">
+            <div class="site-about__text">
+                <h2 id="profile-h" class="site-title">{{ __('Company profile') }}</h2>
                 @foreach (Copy::list('profile') as $paragraph)
-                    <p class="site-p">{{ $paragraph }}</p>
+                    <p>{{ $paragraph }}</p>
                 @endforeach
             </div>
-            <dl class="site-profile__facts" aria-label="{{ __('Company details') }}">
-                <div><dt>{{ __('Legal name') }}</dt><dd>{{ Copy::name() }}</dd></div>
-                <div><dt>{{ __('Entity') }}</dt><dd>{{ Copy::value('legal.entity') }}</dd></div>
+            <dl class="site-facts site-paper" aria-label="{{ __('Company details') }}">
+                <div><dt class="site-k">{{ __('Legal name') }}</dt><dd>{{ Copy::name() }}</dd></div>
+                <div><dt class="site-k">{{ __('Entity') }}</dt><dd>{{ Copy::value('legal.entity') }}</dd></div>
                 @if (Copy::value('legal.nib'))
-                    <div><dt>{{ __('NIB') }}</dt><dd>{{ Copy::value('legal.nib') }}</dd></div>
+                    <div><dt class="site-k">{{ __('NIB') }}</dt><dd>{{ Copy::value('legal.nib') }}</dd></div>
                 @endif
                 @if (Copy::value('legal.established'))
-                    <div><dt>{{ __('Established') }}</dt><dd>{{ Copy::value('legal.established') }}</dd></div>
+                    <div><dt class="site-k">{{ __('Established') }}</dt><dd>{{ Copy::value('legal.established') }}</dd></div>
                 @endif
-                <div><dt>{{ __('Head office') }}</dt><dd>{{ Copy::value('contact.city') }}</dd></div>
-                <div><dt>{{ __('Brands') }}</dt><dd>{{ implode(', ', Copy::list('brands')) }}</dd></div>
+                <div><dt class="site-k">{{ __('Head office') }}</dt><dd>{{ Copy::value('contact.city') }}</dd></div>
+                <div><dt class="site-k">{{ __('Brands') }}</dt><dd>{{ implode(', ', Copy::list('brands')) }}</dd></div>
             </dl>
         </div>
     </section>
 
-    @if ($categories !== [])
-        <section class="site-section">
-            <h2 class="site-h2">{{ __('Product categories') }}</h2>
-            <div class="site-plates">
-                @foreach ($categories as $category)
-                    <article class="site-plate">
-                        <div class="site-plate__art">
-                            @include('client.site.partials.category-drawing', ['name' => $category['name'], 'class' => 'site-plate__drawing'])
-                        </div>
-                        <h3 class="site-plate__name">{{ $category['name'] }}</h3>
-                    </article>
-                @endforeach
+    {{-- What we sell, on one ruled sheet: a group and its parts to a row. --}}
+    @if ($groups !== [])
+        <section class="site-box site-box--board" aria-labelledby="packing-h">
+            <div class="site-in site-packing">
+                <h2 id="packing-h" class="site-title">{{ __('What we sell') }}</h2>
+                <ol class="site-packing__list site-paper">
+                    @foreach ($groups as $i => $group)
+                        <li>
+                            <span class="site-packing__number" aria-hidden="true">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                            <h3>{{ $group['name'] }}</h3>
+                            <p>{{ implode(', ', $group['parts'] ?? []) }}</p>
+                        </li>
+                    @endforeach
+                </ol>
             </div>
         </section>
     @endif
 
-    <section class="site-section">
-        <h2 class="site-h2">{{ __('Who we serve') }}</h2>
-        <div class="site-cells">
-            @foreach (Copy::records('serves') as $segment)
-                <div class="site-cell">
-                    <h3 class="site-cell__title">{{ $segment['title'] }}</h3>
-                    <p class="site-cell__text">{{ $segment['text'] }}</p>
-                </div>
-            @endforeach
-        </div>
-    </section>
+    @include('client.site.partials.serves')
 
-    {{-- The steps stand on one line: their order is the point. --}}
-    <section class="site-section">
-        <h2 class="site-h2">{{ __('How an account opens') }}</h2>
-        <ol class="site-path">
-            @foreach (Copy::records('steps') as $i => $step)
-                <li class="site-path__step">
-                    <span class="site-path__number" aria-hidden="true">{{ $i + 1 }}</span>
-                    <h3 class="site-path__title">{{ $step['title'] }}</h3>
-                    <p class="site-path__text">{{ $step['text'] }}</p>
-                </li>
-            @endforeach
-        </ol>
-    </section>
+    @include('client.site.partials.steps', ['heading' => __('How an account opens')])
 
-    @include('client.site.partials.closing-band', [
+    @include('client.site.partials.closing', [
         'title' => __('Open a wholesale account'),
         'lede' => __('Send your business name, city and the kind of parts you need.'),
-        'action' => __('Become a customer'),
         'signIn' => true,
     ])
 

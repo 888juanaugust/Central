@@ -9,26 +9,29 @@
 
     @include('client.site.partials.page-head', ['title' => __('Roadmap'), 'lede' => __('What we have built for our customers, and what comes next.')])
 
-    <section class="site-section site-section--top site-section--narrow">
-        <ol class="site-list">
-            @foreach ($items as $item)
-                @php
-                    [$label, $tone] = match ($item['status'] ?? 'planned') {
-                        'done' => [__('Done'), 'success'],
-                        'ongoing' => [__('In progress'), 'info'],
-                        default => [__('Planned'), 'neutral'],
-                    };
-                @endphp
-                <li class="site-list__row site-list__row--roadmap">
-                    <span class="site-badge site-badge--{{ $tone }}">{{ $label }}</span>
-                    <div>
-                        <h2 class="site-list__title site-list__title--lg">{{ $item['title'] }}</h2>
-                        <p class="site-list__text">{{ $item['description'] }}</p>
-                    </div>
-                </li>
-            @endforeach
-        </ol>
-        <p class="site-note">{{ __('Dates are not promised: an item moves to Done when it works for our customers.') }}</p>
+    {{-- One sheet, one row for each item, its status stamped in words: colour is never the only sign. --}}
+    <section class="site-box site-box--board">
+        <div class="site-in site-plan">
+            <ol class="site-sheet site-paper">
+                @foreach ($items as $item)
+                    @php
+                        [$label, $tone] = match ($item['status'] ?? 'planned') {
+                            'done' => [__('Done'), 'done'],
+                            'ongoing' => [__('In progress'), 'ongoing'],
+                            default => [__('Planned'), 'planned'],
+                        };
+                    @endphp
+                    <li class="site-sheet__row">
+                        <span class="site-k site-tag site-tag--{{ $tone }}">{{ $label }}</span>
+                        <div>
+                            <h2>{{ $item['title'] }}</h2>
+                            <p>{{ $item['description'] }}</p>
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
+            <p class="site-plan__note">{{ __('Dates are not promised: an item moves to Done when it works for our customers.') }}</p>
+        </div>
     </section>
 
 @endsection

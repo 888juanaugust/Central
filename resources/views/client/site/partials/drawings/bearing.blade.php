@@ -1,5 +1,5 @@
 {{-- A ball bearing, front view and section, projected. A generic drawing, not a catalogue item: no text, no dimensions. --}}
-@php $hatch = 'hb-'.\Illuminate\Support\Str::slug($class); @endphp
+@php $hatch = 'hb-'.($uid ?? \Illuminate\Support\Str::slug($class)); @endphp
 <svg class="{{ $class }}" viewBox="0 0 360 220" fill="none" aria-hidden="true"><defs><pattern id="{{ $hatch }}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="currentColor" stroke-width=".9"/></pattern></defs>
 <path d="M6 110H352M100 14V206" class="site-line--center"/>
 <path d="M100 26H226M100 194H226M100 40H226M100 180H226" class="site-line--faint"/>

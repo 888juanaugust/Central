@@ -11,23 +11,25 @@
     @include('client.site.partials.page-head', ['title' => __('Sign in'), 'lede' => __('Choose the door that is yours.')])
 
     <section class="site-box site-box--board">
+        <div class="site-in site-entry">
+            <div class="site-doors">
+                {{-- The customers' door is the carton itself; the staff's a paper slip beside it. --}}
+                <a href="{{ $portalLogin }}" class="site-door site-door--carton">
+                    <span class="site-k">{{ __('Customers') }}</span>
+                    <h2>{{ __('Customer portal') }}</h2>
+                    <p>{{ __('Repeat orders, your prices, free credit, invoices and delivery notes.') }}</p>
+                    <span class="site-door__go">{{ __('Sign in as a customer') }} @include('client.site.partials.arrow')</span>
+                </a>
+                <a href="{{ $adminLogin }}" class="site-door site-paper">
+                    <span class="site-k">{{ __('Staff') }}</span>
+                    <h2>{{ __('Staff panel') }}</h2>
+                    <p>{{ __('Orders, stock, invoices, collections and the books.') }}</p>
+                    <span class="site-door__go">{{ __('Sign in as staff') }} @include('client.site.partials.arrow')</span>
+                </a>
+            </div>
 
-        <div class="site-doors">
-            <a href="{{ $portalLogin }}" class="site-door site-door--primary">
-                <span class="site-badge site-badge--on-accent">{{ __('Customers') }}</span>
-                <h2 class="site-door__title">{{ __('Customer portal') }}</h2>
-                <p class="site-door__text">{{ __('Repeat orders, your prices, free credit, invoices and delivery notes.') }}</p>
-                <span class="site-door__cta">{{ __('Sign in as a customer') }} @include('client.site.partials.arrow')</span>
-            </a>
-            <a href="{{ $adminLogin }}" class="site-door">
-                <span class="site-badge site-badge--neutral">{{ __('Staff') }}</span>
-                <h2 class="site-door__title">{{ __('Staff panel') }}</h2>
-                <p class="site-door__text">{{ __('Orders, stock, invoices, collections and the books.') }}</p>
-                <span class="site-door__cta">{{ __('Sign in as staff') }} @include('client.site.partials.arrow')</span>
-            </a>
+            <p class="site-entry__note">{{ __('No account yet?') }} <a href="{{ route('site.contact') }}" class="site-link">{{ __('Contact us') }}</a> {{ __('to open one; there is no self-registration.') }}</p>
         </div>
-
-        <p class="site-note site-note--center">{{ __('No account yet?') }} <a href="{{ route('site.contact') }}" class="site-link">{{ __('Contact us') }}</a> {{ __('to open one; there is no self-registration.') }}</p>
     </section>
 
 @endsection

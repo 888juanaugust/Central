@@ -10,103 +10,72 @@
 
 @section('content')
 
-    {{-- The first carton: the menu lies over its top. --}}
-    <section class="site-box site-box--blue site-first site-head">
-        <div class="site-in site-head__in">
-            <div class="site-head__words">
-                <h1 class="site-display">{{ Copy::text('tagline') }}</h1>
-                <p class="site-lede">{{ Copy::text('summary') }}</p>
+    {{-- 1. The first carton: the menu lies over its top, a strip of tape runs down its face, and the shipping label is stuck on it. --}}
+    <section class="site-box site-box--blue site-first" aria-labelledby="home-h">
+        <div class="site-in">
+            @include('client.site.partials.tape', ['upright' => true])
+            <div class="site-face">
+                <h1 id="home-h" class="site-display site-face__title">{{ Copy::text('headline') }}</h1>
+                @include('client.site.partials.marks')
+                @include('client.site.partials.label')
+                {{-- The narrow flap right of the seam: what a carton has printed on it. --}}
+                <div class="site-flap">
+                    <span class="site-k">{{ __('For') }}</span>
+                    <p>
+                        @foreach (Copy::records('serves') as $segment)
+                            <span>{{ $segment['title'] }}</span>
+                        @endforeach
+                    </p>
+                </div>
             </div>
-            @include('client.site.partials.marks')
         </div>
         @include('client.site.partials.tape', ['class' => 'site-tape--foot'])
     </section>
 
-    @include('client.site.partials.glance')
-
-    {{-- One slot under the hero. Live promos take it and the categories stand as cards; with none, the categories take it. A category never shows twice. --}}
+    {{-- 2. The Owner's live promotions, each a poster on a hanging sheet. The groups below always show. --}}
     @if ($promos->isNotEmpty())
-        @include('client.site.partials.promos')
-        @includeWhen(count($categories) > 0, 'client.site.partials.category-grid')
-    @else
-        @includeWhen(count($categories) > 0, 'client.site.partials.category-carousel')
+        <section class="site-box site-box--board" aria-labelledby="promo-h">
+            <div class="site-in site-contents">
+                <div class="site-contents__head">
+                    <h2 id="promo-h" class="site-title">{{ __('Promotions') }}</h2>
+                </div>
+            </div>
+            @include('client.site.partials.shelf', ['label' => __('Promotions'), 'sheet' => 'client.site.partials.promo-sheet', 'items' => $promos, 'kind' => 'promo'])
+        </section>
     @endif
 
-    @include('client.site.partials.portal-features')
-
-    {{-- Who buys from us, and how an account opens: the distance between interested and ordering. --}}
-    <section class="site-section">
-        <div class="site-two-col">
-            <div>
-                <h2 class="site-h2">{{ __('Who we serve') }}</h2>
-                <dl class="site-dl">
-                    @foreach (Copy::records('serves') as $segment)
-                        <div class="site-dl__row">
-                            <dt>{{ $segment['title'] }}</dt>
-                            <dd>{{ $segment['text'] }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
+    {{-- 3. What is in the carton: a row of sheets from a ruled notebook, each hanging from a piece of tape; they sway when the row slides. --}}
+    @if ($groups !== [])
+        <section class="site-box site-box--board" aria-labelledby="groups-h">
+            <div class="site-in site-contents">
+                <div class="site-contents__head">
+                    <h2 id="groups-h" class="site-title">{{ count($groups) > 1 ? __('What is in the carton: :count groups of spare parts.', ['count' => $groupCount]) : __('What is in the carton.') }}</h2>
+                    <p class="site-lede">{{ __('From brakes to body parts, for passenger and commercial vehicles. The full list, at your own prices, is in the customer portal after sign-in.') }}</p>
+                </div>
             </div>
-            <div>
-                <h2 class="site-h2">{{ __('Become a customer in three steps') }}</h2>
-                <ol class="site-steps">
-                    @foreach (Copy::records('steps') as $i => $step)
-                        <li class="site-step">
-                            <span class="site-step__number" aria-hidden="true">{{ $i + 1 }}</span>
-                            <div>
-                                <h3 class="site-step__title">{{ $step['title'] }}</h3>
-                                <p class="site-step__text">{{ $step['text'] }}</p>
-                            </div>
-                        </li>
-                    @endforeach
-                </ol>
-                <a href="{{ route('site.contact') }}" class="site-link">{{ __('Contact us') }} @include('client.site.partials.arrow')</a>
-            </div>
-        </div>
-    </section>
+            @include('client.site.partials.shelf', ['label' => __('Groups of spare parts'), 'sheet' => 'client.site.partials.group-sheet', 'items' => $groups, 'kind' => 'group'])
+        </section>
+    @endif
 
+    {{-- 4. Who the carton is addressed to. --}}
+    @include('client.site.partials.serves')
+
+    {{-- 5. How an account opens: the three steps between interested and ordering. --}}
+    @include('client.site.partials.steps')
+
+    {{-- 6. The same carton next month: what a buyer gets in the portal. --}}
+    @include('client.site.partials.portal')
+
+    {{-- 7. Whatever the Owner wants seen, as prints taped to the board. --}}
     @includeWhen($photos->isNotEmpty(), 'client.site.partials.photos')
 
-    {{-- About, with the partners condensed beside it. --}}
-    <section class="site-section">
-        <div class="site-two-col">
-            <div>
-                <h2 class="site-h2">{{ __('About the company') }}</h2>
-                @foreach (array_slice(Copy::list('profile'), 0, 2) as $paragraph)
-                    <p class="site-p">{{ $paragraph }}</p>
-                @endforeach
-                <a href="{{ route('site.about') }}" class="site-link">{{ __('More about us') }} @include('client.site.partials.arrow')</a>
-            </div>
-            <div>
-                <div class="site-row-head">
-                    <h2 class="site-h2">{{ __('Our partners') }}</h2>
-                    <a href="{{ route('site.partners') }}" class="site-link site-link--sm">{{ __('All partners') }} @include('client.site.partials.arrow')</a>
-                </div>
-                <ul class="site-list">
-                    @foreach ($partners as $partner)
-                        <li class="site-list__row site-list__row--partner">
-                            <div>
-                                <p class="site-list__title">{{ $partner['name'] }}</p>
-                                <p class="site-list__text">{{ $partner['description'] }}</p>
-                            </div>
-                            <p class="site-list__meta">{{ $partner['field'] }}</p>
-                            @if (! empty($partner['since']))
-                                <p class="site-list__meta site-list__meta--end">{{ __('Since :year', ['year' => $partner['since']]) }}</p>
-                            @endif
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    </section>
-
+    {{-- 8. The questions a buyer asks before opening an account. --}}
     @includeWhen($faq !== [], 'client.site.partials.faq')
 
-    @include('client.site.partials.closing-band', [
+    {{-- 9. The last carton, taped across its head. --}}
+    @include('client.site.partials.closing', [
         'title' => __('Open a wholesale account'),
         'lede' => __('Send your business name, city and the kind of parts you need.'),
-        'action' => __('Become a customer'),
         'signIn' => true,
     ])
 

@@ -1,26 +1,24 @@
-{{-- The questions a buyer asks before opening an account, on one split card: the heading and the way to ask on the tint, the list on white. <details> opens without a script, and the first stands open so the section shows an answer; the numbers come from the system. --}}
-<section class="site-section">
-    <div class="site-faq">
+{{-- The questions a buyer asks before opening an account: the heading and the way to ask on the left, the list on the right. <details> opens without a script, and the first stands open so the section shows an answer; the numbers come from the system. --}}
+@php $whatsapp = \App\Client\Site\Copy::whatsapp(); @endphp
+<section class="site-box site-box--board" aria-labelledby="faq-h">
+    <div class="site-in site-faq">
         <div class="site-faq__head">
-            <h2 class="site-h2">{{ __('Frequently asked questions') }}</h2>
+            <h2 id="faq-h" class="site-title">{{ __('Frequently asked questions') }}</h2>
             <p class="site-lede">{{ __('What workshops and shops ask us before they open an account.') }}</p>
             @if ($whatsapp)
-                <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="site-btn site-btn--primary">{{ __('Another question? Ask us on WhatsApp') }}</a>
+                <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="site-link">{{ __('Another question? Ask us on WhatsApp') }}</a>
             @else
-                <a href="{{ route('site.contact') }}" class="site-btn site-btn--primary">{{ __('Another question? Contact us') }}</a>
+                <a href="{{ route('site.contact') }}" class="site-link">{{ __('Another question? Contact us') }}</a>
             @endif
-            @include('client.site.partials.drawings.hero-bearing', ['class' => 'site-faq__drawing', 'spin' => 'site-faq__spin'])
         </div>
         <div class="site-faq__list">
             @foreach ($faq as $item)
-                <details class="site-faq__item" @if ($loop->first) open @endif>
-                    <summary class="site-faq__question">
+                <details @if ($loop->first) open @endif>
+                    <summary>
                         <span>{{ $item['question'] }}</span>
-                        <svg class="site-faq__toggle" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
                     </summary>
-                    <div class="site-faq__answer">
-                        <p>{{ $item['answer'] }}</p>
-                    </div>
+                    <p>{{ $item['answer'] }}</p>
                 </details>
             @endforeach
         </div>

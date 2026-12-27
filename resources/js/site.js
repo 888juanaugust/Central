@@ -1,13 +1,14 @@
 /*
- * The public site's one script: the folded menu, the promo carousel and the
- * scroll-in reveal. Bundled by Vite and loaded from this origin; the site's
- * content policy allows no inline script. Everything degrades: without this
- * file the menu is still reachable through the links, the first slide shows,
- * every section is visible.
+ * The public site's one script: the folded menu, the hanging rows, the shipping
+ * label and the cookie notice. Bundled by Vite and loaded from this origin; the
+ * site's content policy allows no inline script or style, so the only style
+ * written here is a custom property set through the CSSOM. Everything degrades:
+ * without this file the menu still opens, a row scrolls under the finger, the
+ * label's button opens the chat without a message.
  */
 document.documentElement.classList.add('js');
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // The folded menu is a details element: it opens without this file. Here it is named by its state and closed by Escape or a click outside.
 const menu = document.querySelector('[data-site-menu]');
@@ -25,48 +26,178 @@ if (menu) {
     });
 }
 
-// Scroll-in reveal: settle each section once a fifth of it is in view.
-const targets = document.querySelectorAll('[data-reveal]');
-if (reduceMotion || !('IntersectionObserver' in window)) {
-    targets.forEach((el) => el.classList.add('is-in'));
-} else {
-    const io = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-in');
-                io.unobserve(entry.target);
-            }
-        }
-    }, { threshold: 0.2 });
-    targets.forEach((el) => io.observe(el));
-}
+/*
+ * A hanging row: sheets of paper in a row that scrolls sideways, each hanging from a piece
+ * of tape. The row moves one sheet every five seconds and goes back to the first after the
+ * last; it holds while somebody is busy with it. While it slides, each sheet turns about
+ * its tape: a damped spring pulled by the row's speed, so the sheet trails behind, swings
+ * past its rest and settles. The sheet turns inside a slot that keeps its place, so the
+ * row's width and where a sheet snaps never change.
+ */
+const EVERY = 5000;
+const AFTER_TOUCH = 2500;
 
-// Carousel, promos or categories: rotates the slides, pauses on hover and focus, stops under reduced motion.
-for (const carousel of document.querySelectorAll('[data-carousel]')) {
-    const slides = Array.from(carousel.querySelectorAll('[data-slide]'));
-    const dots = Array.from(carousel.querySelectorAll('[data-dot]'));
-    if (slides.length < 2) continue;
-    let current = 0;
-    let timer = null;
-    const show = (index) => {
-        current = (index + slides.length) % slides.length;
-        slides.forEach((slide, i) => {
-            slide.classList.toggle('is-active', i === current);
-            slide.setAttribute('aria-hidden', String(i !== current));
-        });
-        dots.forEach((dot, i) => dot.setAttribute('aria-current', i === current ? 'true' : 'false'));
+function hang(wrap) {
+    const shelf = wrap.querySelector('[data-shelf]');
+    const slots = Array.from(shelf.querySelectorAll('.site-slot'));
+    const foot = wrap.nextElementSibling?.matches('[data-shelf-foot]') ? wrap.nextElementSibling : null;
+    if (slots.length < 2 || !foot) return;
+
+    const count = foot.querySelector('[data-shelf-count]');
+    const live = foot.querySelector('[data-shelf-live]');
+    const toggle = foot.querySelector('[data-shelf-toggle]');
+    const word = foot.querySelector('[data-shelf-toggle-text]');
+    const step = () => slots[1].offsetLeft - slots[0].offsetLeft;
+    const end = () => shelf.scrollWidth - shelf.clientWidth;
+
+    // What holds the row: the visitor's own switch, the pointer, the keyboard, a finger, being out of sight.
+    const holds = { on: !lessMotion.matches, hover: false, keys: false, touch: false, seen: false };
+    const playing = () => holds.on && !holds.hover && !holds.keys && !holds.touch && holds.seen && !document.hidden && !('fits' in wrap.dataset);
+    let timer = 0;
+    let finger = 0;
+
+    function move(direction) {
+        const at = shelf.scrollLeft;
+        const last = end();
+        let to = at + direction * step();
+        if (direction > 0 && at >= last - 2) to = 0;
+        else if (direction < 0 && at <= 2) to = last;
+        shelf.scrollTo({ left: Math.max(0, Math.min(last, to)), behavior: lessMotion.matches ? 'instant' : 'smooth' });
+    }
+
+    /** Start the five seconds again, or stop counting while the row is held. */
+    function wind() {
+        window.clearInterval(timer);
+        const on = playing();
+        wrap.dataset.auto = on ? 'on' : 'off';
+        if (on) timer = window.setInterval(() => move(1), EVERY);
+    }
+
+    /** The counter says which sheets show ("2–4"), and the arrows and foot go when every sheet fits. */
+    function sync() {
+        const width = step();
+        const first = Math.round(shelf.scrollLeft / width) + 1;
+        const showing = Math.max(1, Math.floor((shelf.clientWidth - 2 * slots[0].offsetLeft + width - slots[0].offsetWidth + 1) / width));
+        const last = Math.min(slots.length, first + showing - 1);
+        const text = last > first ? `${first}–${last}` : `${first}`;
+        if (count.textContent !== text) count.textContent = text;
+        const fits = end() <= 1;
+        if (fits !== 'fits' in wrap.dataset) {
+            wrap.toggleAttribute('data-fits', fits);
+            wind();
+        }
+    }
+
+    function label() {
+        toggle.dataset.state = holds.on ? 'playing' : 'paused';
+        toggle.setAttribute('aria-label', holds.on ? toggle.dataset.labelPause : toggle.dataset.labelPlay);
+        word.textContent = holds.on ? toggle.dataset.textPause : toggle.dataset.textPlay;
+        // The count is read out only while the row is paused: a row that moves by itself would talk every five seconds.
+        live.setAttribute('aria-live', holds.on ? 'off' : 'polite');
+    }
+
+    wrap.querySelector('[data-prev]')?.addEventListener('click', () => { move(-1); wind(); });
+    wrap.querySelector('[data-next]')?.addEventListener('click', () => { move(1); wind(); });
+    toggle.addEventListener('click', () => { holds.on = !holds.on; label(); wind(); });
+    shelf.addEventListener('keydown', (event) => {
+        if (event.target !== shelf || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+        event.preventDefault();
+        move(event.key === 'ArrowRight' ? 1 : -1);
+    });
+    wrap.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { holds.hover = true; wind(); } });
+    wrap.addEventListener('pointerleave', () => { holds.hover = false; wind(); });
+    wrap.addEventListener('focusin', () => { holds.keys = wrap.querySelector(':focus-visible') !== null; wind(); });
+    wrap.addEventListener('focusout', () => { holds.keys = false; wind(); });
+    shelf.addEventListener('touchstart', () => { window.clearTimeout(finger); holds.touch = true; wind(); }, { passive: true });
+    shelf.addEventListener('touchend', () => {
+        window.clearTimeout(finger);
+        finger = window.setTimeout(() => { holds.touch = false; wind(); }, AFTER_TOUCH);
+    }, { passive: true });
+    document.addEventListener('visibilitychange', wind);
+    lessMotion.addEventListener('change', () => { if (lessMotion.matches) { holds.on = false; label(); wind(); } });
+    new IntersectionObserver(([entry]) => { holds.seen = entry.isIntersecting; wind(); }, { threshold: 0.35 }).observe(wrap);
+    new ResizeObserver(sync).observe(shelf);
+
+    // The sway. One loop for the whole row, running only while something still moves.
+    const springs = slots.map((slot, i) => ({
+        leaf: slot.querySelector('.site-leaf'),
+        angle: 0,
+        speed: 0,
+        stiffness: 44 + ((i * 7) % 5) * 4,
+        damping: 3.7 + (i % 3) * 0.4,
+        gain: 0.86 + ((i * 3) % 4) * 0.09,
+    }));
+    let frame = 0;
+    let lastLeft = shelf.scrollLeft;
+    let lastTime = 0;
+    let velocity = 0;
+    function swing(now) {
+        const dt = Math.min(0.034, Math.max(0.004, (now - lastTime) / 1000));
+        lastTime = now;
+        const left = shelf.scrollLeft;
+        velocity += ((left - lastLeft) / dt - velocity) * 0.3;
+        lastLeft = left;
+        const pull = Math.max(-4.6, Math.min(4.6, -velocity * 0.0026));
+        let alive = Math.abs(velocity) > 3;
+        for (const spring of springs) {
+            spring.speed += (-spring.stiffness * (spring.angle - pull * spring.gain) - spring.damping * spring.speed) * dt;
+            spring.angle += spring.speed * dt;
+            if (Math.abs(spring.angle) > 0.03 || Math.abs(spring.speed) > 0.25) alive = true;
+            spring.leaf.style.setProperty('--sway', `${spring.angle.toFixed(3)}deg`);
+        }
+        if (alive) {
+            frame = requestAnimationFrame(swing);
+
+            return;
+        }
+        frame = 0;
+        velocity = 0;
+        for (const spring of springs) {
+            spring.angle = 0;
+            spring.speed = 0;
+            spring.leaf.style.removeProperty('--sway');
+        }
+        delete wrap.dataset.swaying;
+    }
+    shelf.addEventListener('scroll', () => {
+        requestAnimationFrame(sync);
+        if (lessMotion.matches || frame) return;
+        wrap.dataset.swaying = '';
+        lastLeft = shelf.scrollLeft;
+        lastTime = performance.now() - 16;
+        frame = requestAnimationFrame(swing);
+    }, { passive: true });
+
+    label();
+    sync();
+    wind();
+}
+document.querySelectorAll('[data-shelf-wrap]').forEach(hang);
+
+/*
+ * The shipping label. Its button is a link to the company's WhatsApp chat; what the visitor
+ * typed and chose is written into that link as the message: the greeting, then one line for
+ * each part that was filled in, captioned as on the label. Nothing is sent to or kept by the
+ * site, and nothing typed is ever put into the page as markup.
+ */
+const slip = document.querySelector('[data-label]');
+const send = slip?.querySelector('[data-label-send]');
+if (slip && send) {
+    const write = () => {
+        const lines = [slip.dataset.greeting];
+        for (const part of slip.querySelectorAll('[data-line]')) {
+            const value = part.matches('input')
+                ? part.value.replace(/\s+/g, ' ').trim()
+                : Array.from(part.querySelectorAll('input:checked'), (input) => input.value).join(', ');
+            if (value) lines.push(`${part.dataset.line}: ${value}`);
+        }
+        send.href = `${slip.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
     };
-    const start = () => { if (!reduceMotion) { stop(); timer = window.setInterval(() => show(current + 1), 6000); } };
-    const stop = () => { if (timer) { window.clearInterval(timer); timer = null; } };
-    carousel.querySelector('[data-prev]')?.addEventListener('click', () => { show(current - 1); start(); });
-    carousel.querySelector('[data-next]')?.addEventListener('click', () => { show(current + 1); start(); });
-    dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); start(); }));
-    carousel.addEventListener('mouseenter', stop);
-    carousel.addEventListener('mouseleave', start);
-    carousel.addEventListener('focusin', stop);
-    carousel.addEventListener('focusout', start);
-    show(0);
-    start();
+    slip.addEventListener('input', write);
+    slip.addEventListener('change', write);
+    // A page brought back from history comes with its fields as they were left.
+    window.addEventListener('pageshow', write);
+    write();
 }
 
 // Cookie notice: said once. The acknowledgement lives in local storage (never a cookie, which
@@ -84,7 +215,7 @@ if (notice) {
             document.body.classList.remove('has-notice');
             notice.classList.remove('is-in');
             const close = () => { notice.hidden = true; };
-            if (reduceMotion) { close(); } else { notice.addEventListener('transitionend', close, { once: true }); window.setTimeout(close, 400); }
+            if (lessMotion.matches) { close(); } else { notice.addEventListener('transitionend', close, { once: true }); window.setTimeout(close, 400); }
         });
     }
 }

@@ -9,7 +9,7 @@
         <ul class="site-addrs">
             @foreach (Copy::records('serves') as $segment)
                 <li class="site-addr site-paper">
-                    <span class="site-k">{{ __('To') }}</span>
+                    <span class="site-k">{{ Copy::text('label.to') }}</span>
                     <h3>{{ $segment['title'] }}</h3>
                     <p>{{ $segment['text'] }}</p>
                 </li>

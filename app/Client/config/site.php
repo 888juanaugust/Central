@@ -122,6 +122,12 @@ return [
     // Brand names are proper nouns: one spelling only.
     'brands' => ['YUHOLI', 'OSBORN', 'ASTRO', 'STAVO', 'STAVIX', 'SERVO', 'BDAX'],
 
+    // The caption over an address, on the shipping label and the address slips. The panel's own
+    // "To" (of a range of dates) reads "Ke" in Indonesian; an address is "Kepada".
+    'label' => [
+        'to' => ['id' => 'Kepada', 'en' => 'To'],
+    ],
+
     // What is in the carton: the groups of parts on the home's hanging sheets, on the shipping
     // label (their short names) and on the About page. Read from the price list (2026-12): every
     // part type it prices falls in one of these. "drawing" names a drawing under

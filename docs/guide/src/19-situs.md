@@ -17,8 +17,8 @@ Tiga hal berlaku di seluruh situs:
 
 | Halaman | Alamat | Isi |
 |---|---|---|
-| Beranda | `/` | Pembuka dengan tombol **Jadi pelanggan** dan **Masuk ke akun Anda**, ringkasan perusahaan, promosi atau kategori produk, fitur portal, tanya jawab, galeri foto |
-| Tentang kami | `/tentang-kami` | Profil perusahaan, rincian perusahaan (nama legal, bentuk badan, NIB, tahun berdiri, kantor pusat), kategori, merek, siapa yang dilayani, cara membuka akun |
+| Beranda | `/` | Kardus pembuka dengan label pengiriman yang diisi calon pelanggan lalu dikirim lewat WhatsApp, promosi (bila ada), delapan kelompok suku cadang, siapa yang dilayani, tiga langkah menjadi pelanggan, fitur portal, galeri foto, tanya jawab |
+| Tentang kami | `/tentang-kami` | Profil perusahaan, rincian perusahaan (nama legal, bentuk badan, NIB, tahun berdiri, kantor pusat, merek), delapan kelompok suku cadang beserta isinya, siapa yang dilayani, cara membuka akun |
 | Mitra | `/mitra` | Pemasok, distributor dan mitra logistik, serta ajakan **Bekerja sama dengan kami** |
 | Rencana pengembangan | `/rencana-pengembangan` | Apa yang sudah dibangun untuk pelanggan dan apa yang direncanakan; tautannya ada di kaki halaman |
 | Kontak | `/kontak` | Telepon, WhatsApp, email, jam operasional, dan daftar cabang dengan alamat, telepon dan tautan peta |
@@ -26,27 +26,37 @@ Tiga hal berlaku di seluruh situs:
 | Syarat penjualan | `/syarat-penjualan` | Syarat kredit, denda keterlambatan, retur, pengiriman dan pengaduan; selalu berbahasa Indonesia |
 | Masuk | `/masuk` | Pilihan pintu: **Portal pelanggan** (**Masuk sebagai pelanggan**) atau **Panel staf** (**Masuk sebagai staf**) |
 
-Menu utama di kepala halaman berisi **Beranda**, **Tentang kami**, **Mitra** dan **Kontak**, ditambah
-tombol bahasa dan tombol **Masuk**. Situs juga menyediakan `robots.txt` (panel staf dan portal tidak
+Tampilan situs adalah tumpukan kardus suku cadang: blok biru (kardus), lakban cokelat bertulis nama
+dagang, serta kertas putih untuk label, alamat dan lembar buku tulis. Menu utama di kepala halaman
+berisi **Tentang kami**, **Mitra** dan **Kontak**, ditambah tombol bahasa dan tombol **Masuk**; nama
+dagang di kiri membawa pengunjung kembali ke beranda. Di ponsel, menu terlipat di bawah satu tombol. Situs juga menyediakan `robots.txt` (panel staf dan portal tidak
 diindeks) dan `sitemap.xml` untuk mesin pencari.
 
 Bagian lain yang tampil otomatis:
 
-- **Ringkasan perusahaan** di bawah pembuka memuat tiga angka yang dibaca dari sistem: jumlah
-  **Kategori produk**, jumlah **Merek** dan jumlah **Cabang** aktif; lalu baris **Dikirim dari**
-  berisi nama cabang aktif. Tempo kredit tidak ditampilkan di sini karena disepakati per pelanggan;
-  syarat penjualan menyebutkannya lengkap.
-- **Yang Anda dapat setelah masuk** memperkenalkan portal: pesan ulang, sisa kredit, katalog dengan
+- **Label pengiriman** di kardus pembuka. Baris **Dari** memuat nama dagang dan nama cabang aktif
+  yang dibaca dari sistem (bila belum ada cabang aktif: kota kantor pusat). Pengunjung mengisi
+  **Kepada** (nama usaha), **Kota**, jenis usaha dan **Isi** (kelompok suku cadang yang dibutuhkan),
+  lalu klik **Kirim lewat WhatsApp**: WhatsApp terbuka dengan pesan yang sudah tersusun dari isian
+  itu. Situs tidak menerima dan tidak menyimpan isian tersebut; isinya hanya berangkat di dalam
+  pesan WhatsApp milik pengunjung. Tidak ada pilihan yang dicentang lebih dulu.
+- **Delapan kelompok suku cadang** tampil sebagai lembar buku tulis yang digantung berjajar, masing-
+  masing dengan gambar, nama dan daftar isinya. Jajaran itu bergeser satu lembar setiap lima detik
+  dan berhenti selama penunjuk berada di atasnya; tombol panah di kiri dan kanan menggesernya,
+  dan tombol **Jeda** di bawahnya menghentikannya. Tempo kredit tidak ditampilkan di beranda karena
+  disepakati per pelanggan; syarat penjualan menyebutkannya lengkap.
+- **Ulangi pesanan terakhir** memperkenalkan portal: pesan ulang, sisa kredit, katalog dengan
   harga sendiri, riwayat pesanan dengan dokumennya, dan faktur terbuka. Gambar kartu pesan ulang
   di sana hanya berisi barang dan kuantitas, tanpa nilai uang.
 - **Pertanyaan yang sering diajukan** (tanya jawab) tampil di beranda. Jawaban pertama terbuka.
-- **Tombol WhatsApp** mengambang di setiap halaman, dan ada ajakan WhatsApp di pembuka beranda.
-  Keduanya hilang bila nomor WhatsApp kosong.
+- **Tombol WhatsApp** mengambang di setiap halaman; di beranda tombol itu menepi selama label
+  pengiriman terlihat, karena label punya tombol yang sama. Bila nomor WhatsApp kosong, tombol
+  mengambang hilang dan label hanya menawarkan **Hubungi kami** (halaman Kontak).
 - **Pemberitahuan cookie** muncul sekali dengan judul **Hanya cookie teknis**: situs hanya memasang
   sesi, perlindungan formulir dan pilihan bahasa, tanpa pelacakan dan tanpa iklan. Setelah pengunjung
   klik **Mengerti**, pemberitahuan tidak muncul lagi di browser itu.
 
-![Gambar: Beranda situs publik dengan ringkasan perusahaan dan kategori produk](img/situs-beranda.jpg)
+![Gambar: Beranda situs publik dengan label pengiriman dan lembar kelompok suku cadang](img/situs-beranda.jpg)
 
 > **Aturan:** Tidak ada pendaftaran mandiri. Calon pelanggan menghubungi perusahaan lewat WhatsApp,
 > telepon atau email; akun portal dibuka oleh staf (lihat bab Portal pembeli).
@@ -94,8 +104,8 @@ sekali dalam Bahasa Indonesia dan sekali dalam bahasa Inggris, berdampingan.
   bawaan lagi.
 - Nama legal perusahaan tidak diatur di sini, melainkan di **Preferensi**. Nama legal tampil di
   halaman Tentang kami, di kedua halaman hukum dan pada dokumen cetak.
-- Teks kategori produk dan daftar merek bukan bagian dari layar ini; keduanya diatur di konfigurasi
-  situs oleh pengelola sistem.
+- Judul beranda, delapan kelompok suku cadang beserta isinya, dan daftar merek bukan bagian dari
+  layar ini; ketiganya diatur di konfigurasi situs oleh pengelola sistem.
 - Nilai di tab **Hukum** dikutip oleh halaman hukum. Ubah nilai komersial (denda, batas klaim, forum
   sengketa) hanya setelah disetujui pihak yang bertanggung jawab; butir **Nilai komersial
   ditetapkan** di Kesiapan Peluncuran meminta pernyataan untuk ini.
@@ -115,10 +125,13 @@ sekali dalam Bahasa Indonesia dan sekali dalam bahasa Inggris, berdampingan.
 
 Ada dua jenis gambar:
 
-- **Promosi**: satu slide di bagian promosi beranda, dengan judul, teks, tautan dan tanggal
-  berakhirnya. Ukuran paling pas adalah posting Instagram 1080 × 1350 px (4:5); gambar ditampilkan
-  utuh dan tidak dipotong. Bila tidak ada promosi aktif, tempatnya diisi kategori produk.
-- **Foto**: masuk ke galeri **Dalam gambar** dengan keterangannya.
+- **Promosi**: satu poster pada lembar yang digantung di bagian **Promosi** beranda, di atas
+  kelompok suku cadang, dengan judul, teks, tautan dan tanggal berakhirnya tertulis di bawah
+  gambar. Ukuran paling pas adalah posting Instagram 1080 × 1350 px (4:5); gambar ditampilkan
+  utuh dan tidak dipotong. Bila tidak ada promosi aktif, bagian itu tidak tampil; kelompok suku
+  cadang selalu tampil.
+- **Foto**: masuk ke galeri **Dalam gambar** sebagai cetakan foto berbingkai putih dengan
+  keterangannya.
 
 ### Langkah
 
@@ -152,7 +165,7 @@ Ada dua jenis gambar:
 | **Aktor** | Pemilik |
 | **Pemicu** | Nomor telepon, WhatsApp, email, jam operasional atau alamat cabang berubah; cabang baru dibuka |
 | **Prasyarat** | Masuk sebagai administrator |
-| **Hasil** | Halaman Kontak, tombol WhatsApp, ringkasan beranda dan data terstruktur untuk mesin pencari memakai data baru |
+| **Hasil** | Halaman Kontak, tombol WhatsApp, label pengiriman di beranda dan data terstruktur untuk mesin pencari memakai data baru |
 
 Halaman **Kontak** mengambil data dari dua tempat:
 
@@ -176,13 +189,13 @@ Cabang:
    berkode PST atau Surabaya berkode SBY.
 2. Pada tab umum, perbarui **Nama**, **Nomor telepon** dan **Alamat**.
 3. Isi **Latitude** dan **Longitude** agar tautan **Peta** muncul di halaman Kontak.
-4. Nyalakan atau matikan **Aktif**. Hanya cabang aktif yang tampil di situs dan dihitung pada angka
-   **Cabang** di beranda.
+4. Nyalakan atau matikan **Aktif**. Hanya cabang aktif yang tampil di situs dan disebut pada baris
+   **Dari** di label beranda.
 5. Simpan, lalu periksa halaman Kontak dan beranda.
 
 ### Layar
 
-![Gambar: Halaman Kontak dengan rincian kontak, ajakan membuka akun grosir dan tombol WhatsApp](img/situs-kontak.jpg)
+![Gambar: Halaman Kontak dengan rincian kontak pada label kertas, ajakan membuka akun grosir dan tombol WhatsApp](img/situs-kontak.jpg)
 
 ### Aturan & penolakan
 

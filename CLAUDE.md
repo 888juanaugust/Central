@@ -170,8 +170,9 @@ with a side missing; its two legal pages stay Indonesian whatever the visitor ch
 
 `docs/design/DESIGN.md` is the visual system; `resources/css/filament/admin/theme.css`
 implements its tokens and `AdminPanelProvider` its settings, with the colours overridable
-in `config/client.php`. Components use tokens, never raw hex. Geist is self-hosted; no
-font or asset is loaded from a third party. Light by default; each user picks Light, Dark
+in `config/client.php`. Components use tokens, never raw hex. Two typefaces, both
+self-hosted: Geist in the panel, the portal, prints and mail, and Archivo on the public site
+alone; no font or asset is loaded from a third party. Light by default; each user picks Light, Dark
 or System in the user menu (dark tokens under `.dark` in `theme.css`; prints stay white).
 Motion uses the token scale in `theme.css` (DESIGN.md, Motion); the one JavaScript
 animation is the tab strip's GSAP Flip (`resources/js/workspace-motion.js`, bundled by
@@ -187,9 +188,12 @@ live in a tab: `resources/js/shell/bridge.js` hides the chrome in a frame, opens
 other screens as new tabs and reports the tab's title. Form tabs stand down the left side as
 icons; a base form tab name has its icon in `App\Filament\Support\SideTabIcons`, a Central
 tab sets `->icon()` itself (`ShellMenuTest` fails otherwise). `npm run smoke:shell` drives
-the shell in Chromium. The buyer portal and the public site are built from the same
-tokens and typeface; they are not the workspace. The portal carries the menu, the band and the
-sheet on Filament's own layout (`resources/css/filament/portal/theme.css`, `npm run smoke:portal`).
+the shell in Chromium. The buyer portal is built from the same tokens and typeface; it is not
+the workspace. It carries the menu, the band and the sheet on Filament's own layout
+(`resources/css/filament/portal/theme.css`, `npm run smoke:portal`). The public site has a look
+of its own, Kardus: a stack of parts cartons in the logo's blue, with brown tape, paper labels and
+notebook sheets, set in Archivo, on its own tokens (`--site-*` in `resources/css/site.css`;
+DESIGN.md, The public site; `npm run smoke:site`). It takes only the motion tokens from the panel.
 
 **UI work uses the design skills in `.claude/skills/`**: `impeccable`,
 `make-interfaces-feel-better`, `transitions-dev`, `transitions-polish` and the eight
@@ -200,8 +204,8 @@ in this repository has them already. A session opened in another repository inst
 first, with `mkdir -p ~/.claude/skills && cp -r <this repository>/.claude/skills/*/
 ~/.claude/skills/`, and runs Impeccable's launcher with the three `env` values of
 `.claude/settings.json` exported: they switch off its update check and telemetry, and stay
-set. This file wins over any skill: tokens from DESIGN.md, Geist only and nothing loaded
-from a third party, both themes checked, every string through `__()`, and the content
+set. This file wins over any skill: tokens from DESIGN.md, Geist only (Archivo on the public site)
+and nothing loaded from a third party, both themes checked, every string through `__()`, and the content
 security policy. Motion respects `prefers-reduced-motion`. GSAP is added only when CSS
 cannot do the job, and only as an npm dependency bundled by Vite, never from a CDN.
 

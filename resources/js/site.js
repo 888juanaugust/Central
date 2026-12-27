@@ -1,6 +1,6 @@
 /*
  * The public site's one script: the folded menu, the hanging rows, the shipping
- * label and the cookie notice. Bundled by Vite and loaded from this origin; the
+ * label, the floating sticker and the cookie notice. Bundled by Vite and loaded from this origin; the
  * site's content policy allows no inline script or style, so the only style
  * written here is a custom property set through the CSSOM. Everything degrades:
  * without this file the menu still opens, a row scrolls under the finger, the
@@ -198,6 +198,12 @@ if (slip && send) {
     // A page brought back from history comes with its fields as they were left.
     window.addEventListener('pageshow', write);
     write();
+}
+
+// The floating WhatsApp sticker steps aside while the label, which has the same action, is in view.
+const sticker = document.querySelector('.site-whatsapp');
+if (sticker && send) {
+    new IntersectionObserver(([entry]) => sticker.toggleAttribute('data-aside', entry.isIntersecting), { threshold: 0.2 }).observe(slip);
 }
 
 // Cookie notice: said once. The acknowledgement lives in local storage (never a cookie, which

@@ -2,7 +2,8 @@
 /**
  * Drives the public home in Chromium and fails when the hanging row or the
  * shipping label breaks: no page scrolls sideways at any width in either
- * language and no arrow covers a sheet's words, the row moves a sheet at a
+ * language (nor in dark) and no arrow covers a sheet's words, the floating
+ * WhatsApp sticker steps aside for the label, the row moves a sheet at a
  * time by itself and holds under the pointer, the button under it pauses and
  * resumes it, the arrows wrap around, the sheets sway and come to rest without
  * changing the row's width, nothing moves for somebody who asked for less
@@ -126,9 +127,23 @@ try {
         }
     }
 
+    for (const width of [390, 1440]) {
+        const { context, page } = await home({ width, colorScheme: 'dark' });
+        const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        check(sideways === 0 && ground !== 'rgb(241, 244, 250)', `no sideways scroll at ${width}px in dark, on the dark board (${sideways}, ${ground})`);
+        if (width === 1440) await page.screenshot({ path: path.join(out, 'site-home-dark.png'), fullPage: true });
+        await context.close();
+    }
+
     // 2. The row moves a sheet at a time, by itself.
     const { context, page } = await home();
+    const sticker = () => page.locator('.site-whatsapp').evaluate((node) => getComputedStyle(node).visibility);
+    await page.waitForTimeout(500);
+    const beside = await sticker();
     await intoView(page);
+    await page.waitForTimeout(500);
+    check(beside === 'hidden' && await sticker() === 'visible', `the floating WhatsApp sticker steps aside while the label is in view (${beside}, then ${await sticker()})`);
     const start = await row(page);
     check(start.left === 0 && start.count === '1–3' && start.auto === 'on', `the row starts at the first sheet, moving by itself (${start.left}, "${start.count}", ${start.auto})`);
     let at = await until(page, (now) => now.left >= start.step - 2 && !now.swaying, 9000);

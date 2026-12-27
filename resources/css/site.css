@@ -646,7 +646,15 @@
             0 14px 22px -10px color-mix(in srgb, var(--site-shade) 65%, transparent);
         transition:
             translate var(--duration-fast) var(--ease-smooth-out),
-            scale var(--duration-quick) var(--ease-smooth-out);
+            scale var(--duration-quick) var(--ease-smooth-out),
+            opacity var(--duration-fast),
+            visibility var(--duration-fast);
+    }
+    /* While the shipping label is in view the sticker steps aside: the label has the same action. */
+    .site-whatsapp[data-aside] {
+        visibility: hidden;
+        opacity: 0;
+        translate: 0 10px;
     }
     .site-whatsapp:hover {
         translate: 0 -2px;
@@ -920,7 +928,7 @@
     .site-shelf-wrap:last-child,
     .site-shelf-wrap[data-fits],
     html:not(.js) .site-shelf-wrap {
-        margin-bottom: clamp(20px, 3vw, 44px);
+        padding-bottom: clamp(20px, 3vw, 44px);
     }
     .site-shelf-wrap[data-fits] .site-shelf__btn,
     .site-shelf-wrap[data-fits] + .site-shelf__foot,
@@ -1721,8 +1729,10 @@
     /* ---------------------------------------------------------------- roadmap */
 
     .site-plan {
-        max-width: 60rem;
         padding: clamp(72px, 8vw, 120px) 0 clamp(88px, 10vw, 144px);
+    }
+    .site-sheet {
+        max-width: 60rem;
     }
     .site-sheet__row {
         display: grid;
@@ -1936,6 +1946,9 @@
     }
     .site-entry__note {
         margin-top: 36px;
+    }
+    .site-entry__note .site-link {
+        display: inline;
     }
 
     /* ---------------------------------------------------------------- the two legal pages: one reading column */
@@ -2205,6 +2218,9 @@
         }
         .site-door {
             min-height: 0;
+        }
+        .site-door.site-paper {
+            padding-top: 28px;
         }
         .site-sheet__row {
             grid-template-columns: minmax(0, 1fr);

@@ -32,7 +32,7 @@ All values are CSS custom properties. `theme.css` defines them; components only 
 | `--ae-line` | `#e4e7f3` | Dividers, table row lines |
 | `--ae-card-edge` | `#e8eaf5` | 1px card border (very faint) |
 | `--ae-input-edge` | `#d0d5e8` | Input border at rest |
-| `--ae-rule` | `#d5daea` | A rule drawn on the canvas (the public site and the guide) |
+| `--ae-rule` | `#d5daea` | A rule drawn on the canvas (the guide) |
 | `--ae-accent` | `#4064d0` | Active nav, links, focus |
 | `--ae-accent-fill` | `#4467d3` | Primary button fill (white text 5.1:1) |
 | `--ae-accent-strong` | `#3655b8` | Primary button under the pointer |
@@ -166,6 +166,9 @@ themselves in ink and keep their meaning in the icon's colour.
 - Family: **Geist** (UI and headings), **Geist Mono** (codes like SKU, document numbers in print, API keys).
 - Self-host both (npm `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`). Do not load from Google Fonts: clients on intranet or in China will get a fallback font.
 - Fallback stack: `"Geist Variable", Geist, ui-sans-serif, system-ui, "Segoe UI", sans-serif`.
+- The public site alone is set in **Archivo** (variable, with its width axis: npm `@fontsource-variable/archivo`,
+  self-hosted like Geist; stack `"Archivo Variable", system-ui, sans-serif`). The panel, the portal, prints and mail
+  stay in Geist. See "The public site".
 - All numeric table cells, KPI values and totals: `font-variant-numeric: tabular-nums`.
 
 | Role | Size / line-height | Weight | Notes |
@@ -229,42 +232,49 @@ motion does, never by the nearest number. Closing is quicker than opening; nothi
 - **Press**: buttons scale to .96 while pressed, tiles to .97. A tile rises 2px under the pointer. Menu rows and tabs
   only change colour (150ms).
 - **Reduced motion**: the state still changes (colour, visibility), travel and scale do not.
-- **Public home**: parallax, CSS scroll-driven animations only, no JavaScript: the hero's bearing sinks and turns
-  with the scroll, the drawings drift against their cards, a promo poster never moves. Without scroll timelines
-  or under reduced motion the page stands still. Clip a parallax card with `overflow: clip`, not `hidden`.
+- **Public home**: the hanging row. It moves one sheet every 5 seconds and holds while somebody is busy with it;
+  while it slides, each sheet turns about the tape it hangs from, a damped spring pulled by the row's speed, at
+  most about 4.5 degrees, still again within about 3 seconds. The turning is a custom property written by
+  `resources/js/site.js` (the content policy allows no inline style) on a sheet inside a slot that keeps its
+  place, so the row's width and snap points never change. Under reduced motion the row never moves by itself and
+  nothing sways. No parallax, no scroll-driven animation.
 
 ### The public site
 
-Same tokens, typeface, radii and shadows as the workspace; `resources/css/site.css` repeats the tokens it uses
-because its content policy keeps it apart from Filament, and `SiteTokensTest` fails on a value that drifts or a
-colour outside them. Larger headings than a panel page, same family and weight. The hero is the navy band
-(`--ae-band`) in both themes; lists sit on white cards as tables do; the carousel's category strip is text tabs over
-a rule; its plates use the soft accent. Inner pages open on the same band card, shorter, with one generic drawing
-whose sink follows the home's; legal pages and sign-in keep the plain heading. A split card (the FAQ, the About
-profile) pairs white with the soft accent and holds real content on both halves, never a drawing alone to fill a
-corner. The corners follow the Radius rule: chips, badges, the carousel arrows, the numbered steps and the WhatsApp
-button are not round; only the dots are (a badge's status dot, the carousel's dots, the drawn window bar's).
+The public site is not the workspace and does not share its look: it has a world of its own, **Kardus**, a stack
+of parts cartons (spec: `docs/superpowers/specs/2026-12-27-public-site-kardus-design.md`). Its tokens are its own
+(`--site-*`, in `resources/css/site.css`); from the panel it takes only the motion tokens (durations, easings,
+the press scale), which `SiteTokensTest` keeps equal, and no colour may appear after the tokens except through
+one. `SiteLookTest` holds the typeface, the tokens and the frame of every page.
 
-What the site adds to the tokens, each for a measured reason (`--site-*`, in `site.css`):
-
-- **Link text** is `--site-link`: the accent's strong shade in light, the accent in dark. The accent itself reads
-  4.8:1 on the canvas, close to the 4.5:1 a link needs; the strong shade reads 6.1:1 there.
-- **A rule on the canvas** is `--site-rule` (`--ae-rule`). The line token is made for white and barely shows on the
-  canvas: the footer, the portal list and the legal heading use the rule.
-- **On the band** a primary button is inverted (`--ae-on-band` ground, `--ae-band` text, no accent shadow): the
-  accent fill stands at 1.75:1 against the navy and would stop leading. The second action is an outline with
-  `--ae-band-field` as its hover; the band's edge is its own colour a step lighter, never the card edge; the focus
-  ring is white, as it is on the accent band, where the accent ring cannot be seen.
-- **On the accent** secondary text is white at 94% (4.7:1) and a badge is the accent's strong shade.
-- **The header** marks the page you are on in ink over a 2px accent line.
-- **A text link** answers a thumb's width above and below its line; its arrow travels on hover, the words stay.
-
-The home's hero is the one loud moment of the site, and the only place the type scale goes past a page heading:
-the title runs to 5.5rem (tracking -0.04em, line height 1), and from 64rem the band fills the first screen
-(36rem to 44rem, leaving the next card showing under it) in a poster's order, the title at the top, the words and
-the actions at the foot. The bearing is the picture: wider than the words' column, its centre just under the
-band's bottom edge and right of the middle, so its upper half rises into the band and never crosses the text; a
-phone shows the same arc under the words. Nothing else on the page is raised to answer it.
+- **The parts.** A *carton* is a full-width block in the logo's blue (`--site-blue`) with a faint board grain and
+  white print. Between cartons lies the *board* (`--site-board`), a pale blue-grey ground. *Brown packing tape*
+  (`--site-tape`) with the trading name printed along it closes the seams: across the foot of a page's first
+  carton, across the head of its last, and down the home's first carton on a wide window. *Paper*
+  (`--site-paper`) is white and carries everything addressed to somebody: the shipping label, the address slips,
+  the notebook sheets, the portal slip, the company's details. *Handling marks* are printed on the blue.
+- **Type.** Archivo, with its width axis: headings heavy and tight (800, tracking -0.035em, at most 6rem);
+  captions narrow capitals with wide tracking (`.site-k`: 78% wide, 0.14em); the names on the sheets, the "For"
+  print and the steps' numbers narrow heavy capitals (66 to 68% wide), as stencilled on a carton. Set the
+  longhand properties: the `font` shorthand resets the width.
+- **Shape.** Corners are almost square (2 to 6px). Nothing is round except a radio's dot (`ThemeShapeTest`).
+  Paper lies a little crooked (at most 1.2 degrees), each piece at its own angle.
+- **Actions.** On a carton the action is a white *sticker*; on paper and on the board it is a filled blue button
+  (`--site-board-action` on the board, which is lighter in dark). The WhatsApp mark keeps its own green
+  (`--site-wa`) and never carries text. Buttons are verbs.
+- **The first carton** of every page lies under the menu (the mark and the trading name, the pages, the other
+  language, "Sign in" as a sticker; a paper sheet under a menu button below 900px). It holds the page's one `h1`.
+  On the home it also holds the shipping label, which writes what a buyer typed and chose into a WhatsApp link
+  and sends nothing to the site.
+- **The hanging row** (the eight groups of parts, and the Owner's promotions as posters): sheets of ruled
+  notebook paper on a 32px row, each hanging from one piece of tape. Three show from 1100px, two from 600px, one
+  below; the arrows stand at the two sides and never cover a sheet's words or drawing. See Motion.
+- **Dark.** The board is a deep blue-black with light words; the cartons stay the logo's blue; paper stays paper,
+  a step dimmer, with dark ink; the tape is a step darker. The site follows the system's scheme.
+- **Focus.** The ring is the colour that leads on the ground it stands on: the board's accent on the board, white
+  on a carton, the carton's blue on paper.
+- **Checks.** `npm run smoke:site` drives the row, the label and every width in Chromium; `npm run a11y --
+  --public` runs the accessibility rules in either theme.
 
 ---
 

@@ -7,11 +7,11 @@
 
 @section('content')
 
-    <section class="site-page-hero site-page-hero--legal">
-        <h1 class="site-page-hero__title">{{ $page['title'] }}</h1>
-        <p class="site-page-hero__lede">{{ $page['lede'] }}</p>
-        <p class="site-page-hero__fine">{{ __('Effective since :date · Version :version', ['date' => $page['effective'], 'version' => $page['version']]) }}</p>
-    </section>
+    @include('client.site.partials.page-head', [
+        'title' => $page['title'],
+        'lede' => $page['lede'],
+        'fine' => __('Effective since :date · Version :version', ['date' => $page['effective'], 'version' => $page['version']]),
+    ])
 
     <article class="site-article">
         @foreach ($page['sections'] as $section)

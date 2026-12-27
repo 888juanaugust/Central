@@ -176,13 +176,12 @@ class SiteRoutesTest extends TestCase
         app(SiteSettings::class)->set('contact.whatsapp', '+62 812-3456-7890');
         $this->get('/tentang-kami')->assertOk()
             ->assertSee('href="https://wa.me/6281234567890"', false)
-            ->assertSee('site-whatsapp', false);
-        $this->get('/')->assertOk()->assertSee('site-hero__whatsapp', false);
+            ->assertSee('class="site-whatsapp"', false);
 
         app(SiteSettings::class)->forget();
         SiteSetting::query()->delete();
         config(['site.contact.whatsapp' => '']);
-        $this->get('/tentang-kami')->assertOk()->assertDontSee('site-whatsapp', false)->assertDontSee('wa.me', false);
+        $this->get('/tentang-kami')->assertOk()->assertDontSee('class="site-whatsapp"', false)->assertDontSee('wa.me', false);
     }
 
     public function test_the_cookie_notice_waits_hidden_for_the_script_and_the_privacy_policy_names_its_storage(): void

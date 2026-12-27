@@ -16,7 +16,7 @@
 
 @section('content')
 
-    @include('client.site.partials.page-hero', ['title' => __('Partners'), 'lede' => __('The companies we build our supply and our reach with.'), 'drawing' => 'suspension'])
+    @include('client.site.partials.page-head', ['title' => __('Partners'), 'lede' => __('The companies we build our supply and our reach with.')])
 
     <section class="site-section site-section--top">
         <ul class="site-partners">

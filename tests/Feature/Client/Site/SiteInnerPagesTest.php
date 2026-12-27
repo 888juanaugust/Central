@@ -6,22 +6,30 @@ use App\Client\Site\Copy;
 use App\Client\Site\SiteSettings;
 use Tests\TestCase;
 
-/** The inner pages: the home's dark card at the top, and on About the profile beside the company's details. */
+/** The inner pages: a short first carton at the top, and on About the profile beside the company's details. */
 class SiteInnerPagesTest extends TestCase
 {
-    public function test_every_inner_page_opens_on_the_dark_band_with_a_drawing(): void
+    public function test_every_inner_page_opens_on_a_short_carton_with_the_handling_marks(): void
     {
-        foreach (['/tentang-kami', '/mitra', '/kontak', '/rencana-pengembangan'] as $path) {
-            $this->get($path)->assertOk()
-                ->assertSee('site-page-hero--band', false)
-                ->assertSee('site-page-hero__drawing', false);
+        foreach (['/tentang-kami', '/mitra', '/kontak', '/rencana-pengembangan', '/masuk', '/kebijakan-privasi', '/syarat-penjualan'] as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $head = substr($html, (int) strpos($html, '<section class="site-box site-box--blue site-first site-head">'));
+            $head = substr($head, 0, (int) strpos($head, '</section>'));
+
+            $this->assertStringContainsString('<h1 class="site-display">', $head, $path);
+            $this->assertStringContainsString('class="site-marks"', $head, $path);
+            $this->assertStringContainsString('site-tape--foot', $head, $path);
         }
     }
 
-    public function test_the_legal_pages_keep_the_plain_heading(): void
+    public function test_the_legal_pages_say_when_they_took_effect_under_the_heading(): void
     {
-        $this->get('/kebijakan-privasi')->assertOk()->assertDontSee('site-page-hero--band', false);
-        $this->get('/syarat-penjualan')->assertOk()->assertDontSee('site-page-hero--band', false);
+        foreach (['/kebijakan-privasi', '/syarat-penjualan'] as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $head = substr($html, (int) strpos($html, 'site-head__words'));
+
+            $this->assertStringContainsString('Berlaku sejak', substr($head, 0, (int) strpos($head, '</section>')), $path);
+        }
     }
 
     public function test_about_holds_the_profile_beside_the_company_details_and_each_category_once(): void

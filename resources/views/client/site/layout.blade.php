@@ -6,10 +6,12 @@
     (App\Client\Site\Copy) in the language being spoken. The two legal pages
     render the whole page in Indonesian whatever the visitor chose.
 
-    Same world as the workspace (docs/design/DESIGN.md): the cool-grey canvas,
-    white surfaces with a faint warm edge, one blue accent, Geist. Light by
-    default, dark with the system. No inline script or style: the site runs
-    under its own strict content policy (SiteContentSecurityPolicy).
+    The Kardus look (docs/design/DESIGN.md, "The public site"): every page is a
+    stack of parts cartons in the logo's blue. The menu lies over the page's
+    first carton, so the first thing in a page's content is always a
+    <section class="site-box site-box--blue site-first">. Light by default,
+    dark with the system. No inline script or style: the site runs under its
+    own strict content policy (SiteContentSecurityPolicy).
 --}}
 @php
     use App\Client\Site\Copy;
@@ -32,13 +34,12 @@
     $branches = \App\Models\Company\Branch::query()->where('is_active', true)->orderBy('code')->get();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $locale }}" class="scroll-smooth">
+<html lang="{{ $locale }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f3f4fb" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0f1222" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#073185">
 
     <title>{{ $title !== '' ? $title.' · '.$name : $name.' · '.Copy::text('tagline') }}</title>
     <meta name="description" content="{{ $description }}">
@@ -78,84 +79,90 @@
 
     @vite(['resources/css/site.css', 'resources/js/site.js'])
 </head>
-<body class="site-body">
+<body>
 
     <a href="#content" class="site-skip">{{ __('Go to the content') }}</a>
 
-    <header class="site-header">
-        <nav class="site-nav" aria-label="{{ __('Main menu') }}">
+    <header class="site-top">
+        <nav class="site-top__nav" aria-label="{{ __('Main menu') }}">
             <a href="{{ route('site.home') }}" class="site-brand">
-                <img src="{{ asset(config('client.theme.logo')) }}" alt="" class="site-brand__mark site-brand__mark--light" aria-hidden="true">
-                <img src="{{ asset(config('client.theme.logo_dark') ?: config('client.theme.logo')) }}" alt="" class="site-brand__mark site-brand__mark--dark" aria-hidden="true">
-                <span>{{ Copy::shortName() }}</span>
+                @include('client.site.partials.logo-mark')
+                <span>{{ $name }}</span>
             </a>
 
-            <div class="site-nav__links">
-                @foreach ($headerMenu as $route => $label)
-                    <a href="{{ route($route) }}" @class(['site-nav__link', 'is-current' => request()->routeIs($route)]) @if (request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>
+            <div class="site-top__links">
+                @foreach (array_slice($headerMenu, 1, null, true) as $route => $label)
+                    <a href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
+                {{-- One link, to the other language: a toggle showing the language you are reading is a button that does nothing. --}}
+                <a href="{{ route('site.language', $other) }}" hreflang="{{ $other }}" aria-label="{{ strtoupper($other) }}, {{ __('Switch language') }}">{{ strtoupper($other) }}</a>
             </div>
 
-            <div class="site-nav__actions">
-                {{-- One link, to the other language: a toggle showing the language you are reading is a button that does nothing. --}}
-                <a href="{{ route('site.language', $other) }}" hreflang="{{ $other }}" class="site-nav__lang" aria-label="{{ strtoupper($other) }}, {{ __('Switch language') }}">{{ strtoupper($other) }}</a>
-                <a href="{{ route('site.sign_in') }}" class="site-btn site-btn--primary site-btn--sm">{{ __('Sign in') }}</a>
-                <button type="button" class="site-nav__burger" aria-expanded="false" aria-controls="site-menu" aria-label="{{ __('Open menu') }}" data-site-menu-button data-label-open="{{ __('Open menu') }}" data-label-close="{{ __('Close menu') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
-                </button>
+            <div class="site-top__end">
+                <a href="{{ route('site.sign_in') }}" class="site-sticker">{{ __('Sign in') }}</a>
+                {{-- Under 900px the links fold into this sheet. A details element: it opens without the script, which names its state and closes it again (Escape, a click outside). --}}
+                <details class="site-menu" data-site-menu>
+                    <summary aria-label="{{ __('Open menu') }}" data-label-open="{{ __('Open menu') }}" data-label-close="{{ __('Close menu') }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    </summary>
+                    <div class="site-menu__sheet site-paper">
+                        @foreach ($headerMenu as $route => $label)
+                            <a href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>
+                        @endforeach
+                        <a href="{{ route('site.language', $other) }}" hreflang="{{ $other }}">{{ __('Read this site in :language', ['language' => \App\Domain\Shared\Locales::names()[$other]]) }}</a>
+                    </div>
+                </details>
             </div>
         </nav>
-
-        <div id="site-menu" class="site-menu" hidden>
-            @foreach ($headerMenu as $route => $label)
-                <a href="{{ route($route) }}" @class(['site-menu__link', 'is-current' => request()->routeIs($route)])>{{ $label }}</a>
-            @endforeach
-            <a href="{{ route('site.language', $other) }}" hreflang="{{ $other }}" class="site-menu__link">{{ __('Read this site in :language', ['language' => \App\Domain\Shared\Locales::names()[$other]]) }}</a>
-        </div>
     </header>
 
-    <main id="content" class="site-main">
+    <main id="content">
         @yield('content')
     </main>
 
-    <footer class="site-footer">
-        <div class="site-footer__grid">
-            <div>
-                <p class="site-footer__name">{{ $name }}</p>
-                <p class="site-footer__summary">{{ Copy::text('summary') }}</p>
-                @if (Copy::value('legal.nib'))
-                    <p class="site-footer__fine">{{ __('NIB :number', ['number' => Copy::value('legal.nib')]) }}</p>
-                @endif
+    <footer class="site-foot">
+        <div class="site-in">
+            <div class="site-foot__grid">
+                <div>
+                    <a href="{{ route('site.home') }}" class="site-brand">
+                        @include('client.site.partials.logo-mark')
+                        <span>{{ $name }}</span>
+                    </a>
+                    <p class="site-foot__about">{{ Copy::text('summary') }}</p>
+                    @if (Copy::value('legal.nib'))
+                        <p class="site-foot__fine">{{ __('NIB :number', ['number' => Copy::value('legal.nib')]) }}</p>
+                    @endif
+                </div>
+                <div>
+                    <h2 class="site-k site-foot__heading">{{ __('Pages') }}</h2>
+                    <ul>
+                        @foreach (array_slice($menu, 1, null, true) as $route => $label)
+                            <li><a href="{{ route($route) }}">{{ $label }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="site-k site-foot__heading">{{ __('Legal') }}</h2>
+                    <ul>
+                        <li><a href="{{ route('site.privacy') }}">{{ __('Privacy policy') }}</a></li>
+                        <li><a href="{{ route('site.terms') }}">{{ __('Terms of sale') }}</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="site-k site-foot__heading">{{ __('Contact') }}</h2>
+                    <ul>
+                        <li><span>{{ Copy::value('contact.phone') }}</span></li>
+                        <li><a href="mailto:{{ Copy::value('contact.email') }}">{{ Copy::value('contact.email') }}</a></li>
+                        @foreach ($branches as $branch)
+                            <li><span>{{ $branch->name }}</span></li>
+                        @endforeach
+                    </ul>
+                </div>
             </div>
-            <div>
-                <p class="site-footer__heading">{{ __('Pages') }}</p>
-                <ul class="site-footer__list">
-                    @foreach (array_slice($menu, 1, null, true) as $route => $label)
-                        <li><a href="{{ route($route) }}">{{ $label }}</a></li>
-                    @endforeach
-                </ul>
+            <div class="site-foot__legal">
+                <p>{{ __('© :year :name. All rights reserved.', ['year' => date('Y'), 'name' => $name]) }}</p>
+                <p>{{ __('Wholesale only. Prices are set per customer and never shown publicly.') }}</p>
             </div>
-            <div>
-                <p class="site-footer__heading">{{ __('Legal') }}</p>
-                <ul class="site-footer__list">
-                    <li><a href="{{ route('site.privacy') }}">{{ __('Privacy policy') }}</a></li>
-                    <li><a href="{{ route('site.terms') }}">{{ __('Terms of sale') }}</a></li>
-                </ul>
-            </div>
-            <div>
-                <p class="site-footer__heading">{{ __('Contact') }}</p>
-                <ul class="site-footer__list">
-                    <li>{{ Copy::value('contact.phone') }}</li>
-                    <li><a href="mailto:{{ Copy::value('contact.email') }}">{{ Copy::value('contact.email') }}</a></li>
-                    @foreach ($branches as $branch)
-                        <li>{{ $branch->name }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-        <div class="site-footer__bottom">
-            <p>{{ __('© :year :name. All rights reserved.', ['year' => date('Y'), 'name' => $name]) }}</p>
-            <p>{{ __('Wholesale only. Prices are set per customer and never shown publicly.') }}</p>
         </div>
     </footer>
 

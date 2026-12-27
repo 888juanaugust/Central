@@ -1,5 +1,5 @@
 /*
- * The public site's one script: the mobile menu, the promo carousel and the
+ * The public site's one script: the folded menu, the promo carousel and the
  * scroll-in reveal. Bundled by Vite and loaded from this origin; the site's
  * content policy allows no inline script. Everything degrades: without this
  * file the menu is still reachable through the links, the first slide shows,
@@ -9,15 +9,19 @@ document.documentElement.classList.add('js');
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Mobile menu
-const button = document.querySelector('[data-site-menu-button]');
-const menu = document.getElementById('site-menu');
-if (button && menu) {
-    button.addEventListener('click', () => {
-        const open = menu.hidden;
-        menu.hidden = !open;
-        button.setAttribute('aria-expanded', String(open));
-        button.setAttribute('aria-label', open ? button.dataset.labelClose : button.dataset.labelOpen);
+// The folded menu is a details element: it opens without this file. Here it is named by its state and closed by Escape or a click outside.
+const menu = document.querySelector('[data-site-menu]');
+if (menu) {
+    const summary = menu.querySelector('summary');
+    menu.addEventListener('toggle', () => summary.setAttribute('aria-label', menu.open ? summary.dataset.labelClose : summary.dataset.labelOpen));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu.open) {
+            menu.open = false;
+            summary.focus();
+        }
+    });
+    document.addEventListener('click', (event) => {
+        if (menu.open && !menu.contains(event.target)) menu.open = false;
     });
 }
 

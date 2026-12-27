@@ -33,10 +33,10 @@ class ThemeShapeTest extends TestCase
         ], $this->roundSelectors(self::PANEL));
     }
 
-    /** A status dot, a carousel dot and the dots of a drawn window bar. */
-    public function test_only_dots_are_round_on_the_public_site(): void
+    /** The public site draws nothing round but a radio. */
+    public function test_only_a_radio_is_round_on_the_public_site(): void
     {
-        $this->assertSame(['.site-badge::before', '.site-promos__dot::before', '.site-portal-mock__bar span'], $this->roundSelectors(self::SITE));
+        $this->assertSame([], $this->roundSelectors(self::SITE));
     }
 
     public function test_no_view_or_class_asks_for_a_pill(): void

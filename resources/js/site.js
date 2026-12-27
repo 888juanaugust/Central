@@ -47,8 +47,9 @@ function hang(wrap) {
     const live = foot.querySelector('[data-shelf-live]');
     const toggle = foot.querySelector('[data-shelf-toggle]');
     const word = foot.querySelector('[data-shelf-toggle-text]');
-    const step = () => slots[1].offsetLeft - slots[0].offsetLeft;
+    const step = () => slots[1].getBoundingClientRect().left - slots[0].getBoundingClientRect().left;
     const end = () => shelf.scrollWidth - shelf.clientWidth;
+    let showing = 1;
 
     // What holds the row: the visitor's own switch, the pointer, the keyboard, a finger, being out of sight.
     const holds = { on: !lessMotion.matches, hover: false, keys: false, touch: false, seen: false };
@@ -59,9 +60,12 @@ function hang(wrap) {
     function move(direction) {
         const at = shelf.scrollLeft;
         const last = end();
-        let to = at + direction * step();
-        if (direction > 0 && at >= last - 2) to = 0;
-        else if (direction < 0 && at <= 2) to = last;
+        const width = step();
+        // Within a quarter of a sheet of an end the row is at that end: where it snaps and where it stops can differ by a few pixels.
+        const near = Math.max(2, Math.min(width / 4, last / 2));
+        let to = at + direction * width;
+        if (direction > 0 && at >= last - near) to = 0;
+        else if (direction < 0 && at <= near) to = last;
         shelf.scrollTo({ left: Math.max(0, Math.min(last, to)), behavior: lessMotion.matches ? 'instant' : 'smooth' });
     }
 
@@ -73,19 +77,26 @@ function hang(wrap) {
         if (on) timer = window.setInterval(() => move(1), EVERY);
     }
 
-    /** The counter says which sheets show ("2–4"), and the arrows and foot go when every sheet fits. */
+    /** The counter says which sheets show ("2–4"). */
     function sync() {
-        const width = step();
-        const first = Math.round(shelf.scrollLeft / width) + 1;
-        const showing = Math.max(1, Math.floor((shelf.clientWidth - 2 * slots[0].offsetLeft + width - slots[0].offsetWidth + 1) / width));
+        const first = Math.min(slots.length, Math.round(shelf.scrollLeft / step()) + 1);
         const last = Math.min(slots.length, first + showing - 1);
         const text = last > first ? `${first}–${last}` : `${first}`;
         if (count.textContent !== text) count.textContent = text;
+    }
+
+    /** How many whole sheets the row holds between its edges; the arrows and the foot go when every sheet fits. */
+    function measure() {
+        const style = getComputedStyle(shelf);
+        const room = shelf.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const sheet = slots[0].getBoundingClientRect().width;
+        showing = Math.max(1, Math.floor((room + step() - sheet + 2) / step()));
         const fits = end() <= 1;
         if (fits !== 'fits' in wrap.dataset) {
             wrap.toggleAttribute('data-fits', fits);
             wind();
         }
+        sync();
     }
 
     function label() {
@@ -116,7 +127,7 @@ function hang(wrap) {
     document.addEventListener('visibilitychange', wind);
     lessMotion.addEventListener('change', () => { if (lessMotion.matches) { holds.on = false; label(); wind(); } });
     new IntersectionObserver(([entry]) => { holds.seen = entry.isIntersecting; wind(); }, { threshold: 0.35 }).observe(wrap);
-    new ResizeObserver(sync).observe(shelf);
+    new ResizeObserver(measure).observe(shelf);
 
     // The sway. One loop for the whole row, running only while something still moves.
     const springs = slots.map((slot, i) => ({
@@ -169,7 +180,7 @@ function hang(wrap) {
     }, { passive: true });
 
     label();
-    sync();
+    measure();
     wind();
 }
 document.querySelectorAll('[data-shelf-wrap]').forEach(hang);

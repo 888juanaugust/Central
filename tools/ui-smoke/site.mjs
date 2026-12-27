@@ -2,7 +2,9 @@
 /**
  * Drives the public home in Chromium and fails when the hanging row or the
  * shipping label breaks: no page scrolls sideways at any width in either
- * language (nor in dark) and no arrow covers a sheet's words, the floating
+ * language (nor in dark, nor where scrollbars take room) and no arrow covers a
+ * sheet's words, the label's City field has room at every width, the folded
+ * menu shows the keyboard's ring, the floating
  * WhatsApp sticker steps aside for the label, the row moves a sheet at a
  * time by itself and holds under the pointer, the button under it pauses and
  * resumes it, the arrows wrap around, the sheets sway and come to rest without
@@ -36,8 +38,8 @@ function check(condition, message) {
 }
 const errors = [];
 /** A window on the home, in one language, with what the console complained about collected. */
-async function home({ width = 1440, height = 900, language = 'id', reducedMotion = 'no-preference', colorScheme = 'light' } = {}) {
-    const context = await browser.newContext({ viewport: { width, height }, reducedMotion, colorScheme });
+async function home({ width = 1440, height = 900, language = 'id', reducedMotion = 'no-preference', colorScheme = 'light', from = browser } = {}) {
+    const context = await from.newContext({ viewport: { width, height }, reducedMotion, colorScheme });
     const page = await context.newPage();
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
@@ -46,6 +48,21 @@ async function home({ width = 1440, height = 900, language = 'id', reducedMotion
     await page.evaluate(() => document.fonts.ready);
 
     return { context, page };
+}
+/** How far two colours stand apart (WCAG contrast), from what the browser computed ("rgb(…)"). */
+function contrast(one, other) {
+    const light = (colour) => {
+        const [r, g, b] = colour.match(/[\d.]+/g).slice(0, 3).map((part) => {
+            const share = Number(part) / 255;
+
+            return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+        });
+
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [high, low] = [light(one), light(other)].sort((a, b) => b - a);
+
+    return (high + 0.05) / (low + 0.05);
 }
 const ROW = '[data-shelf-wrap]:has([data-sheet="group"])';
 /** The row of groups: where it stands, how far a sheet is, what the page says about it. */
@@ -97,9 +114,11 @@ const still = async (page, time = 6000) => {
 try {
     // 1. No sideways scroll, and no arrow over a sheet's words or drawing.
     for (const language of ['id', 'en']) {
-        for (const width of [360, 390, 820, 1100, 1440, 1920]) {
+        for (const width of [320, 360, 390, 820, 1024, 1100, 1280, 1440, 1920]) {
             const { context, page } = await home({ width, language });
             const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+            const city = await page.evaluate(() => document.querySelector('#label-city')?.clientWidth ?? null);
+            if (city !== null) check(city >= 160, `the label's City field has room to type in at ${width}px in ${language} (${city}px)`);
             await intoView(page);
             const covered = await page.evaluate(() => {
                 const hits = [];
@@ -136,6 +155,57 @@ try {
         await context.close();
     }
 
+    // The folded menu: the keyboard's ring shows on its paper sheet.
+    for (const colorScheme of ['light', 'dark']) {
+        const { context, page } = await home({ width: 390, colorScheme });
+        await page.locator('[data-site-menu] summary').focus();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Tab');
+        const ring = await page.evaluate(() => {
+            const link = document.activeElement;
+            const sheet = link.closest('.site-menu__sheet');
+
+            return { inside: Boolean(sheet), colour: getComputedStyle(link).outlineColor, width: parseFloat(getComputedStyle(link).outlineWidth), paper: sheet ? getComputedStyle(sheet).backgroundColor : 'rgb(0, 0, 0)' };
+        });
+        const apart = contrast(ring.colour, ring.paper);
+        check(ring.inside && ring.width >= 2 && apart >= 3, `the focus ring shows on the folded menu's sheet in ${colorScheme} (${ring.colour} on ${ring.paper}, ${apart.toFixed(2)}:1)`);
+        await context.close();
+    }
+
+    // Where scrollbars take room (Windows, most Linux), the row still shows whole sheets and counts them right.
+    const scrolled = await chromium.launch({ headless: true, executablePath, ignoreDefaultArgs: ['--hide-scrollbars'] });
+    try {
+        for (const [width, expected] of [[820, '1–2'], [1024, '1–2'], [1280, '1–3']]) {
+            const { context, page } = await home({ width, from: scrolled, reducedMotion: 'reduce' });
+            const bar = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth);
+            await intoView(page);
+            const seen = await page.evaluate((selector) => {
+                const wrap = document.querySelector(selector);
+                const shelf = wrap.querySelector('[data-shelf]').getBoundingClientRect();
+                const whole = [...wrap.querySelectorAll('.site-slot')].filter((slot) => {
+                    const box = slot.getBoundingClientRect();
+
+                    return box.left >= shelf.left - 1 && box.right <= shelf.right + 1;
+                }).length;
+
+                return { whole, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+            }, ROW);
+            const before = await row(page);
+            check(bar > 0 && before.count === expected && seen.whole === Number(expected.slice(-1)) && seen.sideways === 0, `with a ${bar}px scrollbar at ${width}px the row shows and counts whole sheets (${seen.whole} whole, "${before.count}", sideways ${seen.sideways})`);
+            const stops = [before.left];
+            for (let press = 0; press < 9 && (press === 0 || stops.at(-1) !== 0); press++) {
+                await page.locator(`${ROW} [data-next]`).click();
+                await page.waitForTimeout(120);
+                stops.push((await row(page)).left);
+            }
+            const short = stops.slice(1).filter((left, i) => left !== 0 && left - stops[i] < before.step / 2);
+            check(stops.at(-1) === 0 && short.length === 0, `with a scrollbar at ${width}px every press moves a sheet until the row goes back to the first (${stops.join(', ')})`);
+            await context.close();
+        }
+    } finally {
+        await scrolled.close();
+    }
+
     // 2. The row moves a sheet at a time, by itself.
     const { context, page } = await home();
     const sticker = () => page.locator('.site-whatsapp').evaluate((node) => getComputedStyle(node).visibility);
@@ -155,6 +225,17 @@ try {
     let held = await still(page);
     check(!held.moved && held.after.auto === 'off', `the row holds under the pointer (${held.before.left} to ${held.after.left}, auto ${held.after.auto})`);
     await page.mouse.move(2, 2);
+
+    // It holds while the keyboard is in it, and the arrow keys move it.
+    await page.locator(`${ROW} [data-prev]`).focus();
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(200);
+    const keyed = await row(page);
+    const onRow = await page.evaluate(() => document.activeElement?.matches('[data-shelf]') ?? false);
+    await page.keyboard.press('ArrowRight');
+    at = await until(page, (now) => now.left >= keyed.left + keyed.step - 2 && !now.swaying, 4000);
+    check(onRow && keyed.auto === 'off' && Math.abs(at.left - keyed.left - keyed.step) <= 2, `the row holds while the keyboard is in it, and the right arrow key moves one sheet (${keyed.auto}, ${keyed.left} to ${at.left})`);
+    await page.evaluate(() => document.activeElement?.blur());
 
     // 4. The button under the row pauses and resumes it.
     const toggle = page.locator(`${ROW} + [data-shelf-foot] [data-shelf-toggle]`);
@@ -250,10 +331,10 @@ try {
 
         // 9. What is typed stays text.
         const bold = await label.locator('b').count();
-        const typed = '"><b>x</b> 😀';
+        const typed = '"><b>x</b> 😀 1+1';
         await label.locator('input[name=business]').fill(typed);
         sent = await link();
-        check(await label.locator('b').count() === bold && sent.text.includes(`Kepada: ${typed}`), 'markup typed into the label stays text, whole, in the message');
+        check(await label.locator('b').count() === bold && sent.text.includes(`Kepada: ${typed}`) && sent.raw.includes('1%2B1'), 'markup and a plus sign typed into the label stay text, whole, in the message');
         await label.screenshot({ path: path.join(out, 'site-label.png') });
     }
     await desk.context.close();

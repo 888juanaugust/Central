@@ -82,38 +82,16 @@ class SiteHomeTest extends TestCase
         $this->assertSame(8, substr_count($html, 'data-sheet="group"'));
     }
 
-    public function test_the_labels_from_row_reads_the_active_branches_or_the_head_office_city(): void
+    public function test_the_labels_from_row_names_the_trading_name_and_no_branch(): void
     {
-        $label = fn (): string => $this->between((string) $this->get('/')->assertOk()->getContent(), 'id="label"', 'site-label__send');
+        $from = fn (): string => trim(strip_tags('<'.$this->between((string) $this->get('/')->assertOk()->getContent(), 'class="site-label__from"', '</p>')));
 
-        $this->assertStringContainsString(e((string) Copy::value('contact.city')), $label(), 'with no branch on file the head office city stands in');
+        $this->assertSame(Copy::shortName(), html_entity_decode($from()), 'with no branch on file the row holds the trading name alone, not the head office city');
 
         Branch::query()->create(['name' => 'Jakarta (Pusat)', 'code' => 'JKT', 'used_all_user' => true, 'is_active' => true, 'is_default' => true]);
-        Branch::query()->create(['name' => 'Surabaya', 'code' => 'SBY', 'used_all_user' => false, 'is_active' => true]);
-        Branch::query()->create(['name' => 'Tutup', 'code' => 'OLD', 'used_all_user' => false, 'is_active' => false]);
+        Branch::query()->create(['name' => 'GUDANG B', 'code' => 'GDB', 'used_all_user' => false, 'is_active' => true]);
 
-        $this->assertStringContainsString('Jakarta (Pusat)', $label());
-        $this->assertStringContainsString('Surabaya', $label());
-        $this->assertStringNotContainsString('Tutup', $label());
-    }
-
-    public function test_the_from_row_names_one_branch_and_joins_six_with_or(): void
-    {
-        $label = fn (): string => $this->between((string) $this->get('/')->assertOk()->getContent(), 'id="label"', 'site-label__send');
-
-        Branch::query()->create(['name' => 'Jakarta (Pusat)', 'code' => 'JKT', 'used_all_user' => true, 'is_active' => true, 'is_default' => true]);
-
-        $this->assertStringContainsString('Gudang cabang: Jakarta (Pusat)', $label(), 'one branch is named, with no "nearest" and no list');
-
-        foreach (['Surabaya' => 'SBY', 'Medan' => 'MDN', 'Makassar' => 'MKS', 'Semarang' => 'SMG', 'Bandung' => 'BDG'] as $name => $code) {
-            Branch::query()->create(['name' => $name, 'code' => $code, 'used_all_user' => false, 'is_active' => true]);
-        }
-
-        $this->assertStringContainsString(
-            'Gudang cabang terdekat: Bandung, Jakarta (Pusat), Medan, Makassar, Surabaya atau Semarang',
-            $label(),
-            'six branches read as one sentence, in the order of their codes',
-        );
+        $this->assertSame(Copy::shortName(), html_entity_decode($from()), 'the names of the branches, which are the office\'s own, stay off the label');
     }
 
     public function test_one_group_drops_the_count_and_no_group_draws_neither_the_row_nor_the_contents(): void

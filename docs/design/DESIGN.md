@@ -232,9 +232,10 @@ motion does, never by the nearest number. Closing is quicker than opening; nothi
 - **Press**: buttons scale to .96 while pressed, tiles to .97. A tile rises 2px under the pointer. Menu rows and tabs
   only change colour (150ms).
 - **Reduced motion**: the state still changes (colour, visibility), travel and scale do not.
-- **Public home**: the hanging row. It moves one sheet every 5 seconds and holds while somebody is busy with it;
-  while it slides, each sheet turns about the tape it hangs from, a damped spring pulled by the row's speed and
-  stopped at 4.5 degrees however hard the row is thrown, still again within about 3 seconds. The other JavaScript
+- **Public home**: the hanging row. It moves one sheet every 3 seconds and holds while somebody is busy with it;
+  while it slides, each sheet turns about the tape it hangs from, a damped spring pulled by the row's speed: about
+  7 degrees on an arrow's press, stopped at 9 however hard the row is thrown, and still again within about 3
+  seconds (the last sheet turns less towards the row's end, so the row never grows while it sways). The other JavaScript
   animation of the product, written without a library. The turning is a custom property written by
   `resources/js/site.js` (the content policy allows no inline style) on a sheet inside a slot that keeps its
   place, so the row's width and snap points never change. Under reduced motion the row never moves by itself and
@@ -270,7 +271,9 @@ one. `SiteLookTest` holds the typeface, the tokens and the frame of every page.
   and sends nothing to the site.
 - **The hanging row** (the eight groups of parts, and the Owner's promotions as posters): sheets of ruled
   notebook paper on a 32px row, each hanging from one piece of tape. Three show from 1100px, two from 600px, one
-  below; the arrows stand at the two sides and never cover a sheet's words or drawing. The row measures itself
+  below; the arrows stand at the window's two edges, however wide it is, and never cover a sheet's words or
+  drawing: on a window from 1700px, where the row runs on past the page's column, the sheets fade out before
+  they reach an arrow, and the count names the sheets that show whole. The row measures itself
   in container units (`--row` is `100cqw`), not the window: a scrollbar that takes room is not part of the row;
   a browser without container units falls back to `100vw`. With the script the row has no scrollbar of its own
   (the arrows move it); without it (`scripting: none`) a thin one shows, so a mouse reaches every sheet. See Motion.

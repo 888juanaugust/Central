@@ -34,15 +34,16 @@ diindeks) dan `sitemap.xml` untuk mesin pencari.
 
 Bagian lain yang tampil otomatis:
 
-- **Label pengiriman** di kardus pembuka. Baris **Dari** memuat nama dagang dan nama cabang aktif
-  yang dibaca dari sistem (bila belum ada cabang aktif: kota kantor pusat). Pengunjung mengisi
+- **Label pengiriman** di kardus pembuka. Baris **Dari** memuat nama dagang saja; nama cabang
+  tidak ditulis di label. Pengunjung mengisi
   **Kepada** (nama usaha), **Kota**, jenis usaha dan **Isi** (kelompok suku cadang yang dibutuhkan),
   lalu klik **Kirim lewat WhatsApp**: WhatsApp terbuka dengan pesan yang sudah tersusun dari isian
   itu. Situs tidak menerima dan tidak menyimpan isian tersebut; isinya hanya berangkat di dalam
   pesan WhatsApp milik pengunjung. Tidak ada pilihan yang dicentang lebih dulu.
 - **Delapan kelompok suku cadang** tampil sebagai lembar buku tulis yang digantung berjajar, masing-
-  masing dengan gambar, nama dan daftar isinya. Jajaran itu bergeser satu lembar setiap lima detik
-  dan berhenti selama penunjuk berada di atasnya; tombol panah di kiri dan kanan menggesernya,
+  masing dengan gambar, nama dan daftar isinya. Jajaran itu bergeser satu lembar setiap tiga detik
+  dan berhenti selama penunjuk berada di atasnya; lembar-lembarnya berayun saat jajaran bergeser.
+  Tombol panah di tepi kiri dan tepi kanan layar menggesernya,
   dan tombol **Jeda** di bawahnya menghentikannya. Tempo kredit tidak ditampilkan di beranda karena
   disepakati per pelanggan; syarat penjualan menyebutkannya lengkap.
 - **Bulan depan, pesan kardus yang sama tanpa menelepon** memperkenalkan portal: pesan ulang, sisa
@@ -191,8 +192,8 @@ Cabang:
    berkode PST atau Surabaya berkode SBY.
 2. Pada tab umum, perbarui **Nama**, **Nomor telepon** dan **Alamat**.
 3. Isi **Latitude** dan **Longitude** agar tautan **Peta** muncul di halaman Kontak.
-4. Nyalakan atau matikan **Aktif**. Hanya cabang aktif yang tampil di situs dan disebut pada baris
-   **Dari** di label beranda.
+4. Nyalakan atau matikan **Aktif**. Hanya cabang aktif yang tampil di situs (halaman Kontak dan
+   bagian bawah setiap halaman).
 5. Simpan, lalu periksa halaman Kontak dan beranda.
 
 ### Layar

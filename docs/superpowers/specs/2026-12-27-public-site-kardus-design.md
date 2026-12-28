@@ -107,8 +107,9 @@ scroll parallax.
 
 A white paper label in the first carton, with a corner of tape. Rows, each with a caption:
 
-- **From**: the trading name, and "nearest branch warehouse:" with the names of the active
-  branches read from the system (with no branch, the head office city).
+- **From**: the trading name alone. (At first the row also read "nearest branch warehouse:" with
+  the names of the active branches; the owner had that line removed on 2026-12-28, because the
+  branches' names are the office's own.)
 - **To**: the business name (a text field).
 - **City** (a text field) and the kind of business (Workshop, Shop, Distributor; one choice).
 - **Contents**: the eight groups by their short names, any number of them.
@@ -146,6 +147,10 @@ edge and rests a little crooked, each at its own small angle (at most 0.6 degree
   movement, swings past its rest, and settles. A sheet turns at most about 4.5 degrees and
   is still again within about 3 seconds. Each sheet swings a little differently. The turning
   must not change the row's width or where a sheet snaps.
+- Changed by the owner on 2026-12-28, after seeing the built row: the arrows stand at the
+  window's two edges at every width (on a window much wider than the column the sheets fade
+  out before an arrow); the row moves every 3 seconds; and the sway is stronger, about 7
+  degrees on an arrow's press and never past 9.
 - Under `prefers-reduced-motion` the row never moves by itself and nothing sways; the arrows
   still move it, at once. Without the script the row is a list that scrolls sideways.
 
@@ -302,7 +307,7 @@ sheets are still. DESIGN.md's Motion section records it as the site's one script
   where, the band, the plates) and kept where they describe behaviour (copy, language, routes,
   policy, legal text, FAQ numbers, the WhatsApp number, the cookie notice, the Owner's edits).
 - New tests: the eight groups each show once with their parts; a live promo hangs and the
-  groups still show; the label's From row reads the branches; the label's link dials the
+  groups still show; the label's From row names the trading name and no branch; the label's link dials the
   number and falls back to the contact page without one; no "Rp" on any public page; the
   stylesheet takes Archivo from the bundled package and names no other origin.
 - A browser script (`npm run smoke:site`) drives the row: it advances by itself, holds under

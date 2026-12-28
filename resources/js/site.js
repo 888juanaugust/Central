@@ -28,16 +28,21 @@ if (menu) {
 
 /*
  * A hanging row: sheets of paper in a row that scrolls sideways, each hanging from a piece
- * of tape. The row moves one sheet every five seconds and goes back to the first after the
+ * of tape. The row moves one sheet every three seconds and goes back to the first after the
  * last; it holds while somebody is busy with it. While it slides, each sheet turns about
  * its tape: a damped spring pulled by the row's speed, so the sheet trails behind, swings
  * past its rest and settles. The sheet turns inside a slot that keeps its place, so the
  * row's width and where a sheet snaps never change.
  */
-const EVERY = 5000;
+const EVERY = 3000;
 const AFTER_TOUCH = 2500;
-// No sheet turns further than this, however hard the row is thrown.
-const SWAY = 4.5;
+// The sway: how far the row's speed pulls a sheet (degrees for each pixel a second), and the angle
+// no sheet turns past, however hard the row is thrown.
+const PULL = 0.0056;
+const SWAY = 9;
+// The room an arrow stands in at the window's edge (the row is cleared there on a wide window, see
+// site.css): a sheet that reaches into it does not count as showing whole.
+const GUTTER = 72;
 
 function hang(wrap) {
     const shelf = wrap.querySelector('[data-shelf]');
@@ -71,7 +76,7 @@ function hang(wrap) {
         shelf.scrollTo({ left: Math.max(0, Math.min(last, to)), behavior: lessMotion.matches ? 'instant' : 'smooth' });
     }
 
-    /** Start the five seconds again, or stop counting while the row is held. */
+    /** Start the three seconds again, or stop counting while the row is held. */
     function wind() {
         window.clearInterval(timer);
         const on = playing();
@@ -90,7 +95,11 @@ function hang(wrap) {
     /** How many whole sheets the row holds between its edges; the arrows and the foot go when every sheet fits. */
     function measure() {
         const style = getComputedStyle(shelf);
-        const room = shelf.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        // On a window wider than the page's column the row runs on to the window's edge, less the arrow's room.
+        const room = shelf.clientWidth - parseFloat(style.paddingLeft) - Math.min(parseFloat(style.paddingRight), GUTTER);
+        // The last sheet's foot may not swing past the row's end: that would lengthen the row while it turns.
+        const lastLeaf = springs[springs.length - 1];
+        lastLeaf.reach = Math.min(SWAY, Math.asin(Math.min(1, Math.max(0, parseFloat(style.paddingRight) - 8) / lastLeaf.leaf.offsetHeight)) * 180 / Math.PI);
         const sheet = slots[0].getBoundingClientRect().width;
         showing = Math.max(1, Math.floor((room + step() - sheet + 2) / step()));
         const fits = end() <= 1;
@@ -105,7 +114,7 @@ function hang(wrap) {
         toggle.dataset.state = holds.on ? 'playing' : 'paused';
         toggle.setAttribute('aria-label', holds.on ? toggle.dataset.labelPause : toggle.dataset.labelPlay);
         word.textContent = holds.on ? toggle.dataset.textPause : toggle.dataset.textPlay;
-        // The count is read out only while the row is paused: a row that moves by itself would talk every five seconds.
+        // The count is read out only while the row is paused: a row that moves by itself would talk every three seconds.
         live.setAttribute('aria-live', holds.on ? 'off' : 'polite');
     }
 
@@ -137,8 +146,10 @@ function hang(wrap) {
         angle: 0,
         speed: 0,
         stiffness: 44 + ((i * 7) % 5) * 4,
-        damping: 3.7 + (i % 3) * 0.4,
+        damping: 4.4 + (i % 3) * 0.4,
         gain: 0.86 + ((i * 3) % 4) * 0.09,
+        // How far it may turn the way that carries its foot towards the row's end (see measure()).
+        reach: SWAY,
     }));
     let frame = 0;
     let lastLeft = shelf.scrollLeft;
@@ -150,13 +161,13 @@ function hang(wrap) {
         const left = shelf.scrollLeft;
         velocity += ((left - lastLeft) / dt - velocity) * 0.3;
         lastLeft = left;
-        const pull = Math.max(-4.6, Math.min(4.6, -velocity * 0.0026));
+        const pull = Math.max(-SWAY, Math.min(SWAY, -velocity * PULL));
         let alive = Math.abs(velocity) > 3;
         for (const spring of springs) {
             spring.speed += (-spring.stiffness * (spring.angle - pull * spring.gain) - spring.damping * spring.speed) * dt;
             spring.angle += spring.speed * dt;
-            if (Math.abs(spring.angle) > SWAY) {
-                spring.angle = Math.sign(spring.angle) * SWAY;
+            if (spring.angle > SWAY || spring.angle < -spring.reach) {
+                spring.angle = Math.max(-spring.reach, Math.min(SWAY, spring.angle));
                 if (spring.speed * spring.angle > 0) spring.speed = 0;
             }
             if (Math.abs(spring.angle) > 0.03 || Math.abs(spring.speed) > 0.25) alive = true;

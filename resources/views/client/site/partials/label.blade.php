@@ -1,6 +1,6 @@
 {{--
-    The shipping label stuck on the first carton: who it is from (the trading name and the
-    active branches, read from the system), and three things a buyer fills in. Its button is
+    The shipping label stuck on the first carton: who it is from (the trading name alone: the
+    branches' names are the office's own and stay off the label), and three things a buyer fills in. Its button is
     a link to the company's WhatsApp chat; site.js writes what was typed and chosen into the
     link as a message, in the language being read. Nothing typed is sent to or kept by the
     site: it leaves only inside the visitor's own WhatsApp message. Without the script the
@@ -11,18 +11,12 @@
     use App\Client\Site\Copy;
 
     $whatsapp = Copy::whatsapp();
-    $names = $branches->pluck('name')->filter()->values()->all();
-    $from = match (true) {
-        $names === [] => (string) Copy::value('contact.city'),
-        count($names) === 1 => __('Branch warehouse: :branch', ['branch' => $names[0]]),
-        default => __('Nearest branch warehouse: :branches', ['branches' => __(':first or :last', ['first' => implode(', ', array_slice($names, 0, -1)), 'last' => end($names)])]),
-    };
 @endphp
 <div class="site-label site-paper" id="label" role="group" aria-label="{{ $whatsapp ? __('Send a request on WhatsApp') : __('Open a wholesale account') }}" @if ($whatsapp) data-label data-wa="{{ $whatsapp }}" data-greeting="{{ __('Hello :name, I would like to open a wholesale account.', ['name' => Copy::shortName()]) }}" @endif>
     <span class="site-label__tape" aria-hidden="true"></span>
     <div class="site-label__row">
         <span class="site-k">{{ __('From') }}</span>
-        <p class="site-label__from"><b>{{ Copy::shortName() }}</b>{{ $from }}</p>
+        <p class="site-label__from"><b>{{ Copy::shortName() }}</b></p>
     </div>
     @if ($whatsapp)
         <div class="site-label__row">

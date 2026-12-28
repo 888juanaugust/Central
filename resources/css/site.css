@@ -1022,11 +1022,12 @@
     .site-shelf__btn:active {
         scale: var(--scale-large);
     }
+    /* The arrows stand at the two edges of the window, however wide it is. */
     .site-shelf__btn--prev {
-        left: max(6px, calc(var(--edge) - 30px));
+        left: 12px;
     }
     .site-shelf__btn--next {
-        right: max(6px, calc(var(--edge) - 30px));
+        right: 12px;
     }
     .site-shelf__btn svg {
         width: 22px;
@@ -1048,6 +1049,16 @@
     }
     .site-shelf::-webkit-scrollbar {
         display: none;
+    }
+    /*
+     * A window much wider than the page's column: the row runs on past the column to the window's two
+     * edges, where the arrows stand. The sheets fade out before they reach an arrow, so none is under one.
+     */
+    @media (min-width: 1700px) {
+        html.js .site-shelf-wrap:not([data-fits]) .site-shelf {
+            -webkit-mask-image: linear-gradient(to right, transparent 72px, black 128px, black calc(100% - 128px), transparent calc(100% - 72px));
+            mask-image: linear-gradient(to right, transparent 72px, black 128px, black calc(100% - 128px), transparent calc(100% - 72px));
+        }
     }
     /* Without the script there are no arrows: the row shows its scrollbar, so a mouse reaches every sheet. */
     @media (scripting: none) {

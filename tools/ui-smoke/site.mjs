@@ -104,7 +104,7 @@ async function until(page, test, timeout = 6500) {
 
     return at;
 }
-const still = async (page, time = 6000) => {
+const still = async (page, time = 4200) => {
     const before = await row(page);
     await page.waitForTimeout(time);
     const after = await row(page);
@@ -115,7 +115,7 @@ const still = async (page, time = 6000) => {
 try {
     // 1. No sideways scroll, and no arrow over a sheet's words or drawing.
     for (const language of ['id', 'en']) {
-        for (const width of [320, 360, 390, 820, 1024, 1100, 1280, 1440, 1920]) {
+        for (const width of [320, 360, 390, 820, 1024, 1100, 1280, 1440, 1920, 2300]) {
             const { context, page } = await home({ width, language });
             const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             const city = await page.evaluate(() => document.querySelector('#label-city')?.clientWidth ?? null);
@@ -140,6 +140,17 @@ try {
 
                 return hits;
             });
+            if (language === 'id') {
+                const sides = await page.evaluate((selector) => {
+                    const wrap = document.querySelector(selector);
+                    const prev = wrap.querySelector('[data-prev]');
+                    const next = wrap.querySelector('[data-next]');
+
+                    return { shown: prev.checkVisibility(), left: Math.round(prev.getBoundingClientRect().left), right: Math.round(document.documentElement.clientWidth - next.getBoundingClientRect().right), count: wrap.nextElementSibling.querySelector('[data-shelf-count]').textContent };
+                }, ROW);
+                if (sides.shown) check(sides.left <= 12 && sides.right <= 12, `the arrows stand at the window's two edges at ${width}px (${sides.left}px and ${sides.right}px from them)`);
+                if (width === 2300) check(sides.count === '1–4', `on a window wider than the column the count names every sheet that shows whole ("${sides.count}")`);
+            }
             check(sideways === 0, `no sideways scroll at ${width}px in ${language} (${sideways})`);
             check(covered.length === 0, `no arrow covers a sheet's words or drawing at ${width}px in ${language}${covered.length ? ': ' + covered.slice(0, 3).join(' | ') : ''}`);
             if (language === 'id' && [390, 1440].includes(width)) await page.screenshot({ path: path.join(out, `site-home-${width}.png`), fullPage: true });
@@ -293,8 +304,12 @@ try {
     check(beside === 'hidden' && await sticker() === 'visible', `the floating WhatsApp sticker steps aside while the label is in view (${beside}, then ${await sticker()})`);
     const start = await row(page);
     check(start.left === 0 && start.count === '1–3' && start.auto === 'on', `the row starts at the first sheet, moving by itself (${start.left}, "${start.count}", ${start.auto})`);
-    let at = await until(page, (now) => now.left >= start.step - 2 && !now.swaying, 9000);
-    check(Math.abs(at.left - start.step) <= 2 && at.count === '2–4', `the row advances one sheet within its five seconds (${at.left} of ${start.step}, "${at.count}")`);
+    let at = await until(page, (now) => now.left >= start.step - 2, 9000);
+    const firstMove = Date.now();
+    check(Math.abs(at.left - start.step) <= 2 && at.count === '2–4', `the row advances one sheet by itself (${at.left} of ${start.step}, "${at.count}")`);
+    at = await until(page, (now) => now.left >= 2 * start.step - 2, 9000);
+    const pace = Date.now() - firstMove;
+    check(Math.abs(at.left - 2 * start.step) <= 2 && pace > 2400 && pace < 3700, `the next sheet follows three seconds later (${pace}ms)`);
 
     // 3. It holds while the pointer is over it.
     await page.locator(`${ROW} [data-shelf]`).hover();
@@ -354,7 +369,7 @@ try {
         seenSwaying ||= now.swaying;
         await page.waitForTimeout(50);
     }
-    check(seenSwaying && widest > 1.5 && widest <= 5, `a sheet swings past 1.5 degrees and none past 5 (${widest.toFixed(2)})`);
+    check(seenSwaying && widest > 5 && widest <= 9.1, `on an arrow's press a sheet swings past 5 degrees and none past 9 (${widest.toFixed(2)})`);
     check(!stretched, `the row keeps its width while the sheets turn (${rest.width})`);
     await page.mouse.move(2, 2);
     await page.waitForTimeout(2600);
@@ -384,7 +399,7 @@ try {
 
         return most;
     }, ROW);
-    check(thrown > 1.5 && thrown <= 4.6, `thrown hard, no sheet turns past 4.6 degrees (${thrown.toFixed(2)})`);
+    check(thrown > 5 && thrown <= 9.1, `thrown hard, no sheet turns past 9 degrees (${thrown.toFixed(2)})`);
     await context.close();
 
     // 7. Less motion asked for: nothing moves by itself, nothing sways, the arrows still work.

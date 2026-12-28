@@ -489,6 +489,9 @@
         align-items: center;
         gap: 6px;
     }
+    .site-top .site-sticker {
+        white-space: nowrap;
+    }
     .site-menu {
         position: relative;
         display: none;
@@ -512,6 +515,21 @@
         stroke-width: 2.5;
         stroke-linecap: round;
     }
+    /* Three bars closed, a cross open: both drawn, one showing. */
+    .site-menu summary path {
+        transform-box: view-box;
+        transform-origin: center;
+        transition:
+            opacity var(--duration-fast) var(--ease-smooth-out),
+            scale var(--duration-fast) var(--ease-smooth-out),
+            filter var(--duration-fast) var(--ease-smooth-out);
+    }
+    .site-menu:not([open]) [data-ico-close],
+    .site-menu[open] [data-ico-open] {
+        opacity: 0;
+        scale: 0.25;
+        filter: blur(4px);
+    }
     .site-menu__sheet {
         position: absolute;
         z-index: 5;
@@ -532,6 +550,15 @@
     }
     .site-menu__sheet a[aria-current='page'] {
         color: var(--site-blue);
+        font-weight: 800;
+    }
+    /* A drawn mark beside the colour (a border, so it survives forced colours). */
+    .site-menu__sheet a[aria-current='page']::before {
+        content: '';
+        flex: none;
+        height: 8px;
+        margin-right: 10px;
+        border-left: 8px solid currentColor;
     }
 
     /* ---------------------------------------------------------------- the short first carton of an inner page */
@@ -690,7 +717,7 @@
         color: var(--site-ink);
         rotate: 0.6deg;
         opacity: 0;
-        translate: 0 12px;
+        translate: 0 calc(12px - var(--up, 0px));
         box-shadow:
             0 1px 2px color-mix(in srgb, var(--site-shade) 40%, transparent),
             0 22px 34px -16px color-mix(in srgb, var(--site-shade) 70%, transparent);
@@ -703,7 +730,7 @@
     }
     .site-notice.is-in {
         opacity: 1;
-        translate: 0 0;
+        translate: 0 calc(0px - var(--up, 0px));
     }
     .site-notice :focus-visible {
         outline-color: var(--site-blue);
@@ -822,7 +849,6 @@
         font-weight: 700;
         line-height: 1;
         letter-spacing: -0.01em;
-        outline: 0;
         transition: background-color var(--duration-quick);
     }
     .site-label input[type='text']::placeholder {
@@ -830,9 +856,9 @@
         font-weight: 500;
         opacity: 1;
     }
-    /* The line being written on: a thicker rule in the carton's blue and a wash behind the words. */
+    /* The line being written on: the ring every control on paper gets, and a wash behind the words. */
     .site-label input[type='text']:focus-visible {
-        border-bottom: 3px solid var(--site-blue);
+        border-bottom-color: var(--site-blue);
         background: color-mix(in srgb, var(--site-blue) 7%, transparent);
     }
     .site-picks {
@@ -875,6 +901,15 @@
         border: solid var(--site-on-blue);
         border-width: 0 0 2.5px 2.5px;
         rotate: -45deg;
+    }
+    /* Forced colours take the fill and the shadow a chosen box is drawn with: there the browser draws the boxes. */
+    @media (forced-colors: active) {
+        .site-pick input {
+            appearance: auto;
+        }
+        .site-pick input[type='checkbox']:checked::after {
+            content: none;
+        }
     }
     .site-pick input[type='radio']:checked {
         box-shadow: inset 0 0 0 4px var(--site-paper);
@@ -1013,6 +1048,15 @@
     }
     .site-shelf::-webkit-scrollbar {
         display: none;
+    }
+    /* Without the script there are no arrows: the row shows its scrollbar, so a mouse reaches every sheet. */
+    @media (scripting: none) {
+        .site-shelf {
+            scrollbar-width: thin;
+        }
+        .site-shelf::-webkit-scrollbar {
+            display: block;
+        }
     }
     .site-shelf:focus-visible {
         outline-offset: -3px;
@@ -2077,9 +2121,16 @@
         .site-foot__grid > :first-child {
             grid-column: 1 / -1;
         }
-        /* The cookie slip stands above the WhatsApp sticker instead of beside it. */
+        /* The cookie slip stands above the WhatsApp sticker instead of beside it, and comes down while the sticker is aside. */
         .site-notice {
-            bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px);
+            --up: 64px;
+        }
+        body:has(.site-whatsapp[data-aside]) .site-notice {
+            --up: 0px;
+        }
+        /* Its two actions share one row: the button is not the page's full-width one. */
+        .site-notice__actions .site-send {
+            width: auto;
         }
 
         .site-face {
@@ -2291,6 +2342,14 @@
 
     /* One sheet between the arrows. */
     @media (max-width: 599px) {
+        /* A small phone: the slip keeps its title, one sentence and its actions; the privacy policy says the rest. */
+        .site-notice {
+            gap: 10px;
+            padding: 14px 16px 12px;
+        }
+        .site-notice__what {
+            display: none;
+        }
         .site-shelf-wrap {
             --edge: 58px;
             --cw: calc(var(--row) - 116px);

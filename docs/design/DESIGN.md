@@ -227,14 +227,15 @@ motion does, never by the nearest number. Closing is quicker than opening; nothi
   over 350ms.
 - **Folded names**: one tooltip shared by the folded menu's rows: 80ms intent delay, out at once, and it travels
   between rows instead of popping again. Keyboard focus shows it too; touch does not.
-- **Workspace tabs**: when a tab opens or closes, the others slide to their places (GSAP Flip, 250ms). The one
-  JavaScript animation, because CSS cannot move siblings when one leaves; GSAP is bundled by Vite, never a CDN.
+- **Workspace tabs**: when a tab opens or closes, the others slide to their places (GSAP Flip, 250ms). The panel's
+  one JavaScript animation, because CSS cannot move siblings when one leaves; GSAP is bundled by Vite, never a CDN.
 - **Press**: buttons scale to .96 while pressed, tiles to .97. A tile rises 2px under the pointer. Menu rows and tabs
   only change colour (150ms).
 - **Reduced motion**: the state still changes (colour, visibility), travel and scale do not.
 - **Public home**: the hanging row. It moves one sheet every 5 seconds and holds while somebody is busy with it;
-  while it slides, each sheet turns about the tape it hangs from, a damped spring pulled by the row's speed, at
-  most about 4.5 degrees, still again within about 3 seconds. The turning is a custom property written by
+  while it slides, each sheet turns about the tape it hangs from, a damped spring pulled by the row's speed and
+  stopped at 4.5 degrees however hard the row is thrown, still again within about 3 seconds. The other JavaScript
+  animation of the product, written without a library. The turning is a custom property written by
   `resources/js/site.js` (the content policy allows no inline style) on a sheet inside a slot that keeps its
   place, so the row's width and snap points never change. Under reduced motion the row never moves by itself and
   nothing sways. No parallax, no scroll-driven animation.
@@ -263,20 +264,28 @@ one. `SiteLookTest` holds the typeface, the tokens and the frame of every page.
   (`--site-board-action` on the board, which is lighter in dark). The WhatsApp mark keeps its own green
   (`--site-wa`) and never carries text. Buttons are verbs.
 - **The first carton** of every page lies under the menu (the mark and the trading name, the pages, the other
-  language, "Sign in" as a sticker; a paper sheet under a menu button below 900px). It holds the page's one `h1`.
+  language, "Sign in" as a sticker; a paper sheet under a menu button below 900px, whose three bars become a cross
+  while it is open and whose current page carries a drawn mark as well as the blue). It holds the page's one `h1`.
   On the home it also holds the shipping label, which writes what a buyer typed and chose into a WhatsApp link
   and sends nothing to the site.
 - **The hanging row** (the eight groups of parts, and the Owner's promotions as posters): sheets of ruled
   notebook paper on a 32px row, each hanging from one piece of tape. Three show from 1100px, two from 600px, one
   below; the arrows stand at the two sides and never cover a sheet's words or drawing. The row measures itself
   in container units (`--row` is `100cqw`), not the window: a scrollbar that takes room is not part of the row;
-  a browser without container units falls back to `100vw`. See Motion.
+  a browser without container units falls back to `100vw`. With the script the row has no scrollbar of its own
+  (the arrows move it); without it (`scripting: none`) a thin one shows, so a mouse reaches every sheet. See Motion.
 - **Dark.** The board is a deep blue-black with light words; the cartons stay the logo's blue; paper stays paper,
   a step dimmer, with dark ink; the tape is a step darker. The site follows the system's scheme.
 - **Focus.** The ring is the colour that leads on the ground it stands on: the board's accent on the board, white
-  on a carton, the carton's blue on paper.
-- **Checks.** `npm run smoke:site` drives the home in Chromium: the row, the label, the folded menu's focus ring,
-  every width from 320px, dark, and a window whose scrollbars take room. `npm run a11y -- --public` runs the
+  on a carton, the carton's blue on paper. Every control gets it, the label's text fields included (with a wash
+  behind the words). In forced colours the browser draws the label's boxes itself, so a chosen one shows.
+- **The floating parts.** The WhatsApp sticker stands at the foot of every page; on the home it starts aside
+  (the server says so, so it never blinks) and comes back once the label has left the view. The cookie slip comes
+  before the menu in the page, so the keyboard meets it first; on a small phone it keeps its title, one sentence
+  and its two actions on one row, and it comes down to the foot while the sticker is aside.
+- **Checks.** `npm run smoke:site` drives the home in Chromium: the row (thrown hard too), the label, the folded
+  menu's focus ring, icon and current page, the cookie slip on a small phone, forced colours, a page without
+  the script, every width from 320px, dark, and a window whose scrollbars take room. `npm run a11y -- --public` runs the
   accessibility rules in either theme; they do not see whether a focus ring shows, the browser check does.
 
 ---

@@ -45,16 +45,18 @@ Bagian lain yang tampil otomatis:
   dan berhenti selama penunjuk berada di atasnya; tombol panah di kiri dan kanan menggesernya,
   dan tombol **Jeda** di bawahnya menghentikannya. Tempo kredit tidak ditampilkan di beranda karena
   disepakati per pelanggan; syarat penjualan menyebutkannya lengkap.
-- **Ulangi pesanan terakhir** memperkenalkan portal: pesan ulang, sisa kredit, katalog dengan
-  harga sendiri, riwayat pesanan dengan dokumennya, dan faktur terbuka. Gambar kartu pesan ulang
-  di sana hanya berisi barang dan kuantitas, tanpa nilai uang.
+- **Bulan depan, pesan kardus yang sama tanpa menelepon** memperkenalkan portal: pesan ulang, sisa
+  kredit, katalog dengan harga sendiri, riwayat pesanan dengan dokumennya, dan faktur terbuka. Gambar
+  kartu **Ulangi pesanan terakhir** di sana hanya berisi barang dan kuantitas, tanpa nilai uang.
 - **Pertanyaan yang sering diajukan** (tanya jawab) tampil di beranda. Jawaban pertama terbuka.
-- **Tombol WhatsApp** mengambang di setiap halaman; di beranda tombol itu menepi selama label
-  pengiriman terlihat, karena label punya tombol yang sama. Bila nomor WhatsApp kosong, tombol
+- **Tombol WhatsApp** mengambang di setiap halaman; di beranda tombol itu menepi sejak halaman
+  dibuka dan selama label pengiriman terlihat, karena label punya tombol yang sama. Bila nomor WhatsApp kosong, tombol
   mengambang hilang dan label hanya menawarkan **Hubungi kami** (halaman Kontak).
 - **Pemberitahuan cookie** muncul sekali dengan judul **Hanya cookie teknis**: situs hanya memasang
-  sesi, perlindungan formulir dan pilihan bahasa, tanpa pelacakan dan tanpa iklan. Setelah pengunjung
-  klik **Mengerti**, pemberitahuan tidak muncul lagi di browser itu.
+  sesi, perlindungan formulir dan pilihan bahasa, tanpa pelacakan dan tanpa iklan. Di ponsel kecil
+  pemberitahuan itu ringkas (judul, **Tanpa pelacakan dan tanpa iklan.**, tautan **Kebijakan privasi**
+  dan tombolnya) supaya tidak menutupi label. Setelah pengunjung klik **Mengerti**, pemberitahuan
+  tidak muncul lagi di browser itu.
 
 ![Gambar: Beranda situs publik dengan label pengiriman dan lembar kelompok suku cadang](img/situs-beranda.jpg)
 

@@ -36,6 +36,8 @@ if (menu) {
  */
 const EVERY = 5000;
 const AFTER_TOUCH = 2500;
+// No sheet turns further than this, however hard the row is thrown.
+const SWAY = 4.5;
 
 function hang(wrap) {
     const shelf = wrap.querySelector('[data-shelf]');
@@ -153,6 +155,10 @@ function hang(wrap) {
         for (const spring of springs) {
             spring.speed += (-spring.stiffness * (spring.angle - pull * spring.gain) - spring.damping * spring.speed) * dt;
             spring.angle += spring.speed * dt;
+            if (Math.abs(spring.angle) > SWAY) {
+                spring.angle = Math.sign(spring.angle) * SWAY;
+                if (spring.speed * spring.angle > 0) spring.speed = 0;
+            }
             if (Math.abs(spring.angle) > 0.03 || Math.abs(spring.speed) > 0.25) alive = true;
             spring.leaf.style.setProperty('--sway', `${spring.angle.toFixed(3)}deg`);
         }
@@ -194,6 +200,10 @@ document.querySelectorAll('[data-shelf-wrap]').forEach(hang);
 const slip = document.querySelector('[data-label]');
 const send = slip?.querySelector('[data-label-send]');
 if (slip && send) {
+    // Half of a character pair (a paste gone wrong) cannot be put in an address: it becomes the replacement mark.
+    const whole = (text) => (typeof text.toWellFormed === 'function'
+        ? text.toWellFormed()
+        : Array.from(text, (sign) => (sign.length === 1 && sign >= '\uD800' && sign <= '\uDFFF' ? '\uFFFD' : sign)).join(''));
     const write = () => {
         const lines = [slip.dataset.greeting];
         for (const part of slip.querySelectorAll('[data-line]')) {
@@ -202,7 +212,7 @@ if (slip && send) {
                 : Array.from(part.querySelectorAll('input:checked'), (input) => input.value).join(', ');
             if (value) lines.push(`${part.dataset.line}: ${value}`);
         }
-        send.href = `${slip.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
+        send.href = `${slip.dataset.wa}?text=${encodeURIComponent(whole(lines.join('\n')))}`;
     };
     slip.addEventListener('input', write);
     slip.addEventListener('change', write);

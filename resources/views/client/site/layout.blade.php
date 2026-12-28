@@ -83,6 +83,9 @@
 
     <a href="#content" class="site-skip">{{ __('Go to the content') }}</a>
 
+    {{-- Before the menu, so the keyboard and a screen reader meet it first; it is drawn fixed at the foot of the window. --}}
+    @include('client.site.partials.cookie-notice')
+
     <header class="site-top">
         <nav class="site-top__nav" aria-label="{{ __('Main menu') }}">
             <a href="{{ route('site.home') }}" class="site-brand">
@@ -103,7 +106,7 @@
                 {{-- Under 900px the links fold into this sheet. A details element: it opens without the script, which names its state and closes it again (Escape, a click outside). --}}
                 <details class="site-menu" data-site-menu>
                     <summary aria-label="{{ __('Open menu') }}" data-label-open="{{ __('Open menu') }}" data-label-close="{{ __('Close menu') }}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path data-ico-open d="M4 7h16M4 12h16M4 17h16"/><path data-ico-close d="M6 6l12 12M18 6L6 18"/></svg>
                     </summary>
                     <div class="site-menu__sheet site-paper">
                         @foreach ($headerMenu as $route => $label)
@@ -166,8 +169,8 @@
         </div>
     </footer>
 
-    @include('client.site.partials.whatsapp', ['whatsapp' => Copy::whatsapp()])
-    @include('client.site.partials.cookie-notice')
+    {{-- On the home the label has the same action and is in view at first, so the sticker starts aside; site.js brings it back past the label. --}}
+    @include('client.site.partials.whatsapp', ['whatsapp' => Copy::whatsapp(), 'aside' => request()->routeIs('site.home')])
 
 </body>
 </html>

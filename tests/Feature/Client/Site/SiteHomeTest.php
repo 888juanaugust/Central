@@ -158,6 +158,31 @@ class SiteHomeTest extends TestCase
         }
     }
 
+    public function test_the_floating_sticker_starts_aside_on_the_home_where_the_label_has_its_action(): void
+    {
+        config(['site.contact.whatsapp' => '+62 812-3456-7890']);
+        $sticker = fn (string $path): string => $this->between((string) $this->get($path)->assertOk()->getContent(), 'class="site-whatsapp"', '>');
+
+        $this->assertStringContainsString('data-aside', $sticker('/'), 'on the home the sticker waits aside from the first paint: the label is in view');
+        $this->assertStringNotContainsString('data-aside', $sticker('/kontak'), 'elsewhere it shows at once');
+    }
+
+    public function test_the_cookie_notice_comes_before_the_menu_so_the_keyboard_reaches_it_first(): void
+    {
+        $html = (string) $this->get('/')->assertOk()->getContent();
+
+        $this->assertLessThan(strpos($html, 'data-site-notice'), strpos($html, 'class="site-skip"'), 'the skip link stays first');
+        $this->assertLessThan(strpos($html, 'class="site-top"'), strpos($html, 'data-site-notice'));
+    }
+
+    public function test_the_folded_menu_draws_a_cross_to_close_it(): void
+    {
+        $summary = $this->between((string) $this->get('/')->assertOk()->getContent(), '<summary', '</summary>');
+
+        $this->assertStringContainsString('data-ico-open', $summary);
+        $this->assertStringContainsString('data-ico-close', $summary);
+    }
+
     public function test_the_label_dials_the_whatsapp_number_and_names_every_group(): void
     {
         config(['site.contact.whatsapp' => '+62 812-3456-7890']);

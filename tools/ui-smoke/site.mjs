@@ -38,14 +38,15 @@ function check(condition, message) {
 }
 const errors = [];
 /** A window on the home, in one language, with what the console complained about collected. */
-async function home({ width = 1440, height = 900, language = 'id', reducedMotion = 'no-preference', colorScheme = 'light', from = browser } = {}) {
-    const context = await from.newContext({ viewport: { width, height }, reducedMotion, colorScheme });
+async function home({ width = 1440, height = 900, language = 'id', reducedMotion = 'no-preference', colorScheme = 'light', from = browser, at = '/', forcedColors = 'none', script = true, first = null } = {}) {
+    const context = await from.newContext({ viewport: { width, height }, reducedMotion, colorScheme, forcedColors, javaScriptEnabled: script });
     const page = await context.newPage();
+    if (first) await page.addInitScript(first);
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
     if (language !== 'id') await page.goto(`${base}/bahasa/${language}`, { waitUntil: 'load' });
-    await page.goto(`${base}/`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
+    await page.goto(`${base}${at}`, { waitUntil: 'networkidle' });
+    if (script) await page.evaluate(() => document.fonts.ready);
 
     return { context, page };
 }
@@ -172,6 +173,73 @@ try {
         await context.close();
     }
 
+    // The folded menu says what its button does and where you are, without leaning on colour.
+    {
+        const { context, page } = await home({ width: 390, at: '/kontak' });
+        const icons = () => page.evaluate(() => ['open', 'close'].map((name) => {
+            const path = document.querySelector(`[data-site-menu] [data-ico-${name}]`);
+
+            return path ? getComputedStyle(path).opacity === '1' : null;
+        }));
+        const closed = await icons();
+        await page.locator('[data-site-menu] summary').click();
+        await page.waitForTimeout(400);
+        const opened = await icons();
+        const here = await page.evaluate(() => {
+            const link = document.querySelector('.site-menu__sheet a[aria-current="page"]');
+            const other = document.querySelector('.site-menu__sheet a:not([aria-current])');
+
+            return link && other ? { weight: getComputedStyle(link).fontWeight !== getComputedStyle(other).fontWeight, mark: getComputedStyle(link, '::before').content !== 'none' } : null;
+        });
+        check(closed?.[0] === true && closed?.[1] === false && opened?.[0] === false && opened?.[1] === true, `the menu button shows three bars closed and a cross open (${JSON.stringify(closed)}, ${JSON.stringify(opened)})`);
+        check(Boolean(here?.mark), `the folded menu marks the page you are on with more than colour (${JSON.stringify(here)})`);
+        await context.close();
+    }
+    {
+        const { context, page } = await home({ width: 360, language: 'en' });
+        const lines = await page.evaluate(() => {
+            const range = document.createRange();
+            range.selectNodeContents(document.querySelector('.site-top .site-sticker'));
+
+            return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size;
+        });
+        check(lines === 1, `"Sign in" stays on one line in its sticker at 360px in English (${lines})`);
+        await context.close();
+    }
+
+    // A first visit on a small phone: the cookie slip is short, and the keyboard reaches its button at once.
+    {
+        const { context, page } = await home({ width: 360, height: 640 });
+        await page.waitForTimeout(400);
+        const slip = await page.evaluate(() => Math.round(document.querySelector('[data-site-notice]').getBoundingClientRect().height));
+        let stops = 0;
+        let reached = false;
+        while (stops < 6 && !reached) {
+            await page.keyboard.press('Tab');
+            stops++;
+            reached = await page.evaluate(() => document.activeElement?.matches('[data-site-notice-close]') ?? false);
+        }
+        check(slip > 0 && slip <= 150, `the cookie slip is short on a small phone (${slip}px of 640)`);
+        check(reached && stops <= 3, `the keyboard reaches the slip's button within three stops (${reached ? stops : 'not in six'})`);
+        await context.close();
+    }
+
+    // On the home the floating sticker is aside from the first paint, not after a blink.
+    {
+        const { context, page } = await home({ first: () => document.addEventListener('DOMContentLoaded', () => { window.firstSticker = getComputedStyle(document.querySelector('.site-whatsapp')).visibility; }) });
+        const first = await page.evaluate(() => window.firstSticker);
+        check(first === 'hidden', `the floating sticker is aside when the home is first drawn (${first})`);
+        await context.close();
+    }
+
+    // Windows high contrast: a chosen kind of business still looks chosen.
+    {
+        const { context, page } = await home({ forcedColors: 'active' });
+        const drawn = await page.evaluate(() => getComputedStyle(document.querySelector('.site-pick input[type=radio]')).appearance);
+        check(drawn === 'auto', `in forced colours the browser draws the radios itself (${drawn})`);
+        await context.close();
+    }
+
     // Where scrollbars take room (Windows, most Linux), the row still shows whole sheets and counts them right.
     const scrolled = await chromium.launch({ headless: true, executablePath, ignoreDefaultArgs: ['--hide-scrollbars'] });
     try {
@@ -202,6 +270,15 @@ try {
             check(stops.at(-1) === 0 && short.length === 0, `with a scrollbar at ${width}px every press moves a sheet until the row goes back to the first (${stops.join(', ')})`);
             await context.close();
         }
+        // Without the script there are no arrows: the row shows its scrollbar so a mouse can reach every sheet.
+        const bare = await home({ from: scrolled, script: false });
+        const bar = await bare.page.evaluate((selector) => {
+            const shelf = document.querySelector(`${selector} [data-shelf]`);
+
+            return { width: getComputedStyle(shelf).scrollbarWidth, room: shelf.offsetHeight - shelf.clientHeight };
+        }, ROW);
+        check(bar.width !== 'none' && bar.room > 0, `without the script the row shows a scrollbar (${bar.width}, ${bar.room}px)`);
+        await bare.context.close();
     } finally {
         await scrolled.close();
     }
@@ -283,6 +360,31 @@ try {
     await page.waitForTimeout(2600);
     at = await row(page);
     check(!at.swaying && at.sway.every((angle) => angle === 0), `the sheets are still within four seconds (${at.sway.filter(Boolean).length} still turning)`);
+
+    // However hard the row is thrown, no sheet turns past its limit.
+    const thrown = await page.evaluate(async (selector) => {
+        const shelf = document.querySelector(`${selector} [data-shelf]`);
+        const leaves = [...shelf.querySelectorAll('.site-leaf')];
+        const frame = () => new Promise(requestAnimationFrame);
+        let most = 0;
+        const read = () => { for (const leaf of leaves) most = Math.max(most, Math.abs(parseFloat(leaf.style.getPropertyValue('--sway')) || 0)); };
+        shelf.style.setProperty('scroll-snap-type', 'none');
+        shelf.scrollTo({ left: 0, behavior: 'instant' });
+        // Back and forth in the sheets' own rhythm, which is what swings them furthest.
+        for (let i = 0; i < 156; i++) {
+            shelf.scrollBy({ left: Math.floor(i / 26) % 2 ? -60 : 60, behavior: 'instant' });
+            await frame();
+            read();
+        }
+        for (let i = 0; i < 40; i++) {
+            await frame();
+            read();
+        }
+        shelf.style.removeProperty('scroll-snap-type');
+
+        return most;
+    }, ROW);
+    check(thrown > 1.5 && thrown <= 4.6, `thrown hard, no sheet turns past 4.6 degrees (${thrown.toFixed(2)})`);
     await context.close();
 
     // 7. Less motion asked for: nothing moves by itself, nothing sways, the arrows still work.
@@ -336,6 +438,20 @@ try {
         sent = await link();
         check(await label.locator('b').count() === bold && sent.text.includes(`Kepada: ${typed}`) && sent.raw.includes('1%2B1'), 'markup and a plus sign typed into the label stay text, whole, in the message');
         await label.screenshot({ path: path.join(out, 'site-label.png') });
+
+        // A character cut in half (possible only from a script or a paste gone wrong) does not stop the message.
+        await label.locator('input[name=business]').evaluate((input) => {
+            input.value = 'Toko \uD83D';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        sent = await link();
+        check(sent.text.includes('Kepada: Toko'), `half a character typed into the label still leaves a message ("${sent.text.split('\n')[1] ?? ''}")`);
+
+        // The keyboard's place in a text field of the label shows as a ring, as everywhere else on paper.
+        await label.locator('input[name=kind]').first().focus();
+        await desk.page.keyboard.press('Shift+Tab');
+        const field = await desk.page.evaluate(() => ({ city: document.activeElement?.id, style: getComputedStyle(document.activeElement).outlineStyle, width: parseFloat(getComputedStyle(document.activeElement).outlineWidth) }));
+        check(field.city === 'label-city' && field.style !== 'none' && field.width >= 2, `a text field of the label shows the focus ring (${field.city}: ${field.style} ${field.width}px)`);
     }
     await desk.context.close();
 } catch (error) {

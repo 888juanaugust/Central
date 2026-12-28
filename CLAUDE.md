@@ -174,9 +174,9 @@ in `config/client.php`. Components use tokens, never raw hex. Two typefaces, bot
 self-hosted: Geist in the panel, the portal, prints and mail, and Archivo on the public site
 alone; no font or asset is loaded from a third party. Light by default; each user picks Light, Dark
 or System in the user menu (dark tokens under `.dark` in `theme.css`; prints stay white).
-Motion uses the token scale in `theme.css` (DESIGN.md, Motion); the one JavaScript
-animation is the tab strip's GSAP Flip (`resources/js/workspace-motion.js`, bundled by
-Vite).
+Motion uses the token scale in `theme.css` (DESIGN.md, Motion); two animations run in
+JavaScript: the tab strip's GSAP Flip (`resources/js/workspace-motion.js`, bundled by
+Vite) and the sway of the public home's hanging sheets (`resources/js/site.js`, no library).
 
 **The shell is the workspace** (`App\Filament\Pages\Workspace`, the panel's home): a light
 menu on the left that names every module group (it folds to icons, and is a drawer under

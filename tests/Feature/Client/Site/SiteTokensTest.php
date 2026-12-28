@@ -4,7 +4,7 @@ namespace Tests\Feature\Client\Site;
 
 use PHPUnit\Framework\TestCase;
 
-/** One world: the site repeats the panel's tokens because its content policy keeps it apart; they may not drift, and no colour lives outside them. */
+/** The site's colours are its own (--site-*) and none lives outside its tokens; the motion tokens it repeats from the panel (its content policy keeps the two stylesheets apart) may not drift from the panel's. */
 class SiteTokensTest extends TestCase
 {
     public function test_every_token_the_site_shares_with_the_panel_has_the_panels_value(): void

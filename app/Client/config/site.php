@@ -134,8 +134,8 @@ return [
     // What is in the carton: the groups of parts on the home's hanging sheets, on the shipping
     // label (their short names) and on the About page. Read from the price list (2026-12): every
     // part type it prices falls in one of these. "drawing" names a drawing under
-    // partials/drawings; a name with none gets the carton. The four categories below stay the
-    // price list's own (KATEGORI); these groups are how a buyer looks for a part.
+    // partials/drawings; a name with none gets the carton. The price list keeps its own four
+    // categories (KATEGORI); these groups are how a buyer looks for a part.
     'groups' => [
         [
             'drawing' => 'hydraulic',
@@ -209,14 +209,6 @@ return [
                 'en' => ['Fender liner', 'Mud guard', 'Wiper blade', 'Tailgate strut'],
             ],
         ],
-    ],
-
-    // Category names are the industry's own terms, used verbatim in the price list.
-    'categories' => [
-        ['name' => 'HYDRAULIC PART', 'description' => ['id' => 'Komponen sistem hidraulik untuk kendaraan penumpang dan niaga.', 'en' => 'Hydraulic system components for passenger and commercial vehicles.']],
-        ['name' => 'SUSPENSION PART', 'description' => ['id' => 'Komponen kaki-kaki dan sistem suspensi.', 'en' => 'Undercarriage and suspension system components.']],
-        ['name' => 'ELECTRIC PART', 'description' => ['id' => 'Komponen kelistrikan kendaraan.', 'en' => 'Vehicle electrical components.']],
-        ['name' => 'BEARING PART', 'description' => ['id' => 'Bearing dan komponen berputar.', 'en' => 'Bearings and rotating components.']],
     ],
 
     // Partners. Naming a company here is a public claim about a real relationship: list only those who agreed.

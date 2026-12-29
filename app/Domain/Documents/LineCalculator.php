@@ -30,8 +30,9 @@ final class LineCalculator
         $out = [];
         $subtotal = 0;
         foreach ($lines as $i => $line) {
-            $qty = BigDecimal::of((string) ($line['quantity'] ?? 0));
-            $price = BigDecimal::of((string) ($line['unit_price'] ?? 0));
+            // The total under a form is worked out while a field may stand empty: empty counts as nothing.
+            $qty = BigDecimal::of((string) (($line['quantity'] ?? 0) ?: 0));
+            $price = BigDecimal::of((string) (($line['unit_price'] ?? 0) ?: 0));
             $gross = $qty->multipliedBy($price)->toScale(0, RoundingMode::HalfUp)->toInt();
 
             // As on the header, the percentage decides; a fixed amount counts only where no percentage is

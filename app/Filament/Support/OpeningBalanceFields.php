@@ -56,7 +56,7 @@ final class OpeningBalanceFields
                     Select::make('currency_id')->label(__('Currency'))->options(fn () => Currencies::foreignOptions())->placeholder(fn () => Currencies::base()?->code)->native(false)->live()
                         ->default(fn (Get $get) => $get('../../currency_id'))
                         ->afterStateUpdated(fn (Set $set, $state) => $set('exchange_rate', CurrencyFields::state($state, DataStart::openingDate())['exchange_rate'])),
-                    TextInput::make('exchange_rate')->label(__('Rate'))->numeric()->minValue(0.00000001)->default(1)->disabled(fn (Get $get) => ! Currencies::isForeign($get('currency_id'))),
+                    TextInput::make('exchange_rate')->label(__('Rate'))->numeric()->minValue(0.00000001)->default(1)->required(fn (Get $get) => Currencies::isForeign($get('currency_id')))->disabled(fn (Get $get) => ! Currencies::isForeign($get('currency_id'))),
                 ] : []),
                 MoneyInput::inCurrency('amount', fn (Get $get) => Currencies::decimals($get('currency_id')))->label(__('Amount'))->required()->prefix(fn (Get $get) => CurrencyFields::symbol($get('currency_id'))),
                 Select::make('payment_term_id')->label(__('Payment term'))->relationship('paymentTerm', 'name')->native(false),

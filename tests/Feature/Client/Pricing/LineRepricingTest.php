@@ -70,6 +70,44 @@ class LineRepricingTest extends TestCase
         $this->assertEquals(0, (float) $this->line($page, 'discount_percent'));
     }
 
+    public function test_a_blanket_rule_from_a_quantity_comes_and_goes_with_the_quantity(): void
+    {
+        CustomerPriceRule::query()->create(['customer_id' => $this->customer->id, 'item_id' => null, 'min_base_quantity' => 12, 'discount_percent' => 5, 'reason' => 'bulk, every item']);
+        $this->actingAs($this->sales);
+
+        $page = $this->form(11);
+        $this->assertEquals(0, (float) $this->line($page, 'discount_percent'));
+
+        $page->set("data.lines.{$this->key}.quantity", 12);
+        $this->assertEquals(5, (float) $this->line($page, 'discount_percent'), 'a rule for every item starts at a quantity too');
+
+        $page->set("data.lines.{$this->key}.quantity", 11);
+        $this->assertEquals(0, (float) $this->line($page, 'discount_percent'));
+    }
+
+    public function test_a_quantity_rule_not_in_force_for_the_customer_leaves_a_typed_price(): void
+    {
+        $other = $this->sampleCustomer(['number' => 'C-OTHER', 'name' => 'Other Trading']);
+        $rules = [
+            'inactive' => ['is_active' => false],
+            'ended before the order\'s date' => ['effective_until' => '2026-10-01'],
+            'not yet in force' => ['effective_from' => '2026-11-01'],
+            'another customer\'s' => ['customer_id' => $other->id],
+        ];
+        $this->actingAs($this->owner);
+
+        foreach ($rules as $why => $attributes) {
+            CustomerPriceRule::query()->delete();
+            CustomerPriceRule::query()->create($attributes + ['customer_id' => $this->customer->id, 'item_id' => $this->item->id, 'min_base_quantity' => 12, 'discount_percent' => 10, 'reason' => 'bulk']);
+
+            $page = $this->form(2);
+            $page->set("data.lines.{$this->key}.unit_price", 140_000)
+                ->set("data.lines.{$this->key}.quantity", 30);
+            $this->assertEquals(140_000, (float) $this->line($page, 'unit_price'), "a rule {$why} does not price the line again");
+            $this->assertEquals(0, (float) $this->line($page, 'discount_percent'), $why);
+        }
+    }
+
     public function test_a_price_rule_from_a_quantity_prices_the_line_and_the_order_saves(): void
     {
         CustomerPriceRule::query()->create(['customer_id' => $this->customer->id, 'item_id' => $this->item->id, 'min_base_quantity' => 12, 'price' => 95_000, 'reason' => 'bulk']);

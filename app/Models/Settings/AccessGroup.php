@@ -22,7 +22,7 @@ class AccessGroup extends Model implements HasAuditReference
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'access_group_users');
+        return $this->belongsToMany(User::class, 'access_group_users')->using(AccessGroupMember::class);
     }
 
     public function rights(): HasMany

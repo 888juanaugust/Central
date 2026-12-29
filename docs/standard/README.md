@@ -10,6 +10,7 @@ This is the functional standard of the template: what every module does, screen 
 - Nothing still in use can be deleted: a customer, item, unit, account, tax code, department or any other record that a document, a ledger entry or another record points at is refused with the screens that use it ("used on Sales Invoices, the stock ledger"), and the advice to deactivate it where it can be deactivated. The refusal leaves everything as it was.
 - Branches are a tag inside one set of books: one ledger, one stock, one average cost.
 - Every transaction screen follows one pattern: a header (customer or vendor, date, a number drawn from a numbering series or typed by hand), a tab of lines, a tab of other information, a tab of other charges; the list opens with filters on date, status and printed state.
+- A number field that starts at zero may be left empty and is saved as zero; one with no natural zero (a quantity, an exchange rate, a depreciation rate) asks for its value, and an optional measure stays empty. While a line's quantity or price stands empty, the total under the form counts the line as nothing.
 - An invoice is paid only when the allocations of payment documents reach its total; a sales order is approved only under the approval rules when the Sales Order Approval rule is on.
 
 ## Business rules (Preferences → Business Rules)

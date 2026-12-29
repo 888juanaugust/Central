@@ -40,7 +40,7 @@ class FiscalAssetCategoryResource extends MasterResource
             TextInput::make('name')->label(__('Name'))->required()->maxLength(100)->unique(ignoreRecord: true),
             Select::make('depreciation_method')->label(__('Depreciation method'))->options(DepreciationMethod::class)->default(DepreciationMethod::StraightLine)->required()->native(false),
             TextInput::make('useful_life_years')->label(__('Estimated life (years)'))->numeric()->integer()->minValue(0)->required(),
-            TextInput::make('rate_percent')->label(__('Depreciation rate (%)'))->numeric()->step(0.01)->minValue(0)->maxValue(100)->suffix('%'),
+            TextInput::make('rate_percent')->label(__('Depreciation rate (%)'))->numeric()->step(0.01)->minValue(0)->maxValue(100)->required()->suffix('%'),
         ]);
     }
 

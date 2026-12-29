@@ -125,7 +125,7 @@ Menu key `fixed-asset__fiscal-fa-type` · module `fixed-assets` · switched by P
 | Name | `name` | text | yes |
 | Depreciation method | `depreciation_method` | select | yes |
 | Estimated life (years) | `useful_life_years` | number | yes |
-| Depreciation rate (%) | `rate_percent` | number |  |
+| Depreciation rate (%) | `rate_percent` | number | yes |
 
 ## Asset Changes
 

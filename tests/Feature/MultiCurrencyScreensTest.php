@@ -17,6 +17,7 @@ use App\Filament\Resources\Purchasing\PurchasePayments\Pages\CreatePurchasePayme
 use App\Filament\Resources\Purchasing\PurchasePayments\PurchasePaymentResource;
 use App\Filament\Resources\Purchasing\Vendors\VendorResource;
 use App\Filament\Resources\Sales\Customers\CustomerResource;
+use App\Filament\Resources\Sales\Customers\Pages\EditCustomer;
 use App\Filament\Resources\Sales\SalesDownPayments\Pages\CreateSalesDownPayment;
 use App\Filament\Resources\Sales\SalesDownPayments\SalesDownPaymentResource;
 use App\Filament\Resources\Sales\SalesInvoices\Pages\CreateSalesInvoice;
@@ -145,6 +146,16 @@ class MultiCurrencyScreensTest extends TestCase
         $this->assertSame(50000, (int) $invoice->fc_down_payment_total);
         $this->assertSame(7_900_000, (int) $invoice->down_payment_total, 'deducted at the down payment\'s own value');
         $this->assertSame('processed', $dp->fresh()->status);
+    }
+
+    public function test_an_opening_balance_in_dollars_asks_for_its_rate(): void
+    {
+        app(Preferensi::class)->set(PreferensiKey::DataStartDate, '2026-01-01');
+        Livewire::test(EditCustomer::class, ['record' => $this->customer->getRouteKey()])
+            ->set('data.openingBalances', ['new-a' => ['document_date' => '2025-10-01', 'currency_id' => $this->usd->id, 'exchange_rate' => '', 'amount' => '1000']])
+            ->call('save')
+            ->assertHasErrors(['data.openingBalances.new-a.exchange_rate' => 'required']);
+        $this->assertSame(0, OpeningBalance::query()->count());
     }
 
     public function test_an_opening_balance_in_dollars_is_an_open_dollar_item(): void

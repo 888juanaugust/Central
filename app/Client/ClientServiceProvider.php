@@ -32,6 +32,7 @@ use App\Domain\Sales\Contracts\Prices;
 use App\Filament\Shell\ShortcutSource;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
@@ -131,6 +132,13 @@ class ClientServiceProvider extends ServiceProvider
                 $action->extraAttributes(fn (Action $action): array => ['class' => ($action->getTable()?->getActiveFiltersCount() ?? 0) > 0 ? null : '[&_.fi-icon-btn-badge-ctn]:hidden'], merge: true);
             }
         });
+
+        // A number field that starts at zero is zero again when someone empties it: its column takes no null, so the
+        // save would fail. A locked field is left alone (a cost hidden from the user must never be saved as zero).
+        TextInput::configureUsing(fn (TextInput $input) => $input->mutateDehydratedStateUsing(
+            fn (TextInput $component, mixed $state): mixed => blank($state) && ! $component->isDisabled()
+                && is_numeric($default = $component->getDefaultState()) && (float) $default === 0.0 ? 0 : $state,
+        ));
 
         // Every sign-in attempt on either guard is audited and logged for the security watch.
         Event::subscribe(RecordsAuthEvents::class);

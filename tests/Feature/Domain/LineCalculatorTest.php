@@ -32,6 +32,18 @@ class LineCalculatorTest extends TestCase
         ];
     }
 
+    public function test_an_empty_quantity_or_price_counts_as_nothing(): void
+    {
+        $r = LineCalculator::compute([
+            ['quantity' => '', 'unit_price' => '10000', 'discount_percent' => '10', 'tax_code_id' => $this->vat->id],
+            ['quantity' => '2', 'unit_price' => '', 'discount_percent' => '', 'tax_code_id' => $this->vat->id],
+            ['quantity' => '2', 'unit_price' => '5000', 'discount_percent' => '0', 'tax_code_id' => $this->vat->id],
+        ], true, false);
+
+        $this->assertSame([0, 0, 10_000], array_column($r['lines'], 'amount'));
+        $this->assertSame(10_000, $r['subtotal']);
+    }
+
     public function test_lines_mixed_tax_codes_the_header_discount_and_charges(): void
     {
         $r = LineCalculator::compute($this->lines(), true, false, '10', 0, [['amount' => '5.000']]);

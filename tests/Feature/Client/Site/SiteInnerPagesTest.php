@@ -85,7 +85,7 @@ class SiteInnerPagesTest extends TestCase
     public function test_the_contact_page_puts_the_details_on_a_label_and_each_branch_on_a_slip(): void
     {
         Branch::query()->create(['name' => 'Jakarta', 'code' => 'JKT', 'used_all_user' => true, 'is_active' => true, 'is_default' => true, 'address' => 'Jl. Contoh No. 1']);
-        Branch::query()->create(['name' => 'Surabaya', 'code' => 'SBY', 'used_all_user' => false, 'is_active' => true]);
+        Branch::query()->create(['name' => 'Surabaya', 'code' => 'SBY', 'used_all_user' => false, 'is_active' => true, 'phone_number' => '+62 31 555 0100']);
         config(['site.contact.whatsapp' => '+62 812-3456-7890']);
 
         $html = (string) $this->get('/kontak')->assertOk()->getContent();

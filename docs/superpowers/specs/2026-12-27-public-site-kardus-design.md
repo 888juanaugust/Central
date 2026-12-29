@@ -96,8 +96,9 @@ Corners stay almost square (2 to 6px). Nothing is round except a radio's dot.
    to the label on the home; with no WhatsApp number, to the contact page, without the
    mark), "Already a customer? Sign in", and the handling marks.
 10. **The footer**, in the deeper blue: the mark and name with the summary, the pages
-    (Roadmap among them, as today), the legal pages, the contact lines and branches, and the
-    two closing lines.
+    (Roadmap among them, as today), the legal pages, the contact lines, and the two closing
+    lines. (At first the contact lines ended with the names of the active branches; the owner
+    had them removed on 2026-12-29.)
 
 Gone from the home: the facts strip (how many categories, brands and branches), the About and
 Partners blocks (their pages stay, one click away in the menu), the bearing drawing and the
@@ -195,7 +196,10 @@ drawn with the same parts:
   none is listed when there is none; the last carton ("Work with us").
 - **Roadmap**: the items as rows on one sheet, each with its status as a printed tag.
 - **Contact**: the contact details on a paper label; the two actions (WhatsApp, sign in);
-  the branches as address slips with phone and map link.
+  the branches as address slips with phone and map link. A slip does not name its branch
+  (the owner had the names removed on 2026-12-29: a branch's name is the office's own); a
+  branch with no address, phone or map has no slip, and with no slip there is no carton. The
+  data for search engines lists the same places, unnamed.
 - **Sign-in**: the two doors. Customers' is a blue carton face, staff's is paper.
 - **Privacy and terms**: the text set for reading in one column on the board. Indonesian
   whatever the visitor chose, as today.

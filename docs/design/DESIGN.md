@@ -277,6 +277,10 @@ one. `SiteLookTest` holds the typeface, the tokens and the frame of every page.
   in container units (`--row` is `100cqw`), not the window: a scrollbar that takes room is not part of the row;
   a browser without container units falls back to `100vw`. With the script the row has no scrollbar of its own
   (the arrows move it); without it (`scripting: none`) a thin one shows, so a mouse reaches every sheet. See Motion.
+- **Branches.** No page names a branch: the name is the office's own (a warehouse's working name, say). The
+  Contact page shows each active branch as an address slip (the address as the slip's line, then phone and map
+  link); a branch with none of the three has no slip, and with no slip the carton is left out. The label, the
+  footer and the data for search engines carry no branch name either.
 - **Dark.** The board is a deep blue-black with light words; the cartons stay the logo's blue; paper stays paper,
   a step dimmer, with dark ink; the tape is a step darker. The site follows the system's scheme.
 - **Focus.** The ring is the colour that leads on the ground it stands on: the board's accent on the board, white

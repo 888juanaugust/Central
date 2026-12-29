@@ -116,17 +116,42 @@ class SiteRoutesTest extends TestCase
             ->assertSee('16. Hubungi kami');
     }
 
-    public function test_the_contact_page_lists_the_active_branches_with_a_map_link(): void
+    public function test_the_contact_page_shows_where_the_active_branches_are_and_no_page_names_one(): void
     {
-        Branch::query()->create(['name' => 'Jakarta', 'code' => 'JKT', 'used_all_user' => true, 'is_active' => true, 'is_default' => true, 'address' => 'Jl. Contoh No. 1, Jakarta', 'phone_number' => '+62 21 555 0100', 'latitude' => -6.2, 'longitude' => 106.816]);
-        Branch::query()->create(['name' => 'Surabaya', 'code' => 'SBY', 'used_all_user' => false, 'is_active' => true, 'address' => 'Jl. Pahlawan 2, Surabaya']);
-        Branch::query()->create(['name' => 'Closed', 'code' => 'OLD', 'used_all_user' => false, 'is_active' => false]);
+        Branch::query()->create(['name' => 'GUDANG B', 'code' => 'GDB', 'used_all_user' => true, 'is_active' => true, 'is_default' => true, 'address' => 'Jl. Contoh No. 1, Jakarta', 'phone_number' => '+62 21 555 0100', 'latitude' => -6.2, 'longitude' => 106.816]);
+        Branch::query()->create(['name' => 'Pos Kilat 7', 'code' => 'PK7', 'used_all_user' => false, 'is_active' => true, 'address' => 'Jl. Pahlawan 2, Surabaya']);
+        Branch::query()->create(['name' => 'Rak Titipan', 'code' => 'RTP', 'used_all_user' => false, 'is_active' => true]);
+        Branch::query()->create(['name' => 'Closed', 'code' => 'OLD', 'used_all_user' => false, 'is_active' => false, 'address' => 'Jl. Lama 9, Medan']);
 
-        $this->get('/kontak')->assertOk()
+        $contact = (string) $this->get('/kontak')->assertOk()
             ->assertSee('Jl. Contoh No. 1, Jakarta')->assertSee('+62 21 555 0100')
             ->assertSee('https://www.google.com/maps?q=-6.2', false)
-            ->assertSee('Surabaya')->assertDontSee('Closed');
-        $this->get('/')->assertOk()->assertSee('Surabaya')->assertDontSee('Closed');
+            ->assertSee('<span class="site-sr">: Jl. Contoh No. 1, Jakarta</span>', false)
+            ->assertSee('Jl. Pahlawan 2, Surabaya')
+            ->assertDontSee('Jl. Lama 9, Medan')
+            ->getContent();
+        $this->assertSame(2, substr_count($contact, 'class="site-addr site-paper"'), 'a branch with a name and nothing else has no slip');
+
+        // A branch's name is the office's own (a warehouse's working name, say): no page prints it, the footer and the search engines' data included.
+        foreach (['/', '/kontak', '/tentang-kami'] as $path) {
+            $html = (string) $this->get($path)->assertOk()->getContent();
+            foreach (['GUDANG B', 'Pos Kilat 7', 'Rak Titipan', 'Closed'] as $name) {
+                $this->assertStringNotContainsString($name, $html, "{$name} on {$path}");
+            }
+        }
+
+        $this->assertSame(1, preg_match('~<script type="application/ld\+json">(.*?)</script>~s', (string) $this->get('/')->getContent(), $found));
+        $this->assertSame([
+            ['@type' => 'Place', 'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Jl. Contoh No. 1, Jakarta', 'addressCountry' => 'ID'], 'telephone' => '+62 21 555 0100'],
+            ['@type' => 'Place', 'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Jl. Pahlawan 2, Surabaya', 'addressCountry' => 'ID']],
+        ], json_decode($found[1], true)['location'], 'the data for search engines says where, not what the office calls it');
+    }
+
+    public function test_the_contact_page_has_no_branches_carton_when_no_branch_has_an_address_a_phone_or_a_map(): void
+    {
+        Branch::query()->create(['name' => 'Rak Titipan', 'code' => 'RTP', 'used_all_user' => true, 'is_active' => true, 'is_default' => true]);
+
+        $this->get('/kontak')->assertOk()->assertDontSee('id="cabang"', false)->assertDontSee('Rak Titipan');
     }
 
     public function test_the_home_shows_what_a_buyer_gets_in_the_portal_without_an_amount(): void

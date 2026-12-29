@@ -168,14 +168,14 @@ Ada dua jenis gambar:
 | **Aktor** | Pemilik |
 | **Pemicu** | Nomor telepon, WhatsApp, email, jam operasional atau alamat cabang berubah; cabang baru dibuka |
 | **Prasyarat** | Masuk sebagai administrator |
-| **Hasil** | Halaman Kontak, tombol WhatsApp, label pengiriman di beranda dan data terstruktur untuk mesin pencari memakai data baru |
+| **Hasil** | Halaman Kontak, tombol WhatsApp dan data terstruktur untuk mesin pencari memakai data baru |
 
 Halaman **Kontak** mengambil data dari dua tempat:
 
 | Bagian | Sumber |
 |---|---|
 | **Rincian kontak** (telepon, WhatsApp, email, jam operasional) | Layar **Situs web**, tab **Kontak** |
-| **Cabang kami** (nama, alamat, telepon, tautan peta) | Layar **Cabang**, untuk setiap cabang yang **Aktif** |
+| **Cabang kami** (alamat, telepon, tautan peta; nama cabang tidak ditampilkan) | Layar **Cabang**, untuk setiap cabang yang **Aktif** |
 
 ### Langkah
 
@@ -190,11 +190,11 @@ Cabang:
 
 1. Buka **Perusahaan**, lalu **Cabang**, dan buka cabang yang akan diubah, misalnya Jakarta (Pusat)
    berkode PST atau Surabaya berkode SBY.
-2. Pada tab umum, perbarui **Nama**, **Nomor telepon** dan **Alamat**.
+2. Pada tab umum, perbarui **Nomor telepon** dan **Alamat**. **Nama** cabang hanya dipakai di
+   dalam sistem dan tidak tampil di situs.
 3. Isi **Latitude** dan **Longitude** agar tautan **Peta** muncul di halaman Kontak.
-4. Nyalakan atau matikan **Aktif**. Hanya cabang aktif yang tampil di situs (halaman Kontak dan
-   bagian bawah setiap halaman).
-5. Simpan, lalu periksa halaman Kontak dan beranda.
+4. Nyalakan atau matikan **Aktif**. Hanya cabang aktif yang tampil di halaman Kontak.
+5. Simpan, lalu periksa halaman Kontak.
 
 ### Layar
 
@@ -206,6 +206,10 @@ Cabang:
   kebijakan privasi menyebut obrolan WhatsApp sebagai satu-satunya jalur data ke luar negeri.
 - Nilai kontak bawaan instalasi adalah contoh. Kesiapan Peluncuran menandai butir **Rincian kontak
   situs** sampai nilai contoh diganti.
+- Nama cabang tidak tampil di halaman mana pun, juga tidak di bagian bawah halaman dan tidak di data
+  untuk mesin pencari. Cabang tampil di halaman Kontak lewat alamat, nomor telepon dan tautan petanya;
+  cabang tanpa ketiganya tidak tampil, dan bila tidak ada cabang yang memilikinya, bagian **Cabang
+  kami** tidak tampil.
 - Situs tidak mencari cabang terdekat dari lokasi pengunjung. Cabang setiap pelanggan ditetapkan oleh
   admin, dan barang dikirim dari gudang mana pun yang memegangnya.
 - Kode cabang dipakai dalam nomor dokumen. Ubah kode cabang hanya setelah berkonsultasi dengan

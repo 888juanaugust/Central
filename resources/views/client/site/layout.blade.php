@@ -54,7 +54,9 @@
     <meta property="og:url" content="{{ url()->current() }}">
 
     {{--
-        Organization schema from the same copy the footer prints. A data block
+        Organization schema from the same copy the footer and the Contact page
+        print. A branch is a place by its address and phone, never by its name,
+        which is the office's own; one with neither is left out. A data block
         the browser never executes, so the content policy has nothing to deny.
         Raw PHP tags on purpose: Blade would read schema.org's "@context" as a
         directive inside template text.
@@ -68,11 +70,9 @@
         'telephone' => (string) Copy::value('contact.phone'),
         'email' => (string) Copy::value('contact.email'),
         'location' => $branches->map(fn ($b) => array_filter([
-            '@type' => 'Place',
-            'name' => $b->name,
             'address' => $b->address ? ['@type' => 'PostalAddress', 'streetAddress' => $b->address, 'addressCountry' => 'ID'] : null,
             'telephone' => $b->phone_number ?: null,
-        ]))->values()->all(),
+        ]))->filter()->map(fn ($place) => ['@type' => 'Place'] + $place)->values()->all(),
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?></script>
 
     @stack('schema')
@@ -156,9 +156,6 @@
                     <ul>
                         <li><span>{{ Copy::value('contact.phone') }}</span></li>
                         <li><a href="mailto:{{ Copy::value('contact.email') }}">{{ Copy::value('contact.email') }}</a></li>
-                        @foreach ($branches as $branch)
-                            <li><span>{{ $branch->name }}</span></li>
-                        @endforeach
                     </ul>
                 </div>
             </div>

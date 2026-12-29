@@ -10,6 +10,8 @@
     @php
         $whatsapp = Copy::whatsapp();
         $dial = fn (?string $number): string => (string) preg_replace('/[^0-9+]/', '', (string) $number);
+        // A branch shows by where it is and how to reach it, never by its name, which is the office's own.
+        $places = $branches->filter(fn ($branch) => filled($branch->address) || filled($branch->phone_number) || ($branch->latitude !== null && $branch->longitude !== null));
     @endphp
 
     @include('client.site.partials.page-head', ['title' => __('Contact'), 'lede' => __('To open a wholesale account or to reach your branch.')])
@@ -65,7 +67,7 @@
     </section>
 
     {{-- Our branches: every customer is served by the one the admin assigned them to; stock ships from wherever it is. --}}
-    @if ($branches->isNotEmpty())
+    @if ($places->isNotEmpty())
         <section id="cabang" class="site-box site-box--blue" aria-labelledby="branches-h">
             <div class="site-in site-serve">
                 <div class="site-serve__head">
@@ -73,12 +75,11 @@
                     <p class="site-lede">{{ __('Every customer is served by one branch and its sales team; goods ship from whichever warehouse holds them.') }}</p>
                 </div>
                 <ul class="site-addrs">
-                    @foreach ($branches as $branch)
+                    @foreach ($places as $branch)
                         <li class="site-addr site-paper">
                             <span class="site-k">{{ __('Branch') }}</span>
-                            <h3>{{ $branch->name }}</h3>
                             @if ($branch->address)
-                                <p>{{ $branch->address }}</p>
+                                <p class="site-addr__where">{{ $branch->address }}</p>
                             @endif
                             @if ($branch->phone_number || ($branch->latitude !== null && $branch->longitude !== null))
                                 <p class="site-addr__reach">
@@ -86,7 +87,7 @@
                                         <a href="tel:{{ $dial($branch->phone_number) }}" class="site-link">{{ $branch->phone_number }}</a>
                                     @endif
                                     @if ($branch->latitude !== null && $branch->longitude !== null)
-                                        <a href="https://www.google.com/maps?q={{ $branch->latitude }},{{ $branch->longitude }}" target="_blank" rel="noopener" class="site-link">{{ __('Map') }}<span class="site-sr">: {{ $branch->name }}</span></a>
+                                        <a href="https://www.google.com/maps?q={{ $branch->latitude }},{{ $branch->longitude }}" target="_blank" rel="noopener" class="site-link">{{ __('Map') }}@if ($branch->address ?: $branch->phone_number)<span class="site-sr">: {{ $branch->address ?: $branch->phone_number }}</span>@endif</a>
                                     @endif
                                 </p>
                             @endif

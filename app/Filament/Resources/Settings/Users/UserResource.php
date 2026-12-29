@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Settings\Users;
 
+use App\Domain\Access\GroupMembership;
 use App\Domain\Access\MenuKey;
 use App\Domain\Access\UserDeactivation;
 use App\Domain\Access\UserListScope;
@@ -91,7 +92,7 @@ class UserResource extends ErpResource
                 Tab::make(__('Access groups'))->schema([
                     CheckboxList::make('accessGroups')
                         ->label(__('Groups'))
-                        ->relationship('accessGroups', 'name', fn ($query) => $query->orderBy('name'))
+                        ->relationship('accessGroups', 'name', fn ($query, ?User $record) => app(GroupMembership::class)->groupsFor($query, $record)->orderBy('name'))
                         ->disabled(fn (): bool => ! self::actorIsAdministrator())
                         ->columns(3),
                 ]),

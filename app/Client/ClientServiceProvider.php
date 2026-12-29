@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client;
 
+use App\Client\Access\PortalGroupMembership;
 use App\Client\Domain\Companies\CompaniesServiceProvider;
 use App\Client\Domain\Debt\AcceptanceAging;
 use App\Client\Domain\Imports\EmployeeImport;
@@ -25,6 +26,7 @@ use App\Client\Shell\RoleShortcuts;
 use App\Client\Site\Http\SiteContentSecurityPolicy;
 use App\Client\Site\Http\SiteLocale;
 use App\Client\Site\SiteSettings;
+use App\Domain\Access\GroupMembership;
 use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\Contracts\Prices;
 use App\Filament\Shell\ShortcutSource;
@@ -81,6 +83,7 @@ class ClientServiceProvider extends ServiceProvider
         $this->app->bind(DatabaseDumper::class, fn () => DatabaseDumper::fromConfig());
         $this->app->bind(FileArchiver::class, fn () => FileArchiver::fromConfig());
         $this->app->bind(ShortcutSource::class, RoleShortcuts::class); // the home's shortcuts, by role
+        $this->app->bind(GroupMembership::class, PortalGroupMembership::class); // the Portal group is the Portal user's alone
         // Every selling line is priced by Central's rules: customer deals, the tier, the list in force.
         $this->app->bind(Prices::class, CentralPrices::class);
         // WhatsApp alerts: the sender for the configured provider, none until one is chosen (sub-project 11).

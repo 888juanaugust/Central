@@ -130,12 +130,19 @@ Every resource is read-only and scoped to the buyer's customer (`ScopedToBuyer` 
 ## 6. Rights and seeds
 - `CentralGroupSeeder`: Buyer Accounts rights (above); the **Portal** group with the
   actor's rights. `PortalUserSeeder` in the module's `defaultSeeders()`.
+  The group is the Portal user's alone (2026-12-29, after REV-044: buyers given a staff
+  login in it could read every customer). `App\Client\Access\PortalGroupMembership` keeps
+  it out of the Users screen and off the group's own member list for anyone else, and
+  refuses the link itself; a member from before is shown, to be taken out.
 - Module `central-portal` (`App\Client\Modules\PortalModule`): screens BuyerAccounts,
   morph `customer_user`, `portal_cart`, `portal_cart_line`, command and schedule.
 
 ## Base edits
 `config/auth.php` (guard, provider, broker). `vite.config.js` gains the portal theme input
-(build configuration). Nothing else.
+(build configuration). Since 2026-12-29 also the membership rule: `App\Domain\Access\GroupMembership`
+(everyone may join any group in the base), the pivot model `App\Models\Settings\AccessGroupMember`
+that asks it on every link, and the two member lists (`UserResource`, `AccessGroupResource`)
+that take their options from it.
 
 ## Tests
 

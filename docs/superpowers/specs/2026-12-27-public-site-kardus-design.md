@@ -152,6 +152,16 @@ edge and rests a little crooked, each at its own small angle (at most 0.6 degree
   window's two edges at every width (on a window much wider than the column the sheets fade
   out before an arrow); the row moves every 3 seconds; and the sway is stronger, about 7
   degrees on an arrow's press and never past 9.
+- Changed by the owner on 2026-12-29: a turn about the tape alone did not read as "a piece of
+  paper taped on top and blown by the wind". Now the wind takes the sheet: besides the swing
+  (still about 7 degrees, never past 9) its foot lifts off the board towards the reader and
+  flutters (15 to 20 degrees, never past 24), one side more than the other, a soft shadow
+  falls on the board under it, and it drops back and slaps the board before it rests, within
+  about 3 seconds. The wind is the row's speed and, for every step the row is sent, one gust
+  that runs along the row a sheet at a time; so the sheets are blown in a browser that jumps
+  where others slide, which showed no movement at all before. The row's width, height and
+  snap points still never change (the slot holds what spills out of it), and a browser
+  without layout containment shows the sheets at rest.
 - Under `prefers-reduced-motion` the row never moves by itself and nothing sways; the arrows
   still move it, at once. Without the script the row is a list that scrolls sideways.
 
@@ -278,7 +288,7 @@ For the sway: **a small damped spring in `site.js`** (chosen) against CSS keyfra
 on each slide. A spring follows how fast the row is really moving, whether an arrow, the
 timer, a finger or the keyboard moved it, and settles from wherever it is when the row is
 interrupted; keyframes would play one fixed swing and jump when interrupted. It needs no
-library: it writes one custom property per sheet while the row moves and stops when the
+library: it writes a few custom properties per sheet while the row moves and stops when the
 sheets are still. DESIGN.md's Motion section records it as the site's one scripted animation.
 
 ## Choices the owner saw in the mockup

@@ -42,8 +42,9 @@ Bagian lain yang tampil otomatis:
   pesan WhatsApp milik pengunjung. Tidak ada pilihan yang dicentang lebih dulu.
 - **Delapan kelompok suku cadang** tampil sebagai lembar buku tulis yang digantung berjajar, masing-
   masing dengan gambar, nama dan daftar isinya. Jajaran itu bergeser satu lembar setiap tiga detik
-  dan berhenti selama penunjuk berada di atasnya; lembar-lembarnya berayun saat jajaran bergeser.
-  Tombol panah di tepi kiri dan tepi kanan layar menggesernya,
+  dan berhenti selama penunjuk berada di atasnya; lembar-lembarnya tertiup saat jajaran bergeser,
+  seperti kertas yang ditempel di bagian atasnya: berayun pada selotipnya, ujung bawahnya terangkat,
+  lalu diam kembali. Tombol panah di tepi kiri dan tepi kanan layar menggesernya,
   dan tombol **Jeda** di bawahnya menghentikannya. Tempo kredit tidak ditampilkan di beranda karena
   disepakati per pelanggan; syarat penjualan menyebutkannya lengkap.
 - **Bulan depan, pesan kardus yang sama tanpa menelepon** memperkenalkan portal: pesan ulang, sisa

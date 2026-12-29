@@ -86,6 +86,16 @@
     }
 }
 
+/*
+ * What the wind does to a hanging sheet, written by site.js on every picture while the row moves (Sections, the
+ * hanging row). They are kept to the element they are set on, so a sheet's text is not styled anew with each picture.
+ */
+@property --sway { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --flap { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --twist { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --lean { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --air { syntax: '<number>'; inherits: false; initial-value: 0; }
+
 @layer base {
     html {
         overflow-x: clip;
@@ -1133,7 +1143,10 @@
             scroll-behavior: auto;
         }
     }
-    /* The slot keeps its place in the row; the sheet inside it turns about the tape it hangs from. */
+    /*
+     * The slot keeps its place in the row; the sheet inside it moves about the tape it hangs from. The slot holds
+     * what spills out of it (contain: layout), so a sheet the wind lifts never lengthens the row.
+     */
     .site-slot {
         display: flex;
         flex: none;
@@ -1141,6 +1154,20 @@
         contain: layout;
         container: site-leaf / inline-size;
         scroll-snap-align: start;
+    }
+    /* The shadow a sheet throws on the board while the wind has it off the board: wider and softer the higher it is. */
+    [data-swaying] .site-slot::before {
+        --air: inherit;
+        content: '';
+        position: absolute;
+        inset: 14% 4% -2%;
+        border-radius: 12px;
+        background: var(--site-shade);
+        opacity: calc(var(--air, 0) * 0.42);
+        filter: blur(20px);
+        translate: calc(var(--air, 0) * 10px) calc(var(--air, 0) * 22px);
+        will-change: opacity, translate;
+        pointer-events: none;
     }
     .site-leaf {
         --row: 32px;
@@ -1160,8 +1187,14 @@
     .site-slot:nth-child(8n + 6) .site-leaf { --rest: 0.3deg; }
     .site-slot:nth-child(8n + 7) .site-leaf { --rest: -0.6deg; }
     .site-slot:nth-child(8n + 8) .site-leaf { --rest: 0.4deg; }
+    /*
+     * While the wind has it: the sheet swings about the tape (rotate, above), its foot comes off the board towards
+     * the reader (seen from the height of the sheet's middle, so the sheet widens at the foot without growing
+     * longer), one side comes up more than the other, and the foot leans behind the top.
+     */
     [data-swaying] .site-leaf {
-        will-change: rotate;
+        transform: translateY(50%) perspective(1400px) translateY(-50%) rotateX(var(--flap, 0deg)) rotateY(var(--twist, 0deg)) skewX(var(--lean, 0deg));
+        will-change: transform, rotate;
     }
     /* The piece of tape the sheet hangs from. */
     .site-leaf::before {

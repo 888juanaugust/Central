@@ -83,11 +83,6 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
-        "audit": {
-            "ignore": {
-                "GHSA-84qc-g7hh-cwgg": "openspout 4.x gets no fix and filament/actions does not allow 5.x yet (fixed in 5.16.1). The readers open only workbooks staff upload in the imports, and the memory limit confines a crafted one to that request or job. Remove this entry once Filament allows openspout 5."
-            }
-        },
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true

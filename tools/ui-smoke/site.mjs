@@ -77,10 +77,12 @@ const row = (page) => page.evaluate((selector) => {
         left: Math.round(shelf.scrollLeft),
         end: shelf.scrollWidth - shelf.clientWidth,
         width: shelf.scrollWidth,
+        height: shelf.scrollHeight,
         step: slots[1].offsetLeft - slots[0].offsetLeft,
         auto: wrap.dataset.auto,
         swaying: 'swaying' in wrap.dataset,
         sway: slots.map((slot) => parseFloat(slot.querySelector('.site-leaf').style.getPropertyValue('--sway')) || 0),
+        lift: slots.map((slot) => parseFloat(slot.querySelector('.site-leaf').style.getPropertyValue('--flap')) || 0),
         count: foot?.querySelector('[data-shelf-count]')?.textContent.trim(),
         live: foot?.querySelector('[data-shelf-live]')?.getAttribute('aria-live'),
         state: foot?.querySelector('[data-shelf-toggle]')?.dataset.state,
@@ -104,6 +106,57 @@ async function until(page, test, timeout = 6500) {
 
     return at;
 }
+/**
+ * Press an arrow and watch every sheet, frame by frame, in the page: how far the sheets swing and lift, how often
+ * the foot of the liveliest comes up, when each sheet in view first leaves the board, the shadow under it, and
+ * whether the row changed size meanwhile.
+ */
+const blow = async ({ selector, press, time }) => {
+    const wrap = document.querySelector(selector);
+    const shelf = wrap.querySelector('[data-shelf]');
+    const slots = [...shelf.querySelectorAll('.site-slot')];
+    const leaves = slots.map((slot) => slot.querySelector('.site-leaf'));
+    const of = (leaf, name) => parseFloat(leaf.style.getPropertyValue(name)) || 0;
+    const shadow = (slot) => (getComputedStyle(slot, '::before').content === 'none' ? 0 : parseFloat(getComputedStyle(slot, '::before').opacity) || 0);
+    const frame = () => new Promise(requestAnimationFrame);
+    const size = { width: shelf.scrollWidth, height: shelf.scrollHeight };
+    const from = shelf.scrollLeft;
+    const box = shelf.getBoundingClientRect();
+    const seen = slots.map((slot) => { const at = slot.getBoundingClientRect(); return at.left >= box.left - 1 && at.right <= box.right + 1; });
+    const out = { swing: 0, lift: 0, low: 0, peaks: 0, met: [], shadow: 0, shadowAtRest: shadow(slots[0]), stretched: false, moved: false };
+    const series = leaves.map(() => []);
+    const first = leaves.map(() => null);
+    wrap.querySelector(press).click();
+    const started = performance.now();
+    while (performance.now() - started < time) {
+        await frame();
+        const now = performance.now() - started;
+        out.stretched ||= shelf.scrollWidth !== size.width || shelf.scrollHeight !== size.height;
+        out.moved ||= Math.abs(shelf.scrollLeft - from) > 2;
+        leaves.forEach((leaf, i) => {
+            const lift = of(leaf, '--flap');
+            series[i].push(lift);
+            out.swing = Math.max(out.swing, Math.abs(of(leaf, '--sway')));
+            out.lift = Math.max(out.lift, lift);
+            out.low = Math.min(out.low, lift);
+            if (first[i] === null && lift > 2) first[i] = Math.round(now);
+            out.shadow = Math.max(out.shadow, shadow(slots[i]));
+        });
+    }
+    // The liveliest sheet: how many times its foot rose and fell again by more than a degree.
+    const lively = series.reduce((best, one) => (Math.max(...one) > Math.max(...best) ? one : best), series[0]);
+    let turn = 0;
+    let rising = true;
+    for (const lift of lively) {
+        if (rising && lift < turn - 1) { out.peaks++; rising = false; turn = lift; } else if (!rising && lift > turn + 1) { rising = true; turn = lift; } else if (rising ? lift > turn : lift < turn) turn = lift;
+    }
+    // The sheets that were whole in view, in the order the gust meets them: from the side the row moves towards.
+    const way = Math.sign(shelf.scrollLeft - from) || (press.includes('prev') ? -1 : 1);
+    const inView = first.map((at, i) => ({ at, i })).filter((one) => seen[one.i] && one.at !== null);
+    out.met = (way > 0 ? inView : inView.reverse()).map((one) => one.at);
+
+    return out;
+};
 const still = async (page, time = 4200) => {
     const before = await row(page);
     await page.waitForTimeout(time);
@@ -354,41 +407,53 @@ try {
     at = await until(page, (now) => now.end - now.left <= 2, 5000);
     check(at.end - at.left <= 2, `previous from the first sheet goes to the last (${at.left} of ${at.end})`);
 
-    // 6. The sheets sway while the row slides, and come to rest.
+    // 6. A sheet is paper taped at its top: when the row slides the wind takes it. It swings about the tape, its
+    // foot lifts off the board and flutters, and it comes to rest.
     await page.mouse.move(2, 2);
     await until(page, (now) => !now.swaying, 5000);
     const rest = await row(page);
-    await page.locator(`${ROW} [data-prev]`).click();
-    let widest = 0;
-    let stretched = false;
-    let seenSwaying = false;
-    for (let i = 0; i < 30; i++) {
-        const now = await row(page);
-        widest = Math.max(widest, ...now.sway.map(Math.abs));
-        stretched ||= now.width !== rest.width;
-        seenSwaying ||= now.swaying;
-        await page.waitForTimeout(50);
-    }
-    check(seenSwaying && widest > 5 && widest <= 9.1, `on an arrow's press a sheet swings past 5 degrees and none past 9 (${widest.toFixed(2)})`);
-    check(!stretched, `the row keeps its width while the sheets turn (${rest.width})`);
+    const blown = await page.evaluate(blow, { selector: ROW, press: '[data-prev]', time: 2600 });
+    check(blown.swing > 4 && blown.swing <= 9.001, `on an arrow's press a sheet swings past 4 degrees about its tape and none past 9 (${blown.swing.toFixed(2)})`);
+    check(blown.lift > 8 && blown.lift <= 24.001, `the wind lifts a sheet's foot off the board past 8 degrees and never past 24 (${blown.lift.toFixed(2)})`);
+    check(blown.low >= 0, `no sheet goes through the board (${blown.low.toFixed(2)})`);
+    check(blown.peaks >= 2, `a sheet flutters: its foot comes up more than once before it rests (${blown.peaks})`);
+    check(blown.shadow > 0.15 && blown.shadowAtRest === 0, `a lifted sheet throws a shadow on the board, a resting one none of its own (${blown.shadow.toFixed(2)}, ${blown.shadowAtRest})`);
+    check(!blown.stretched, `the row keeps its width and height while the sheets are blown (${rest.width} by ${rest.height})`);
     await page.mouse.move(2, 2);
-    await page.waitForTimeout(2600);
+    await page.waitForTimeout(1400);
     at = await row(page);
-    check(!at.swaying && at.sway.every((angle) => angle === 0), `the sheets are still within four seconds (${at.sway.filter(Boolean).length} still turning)`);
+    check(!at.swaying && at.sway.every((angle) => angle === 0) && at.lift.every((angle) => angle === 0), `the sheets are still within four seconds (${at.sway.filter(Boolean).length + at.lift.filter(Boolean).length} still moving)`);
+    // The gust runs along the row. A browser that stalls on its first pictures shows every sheet lifted at once, so a tie is looked at again.
+    const inTurn = (met) => met.length >= 2 && met[0] < met[met.length - 1];
+    let met = blown.met;
+    for (let again = 0; again < 3 && !inTurn(met); again++) {
+        await until(page, (now) => !now.swaying, 5000);
+        met = (await page.evaluate(blow, { selector: ROW, press: '[data-next]', time: 700 })).met;
+    }
+    check(inTurn(met), `the gust runs along the row: the sheet it meets first lifts first (${met.join(', ')} ms)`);
+    await until(page, (now) => !now.swaying, 5000);
 
     // However hard the row is thrown, no sheet turns past its limit.
     const thrown = await page.evaluate(async (selector) => {
         const shelf = document.querySelector(`${selector} [data-shelf]`);
         const leaves = [...shelf.querySelectorAll('.site-leaf')];
         const frame = () => new Promise(requestAnimationFrame);
-        let most = 0;
-        const read = () => { for (const leaf of leaves) most = Math.max(most, Math.abs(parseFloat(leaf.style.getPropertyValue('--sway')) || 0)); };
+        const most = { swing: 0, lift: 0 };
+        const read = () => {
+            for (const leaf of leaves) {
+                most.swing = Math.max(most.swing, Math.abs(parseFloat(leaf.style.getPropertyValue('--sway')) || 0));
+                most.lift = Math.max(most.lift, Math.abs(parseFloat(leaf.style.getPropertyValue('--flap')) || 0));
+            }
+        };
         shelf.style.setProperty('scroll-snap-type', 'none');
         shelf.scrollTo({ left: 0, behavior: 'instant' });
-        // Back and forth in the sheets' own rhythm, which is what swings them furthest.
-        for (let i = 0; i < 156; i++) {
-            shelf.scrollBy({ left: Math.floor(i / 26) % 2 ? -60 : 60, behavior: 'instant' });
+        // Back and forth at four thousand pixels a second, in the sheets' own rhythm, which is what swings them
+        // furthest; by the clock, so a slow browser throws the row as hard as a fast one.
+        const started = performance.now();
+        for (let last = started, now = started; now - started < 2700; last = now) {
             await frame();
+            now = performance.now();
+            shelf.scrollBy({ left: (Math.floor((now - started) / 450) % 2 ? -4 : 4) * Math.min(50, now - last), behavior: 'instant' });
             read();
         }
         for (let i = 0; i < 40; i++) {
@@ -399,8 +464,21 @@ try {
 
         return most;
     }, ROW);
-    check(thrown > 5 && thrown <= 9.1, `thrown hard, no sheet turns past 9 degrees (${thrown.toFixed(2)})`);
+    check(thrown.swing > 7 && thrown.swing <= 9.001 && thrown.lift > 16 && thrown.lift <= 24.001, `thrown hard, a sheet swings and lifts far, and none swings past 9 degrees or lifts past 24 (${thrown.swing.toFixed(2)}, ${thrown.lift.toFixed(2)})`);
     await context.close();
+
+    // A browser that jumps where others slide (an old one, or one told not to animate scrolling): the wind still blows.
+    const jumpy = await home({ first: () => {
+        const scrollTo = Element.prototype.scrollTo;
+        Element.prototype.scrollTo = function (to, ...more) { return typeof to === 'object' && to ? scrollTo.call(this, { ...to, behavior: 'instant' }) : scrollTo.call(this, to, ...more); };
+    } });
+    await intoView(jumpy.page);
+    await jumpy.page.locator(`${ROW} + [data-shelf-foot] [data-shelf-toggle]`).click();
+    await jumpy.page.mouse.move(2, 2);
+    await until(jumpy.page, (now) => !now.swaying, 5000);
+    const jumped = await jumpy.page.evaluate(blow, { selector: ROW, press: '[data-next]', time: 1500 });
+    check(jumped.moved && jumped.lift > 8 && jumped.swing > 4, `where the row jumps instead of sliding, an arrow's press still blows the sheets (lift ${jumped.lift.toFixed(2)}, swing ${jumped.swing.toFixed(2)})`);
+    await jumpy.context.close();
 
     // 7. Less motion asked for: nothing moves by itself, nothing sways, the arrows still work.
     const calm = await home({ reducedMotion: 'reduce' });
@@ -410,7 +488,8 @@ try {
     await calm.page.locator(`${ROW} [data-next]`).click();
     let swayed = false;
     for (let i = 0; i < 12; i++) {
-        swayed ||= (await row(calm.page)).sway.some(Boolean);
+        const now = await row(calm.page);
+        swayed ||= now.sway.some(Boolean) || now.lift.some(Boolean);
         await calm.page.waitForTimeout(50);
     }
     at = await row(calm.page);

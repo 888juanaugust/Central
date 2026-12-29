@@ -232,14 +232,20 @@ motion does, never by the nearest number. Closing is quicker than opening; nothi
 - **Press**: buttons scale to .96 while pressed, tiles to .97. A tile rises 2px under the pointer. Menu rows and tabs
   only change colour (150ms).
 - **Reduced motion**: the state still changes (colour, visibility), travel and scale do not.
-- **Public home**: the hanging row. It moves one sheet every 3 seconds and holds while somebody is busy with it;
-  while it slides, each sheet turns about the tape it hangs from, a damped spring pulled by the row's speed: about
-  7 degrees on an arrow's press, stopped at 9 however hard the row is thrown, and still again within about 3
-  seconds (the last sheet turns less towards the row's end, so the row never grows while it sways). The other JavaScript
-  animation of the product, written without a library. The turning is a custom property written by
-  `resources/js/site.js` (the content policy allows no inline style) on a sheet inside a slot that keeps its
-  place, so the row's width and snap points never change. Under reduced motion the row never moves by itself and
-  nothing sways. No parallax, no scroll-driven animation.
+- **Public home**: the hanging row. It moves one sheet every 3 seconds and holds while somebody is busy with it.
+  When it moves, the wind takes the sheets, as it takes paper taped at its top: a sheet swings about the tape,
+  trailing behind the row (about 7 degrees on an arrow's press, never past 9); its foot lifts off the board
+  towards the reader and flutters (15 to 20 degrees, never past 24), one side more than the other; it throws a
+  soft shadow on the board; then it drops back, slaps the board and is still within about 3 seconds. The wind is
+  the row's own speed and, for every step the row is sent, one gust that runs along the row a sheet at a time, so
+  a browser that jumps where others slide blows the sheets all the same. The other JavaScript animation of the
+  product, written without a library: damped springs, stepped on the clock so a slow browser shows fewer pictures
+  and not slower paper. What the wind does is written by `resources/js/site.js` as custom properties (the content
+  policy allows no inline style): `--sway`, `--flap`, `--twist` and `--lean` on the sheet, `--air` on its slot,
+  each registered with `@property` so it stays on its element. The sheet moves inside a slot that keeps its place
+  and holds what spills out of it (`contain: layout`), so the row's width, height and snap points never change;
+  a browser without layout containment shows the sheets at rest. Under reduced motion the row never moves by
+  itself and nothing sways. No parallax, no scroll-driven animation.
 
 ### The public site
 

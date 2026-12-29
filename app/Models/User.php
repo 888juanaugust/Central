@@ -10,6 +10,7 @@ use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
 use App\Models\Company\Branch;
 use App\Models\Settings\AccessGroup;
+use App\Models\Settings\AccessGroupMember;
 use App\Models\Settings\UserRightOverride;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
@@ -111,7 +112,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function accessGroups(): BelongsToMany
     {
-        return $this->belongsToMany(AccessGroup::class, 'access_group_users');
+        return $this->belongsToMany(AccessGroup::class, 'access_group_users')->using(AccessGroupMember::class);
     }
 
     public function branches(): BelongsToMany

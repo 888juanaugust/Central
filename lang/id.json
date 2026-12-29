@@ -2621,6 +2621,7 @@
     "That line is not in your cart.": "Baris itu bukan di keranjang Anda.",
     "That order is not yours.": "Pesanan itu bukan milik Anda.",
     "The :n best sellers; the table lists every item sold.": ":n barang terlaris; tabel memuat semua barang yang terjual.",
+    "The :name group belongs to the buyer portal itself, never to a person; give a buyer a login on Buyer Accounts.": "Grup :name milik portal pembeli itu sendiri, bukan untuk orang; buatkan login pembeli di Akun Pembeli.",
     "The :type number series has no free number near its counter; move the counter on the numbering screen.": "Seri nomor :type tidak punya nomor kosong di dekat penghitungnya; majukan penghitungnya di layar penomoran.",
     "The :what \":name\" does not exist; add it first or leave the column blank.": "Data :what \":name\" belum ada; tambahkan dulu atau kosongkan kolomnya.",
     "The Activity Log has every row behind these lines; the Operations screen shows the last day. Runbook: docs/BLUE-TEAM.md.": "Log Aktivitas menyimpan setiap baris di balik temuan ini; layar Operasional menampilkan sehari terakhir. Panduan: docs/BLUE-TEAM.md.",

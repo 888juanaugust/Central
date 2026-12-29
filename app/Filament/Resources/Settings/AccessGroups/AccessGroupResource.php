@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Settings\AccessGroups;
 
+use App\Domain\Access\GroupMembership;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakKhusus;
 use App\Domain\Access\MenuKey;
@@ -76,7 +77,7 @@ class AccessGroupResource extends ErpResource
                     Tab::make(__('Users'))->schema([
                         CheckboxList::make('users')
                             ->label(__('Members'))
-                            ->relationship('users', 'name', fn ($query) => $query->where('is_active', true)->orderBy('name'))
+                            ->relationship('users', 'name', fn ($query, ?AccessGroup $record) => app(GroupMembership::class)->usersFor($query->where('is_active', true), $record)->orderBy('name'))
                             ->columns(3)
                             ->searchable(),
                     ]),

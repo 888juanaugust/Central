@@ -106,6 +106,8 @@ sekali dalam Bahasa Indonesia dan sekali dalam bahasa Inggris, berdampingan.
 - Layar ini hanya untuk administrator.
 - Nilai yang dikembalikan sama persis dengan bawaan konfigurasi tidak disimpan; situs membaca nilai
   bawaan lagi.
+- Teks dua bahasa disimpan per bahasa. Bahasa yang tidak diubah, atau dikosongkan, tidak disimpan
+  dan terus mengikuti teks bawaan situs, termasuk bila teks bawaan itu berubah kelak.
 - Nama legal perusahaan tidak diatur di sini, melainkan di **Preferensi**. Nama legal tampil di
   halaman Tentang kami, di kedua halaman hukum dan pada dokumen cetak.
 - Judul beranda, delapan kelompok suku cadang beserta isinya, dan daftar merek bukan bagian dari

@@ -60,8 +60,8 @@ class CheckInResource extends ErpResource
                 TextInput::make('customer_name')->label(__('Customer name at check-in'))->required()->maxLength(150),
                 Select::make('salesman_id')->label(__('fields.salesman'))->options(fn () => Employee::query()->salesmen()->orderBy('name')->pluck('name', 'id'))->required()->native(false)->searchable(),
                 Select::make('sales_order_id')->label(__('Order taken'))->options(fn () => SalesOrder::query()->orderByDesc('trans_date')->limit(100)->pluck('number', 'id'))->searchable()->native(false),
-                TextInput::make('latitude')->label(__('Latitude'))->numeric(),
-                TextInput::make('longitude')->label(__('Longitude'))->numeric(),
+                TextInput::make('latitude')->label(__('Latitude'))->numeric()->minValue(-90)->maxValue(90),
+                TextInput::make('longitude')->label(__('Longitude'))->numeric()->minValue(-180)->maxValue(180),
                 Textarea::make('notes')->label(__('fields.memo'))->rows(3)->columnSpanFull(),
             ]),
         ])->columns(1);

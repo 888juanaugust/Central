@@ -3,6 +3,7 @@
 namespace Tests\Feature\Client\Site;
 
 use App\Client\Models\SiteSetting;
+use App\Client\Site\Copy;
 use App\Client\Site\SiteSettings;
 use App\Models\Company\AuditLog;
 use Tests\TestCase;
@@ -26,9 +27,8 @@ class SavedCopyBuyersTest extends TestCase
 
         $this->migrate();
 
-        $saved = SiteSetting::query()->findOrFail('summary')->value;
-        $this->assertSame($own, $saved['id'], 'the side the Owner wrote stays');
-        $this->assertSame(config('site.summary.en'), $saved['en']);
+        $this->assertSame(['id' => $own], SiteSetting::query()->findOrFail('summary')->value, 'the side the Owner wrote stays, and only that side is saved');
+        $this->assertSame(config('site.summary.en'), Copy::value('summary')['en']);
         $this->assertStringNotContainsStringIgnoringCase('workshop', (string) $this->withCookie('bahasa', 'en')->get('/')->getContent());
         $this->assertStringContainsString($own, (string) $this->withCookie('bahasa', 'id')->get('/')->getContent());
     }
@@ -55,7 +55,8 @@ class SavedCopyBuyersTest extends TestCase
 
         $this->migrate();
 
-        $saved = SiteSetting::query()->findOrFail('profile')->value;
+        $this->assertSame(['id'], array_keys(SiteSetting::query()->findOrFail('profile')->value), 'English reads as the site\'s own again, so it is no longer saved');
+        $saved = Copy::value('profile');
         $this->assertSame('Kami berdiri sejak lama dan terus tumbuh bersama pelanggan.', $saved['id'][2]);
         $this->assertSame(config('site.profile.id.0'), $saved['id'][0]);
         $this->assertSame(config('site.profile.id.1'), $saved['id'][1]);

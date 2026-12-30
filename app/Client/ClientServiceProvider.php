@@ -18,6 +18,7 @@ use App\Client\Domain\Ops\Launch\LaunchReadiness;
 use App\Client\Domain\Ops\Security\RecordsAuthEvents;
 use App\Client\Domain\Pricing\CentralPrices;
 use App\Client\Domain\Stock\Reservations;
+use App\Client\Http\CheckInPhotoController;
 use App\Client\Http\ExpenseClaimPhotoController;
 use App\Client\Http\OpenCompany;
 use App\Client\Http\ReturnClaimPhotoController;
@@ -179,6 +180,9 @@ class ClientServiceProvider extends ServiceProvider
             // A receipt photo on an expense claim, the same way.
             Route::middleware(['web', 'signed'])->get('/admin/expense-claim-photos/{photo}', ExpenseClaimPhotoController::class)
                 ->whereNumber('photo')->name('client.expense-claim-photo');
+            // A photo of the visit on a check-in, the same way.
+            Route::middleware(['web', 'signed'])->get('/admin/check-in-photos/{photo}', CheckInPhotoController::class)
+                ->whereNumber('photo')->name('client.check-in-photo');
         });
     }
 }

@@ -2884,6 +2884,30 @@ html.ae-framed .ae-home {
     background: var(--ae-surface-sunken);
 }
 
+/* The photos of a visit, on the check-in and in the list's window: whole, so the time and place stamped on them can be read. */
+.ae-visit-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+}
+
+.ae-visit-photos img {
+    display: block;
+    width: 100%;
+    height: 240px;
+    object-fit: contain;
+    border: 1px solid var(--ae-line);
+    border-radius: var(--ae-radius-md);
+    background: var(--ae-surface-sunken);
+}
+
+.ae-visit-photos span {
+    display: block;
+    margin-top: 4px;
+    color: var(--ae-muted);
+    font-size: 0.8125rem;
+}
+
 /* Choose company (several companies): one card per company, the open one marked with the accent. */
 .ae-choose-lead {
     color: var(--ae-muted);

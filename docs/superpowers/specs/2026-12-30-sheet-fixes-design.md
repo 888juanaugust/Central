@@ -10,6 +10,9 @@
 - **An account field too narrow to read (REV-048).** On a phone the lines of a recurring transaction
   have one column. The memo spanned two or three at every width, which made a second column and left
   the account none.
+- **A saved delivery stayed on its form (REV-041).** The fulfilment queue's Deliver opens the delivery
+  it made. Saving it there showed a notice and nothing else, so the warehouse saved it again. The
+  Deliver window also opened without its date, which is required, and without the order's expedition.
 
 ## Rules
 - A latitude is between -90 and 90, a longitude between -180 and 180. Another number is refused on
@@ -21,17 +24,22 @@
   screen reader, and the tab below carries it in view.
 - On a phone every field of a recurring transaction's line takes the full width. Wide windows keep the
   six columns they had.
+- Saving a delivery returns to the list of deliveries, as creating one does. Deliver still opens the
+  delivery it made. Other documents stay open after a save.
+- The Deliver window opens with today's date and the order's expedition; the warehouse may change both.
 - Entries written before this keep the time they were stored with: the log is append-only, and
   nothing rewrites it.
 
 ## Where
 Base edits, named here: `CheckInResource` (the two limits), `config/database.php` (the connection's
-`timezone`), `RecurringTransactionResource` (the memo's span) and the admin `theme.css` (the
-breadcrumb).
+`timezone`), `RecurringTransactionResource` (the memo's span), the admin `theme.css` (the
+breadcrumb) and `EditDelivery` (where a save leads).
 
 ## Tests
 `CheckInLocationTest`: numbers that are no coordinate, a real place, and no place at all.
 `ActivityLogClockTest`: an entry stamped by the database reads the current time, and the connection
 opens on the company's clock.
+`FulfilmentTest`: saving a delivery leads to the list, and the goods leave once; the Deliver window
+opens with today's date and the order's expedition.
 `RecurringLinesLayoutTest`: no field of the form spans more columns than a phone has, and the memo
 keeps its span on a wide window. `npm run smoke:shell` checks the bar at 320, 360 and 390px.

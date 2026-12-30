@@ -10,4 +10,10 @@ use App\Filament\Support\EditDocument;
 class EditDelivery extends EditDocument
 {
     protected static string $resource = DeliveryResource::class;
+
+    /** The fulfilment queue opens the delivery it made here, so a save ends the work: back to the list, as after creating one. */
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index');
+    }
 }

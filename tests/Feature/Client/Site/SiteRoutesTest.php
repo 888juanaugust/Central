@@ -116,6 +116,32 @@ class SiteRoutesTest extends TestCase
             ->assertSee('16. Hubungi kami');
     }
 
+    /**
+     * The company sells to parts shops and distributors. Its own pages name no other kind of buyer; the two legal
+     * pages are the terms as agreed with customers and change only on the Owner's word.
+     *
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function ownPages(): array
+    {
+        $pages = [];
+        foreach (['home' => '/', 'about' => '/tentang-kami', 'partners' => '/mitra', 'roadmap' => '/rencana-pengembangan', 'contact' => '/kontak', 'sign in' => '/masuk'] as $name => $path) {
+            $pages["{$name}, Indonesian"] = [$path, 'id'];
+            $pages["{$name}, English"] = [$path, 'en'];
+        }
+
+        return $pages;
+    }
+
+    #[DataProvider('ownPages')]
+    public function test_no_page_of_the_companys_own_names_workshops_among_its_buyers(string $path, string $language): void
+    {
+        $html = (string) $this->withCookie('bahasa', $language)->get($path)->assertOk()->getContent();
+
+        $this->assertStringNotContainsStringIgnoringCase('bengkel', $html, "{$path} ({$language})");
+        $this->assertStringNotContainsStringIgnoringCase('workshop', $html, "{$path} ({$language})");
+    }
+
     public function test_the_contact_page_shows_where_the_active_branches_are_and_no_page_names_one(): void
     {
         Branch::query()->create(['name' => 'GUDANG B', 'code' => 'GDB', 'used_all_user' => true, 'is_active' => true, 'is_default' => true, 'address' => 'Jl. Contoh No. 1, Jakarta', 'phone_number' => '+62 21 555 0100', 'latitude' => -6.2, 'longitude' => 106.816]);

@@ -942,8 +942,9 @@
         margin-bottom: 8px;
         color: var(--site-tint);
     }
+    /* Two columns of the carton's twelve: on a narrow desktop window the words shrink to stay on the flap. */
     .site-flap p {
-        font-size: clamp(1.4rem, 1.85vw, 1.7rem);
+        font-size: clamp(1.05rem, 1.85vw, 1.7rem);
         font-weight: 800;
         font-stretch: 68%;
         line-height: 1.08;
@@ -1355,6 +1356,35 @@
         gap: 28px;
         margin-top: clamp(40px, 5vw, 68px);
     }
+    /*
+     * Two kinds of buyer, two slips: side by side from 600px, the second a little lower, and one under the other on
+     * a phone. From 1100px the heading stands left of them, as on a carton's face.
+     */
+    @media (min-width: 600px) {
+        .site-serve .site-addrs {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .site-serve .site-addr:nth-child(2n) {
+            margin-top: 22px;
+        }
+    }
+    @media (min-width: 1100px) {
+        .site-serve {
+            display: grid;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            align-items: center;
+            gap: 0 clamp(40px, 5vw, 88px);
+        }
+        .site-serve__head {
+            display: block;
+        }
+        .site-serve__head .site-lede {
+            margin-top: 20px;
+        }
+        .site-serve .site-addrs {
+            margin-top: 0;
+        }
+    }
     .site-addr {
         padding: 20px 24px 26px;
     }
@@ -1368,6 +1398,18 @@
     .site-addr:nth-child(3n) {
         margin-top: 8px;
         rotate: -0.5deg;
+    }
+    /* A slip is headed by whom it is for. */
+    .site-addr h3 {
+        margin: 6px 0 16px;
+        padding-bottom: 14px;
+        border-bottom: 1.5px solid var(--site-ink);
+        color: var(--site-blue);
+        font-size: clamp(1.5rem, 2.3vw, 1.875rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
     }
     /* The address is the slip's own line: a branch is not named, its name is the office's own. */
     .site-addr__where {

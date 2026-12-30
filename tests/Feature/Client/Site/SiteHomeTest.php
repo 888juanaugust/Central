@@ -126,14 +126,29 @@ class SiteHomeTest extends TestCase
         $kinds = fn (string $html): string => $this->between($html, 'role="radiogroup"', '</div>');
 
         $indonesian = $kinds((string) $this->get('/')->assertOk()->getContent());
-        foreach (['Bengkel', 'Toko', 'Distributor'] as $kind) {
+        foreach (['Toko', 'Distributor'] as $kind) {
             $this->assertStringContainsString('value="'.$kind.'">'.$kind.'</label>', $indonesian);
         }
+        $this->assertSame(2, substr_count($indonesian, 'type="radio"'), 'parts shops and distributors, and no third kind');
 
         $english = $kinds((string) $this->withCookie('bahasa', 'en')->get('/')->assertOk()->getContent());
-        foreach (['Workshop', 'Parts shop', 'Distributor'] as $kind) {
+        foreach (['Parts shop', 'Distributor'] as $kind) {
             $this->assertStringContainsString('value="'.$kind.'">'.$kind.'</label>', $english, 'the message names one business, not a plural');
         }
+        $this->assertSame(2, substr_count($english, 'type="radio"'));
+    }
+
+    public function test_the_home_is_addressed_to_parts_shops_and_distributors_each_on_a_slip_with_its_name_as_the_heading(): void
+    {
+        $html = (string) $this->get('/')->assertOk()->getContent();
+
+        $flap = $this->between($this->between($html, 'class="site-flap"', '</div>'), '<p>', '</p>');
+        $this->assertSame(['Toko sparepart', 'Distributor'], $this->texts($flap, 'span'), 'the flap of the first carton');
+
+        $serves = $this->between($html, 'aria-labelledby="serves-h"', '</section>');
+        $this->assertStringContainsString('Toko sparepart dan distributor di seluruh Indonesia.', $serves);
+        $this->assertSame(2, substr_count($serves, 'class="site-addr site-paper"'));
+        $this->assertSame(['Toko sparepart', 'Distributor'], $this->texts($serves, 'h3'), 'a slip is headed by the kind of buyer');
     }
 
     public function test_the_floating_sticker_starts_aside_on_the_home_where_the_label_has_its_action(): void
@@ -173,7 +188,7 @@ class SiteHomeTest extends TestCase
         foreach (Copy::records('groups') as $group) {
             $this->assertStringContainsString('value="'.e($group['short']).'"', $label);
         }
-        $this->assertSame(3, substr_count($label, 'name="kind"'));
+        $this->assertSame(2, substr_count($label, 'name="kind"'), 'a parts shop or a distributor');
         $this->assertStringNotContainsString(' checked', $label, 'nothing is chosen for the visitor');
         $this->assertStringContainsString('name="business"', $label);
         $this->assertStringContainsString('name="city"', $label);
@@ -226,6 +241,14 @@ class SiteHomeTest extends TestCase
     }
 
     /** The part of a page from one marker up to the next. */
+    /** @return list<string> What each element of that name says, in order. */
+    private function texts(string $html, string $element): array
+    {
+        preg_match_all('~<'.$element.'\b[^>]*>(.*?)</'.$element.'>~s', $html, $found);
+
+        return array_map(fn (string $inner): string => trim(html_entity_decode(strip_tags($inner))), $found[1]);
+    }
+
     private function between(string $html, string $from, string $to): string
     {
         $this->assertStringContainsString($from, $html);

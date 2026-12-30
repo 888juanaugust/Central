@@ -43,12 +43,12 @@ class SiteCopyTest extends TestCase
     {
         Locales::apply('id');
         $this->assertSame('Distributor grosir suku cadang otomotif', Copy::text('tagline'));
-        $this->assertSame('Bengkel', Copy::records('serves')[0]['title']);
+        $this->assertSame('Toko sparepart', Copy::records('serves')[0]['title']);
         $this->assertCount(3, Copy::list('profile'));
 
         Locales::apply('en');
         $this->assertSame('Wholesale distributor of automotive spare parts', Copy::text('tagline'));
-        $this->assertSame('Workshops', Copy::records('serves')[0]['title']);
+        $this->assertSame('Parts shops', Copy::records('serves')[0]['title']);
         $this->assertSame('YUHOLI', Copy::list('brands')[0], 'a plain list passes through');
 
         $this->assertSame('hanya Indonesia', Copy::pick(['id' => 'hanya Indonesia']), 'a lonely side still says something');

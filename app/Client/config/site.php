@@ -32,10 +32,11 @@ return [
         'en' => 'Wholesale distributor of automotive spare parts',
     ],
 
-    // One paragraph for the hero: written for workshops, parts shops and distributors, never retail buyers.
+    // One paragraph about the company (the page's description and the footer): written for parts shops and
+    // distributors, never retail buyers.
     'summary' => [
-        'id' => 'Kami memasok suku cadang otomotif secara grosir ke bengkel, toko sparepart, dan distributor di seluruh Indonesia. Stok siap kirim dari cabang terdekat, harga ditetapkan per pelanggan, dan penagihan yang tertib.',
-        'en' => 'We supply automotive spare parts wholesale to workshops, parts shops and distributors across Indonesia. Stock ships from the nearest branch, prices are set per customer, and invoicing is kept in order.',
+        'id' => 'Kami memasok suku cadang otomotif secara grosir ke toko sparepart dan distributor di seluruh Indonesia. Stok siap kirim dari cabang terdekat, harga ditetapkan per pelanggan, dan penagihan yang tertib.',
+        'en' => 'We supply automotive spare parts wholesale to parts shops and distributors across Indonesia. Stock ships from the nearest branch, prices are set per customer, and invoicing is kept in order.',
     ],
 
     // The sentence printed large on the home's first carton.
@@ -46,24 +47,19 @@ return [
 
     'profile' => [
         'id' => [
-            'Kami adalah distributor grosir suku cadang otomotif. Kami melayani bengkel, toko sparepart, dan distributor, bukan pembeli eceran.',
-            'Lewat jaringan pemasok yang dibangun bertahun-tahun, kami menyediakan stok kategori yang paling sering dibutuhkan bengkel: hydraulic part, suspension part, electric part, dan bearing part.',
+            'Kami adalah distributor grosir suku cadang otomotif. Kami melayani toko sparepart dan distributor, bukan pembeli eceran.',
+            'Lewat jaringan pemasok yang dibangun bertahun-tahun, kami menyediakan stok kategori yang paling sering dicari: hydraulic part, suspension part, electric part, dan bearing part.',
             'Setiap pelanggan terdaftar mendapat harga yang disepakati, limit kredit yang jelas, dan faktur pajak yang sesuai ketentuan.',
         ],
         'en' => [
-            'We are a wholesale distributor of automotive spare parts. We serve workshops, parts shops and distributors, not retail buyers.',
-            'Through a supplier network built over many years, we keep stock of the categories workshops need most often: hydraulic parts, suspension parts, electric parts and bearings.',
+            'We are a wholesale distributor of automotive spare parts. We serve parts shops and distributors, not retail buyers.',
+            'Through a supplier network built over many years, we keep stock of the categories asked for most often: hydraulic parts, suspension parts, electric parts and bearings.',
             'Every registered customer gets prices set by agreement, a clear credit limit, and tax invoices that meet the regulations.',
         ],
     ],
 
-    // Who buys from us.
+    // Who buys from us: parts shops and distributors. The site names no other kind of buyer.
     'serves' => [
-        [
-            'title' => ['id' => 'Bengkel', 'en' => 'Workshops'],
-            'short' => ['id' => 'Bengkel', 'en' => 'Workshop'],
-            'text' => ['id' => 'Suku cadang yang paling sering diganti, siap kirim dalam jumlah yang masuk akal untuk bengkel.', 'en' => 'The parts replaced most often, ready to ship in quantities that make sense for a workshop.'],
-        ],
         [
             'title' => ['id' => 'Toko sparepart', 'en' => 'Parts shops'],
             'short' => ['id' => 'Toko', 'en' => 'Parts shop'],

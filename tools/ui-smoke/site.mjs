@@ -168,11 +168,45 @@ const still = async (page, time = 4200) => {
 try {
     // 1. No sideways scroll, and no arrow over a sheet's words or drawing.
     for (const language of ['id', 'en']) {
-        for (const width of [320, 360, 390, 820, 1024, 1100, 1280, 1440, 1920, 2300]) {
+        for (const width of [320, 360, 390, 820, 900, 1024, 1100, 1280, 1440, 1920, 2300]) {
             const { context, page } = await home({ width, language });
             const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             const city = await page.evaluate(() => document.querySelector('#label-city')?.clientWidth ?? null);
             if (city !== null) check(city >= 160, `the label's City field has room to type in at ${width}px in ${language} (${city}px)`);
+            // Who the carton is addressed to: two kinds of buyer, on the first carton's flap and each on a slip of its own.
+            const to = await page.evaluate(() => {
+                const ink = (part) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(part);
+
+                    return range.getBoundingClientRect();
+                };
+                const head = document.querySelector('.site-serve__head').getBoundingClientRect();
+                const face = document.querySelector('.site-flap').parentElement;
+
+                return {
+                    wide: document.documentElement.clientWidth,
+                    edge: Math.round(face.getBoundingClientRect().right - parseFloat(getComputedStyle(face).paddingRight)),
+                    flap: [...document.querySelectorAll('.site-flap p span')].map((line) => Math.round(ink(line).right)),
+                    head: { right: Math.round(head.right), bottom: Math.round(head.bottom) },
+                    slips: [...document.querySelectorAll('[aria-labelledby="serves-h"] .site-addr')].map((slip) => {
+                        const box = slip.getBoundingClientRect();
+
+                        return {
+                            left: Math.round(box.left), right: Math.round(box.right), top: Math.round(box.top), bottom: Math.round(box.bottom),
+                            title: parseFloat(getComputedStyle(slip.querySelector('h3')).fontSize), text: parseFloat(getComputedStyle(slip.querySelector('p')).fontSize),
+                        };
+                    }),
+                };
+            });
+            check(to.flap.length === 2 && to.flap.every((right) => right <= to.edge + 1), `the first carton's flap names two kinds of buyer, inside the carton's margin, at ${width}px in ${language} (ends at ${to.flap.join(', ')} of ${to.edge})`);
+            const [one, two] = to.slips;
+            check(to.slips.length === 2 && to.slips.every((slip) => slip.title >= slip.text * 1.4), `each of the two slips is headed by its buyer's name, larger than its text, at ${width}px in ${language} (${to.slips.map((slip) => `${slip.title} over ${slip.text}`).join(', ')})`);
+            if (to.slips.length === 2) {
+                check(to.slips.every((slip) => slip.left >= 0 && slip.right <= to.wide), `the slips lie inside the window at ${width}px in ${language}`);
+                check(width >= 600 ? one.right <= two.left + 4 && Math.abs(one.top - two.top) <= 80 : one.bottom <= two.top + 12, `the slips lie ${width >= 600 ? 'side by side' : 'one under the other'} at ${width}px in ${language}`);
+                check(width >= 1100 ? to.head.right <= one.left + 4 : to.head.bottom <= Math.min(one.top, two.top) + 8, `the heading stands ${width >= 1100 ? 'left of' : 'above'} its slips at ${width}px in ${language}`);
+            }
             await intoView(page);
             const covered = await page.evaluate(() => {
                 const hits = [];
@@ -507,7 +541,7 @@ try {
         const greeting = await label.getAttribute('data-greeting');
         let sent = await link();
         check(sent.host === 'wa.me' && sent.text === greeting, `with nothing filled in the message is the greeting alone ("${sent.text}")`);
-        await label.locator('input[name=business]').fill('Bengkel Maju & Putra #2');
+        await label.locator('input[name=business]').fill('Toko Maju & Putra #2');
         await label.locator('input[name=city]').fill('  Bandung ');
         await label.locator('input[name=kind]').first().check();
         const needs = label.locator('input[name=needs]');
@@ -516,14 +550,14 @@ try {
         const kind = await label.locator('input[name=kind]').first().inputValue();
         const chosen = [await needs.nth(0).inputValue(), await needs.nth(2).inputValue()];
         sent = await link();
-        const lines = [greeting, 'Kepada: Bengkel Maju & Putra #2', 'Kota: Bandung', `Jenis usaha: ${kind}`, `Isi: ${chosen.join(', ')}`];
+        const lines = [greeting, 'Kepada: Toko Maju & Putra #2', 'Kota: Bandung', `Jenis usaha: ${kind}`, `Isi: ${chosen.join(', ')}`];
         check(sent.text === lines.join('\n'), `the message has the greeting and one line for each part (${JSON.stringify(sent.text)})`);
         check(sent.raw.includes('%26') && sent.raw.includes('%23') && !sent.raw.includes('#'), 'the ampersand and the hash travel encoded');
         await needs.nth(0).uncheck();
         await needs.nth(2).uncheck();
         await label.locator('input[name=city]').fill('');
         sent = await link();
-        check(sent.text === [greeting, 'Kepada: Bengkel Maju & Putra #2', `Jenis usaha: ${kind}`].join('\n'), 'a part left empty has no line');
+        check(sent.text === [greeting, 'Kepada: Toko Maju & Putra #2', `Jenis usaha: ${kind}`].join('\n'), 'a part left empty has no line');
 
         // 9. What is typed stays text.
         const bold = await label.locator('b').count();

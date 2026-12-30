@@ -79,8 +79,12 @@ Corners stay almost square (2 to 6px). Nothing is round except a radio's dot.
    It uses the same hanging row as the parts (below) and is absent when there is none.
 3. **What is in the carton.** A heading that counts the groups ("Isi kardusnya: delapan
    kelompok suku cadang."), one sentence, and the **hanging row** of the eight groups.
-4. **Who we serve** (a carton): the three kinds of customer, each on an address slip headed
-   "To".
+4. **Who we serve** (a carton): the kinds of customer, each on an address slip headed
+   "To". (Three at first, workshops among them. Changed by the owner on 2026-12-30: the site
+   no longer names workshops, so two slips, parts shops and distributors, lie side by side,
+   each headed by its name, with the section's heading left of them on a wide window. The
+   "For" print, the label's kinds of business, the summary, the profile and the FAQ's line
+   name the same two. The two legal pages keep their wording.)
 5. **Become a customer in three steps** (the board): three numbered steps.
 6. **The portal** (a carton): a sentence about ordering the same carton again, the five
    things a buyer gets after sign-in as a ticked list, "Sign in to the portal" as a sticker,
@@ -112,7 +116,8 @@ A white paper label in the first carton, with a corner of tape. Rows, each with 
   the names of the active branches; the owner had that line removed on 2026-12-28, because the
   branches' names are the office's own.)
 - **To**: the business name (a text field).
-- **City** (a text field) and the kind of business (Workshop, Shop, Distributor; one choice).
+- **City** (a text field) and the kind of business (Shop, Distributor; one choice. Workshop
+  was a third until 2026-12-30).
 - **Contents**: the eight groups by their short names, any number of them.
 - The action: "Kirim lewat WhatsApp" with the green mark, and the sentence that prices are
   agreed per customer and do not appear on this site.

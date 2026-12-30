@@ -283,6 +283,11 @@ one. `SiteLookTest` holds the typeface, the tokens and the frame of every page.
   in container units (`--row` is `100cqw`), not the window: a scrollbar that takes room is not part of the row;
   a browser without container units falls back to `100vw`. With the script the row has no scrollbar of its own
   (the arrows move it); without it (`scripting: none`) a thin one shows, so a mouse reaches every sheet. See Motion.
+- **Buyers.** The site names two kinds of buyer, parts shops and distributors, and no other: on the "For" print of
+  the home's first carton, as the label's kinds of business, and each on an address slip of "Who we serve", headed
+  by its name. The two slips lie side by side from 600px, the second a little lower, and one under the other on a
+  phone; from 1100px the heading stands left of them. The "For" print shrinks with a narrow desktop window, so its
+  longest word stays inside the carton's margin.
 - **Branches.** No page names a branch: the name is the office's own (a warehouse's working name, say). The
   Contact page shows each active branch as an address slip (the address as the slip's line, then phone and map
   link); a branch with none of the three has no slip, and with no slip the carton is left out. The label, the
@@ -296,7 +301,8 @@ one. `SiteLookTest` holds the typeface, the tokens and the frame of every page.
   (the server says so, so it never blinks) and comes back once the label has left the view. The cookie slip comes
   before the menu in the page, so the keyboard meets it first; on a small phone it keeps its title, one sentence
   and its two actions on one row, and it comes down to the foot while the sticker is aside.
-- **Checks.** `npm run smoke:site` drives the home in Chromium: the row (thrown hard too), the label, the folded
+- **Checks.** `npm run smoke:site` drives the home in Chromium: the row (thrown hard too), the label, the "For"
+  print and the buyers' slips at every width, the folded
   menu's focus ring, icon and current page, the cookie slip on a small phone, forced colours, a page without
   the script, every width from 320px, dark, and a window whose scrollbars take room. `npm run a11y -- --public` runs the
   accessibility rules in either theme; they do not see whether a focus ring shows, the browser check does.

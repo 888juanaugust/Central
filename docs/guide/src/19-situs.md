@@ -17,7 +17,7 @@ Tiga hal berlaku di seluruh situs:
 
 | Halaman | Alamat | Isi |
 |---|---|---|
-| Beranda | `/` | Kardus pembuka dengan label pengiriman yang diisi calon pelanggan lalu dikirim lewat WhatsApp, promosi (bila ada), delapan kelompok suku cadang, siapa yang dilayani, tiga langkah menjadi pelanggan, fitur portal, galeri foto, tanya jawab |
+| Beranda | `/` | Kardus pembuka dengan label pengiriman yang diisi calon pelanggan lalu dikirim lewat WhatsApp, promosi (bila ada), delapan kelompok suku cadang, siapa yang dilayani (toko sparepart dan distributor), tiga langkah menjadi pelanggan, fitur portal, galeri foto, tanya jawab |
 | Tentang kami | `/tentang-kami` | Profil perusahaan, rincian perusahaan (nama legal, bentuk badan, NIB, tahun berdiri, kantor pusat, merek), delapan kelompok suku cadang beserta isinya, siapa yang dilayani, cara membuka akun |
 | Mitra | `/mitra` | Pemasok, distributor dan mitra logistik, serta ajakan **Bekerja sama dengan kami** |
 | Rencana pengembangan | `/rencana-pengembangan` | Apa yang sudah dibangun untuk pelanggan dan apa yang direncanakan; tautannya ada di kaki halaman |
@@ -36,7 +36,7 @@ Bagian lain yang tampil otomatis:
 
 - **Label pengiriman** di kardus pembuka. Baris **Dari** memuat nama dagang saja; nama cabang
   tidak ditulis di label. Pengunjung mengisi
-  **Kepada** (nama usaha), **Kota**, jenis usaha dan **Isi** (kelompok suku cadang yang dibutuhkan),
+  **Kepada** (nama usaha), **Kota**, jenis usaha (toko atau distributor) dan **Isi** (kelompok suku cadang yang dibutuhkan),
   lalu klik **Kirim lewat WhatsApp**: WhatsApp terbuka dengan pesan yang sudah tersusun dari isian
   itu. Situs tidak menerima dan tidak menyimpan isian tersebut; isinya hanya berangkat di dalam
   pesan WhatsApp milik pengunjung. Tidak ada pilihan yang dicentang lebih dulu.

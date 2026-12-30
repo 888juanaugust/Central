@@ -4,7 +4,7 @@
     <div class="site-in site-faq">
         <div class="site-faq__head">
             <h2 id="faq-h" class="site-title">{{ __('Frequently asked questions') }}</h2>
-            <p class="site-lede">{{ __('What workshops and shops ask us before they open an account.') }}</p>
+            <p class="site-lede">{{ __('What shops and distributors ask us before they open an account.') }}</p>
             @if ($whatsapp)
                 <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="site-link">{{ __('Another question? Ask us on WhatsApp') }}</a>
             @else

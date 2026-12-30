@@ -76,6 +76,10 @@ final class CompaniesServiceProvider extends ServiceProvider
         if (config('livewire.temporary_file_upload.disk') === null) {
             config()->set('livewire.temporary_file_upload.disk', 'livewire-tmp');
         }
+        // The forms take 20 MB at most; Livewire's own limit is 12 MB, and PHP's is set in public/.user.ini.
+        if (config('livewire.temporary_file_upload.rules') === null) {
+            config()->set('livewire.temporary_file_upload.rules', ['required', 'file', 'max:20480']);
+        }
 
         // What belongs to no one company (each company's logo on the choice page): the public disk's own root.
         config()->set(self::SHARED_PUBLIC_DISK, config('filesystems.disks.public'));

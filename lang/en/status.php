@@ -56,6 +56,7 @@ return [
         'authorization_rejected' => 'Authorisation rejected',
         'authorization_withdrawn' => 'Authorisation withdrawn',
         'authorization_stale' => 'Authorisation lapsed: the data changed since',
+        'photos_added' => 'Photos added',
         'claim_filed' => 'Claim filed',
         'claim_verified' => 'Claim verified',
         'claim_rejected' => 'Claim rejected',

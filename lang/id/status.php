@@ -56,6 +56,7 @@ return [
         'authorization_rejected' => 'Otorisasi ditolak',
         'authorization_withdrawn' => 'Otorisasi ditarik',
         'authorization_stale' => 'Otorisasi gugur: data sudah berubah',
+        'photos_added' => 'Foto ditambahkan',
         'claim_filed' => 'Klaim diajukan',
         'claim_verified' => 'Klaim diverifikasi',
         'claim_rejected' => 'Klaim ditolak',

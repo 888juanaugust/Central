@@ -13,6 +13,7 @@ class SecurityHeadersTest extends TestCase
         $response = $this->get('/admin/login')->assertOk();
         $response->assertHeader('Content-Security-Policy', SecurityHeaders::POLICY);
         $this->assertStringContainsString("frame-ancestors 'self'", SecurityHeaders::POLICY);
+        $this->assertStringContainsString("worker-src 'self' blob:;", SecurityHeaders::POLICY); // without it a photo never leaves a phone
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');

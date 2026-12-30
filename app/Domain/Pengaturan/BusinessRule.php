@@ -16,6 +16,7 @@ enum BusinessRule
     case AllowNegativeStock;
     case JournalSubledgerLock;
     case GiroSettlesWhenCleared;
+    case CheckInPhotoRequired;
 
     public function key(): PreferensiKey
     {
@@ -25,6 +26,7 @@ enum BusinessRule
             self::AllowNegativeStock => PreferensiKey::AllowNegativeStock,
             self::JournalSubledgerLock => PreferensiKey::JournalSubledgerLock,
             self::GiroSettlesWhenCleared => PreferensiKey::GiroSettlesWhenCleared,
+            self::CheckInPhotoRequired => PreferensiKey::CheckInPhotoRequired,
         };
     }
 

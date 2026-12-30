@@ -19,16 +19,19 @@ use App\Models\Company\Employee;
 use App\Models\Sales\CheckIn;
 use App\Models\Sales\Customer;
 use App\Models\Sales\SalesOrder;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -44,9 +47,22 @@ class CheckInResource extends ErpResource
 
     protected static ?string $recordTitleAttribute = 'number';
 
+    /** @var array<string, Closure(): list<Component>> fields a module adds after the check-in's own, by the module's key */
+    private static array $extraFields = [];
+
+    /** @var array<string, Closure(): list<Column>> columns a module adds after the list's own, by the module's key */
+    private static array $extraColumns = [];
+
     public static function menuKey(): MenuKey
     {
         return MenuKey::CheckIns;
+    }
+
+    /** A module adds fields to the check-in's form and columns to its list, after their own. */
+    public static function extend(string $key, Closure $fields, Closure $columns): void
+    {
+        self::$extraFields[$key] = $fields;
+        self::$extraColumns[$key] = $columns;
     }
 
     public static function form(Schema $schema): Schema
@@ -63,6 +79,7 @@ class CheckInResource extends ErpResource
                 TextInput::make('latitude')->label(__('Latitude'))->numeric()->minValue(-90)->maxValue(90),
                 TextInput::make('longitude')->label(__('Longitude'))->numeric()->minValue(-180)->maxValue(180),
                 Textarea::make('notes')->label(__('fields.memo'))->rows(3)->columnSpanFull(),
+                ...array_merge(...array_values(array_map(fn (Closure $fields) => $fields(), self::$extraFields))),
             ]),
         ])->columns(1);
     }
@@ -78,6 +95,7 @@ class CheckInResource extends ErpResource
                 TextColumn::make('salesman.name')->label(__('fields.salesman')),
                 TextColumn::make('salesOrder.number')->label(__('Transaction'))->fontFamily('mono')->placeholder('—'),
                 TextColumn::make('location')->label(__('Location'))->state(fn (CheckIn $r) => $r->latitude !== null ? "{$r->latitude}, {$r->longitude}" : null)->placeholder('—')->toggleable(),
+                ...array_merge(...array_values(array_map(fn (Closure $columns) => $columns(), self::$extraColumns))),
             ])
             ->defaultSort('checked_in_at', 'desc')
             ->filters([DocumentListFilters::dateRange(), SelectFilter::make('salesman_id')->label(__('fields.salesman'))->options(fn () => Employee::query()->salesmen()->orderBy('name')->pluck('name', 'id'))])

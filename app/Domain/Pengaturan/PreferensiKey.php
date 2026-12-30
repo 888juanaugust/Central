@@ -117,6 +117,7 @@ enum PreferensiKey: string
     case AllowNegativeStock = 'rules.allow_negative_stock';
     case JournalSubledgerLock = 'rules.journal_subledger_lock';
     case GiroSettlesWhenCleared = 'rules.giro_settles_when_cleared';
+    case CheckInPhotoRequired = 'rules.check_in_photo_required';
     case CreditNoticeDays = 'rules.credit_notice_days';
     case CreditFreezeDays = 'rules.credit_freeze_days';
 
@@ -300,6 +301,7 @@ enum PreferensiKey: string
             self::AllowNegativeStock => __('Allow stock to go negative'),
             self::JournalSubledgerLock => __('Journal vouchers never post to receivable, payable or inventory accounts'),
             self::GiroSettlesWhenCleared => __('A customer\'s giro pays the invoice only when it clears'),
+            self::CheckInPhotoRequired => __('A new check-in needs a photo of the visit'),
             self::CreditNoticeDays => __('Flag a customer when an invoice is unpaid for more than (days)'),
             self::CreditFreezeDays => __('Freeze a customer when an invoice is unpaid for more than (days)'),
         };

@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             // Several companies: the shared schema until a company is opened (App\Client\Domain\Companies).
             'search_path' => 'shared',
+            // The company's clock (config/app.php): a time the database stamps itself (the activity log) reads like the rest.
+            'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 

@@ -505,6 +505,12 @@ try {
     const [button, avatar] = [await box('.ae-menu-btn'), await box('.fi-user-menu-trigger')];
     check(button.left >= 0 && button.width === 44 && avatar.width === 32 && avatar.right <= 390 - 8, `on a phone the whole bar fits, from the menu button to the avatar (${button.left}, ${avatar.right})`);
     check((await crumb()).parts === 'home', 'on a phone the dashboard keeps the home part');
+    for (const width of [320, 360, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.waitForTimeout(200);
+        const [part, search] = [await box('.ae-crumb-home'), await box('.fi-topbar .fi-global-search-ctn')];
+        check(part.right <= search.left + 1, `at ${width}px the search does not cover the home part (${Math.round(part.right)}, ${Math.round(search.left)})`);
+    }
     await page.evaluate(() => window.aeShell.open('/admin/customer/sales-invoice'));
     await page.waitForTimeout(2500);
     const whole390 = await page.locator('.ae-crumb-screen').evaluate((node) => node.scrollWidth <= node.clientWidth && node.getBoundingClientRect().width >= node.scrollWidth - 0.5);

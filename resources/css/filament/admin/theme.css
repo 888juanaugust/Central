@@ -1424,6 +1424,13 @@ html.ae-side-folded {
     white-space: nowrap;
 }
 
+/* On a phone the bar has no room for the dashboard's name: the icon stays, and the tab below carries the name. */
+@media (max-width: 639.98px) {
+    .fi-body:has(.ae-workspace) .ae-crumb-home-name {
+        display: none;
+    }
+}
+
 /*
  * The search: a field in the band. Its results drop down as a panel like any other. It is as wide as the room the
  * breadcrumb leaves, between 112px (still wide enough to type in) and 280px, so it gives way before the screen's name.

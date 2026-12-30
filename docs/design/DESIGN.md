@@ -361,7 +361,8 @@ one. `SiteLookTest` holds the typeface, the tokens and the frame of every page.
   the module closes the view and returns the focus; arrow keys move between tiles.
 - **Inside a tab** the page has no bar or menu of its own: page header, then content.
 - **Narrow windows** (< 1024px): the menu is a drawer, opened from the bar's menu button, that keeps the focus until a
-  choice, Escape or a click outside closes it. The sheet stands 8px in. On a phone the search field gives way first.
+  choice, Escape or a click outside closes it. The sheet stands 8px in. On a phone the search field gives way first,
+  and the dashboard's part of the breadcrumb is its icon alone: the tab below it carries the name.
 - Page header: title (and one-line context such as period or warehouse) on the left, actions on the right. Max one primary button per page, placed rightmost.
 - Content max width: full width for list and report pages; 1100px for create/edit forms.
 

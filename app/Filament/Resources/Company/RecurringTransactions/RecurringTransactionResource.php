@@ -132,7 +132,8 @@ class RecurringTransactionResource extends ErpResource
                             PricedDocumentForm::money('credit', __('Credit'))->visible(fn (Get $get): bool => self::isJournal($get, '../../../transaction_type')),
                             PricedDocumentForm::money('amount', __('Amount'))->visible(fn (Get $get): bool => ! self::isJournal($get, '../../../transaction_type')),
                             TextInput::make('memo')->label(__('Memo'))->maxLength(255)
-                                ->columnSpan(fn (Get $get): int => self::isJournal($get, '../../../transaction_type') ? 2 : 3),
+                                // Wide windows only: a span where the grid has one column adds a second and squeezes the account.
+                                ->columnSpan(['default' => 1, 'lg' => fn (Get $get): int => self::isJournal($get, '../../../transaction_type') ? 2 : 3]),
                         ])
                         ->defaultItems(1)
                         ->minItems(1)

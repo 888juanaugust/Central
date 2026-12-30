@@ -59,7 +59,7 @@ final class Legal
                     ['kind' => 'p', 'text' => "Pertanyaan, permintaan akses, koreksi, atau penghapusan data pribadi dapat dikirim ke {$email} atau melalui nomor {$phone}."],
                 ]],
                 ['id' => 'siapa', 'heading' => '2. Untuk siapa kebijakan ini berlaku', 'blocks' => [
-                    ['kind' => 'p', 'text' => 'Layanan kami ditujukan untuk pelaku usaha: bengkel, toko sparepart, dan distributor, bukan pembeli eceran. Data yang kami olah sebagian besar adalah data perusahaan, yang bukan merupakan data pribadi menurut UU PDP.'],
+                    ['kind' => 'p', 'text' => 'Layanan kami ditujukan untuk pelaku usaha: toko sparepart dan distributor, bukan pembeli eceran. Data yang kami olah sebagian besar adalah data perusahaan, yang bukan merupakan data pribadi menurut UU PDP.'],
                     ['kind' => 'p', 'text' => 'Sebagian di antaranya tetap merupakan data pribadi, dan kebijakan ini berlaku penuh atas bagian tersebut: nama narahubung di perusahaan pelanggan, akun masuk pengguna portal, akun staf kami, dan, bagi pelanggan yang berbentuk usaha perseorangan, NPWP serta alamat pajak yang melekat pada orang.'],
                 ]],
                 ['id' => 'jenis', 'heading' => '3. Data apa yang kami olah', 'blocks' => [
@@ -185,7 +185,7 @@ final class Legal
             'version' => (string) Copy::value('legal.terms.version'),
             'sections' => [
                 ['id' => 'dasar', 'heading' => '', 'blocks' => [
-                    ['kind' => 'note', 'text' => 'Syarat ini berlaku antara pelaku usaha. Pembeli kami adalah bengkel, toko sparepart, dan distributor yang membeli untuk dijual kembali atau untuk keperluan usahanya, bukan konsumen akhir. Dengan mengajukan pesanan, pembeli menyatakan bertindak dalam rangka usahanya dan menyetujui syarat ini.'],
+                    ['kind' => 'note', 'text' => 'Syarat ini berlaku antara pelaku usaha. Pembeli kami adalah toko sparepart dan distributor yang membeli untuk dijual kembali atau untuk keperluan usahanya, bukan konsumen akhir. Dengan mengajukan pesanan, pembeli menyatakan bertindak dalam rangka usahanya dan menyetujui syarat ini.'],
                 ]],
                 ['id' => 'definisi', 'heading' => '1. Pengertian', 'blocks' => [
                     ['kind' => 'dl', 'items' => [

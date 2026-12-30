@@ -84,7 +84,9 @@ Corners stay almost square (2 to 6px). Nothing is round except a radio's dot.
    no longer names workshops, so two slips, parts shops and distributors, lie side by side,
    each headed by its name, with the section's heading left of them on a wide window. The
    "For" print, the label's kinds of business, the summary, the profile and the FAQ's line
-   name the same two. The two legal pages keep their wording.)
+   name the same two. The same day the owner had the two legal pages follow: the privacy
+   policy (version 1.3) and the terms of sale (version 1.2) name parts shops and distributors,
+   both effective 2026-12-30.)
 5. **Become a customer in three steps** (the board): three numbered steps.
 6. **The portal** (a carton): a sentence about ordering the same carton again, the five
    things a buyer gets after sign-in as a ticked list, "Sign in to the portal" as a sticker,

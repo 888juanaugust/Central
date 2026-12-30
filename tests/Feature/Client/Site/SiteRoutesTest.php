@@ -117,15 +117,15 @@ class SiteRoutesTest extends TestCase
     }
 
     /**
-     * The company sells to parts shops and distributors. Its own pages name no other kind of buyer; the two legal
-     * pages are the terms as agreed with customers and change only on the Owner's word.
+     * The company sells to parts shops and distributors. No page names another kind of buyer, the privacy policy
+     * and the terms of sale included.
      *
      * @return array<string, array{0: string, 1: string}>
      */
-    public static function ownPages(): array
+    public static function pagesInBothLanguages(): array
     {
         $pages = [];
-        foreach (['home' => '/', 'about' => '/tentang-kami', 'partners' => '/mitra', 'roadmap' => '/rencana-pengembangan', 'contact' => '/kontak', 'sign in' => '/masuk'] as $name => $path) {
+        foreach (self::pages() as $name => [$path]) {
             $pages["{$name}, Indonesian"] = [$path, 'id'];
             $pages["{$name}, English"] = [$path, 'en'];
         }
@@ -133,13 +133,24 @@ class SiteRoutesTest extends TestCase
         return $pages;
     }
 
-    #[DataProvider('ownPages')]
-    public function test_no_page_of_the_companys_own_names_workshops_among_its_buyers(string $path, string $language): void
+    #[DataProvider('pagesInBothLanguages')]
+    public function test_no_page_names_workshops_among_the_buyers(string $path, string $language): void
     {
         $html = (string) $this->withCookie('bahasa', $language)->get($path)->assertOk()->getContent();
 
         $this->assertStringNotContainsStringIgnoringCase('bengkel', $html, "{$path} ({$language})");
         $this->assertStringNotContainsStringIgnoringCase('workshop', $html, "{$path} ({$language})");
+    }
+
+    public function test_the_legal_pages_say_who_the_buyers_are_and_carry_the_version_that_says_so(): void
+    {
+        $privacy = (string) $this->get('/kebijakan-privasi')->assertOk()->getContent();
+        $this->assertStringContainsString('Layanan kami ditujukan untuk pelaku usaha: toko sparepart dan distributor, bukan pembeli eceran.', $privacy);
+        $this->assertStringContainsString('Berlaku sejak 30 Desember 2026 · Versi 1.3', $privacy);
+
+        $terms = (string) $this->get('/syarat-penjualan')->assertOk()->getContent();
+        $this->assertStringContainsString('Pembeli kami adalah toko sparepart dan distributor yang membeli untuk dijual kembali', $terms);
+        $this->assertStringContainsString('Berlaku sejak 30 Desember 2026 · Versi 1.2', $terms);
     }
 
     public function test_the_contact_page_shows_where_the_active_branches_are_and_no_page_names_one(): void

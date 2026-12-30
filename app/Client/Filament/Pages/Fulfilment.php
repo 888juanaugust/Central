@@ -101,9 +101,9 @@ class Fulfilment extends ErpPage implements HasTable
                 Action::make('deliver')->label(__('Deliver'))->icon('heroicon-m-truck')->color('primary')
                     ->visible(fn () => static::canUpdate())
                     ->modalHeading(fn (SalesOrder $record) => __('Deliver :number from :warehouse', ['number' => $record->number, 'warehouse' => $this->warehouse()?->name]))
-                    ->fillForm(fn (SalesOrder $record) => ['lines' => array_map(fn (array $h) => ['line_id' => $h['line']->id, 'item' => ($h['line']->item?->number ?? '').' — '.($h['line']->item?->name ?? ''), 'held' => Format::quantity($h['quantity']), 'quantity' => $h['quantity']], $this->heldFor($record))])
+                    ->fillForm(fn (SalesOrder $record) => ['trans_date' => today()->toDateString(), 'shipment_id' => Shipment::query()->where('is_active', true)->whereKey($record->shipment_id)->value('id'), 'lines' => array_map(fn (array $h) => ['line_id' => $h['line']->id, 'item' => ($h['line']->item?->number ?? '').' — '.($h['line']->item?->name ?? ''), 'held' => Format::quantity($h['quantity']), 'quantity' => $h['quantity']], $this->heldFor($record))])
                     ->schema([
-                        DatePicker::make('trans_date')->label(__('Delivery date'))->native(false)->required()->default(today()),
+                        DatePicker::make('trans_date')->label(__('Delivery date'))->native(false)->required(),
                         Repeater::make('lines')->label(__('Lines'))->schema([
                             Hidden::make('line_id'),
                             TextInput::make('item')->label(__('Item'))->disabled()->dehydrated(false)->columnSpan(2),
@@ -111,8 +111,7 @@ class Fulfilment extends ErpPage implements HasTable
                             TextInput::make('quantity')->label(__('Deliver (base units)'))->numeric()->minValue(0)->required(),
                         ])->columns(4)->addable(false)->deletable(false)->reorderable(false),
                         Section::make(__('Shipping'))->description(__('What the surat jalan and the surat pengantar print.'))->icon(Heroicon::OutlinedTruck)->collapsible()->schema([
-                            Select::make('shipment_id')->label(__('fields.shipment'))->options(fn () => Shipment::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'))->native(false)->searchable()
-                                ->default(fn (SalesOrder $record) => $record->shipment_id),
+                            Select::make('shipment_id')->label(__('fields.shipment'))->options(fn () => Shipment::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'))->native(false)->searchable(),
                             TextInput::make('shipping_note')->label(__('Note'))->maxLength(255),
                             TextInput::make('vehicle')->label(__('Vehicle'))->maxLength(60),
                             TextInput::make('plate_number')->label(__('Plate number'))->maxLength(20),

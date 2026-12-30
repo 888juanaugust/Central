@@ -5,6 +5,7 @@ namespace Tests\Feature\Client;
 use App\Domain\Pengaturan\Preferensi;
 use App\Domain\Pengaturan\PreferensiKey;
 use App\Filament\Resources\Sales\CheckIns\Pages\CreateCheckIn;
+use App\Filament\Resources\Sales\CheckIns\Pages\EditCheckIn;
 use App\Models\Company\Employee;
 use App\Models\Sales\CheckIn;
 use App\Models\Sales\Customer;
@@ -47,6 +48,19 @@ class CheckInLocationTest extends TestCase
         [$placed, $unplaced] = CheckIn::query()->orderBy('id')->get()->all();
         $this->assertSame(['-6.2087634', '106.8455990'], [$placed->latitude, $placed->longitude]);
         $this->assertSame([null, null], [$unplaced->latitude, $unplaced->longitude]);
+    }
+
+    public function test_a_saved_visit_can_be_changed(): void
+    {
+        $this->checkIn('', '');
+        $visit = CheckIn::query()->sole();
+
+        Livewire::test(EditCheckIn::class, ['record' => $visit->getRouteKey()])
+            ->fillForm(['latitude' => '-6.2087634', 'longitude' => '106.8455990'])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame('-6.2087634', $visit->fresh()->latitude);
+        $this->assertSame(auth()->id(), $visit->fresh()->updated_by);
     }
 
     private function checkIn(string $latitude, string $longitude): Testable

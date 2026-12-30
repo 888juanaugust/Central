@@ -86,7 +86,10 @@ Corners stay almost square (2 to 6px). Nothing is round except a radio's dot.
    "For" print, the label's kinds of business, the summary, the profile and the FAQ's line
    name the same two. The same day the owner had the two legal pages follow: the privacy
    policy (version 1.3) and the terms of sale (version 1.2) name parts shops and distributors,
-   both effective 2026-12-30.)
+   both effective 2026-12-30. A summary or a profile saved on the Website screen is saved
+   as a pair, so one changed in a single language had kept the other language's old wording; a
+   migration of 2026-12-30 takes the old phrases out of the saved summary and profile, leaves
+   the Owner's own sentences, and writes each change to the activity log.)
 5. **Become a customer in three steps** (the board): three numbered steps.
 6. **The portal** (a carton): a sentence about ordering the same carton again, the five
    things a buyer gets after sign-in as a ticked list, "Sign in to the portal" as a sticker,

@@ -12,7 +12,16 @@ use Illuminate\Database\Eloquent\Model;
 /** A document with payments applied to it cannot change or go until the payments are undone. */
 final class SettledBlocker implements Blocker
 {
+    /** @var list<string> the payment types that follow their document when it changes, so they do not lock it */
+    private static array $following = [];
+
     public function __construct(private readonly SettlementService $settlement) {}
+
+    /** A module names a payment of its own that is worked out again from the document it pays. */
+    public static function followedBy(string $paymentType): void
+    {
+        self::$following = array_values(array_unique([...self::$following, $paymentType]));
+    }
 
     public function blocks(Postable|Model $document): ?string
     {
@@ -20,6 +29,6 @@ final class SettledBlocker implements Blocker
             return null;
         }
 
-        return $this->settlement->hasAllocations($document) ? 'payments have been applied to it; undo them first.' : null;
+        return $this->settlement->hasAllocations($document, self::$following) ? 'payments have been applied to it; undo them first.' : null;
     }
 }

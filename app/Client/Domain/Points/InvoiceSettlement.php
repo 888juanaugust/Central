@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The day an invoice was settled and what settled it, read from the receipts
- * that stand. It does not follow the invoice's payment status, which answers
+ * that stand and the points. It does not follow the invoice's payment status, which answers
  * another question: a giro counts from the day the bank honoured it, whatever
  * the company's own rule says; a return from its own date, whenever Finance
  * gives its credit; a deducted down payment once it was itself paid.
@@ -33,14 +33,22 @@ final class InvoiceSettlement
         }
 
         $from = $this->day($invoice->trans_date);
+        // Points pay on the invoice's own date, whenever it was approved.
+        $pieces[] = new SettledPiece(SettledPiece::POINTS, $this->paidWithPoints($invoice), $from);
 
         return new SettledInvoice(
             settledOn: $this->reached($pieces, (int) $invoice->total, $from),
             // The term counts from the delivery: an invoice made after it ran out can still be paid on its own day.
             dueOn: $this->dueDates->of($invoice)->max($from),
             money: $this->sum($pieces, SettledPiece::MONEY),
-            lowering: $this->sum($pieces, SettledPiece::DISCOUNT),
+            lowering: $this->sum($pieces, SettledPiece::DISCOUNT) + $this->sum($pieces, SettledPiece::POINTS),
         );
+    }
+
+    private function paidWithPoints(SalesInvoice $invoice): int
+    {
+        return (int) PaymentAllocation::query()->active()->where('payment_type', 'point_settlement')
+            ->where('receivable_type', $invoice->getMorphClass())->where('receivable_id', $invoice->getKey())->sum('amount');
     }
 
     /**

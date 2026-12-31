@@ -109,11 +109,13 @@ final class SettlementService
         return (int) $document->getAttribute($this->foreignTotalColumn($document)) - (int) ($document->getAttribute('fc_down_payment_total') ?? 0);
     }
 
-    public function hasAllocations(Model $document): bool
+    /** @param  list<string>  $exceptTypes  payment types that do not count */
+    public function hasAllocations(Model $document, array $exceptTypes = []): bool
     {
         return PaymentAllocation::query()->active()
             ->where('receivable_type', $document->getMorphClass())
             ->where('receivable_id', $document->getKey())
+            ->whereNotIn('payment_type', $exceptTypes)
             ->exists();
     }
 

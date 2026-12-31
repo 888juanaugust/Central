@@ -17,5 +17,8 @@ final readonly class SettledPiece
     /** A discount on the receipt, or a write-off: settled without money. */
     public const DISCOUNT = 'discount';
 
+    /** What the customer's points paid of it: settled without money too. */
+    public const POINTS = 'points';
+
     public function __construct(public string $by, public int $amount, public CarbonImmutable $on) {}
 }

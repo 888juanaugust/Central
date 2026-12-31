@@ -6,6 +6,7 @@ namespace App\Client\Domain\Points;
 
 use App\Client\Domain\Companies\CompanyContext;
 use App\Client\Models\CustomerPointEntry;
+use App\Client\Models\PointSettlement;
 use App\Domain\Inventory\Costing\Recoster;
 use App\Models\CashBank\Giro;
 use App\Models\GeneralLedger\Posting;
@@ -41,6 +42,7 @@ final class PointsWatch
             'sales_down_payment' => $this->points->deducting([$id]),
             'giro' => $this->ofGiro($id),
             'sales_return' => $this->ofReturn($id),
+            'point_settlement' => PointSettlement::query()->whereKey($id)->where('source_type', 'sales_invoice')->pluck('source_id')->all(),
             default => [],
         };
         foreach (array_unique($invoices) as $invoiceId) {

@@ -54,10 +54,11 @@ final class SpentPoints
             ->groupBy('source_id', 'rate')->havingRaw('sum(points) <> 0')
             ->selectRaw('source_id, rate, -sum(points) as points')->toBase()->get()->keyBy('source_id');
 
+        $taken = $standing->isEmpty() ? [] : PointSettlements::takenFrom($orderIds);
         $found = [];
         foreach ($orderIds as $id) {
             $row = $standing->get($id);
-            $found[$id] = $row === null ? new PointsOnOrder : new PointsOnOrder((int) $row->points, 0, (int) $row->rate);
+            $found[$id] = $row === null ? new PointsOnOrder : new PointsOnOrder((int) $row->points, $taken[$id] ?? 0, (int) $row->rate);
         }
 
         return $found;

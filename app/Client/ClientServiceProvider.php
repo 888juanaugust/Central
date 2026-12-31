@@ -73,6 +73,7 @@ class ClientServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/config/orders.php', 'orders');
         $this->mergeConfigFrom(__DIR__.'/config/stock.php', 'stock');
         $this->mergeConfigFrom(__DIR__.'/config/ops.php', 'ops');
+        $this->mergeConfigFrom(__DIR__.'/config/points.php', 'points');
         // Several companies, a schema each, sharing the staff logins.
         $this->app->register(CompaniesServiceProvider::class);
         // The buyer portal: a second panel on the customer guard (sub-project 4).

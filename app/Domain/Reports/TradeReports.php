@@ -178,6 +178,18 @@ final class TradeReports
         return $rows;
     }
 
+    /** @var array<string, \Closure(string, int, Period): iterable<array{id: string, trans_date: string, order: int, number: string, kind: string, charge: ?int, payment: ?int}>> */
+    private static array $statementSources = [];
+
+    /**
+     * A module adds what it settles by a document of its own to the statements: called with the party ('customer' or
+     * 'vendor'), its id and the period, for a statement in the base currency.
+     */
+    public static function alsoOnStatement(string $module, \Closure $entries): void
+    {
+        self::$statementSources[$module] = $entries;
+    }
+
     /** @return Collection<int, array{id: string, trans_date: string, order: int, number: string, kind: string, charge: ?int, payment: ?int}> up to the period's end */
     private static function statementEntries(string $party, int $partyId, Period $period, ?int $currencyId): Collection
     {
@@ -206,6 +218,11 @@ final class TradeReports
             ->when($period->branchId, fn (Builder $q) => $q->where('branch_id', $period->branchId))
             ->when($foreign, fn (Builder $q) => $q->where('currency_id', $currencyId))->get() as $opening) {
             $out->push(['id' => 'opening_balance:'.$opening->id, 'trans_date' => $opening->trans_date->toDateString(), 'order' => 0, 'number' => $opening->postingNumber(), 'kind' => __('Opening balance'), 'charge' => (int) ($foreign ? $opening->fc_amount : $opening->amount), 'payment' => null]);
+        }
+        foreach ($foreign ? [] : self::$statementSources as $entries) {
+            foreach ($entries($party, $partyId, $period) as $entry) {
+                $out->push($entry);
+            }
         }
 
         return $out;

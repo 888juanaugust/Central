@@ -166,6 +166,7 @@
     ":number takes at most :points points: more would be worth more than the order.": ":number menerima paling banyak :points poin: lebih dari itu melebihi nilai pesanan.",
     ":number was already sent to the customer; send it again?": ":number sudah dikirim ke pelanggan; kirim lagi?",
     ":number was already sent; use \"Send again\" to repeat it.": ":number sudah dikirim; gunakan \"Kirim lagi\" untuk mengulanginya.",
+    ":number was changed while it was being approved. Look at it again.": ":number berubah saat sedang disetujui. Periksa lagi.",
     ":number was entered by another user; changing it takes the \"edit other users' transactions\" right.": ":number dimasukkan oleh pengguna lain; mengubahnya memerlukan hak \"ubah transaksi pengguna lain\".",
     ":number was revised; only the Owner approves a revised invoice.": ":number sudah direvisi; hanya Owner yang menyetujui faktur yang direvisi.",
     ":number, due :date": ":number, jatuh tempo :date",

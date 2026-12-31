@@ -136,4 +136,10 @@ return [
     'slug' => 'Short name',
     'user_id' => 'Login',
     'photos' => 'Photos',
+    'starts_on' => 'Starts on',
+    'enabled' => 'Switched on',
+    'purchase_per_point' => 'Purchases for one point (Rp)',
+    'value_per_point' => 'One point is worth (Rp)',
+    'return_percent' => 'Points taken back on a return (%)',
+    'months' => 'Points last (months)',
 ];

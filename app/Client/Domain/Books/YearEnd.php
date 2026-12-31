@@ -99,7 +99,7 @@ final class YearEnd
         $checks[] = new YearEndCheck('counts', __('The year\'s semester counts are approved'), $semesters->isNotEmpty() && $unapproved === 0,
             $semesters->isEmpty() ? __('No semester count sheet was made this year') : ($unapproved > 0 ? __(':n count(s) still open', ['n' => $unapproved]) : null));
 
-        $findings = $this->integrity->findings();
+        $findings = $this->integrity->books();
         $checks[] = new YearEndCheck('integrity', __('The ledgers reconcile'), $findings === [], $findings === [] ? null : __(':n finding(s) on the Operations screen', ['n' => count($findings)]));
 
         return $checks;

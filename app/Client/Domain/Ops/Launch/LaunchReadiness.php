@@ -202,7 +202,7 @@ class LaunchReadiness
 
     private function integrity(): LaunchCheck
     {
-        $count = count($this->integrity->findings());
+        $count = count($this->integrity->books());
 
         return LaunchCheck::checked('integrity', __('Ledger integrity'), __('Every cache agrees with its ledger.'), $count === 0, $count === 0 ? null : __(':count difference(s)', ['count' => $count]), 'php artisan central:integrity');
     }

@@ -17,7 +17,7 @@ class IntegrityCommand extends Command
 {
     protected $signature = 'central:integrity {--notify : Mail the administrators when there are findings}';
 
-    protected $description = 'Check the journal, the stock cache, the settlement cache and the reservations against their ledgers';
+    protected $description = 'Check the journal, the stock cache, the settlement cache, the reservations and the customer points against their ledgers';
 
     public function handle(LedgerIntegrity $integrity): int
     {

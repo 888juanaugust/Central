@@ -114,20 +114,20 @@ final class ReturnedGoods
     }
 
     /**
-     * The lines of the invoices, in the order returned pieces fill them.
+     * The lines of the invoices that earn, in the order returned pieces fill them.
      *
      * @param  list<int>  $invoices
      * @return list<array{invoice: int, delivery: ?int, item: int, net: int, sold: BigDecimal, left: BigDecimal}>
      */
     private function sold(array $invoices): array
     {
-        $documents = $this->posted(SalesInvoice::query())->whereIn('id', $invoices)->with('lines')->orderBy('trans_date')->orderBy('id')->get();
+        $documents = $this->posted(SalesInvoice::query())->whereIn('id', $invoices)->with('lines.item')->orderBy('trans_date')->orderBy('id')->get();
         $deliveries = DeliveryLine::query()->whereIn('id', $documents->pluck('lines')->flatten()->where('source_line_type', 'delivery_line')->pluck('source_line_id'))->pluck('delivery_id', 'id');
         $sold = [];
         foreach ($documents as $document) {
             foreach ($document->lines as $line) {
                 $pieces = BigDecimal::of((string) $line->base_quantity);
-                if ($pieces->isPositive()) {
+                if ($pieces->isPositive() && InvoicePoints::earns($line)) {
                     $delivery = $line->source_line_type === 'delivery_line' ? $deliveries->get($line->source_line_id) : null;
                     $sold[] = ['invoice' => (int) $document->id, 'delivery' => $delivery === null ? null : (int) $delivery, 'item' => (int) $line->item_id, 'net' => $line->netAmount(), 'sold' => $pieces, 'left' => $pieces];
                 }

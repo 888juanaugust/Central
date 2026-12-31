@@ -1064,6 +1064,7 @@
     "Employment status": "Status kepegawaian",
     "Ends": "Selesai",
     "Ends on": "Berakhir pada",
+    "Ends the change planned from :date (:what) as well: enter it here too if it should go on.": "Perubahan yang direncanakan mulai :date (:what) ikut berakhir: isikan di sini juga bila tetap berlaku.",
     "Ends within :n days": "Berakhir dalam :n hari",
     "Enter an amount above zero.": "Isi nilai lebih dari nol.",
     "Enter an amount.": "Isi nilai.",

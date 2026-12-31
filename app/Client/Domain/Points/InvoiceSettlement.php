@@ -32,9 +32,12 @@ final class InvoiceSettlement
             array_push($pieces, ...$this->deducted($use));
         }
 
+        $from = $this->day($invoice->trans_date);
+
         return new SettledInvoice(
-            settledOn: $this->reached($pieces, (int) $invoice->total, $this->day($invoice->trans_date)),
-            dueOn: $this->dueDates->of($invoice),
+            settledOn: $this->reached($pieces, (int) $invoice->total, $from),
+            // The term counts from the delivery: an invoice made after it ran out can still be paid on its own day.
+            dueOn: $this->dueDates->of($invoice)->max($from),
             money: $this->sum($pieces, SettledPiece::MONEY),
             lowering: $this->sum($pieces, SettledPiece::DISCOUNT),
         );

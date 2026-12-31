@@ -159,6 +159,17 @@ final class CustomerPointsScreenTest extends TestCase
         $form->fillForm(['enabled' => false])->assertMountedActionModalSee(__(':points unused points. They are kept and go on expiring, but while points are off nobody uses them.', ['points' => '340']));
     }
 
+    public function test_the_form_warns_that_a_later_change_ends_the_one_planned_before_it(): void
+    {
+        $this->pointsOn();
+        app(PointSettings::class)->save(['starts_on' => '2026-12-01', 'enabled' => true, 'purchase_per_point' => 200_000, 'value_per_point' => 1_000, 'return_percent' => 100, 'months' => 12], $this->owner);
+        $ends = __('Ends the change planned from :date (:what) as well: enter it here too if it should go on.', ['date' => '1 Dec 2026', 'what' => __('1 point for every :purchase', ['purchase' => 'Rp 200.000'])]);
+
+        $form = $this->screen()->mountAction('settings')->assertMountedActionModalDontSee($ends);
+        $form->fillForm(['starts_on' => '2027-02-01'])->assertMountedActionModalSee($ends);
+        $form->fillForm(['starts_on' => '2026-12-01'])->assertMountedActionModalDontSee($ends);
+    }
+
     public function test_each_role_sees_its_own_customers(): void
     {
         $this->pointsOn();

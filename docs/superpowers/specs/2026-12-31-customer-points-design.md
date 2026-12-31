@@ -314,6 +314,12 @@ earned or used, points on orders already placed stay on them, and expiry goes on
   dated while points were off, but settled while they are on, earns at the rate of its own date, or at
   the rate of the day it was settled when none stood then. A return dated before the first settings
   uses the percentage of the day the invoice was settled.
+- **The due date is never before the invoice itself.** The term counts from the delivery, so an invoice
+  without a term, or made after its term ran out, is due before its own date; it earns when it is paid
+  on its own date.
+- **A due date typed wrong** may be put right on the day it was entered, even when it has passed. A day
+  later the rule on moving it after it passed holds, and that invoice earns nothing.
+- **Services do not earn.** A line whose item is a service (freight, a repair) counts as a charge.
 - **Discounts.** A discount given on a down payment's receipt lowers, in proportion, the value of the
   invoice that deducts it.
 - **Returns.** Goods returned on a delivery are shared out over the invoices of that delivery, together
@@ -321,7 +327,9 @@ earned or used, points on orders already placed stay on them, and expiry goes on
   100 percent a full return takes back more than the invoice gave.
 - **Settings.** A correction needs settings to exist, for the length of its expiry. A change of the
   settings works out again the invoices of active companies only. The settings form opens with today's
-  settings and starts today, so saving it replaces what was planned; the form says so.
+  settings and starts today, so saving it replaces what was planned; the form says so. Moved to a later
+  date, it also ends what was planned before that date, unless it is entered again; the form says that
+  too.
 - **The screens.** The totals above the list count the balances above zero; a customer below zero is
   listed with the negative number. The Points tab is hidden while points are off, for the Owner too.
   The history of the settings keeps replaced and ended changes, each with its state.

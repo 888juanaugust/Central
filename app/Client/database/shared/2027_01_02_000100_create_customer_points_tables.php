@@ -36,7 +36,7 @@ return new class extends Migration
             $table->unsignedBigInteger('customer_id');
             $table->foreignId('company_id')->constrained('companies')->restrictOnDelete();
             $table->string('kind', 12); // earned | taken_back | used | given_back | corrected
-            $table->integer('points'); // signed
+            $table->bigInteger('points'); // signed; at a low rate one invoice of billions gives billions
             $table->date('entry_date');
             $table->date('expires_on')->nullable();
             $table->string('lot', 80)->index(); // what expires together

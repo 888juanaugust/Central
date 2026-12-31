@@ -14,6 +14,7 @@ use App\Domain\CashBank\GiroService;
 use App\Domain\Documents\Accounts;
 use App\Domain\Posting\PostingService;
 use App\Models\Company\OpeningBalance;
+use App\Models\GeneralLedger\Posting;
 use App\Models\Sales\Customer;
 use App\Models\Sales\SalesDownPayment;
 use App\Models\Sales\SalesInvoice;
@@ -98,6 +99,24 @@ final class EarningTest extends TestCase
 
         $this->assertSame(2_165_000, $invoice->fresh()->total);
         $this->assertSame(15, $this->points());
+    }
+
+    public function test_a_service_on_the_invoice_does_not_earn(): void
+    {
+        $this->pointsOn();
+        $invoice = $this->billedWithService();
+        $this->pay($invoice, '2026-11-10');
+
+        $this->assertSame(2_220_000, $invoice->total);
+        $this->assertSame(15, $this->points(), 'the goods alone');
+    }
+
+    public function test_an_invoice_of_billions_at_the_lowest_rate_can_still_be_paid(): void
+    {
+        $this->pointsOn(rate: 1);
+        $this->pay($this->billed(10, price: 250_000_000), '2026-11-10');
+
+        $this->assertSame(2_500_000_000, $this->points());
     }
 
     public function test_nothing_before_the_start_nothing_while_off_and_nothing_afterwards_for_those(): void
@@ -272,6 +291,28 @@ final class EarningTest extends TestCase
         $this->docs->delete($receipt);
 
         $this->assertSame(40, $this->points());
+    }
+
+    public function test_a_new_cost_posts_the_invoices_again_and_leaves_the_points_alone(): void
+    {
+        $this->pointsOn();
+        $invoice = $this->billed();
+        $this->pay($invoice, '2026-11-10');
+        $posted = Posting::active()->where('posting_key', $invoice->postingKey())->value('id');
+        $held = 0;
+        DB::listen(function ($query) use (&$held): void {
+            $held += (int) in_array("customer-points:{$this->customer->id}", $query->bindings, true);
+        });
+        $this->stock($this->gudangJakarta, 50, date: '2026-10-02', cost: 130_000);
+
+        $this->assertNotSame($posted, Posting::active()->where('posting_key', $invoice->postingKey())->value('id'), 'posted again at the new cost');
+        $this->assertSame(0, $held, 'a cost changes no points: the customer is not held while the documents are posted');
+
+        $this->assertSame(15, $this->points());
+
+        $this->giveBack($invoice, 2, '2026-11-20');
+        $this->assertGreaterThan(0, $held);
+        $this->assertSame(12, $this->points(), 'a document made by a person is still looked at');
     }
 
     public function test_the_customer_is_held_before_the_payments_are_read(): void

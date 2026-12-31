@@ -10,6 +10,7 @@ use App\Client\Domain\Stock\DamagedGoods;
 use App\Client\Seeders\ScrapWarehouseSeeder;
 use App\Domain\Documents\PaymentMethod;
 use App\Domain\Shared\Enums\AccountType;
+use App\Domain\Shared\Enums\ItemType;
 use App\Models\GeneralLedger\Account;
 use App\Models\GeneralLedger\DocumentRevision;
 use App\Models\Sales\Delivery;
@@ -63,6 +64,16 @@ trait PointsFlow
     protected function billed(int $qty = 10, string $due = '2026-11-16', int $price = 150_000, ?string $date = null): SalesInvoice
     {
         return $this->invoice($qty, $price, date: $date, due: $due);
+    }
+
+    /** An invoice of ten pieces, with a service of 500.000 on it. */
+    protected function billedWithService(): SalesInvoice
+    {
+        $service = $this->sampleItem(['number' => 'SVC-1', 'name' => 'Ongkos kirim', 'item_type' => ItemType::Service]);
+        $invoice = $this->billed();
+        $this->revise($invoice, fn (SalesInvoice $invoice) => $invoice->lines()->create(['sort' => 1, 'item_id' => $service->id, 'quantity' => 1, 'unit_id' => $service->unit1_id, 'base_quantity' => 1, 'unit_price' => 500_000, 'tax_code_id' => $this->vat->id]));
+
+        return $invoice->fresh();
     }
 
     /** Changes a saved document as its edit page does. */
@@ -124,8 +135,8 @@ trait PointsFlow
         return $delivery->fresh();
     }
 
-    /** An invoice of so many pieces of a delivery. */
-    protected function billedFrom(Delivery $delivery, int $qty, string $on, string $due = '2026-11-16'): SalesInvoice
+    /** An invoice of so many pieces of a delivery; with no due date given, the term counts from the delivery. */
+    protected function billedFrom(Delivery $delivery, int $qty, string $on, ?string $due = '2026-11-16'): SalesInvoice
     {
         $line = $delivery->lines()->first();
         $invoice = SalesInvoice::query()->create(['number' => 'INV-'.uniqid(), 'trans_date' => $on, 'due_date' => $due, 'customer_id' => $delivery->customer_id, 'branch_id' => $delivery->branch_id, 'taxable' => true, 'inclusive_tax' => false, 'created_by' => $this->owner->id]);

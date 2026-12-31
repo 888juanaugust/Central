@@ -53,6 +53,18 @@ final class ReturnPointsTest extends TestCase
         $this->assertSame(15, $this->points('2026-11-19'), 'still his the day before');
     }
 
+    public function test_a_service_on_the_invoice_changes_nothing_for_the_goods_that_come_back(): void
+    {
+        $invoice = $this->billedWithService();
+        $this->pay($invoice, '2026-11-10');
+
+        $this->giveBack($invoice, 2, '2026-11-20');
+        $this->assertSame(12, $this->points());
+
+        $this->giveBack($invoice, 8, '2026-11-21');
+        $this->assertSame(0, $this->points(), 'all the goods are back: nothing is left for the service');
+    }
+
     public function test_a_return_before_the_payment_ends_the_same(): void
     {
         $invoice = $this->billed();

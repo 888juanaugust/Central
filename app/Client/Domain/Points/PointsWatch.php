@@ -6,6 +6,7 @@ namespace App\Client\Domain\Points;
 
 use App\Client\Domain\Companies\CompanyContext;
 use App\Client\Models\CustomerPointEntry;
+use App\Domain\Inventory\Costing\Recoster;
 use App\Models\CashBank\Giro;
 use App\Models\GeneralLedger\Posting;
 use App\Models\Sales\SalesReturn;
@@ -14,7 +15,9 @@ use Illuminate\Database\Query\Builder;
 
 /**
  * Told of every posting, the new one and the one it replaces: works out again
- * the points of each invoice the document may have changed them for.
+ * the points of each invoice the document may have changed them for. Not of
+ * the documents posted again for a new cost: a cost changes no points, and
+ * their customers would all be held until the last one is posted.
  */
 final class PointsWatch
 {
@@ -23,11 +26,12 @@ final class PointsWatch
         private readonly InvoicePoints $points,
         private readonly ReturnedGoods $returned,
         private readonly CompanyContext $companies,
+        private readonly Recoster $recoster,
     ) {}
 
     public function touched(Posting $posting): void
     {
-        if ($this->settings->startedOn() === null) {
+        if ($this->recoster->isRunning() || $this->settings->startedOn() === null) {
             return;
         }
         $id = (int) $posting->document_id;

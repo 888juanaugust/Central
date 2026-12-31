@@ -32,7 +32,7 @@ final class PointsWatch
         }
         $id = (int) $posting->document_id;
         $invoices = match ($posting->document_type) {
-            'sales_invoice' => [$id],
+            'sales_invoice' => $this->returned->sharing($id),
             'sales_receipt' => $this->points->settledBy($this->allocations()->where('posting_id', $posting->id)),
             'sales_down_payment' => $this->points->deducting([$id]),
             'giro' => $this->ofGiro($id),
@@ -60,7 +60,8 @@ final class PointsWatch
         $before = CustomerPointEntry::query()->where('company_id', $company)->where('source_type', 'sales_return')->where('source_id', $id)
             ->distinct()->pluck('lot')->map(InvoicePoints::invoiceOf(...))->filter()->values()->all();
 
-        return [...($return === null ? [] : $this->returned->invoicesOf($return)), ...$before];
+        // Pieces of a delivery one invoice no longer takes go to the next.
+        return array_merge(...array_map($this->returned->sharing(...), [...($return === null ? [] : $this->returned->invoicesOf($return)), ...$before]));
     }
 
     private function allocations(): Builder

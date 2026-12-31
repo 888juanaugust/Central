@@ -8,6 +8,7 @@ use App\Client\Domain\Points\PointSettings;
 use App\Client\Domain\Points\PointsWatch;
 use App\Client\Models\CustomerPointEntry;
 use App\Client\Models\TeamCustomer;
+use App\Client\Screens\CentralScreen;
 use App\Domain\Shared\RecordInUse;
 use App\Models\GeneralLedger\Posting;
 use App\Models\Sales\Customer;
@@ -28,7 +29,7 @@ final class PointsModule extends BaseModule
 
     public static function menuKeys(): array
     {
-        return [];
+        return [CentralScreen::CustomerPoints];
     }
 
     public static function boot(ModuleContext $context): void

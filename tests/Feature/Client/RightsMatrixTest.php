@@ -114,6 +114,16 @@ class RightsMatrixTest extends TestCase
         $this->assertSame([], $this->rights(CentralGroups::FINANCE, CentralScreen::OrderApprovals));
     }
 
+    public function test_customer_points_are_read_by_whoever_reads_the_customers_credit(): void
+    {
+        foreach ([CentralGroups::SALES, CentralGroups::MARKETING, CentralGroups::MANAGER, CentralGroups::FINANCE] as $role) {
+            $this->assertEqualsCanonicalizing(['view', 'print'], $this->rights($role, CentralScreen::CustomerPoints), "{$role} reads the points; only the Owner changes them");
+        }
+        foreach ([CentralGroups::PURCHASING, CentralGroups::WAREHOUSE] as $role) {
+            $this->assertSame([], $this->rights($role, CentralScreen::CustomerPoints), "{$role} sees no points");
+        }
+    }
+
     public function test_finance_keeps_the_employees_and_runs_the_pay(): void
     {
         $all = ['view', 'create', 'update', 'delete', 'print'];

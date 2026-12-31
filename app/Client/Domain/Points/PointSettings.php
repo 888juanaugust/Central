@@ -11,6 +11,7 @@ use App\Domain\Audit\Auditor;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -23,6 +24,15 @@ use RuntimeException;
  */
 final class PointSettings
 {
+    /** What became of a change: still to come, in force today, over, or replaced by a later one before its day was out. */
+    public const PLANNED = 'planned';
+
+    public const IN_FORCE = 'in_force';
+
+    public const ENDED = 'ended';
+
+    public const REPLACED = 'replaced';
+
     /** @var list<PointTerms>|null every change, the latest first */
     private ?array $changes = null;
 
@@ -65,6 +75,26 @@ final class PointSettings
             $this->byStart(),
             fn (PointTerms $terms): bool => $terms->startsOn->toDateString() > $today && $this->on($terms->startsOn) === $terms,
         ));
+    }
+
+    /** @return Collection<int, array{setting: CustomerPointSetting, state: string}> every change ever saved, the latest first */
+    public function history(): Collection
+    {
+        $today = self::day(today());
+        $soonest = null; // the earliest start among the changes saved later
+
+        return CustomerPointSetting::query()->with('creator')->orderByDesc('id')->get()->toBase()->map(function (CustomerPointSetting $setting) use ($today, &$soonest): array {
+            $start = $setting->starts_on->toDateString();
+            $state = match (true) {
+                $soonest !== null && $soonest <= $start => self::REPLACED,
+                $start > $today => self::PLANNED,
+                $soonest !== null && $soonest <= $today => self::ENDED,
+                default => self::IN_FORCE,
+            };
+            $soonest = $soonest === null ? $start : min($soonest, $start);
+
+            return ['setting' => $setting, 'state' => $state];
+        });
     }
 
     /**

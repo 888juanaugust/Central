@@ -118,6 +118,27 @@ final class PointSettingsTest extends TestCase
         $this->assertSame(['2027-02-01'], $this->planned(), 'a change that has started is no longer planned');
     }
 
+    public function test_the_history_says_what_became_of_each_change(): void
+    {
+        $this->save(['starts_on' => '2026-10-01']); // changed again the same day
+        $this->save(['starts_on' => '2026-10-01', 'value_per_point' => 900]);
+        $this->travelTo('2026-10-05 09:00:00');
+        $this->save(['starts_on' => '2026-10-05']);
+        $this->save(['starts_on' => '2026-12-01']);
+        $this->save(['starts_on' => '2026-11-01']); // replaces December
+        $this->save(['starts_on' => '2027-01-01']);
+
+        $history = $this->settings()->history()->map(fn (array $row): array => [$row['setting']->starts_on->toDateString(), $row['state']])->all();
+        $this->assertSame([
+            ['2027-01-01', PointSettings::PLANNED],
+            ['2026-11-01', PointSettings::PLANNED],
+            ['2026-12-01', PointSettings::REPLACED],
+            ['2026-10-05', PointSettings::IN_FORCE],
+            ['2026-10-01', PointSettings::ENDED],
+            ['2026-10-01', PointSettings::REPLACED],
+        ], $history, 'the latest change first');
+    }
+
     public function test_the_start_date_stays_when_points_are_switched_off_and_on_again(): void
     {
         $this->save();

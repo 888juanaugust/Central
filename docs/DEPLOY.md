@@ -110,7 +110,7 @@ schedule, each entry once at a time and on one server (Redis holds the lock):
 | every 10 minutes | `central:security-watch --alert`: the Activity Log read for guessed passwords, a new address, rights moved, the segregation switch, the price brake, a changed receipt |
 | 00:30 | `central:debt-notices` |
 | 01:00 | `central:prune-carts` |
-| 01:30 | `central:integrity --notify`: the books against their caches, mailed while a drift stands |
+| 01:30 | `central:integrity --notify`: the books against their caches, and customer points against their documents, mailed while a drift stands |
 | 02:15 | `central:backup`: dump, encrypt, store, verify, prune |
 | 06:00 | `erp:recurring` |
 | last day of the month 23:30 | `erp:depreciate` |
@@ -164,6 +164,19 @@ read afresh, migrates (migrations only ever add), relinks
 `public/storage`, clears the cached config before rebuilding it, restarts the workers,
 takes the maintenance page down and prints the launch check. On a failure it lifts the
 maintenance page only when the code on disk can still serve.
+
+An update that brings a new screen gives nobody but the administrators its rights, because the
+access groups may have been changed since they were seeded. Apply the roles again, in each
+company; the first line only shows what would change, rights changed by hand included:
+
+```bash
+php artisan central:reshape-groups --dry-run --in-company=<slug>
+php artisan central:reshape-groups --in-company=<slug>
+```
+
+The update with customer points (Customer Points under Sales) is one of these. Points
+themselves stay off until the Owner switches them on, on that screen; leave them off until
+customers can use them.
 
 ### Several companies
 
@@ -238,7 +251,9 @@ once per critical incident. An intrusion, or the suspicion of one, is
   fixed; every job is idempotent.
 - **Integrity drift.** `php artisan central:integrity` names the row and the difference.
   Find the document that caused it (the activity log, the postings) before touching any
-  number; the caches are rebuilt by re-posting the document, never by hand.
+  number; the caches are rebuilt by re-posting the document, never by hand. A line on an
+  invoice's customer points is put right the same way: re-posting the invoice or one of its
+  receipts works its points out again.
 - **Vite manifest missing** (every page a 500 after a deploy). The build died, usually out
   of memory: `NODE_OPTIONS=--max-old-space-size=1024 npm run build`, then `php artisan
   optimize && php artisan up`.

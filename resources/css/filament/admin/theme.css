@@ -2493,6 +2493,13 @@ html.ae-framed .ae-home {
 
 /* The customer's credit tab: where the customer stands, in words and an icon, then the figures. */
 .ae-customer-credit { display: grid; gap: var(--ae-gap-card); }
+/* Customer points: the tab's history scrolls inside its card and never widens the page; a document that opens is written in the accent. */
+.ae-customer-points { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ae-gap-card); }
+.ae-document-link .fi-ta-text-item { color: var(--ae-accent); }
+.ae-table-scroll { overflow-x: auto; border-radius: var(--ae-radius-sm); }
+.ae-table-scroll:focus-visible { outline: 2px solid var(--ae-focus-ring); outline-offset: 2px; }
+.ae-table-scroll .ae-chart-table { min-width: max-content; white-space: nowrap; }
+.ae-chart-table .fi-badge { display: inline-flex; margin-inline-start: 6px; }
 .ae-standing { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0; padding: 6px 12px; border-radius: var(--ae-radius-sm); font-size: 13px; line-height: 20px; font-weight: 600; }
 .ae-standing-icon { width: 18px; height: 18px; flex: none; }
 .ae-standing--good { background: var(--ae-success-bg); color: var(--ae-success-fg); }
@@ -2500,6 +2507,7 @@ html.ae-framed .ae-home {
 .ae-standing--danger { background: var(--ae-danger-bg); color: var(--ae-danger-fg); }
 @media (max-width: 1279.98px) { .ae-report-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767.98px) { .ae-report-figures, .ae-report-figures--fit { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ae-hbar { grid-template-columns: minmax(0, 7rem) 1fr auto; } }
+@media (max-width: 767.98px) { .ae-report-figures--stack { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .ae-hbar-fill, .ae-vbar-fill { transition: none; } .ae-chart-tip { transition: none; } }
 @media (forced-colors: active) { .ae-hbar-fill, .ae-vbar-fill { background: CanvasText; } .ae-chart-tip { border: 1px solid CanvasText; } }
 

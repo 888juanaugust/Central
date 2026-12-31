@@ -28,6 +28,8 @@ return [
     'approval' => ['not_required' => 'Tidak perlu', 'awaiting' => 'Menunggu persetujuan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'],
     'access_type' => ['operator' => 'Operator', 'administrator' => 'Administrator'],
     'period' => ['open' => 'Terbuka', 'closed' => 'Ditutup'],
+    'point_entry' => ['earned' => 'Didapat', 'taken_back' => 'Diambil', 'used' => 'Dipakai', 'given_back' => 'Dikembalikan', 'corrected' => 'Koreksi'],
+    'point_settings' => ['planned' => 'Direncanakan', 'in_force' => 'Berlaku', 'ended' => 'Berakhir', 'replaced' => 'Diganti'],
     'opname' => ['draft' => 'Draf', 'approved' => 'Disetujui', 'open' => 'Terbuka', 'closed' => 'Ditutup', 'pending' => 'Menunggu', 'processed' => 'Diproses'],
     'target_type' => ['per_item' => 'Per barang', 'per_category' => 'Per kategori barang', 'per_salesman' => 'Per penjual', 'per_month' => 'Per bulan'],
     'budget_scope' => ['general' => 'Umum'],

@@ -28,6 +28,8 @@ return [
     'approval' => ['not_required' => 'Not required', 'awaiting' => 'Awaiting approval', 'approved' => 'Approved', 'rejected' => 'Rejected'],
     'access_type' => ['operator' => 'Operator', 'administrator' => 'Administrator'],
     'period' => ['open' => 'Open', 'closed' => 'Closed'],
+    'point_entry' => ['earned' => 'Earned', 'taken_back' => 'Taken back', 'used' => 'Used', 'given_back' => 'Given back', 'corrected' => 'Corrected'],
+    'point_settings' => ['planned' => 'Planned', 'in_force' => 'In force', 'ended' => 'Ended', 'replaced' => 'Replaced'],
     'opname' => ['draft' => 'Draft', 'approved' => 'Approved', 'open' => 'Open', 'closed' => 'Closed', 'pending' => 'Pending', 'processed' => 'Processed'],
     'target_type' => ['per_item' => 'Per item', 'per_category' => 'Per item category', 'per_salesman' => 'Per salesperson', 'per_month' => 'Per month'],
     'budget_scope' => ['general' => 'General'],

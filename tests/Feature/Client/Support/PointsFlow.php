@@ -99,14 +99,14 @@ trait PointsFlow
         return $this->pay($invoice, $on, header: ['payment_method' => PaymentMethod::Cheque, 'cheque_no' => 'GR-'.uniqid(), 'cheque_date' => $on]);
     }
 
-    /** Goods of the invoice back on a date, into the good or the damaged-goods warehouse. */
-    protected function giveBack(SalesInvoice $invoice, int $qty, string $on, bool $damaged = false): SalesReturn
+    /** Goods of an invoice, or of a delivery, back on a date, into the good or the damaged-goods warehouse. */
+    protected function giveBack(SalesInvoice|Delivery $source, int $qty, string $on, bool $damaged = false): SalesReturn
     {
-        $line = $invoice->lines()->first();
-        $return = SalesReturn::query()->create(['number' => 'SR-'.uniqid(), 'trans_date' => $on, 'customer_id' => $invoice->customer_id, 'branch_id' => $invoice->branch_id, 'return_type' => 'invoice', 'source_type' => 'sales_invoice', 'source_id' => $invoice->id,
-            'taxable' => $invoice->taxable, 'inclusive_tax' => $invoice->inclusive_tax, 'created_by' => $this->owner->id]);
+        $line = $source->lines()->first();
+        $return = SalesReturn::query()->create(['number' => 'SR-'.uniqid(), 'trans_date' => $on, 'customer_id' => $source->customer_id, 'branch_id' => $source->branch_id, 'return_type' => $source instanceof Delivery ? 'delivery' : 'invoice',
+            'source_type' => $source->getMorphClass(), 'source_id' => $source->id, 'taxable' => $source->taxable, 'inclusive_tax' => $source->inclusive_tax, 'created_by' => $this->owner->id]);
         $return->lines()->create(['sort' => 0, 'item_id' => $line->item_id, 'quantity' => $qty, 'unit_id' => $line->unit_id, 'base_quantity' => $qty, 'unit_price' => $line->unit_price, 'tax_code_id' => $line->tax_code_id,
-            'warehouse_id' => $damaged ? DamagedGoods::warehouseFor($invoice->branch_id)->id : $line->warehouse_id]);
+            'warehouse_id' => $damaged ? DamagedGoods::warehouseFor($source->branch_id)->id : $line->warehouse_id]);
         $return->refreshTotal();
         $this->docs->created($return);
 

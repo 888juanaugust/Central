@@ -9,6 +9,7 @@ use App\Models\CashBank\Giro;
 use App\Models\GeneralLedger\Posting;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesInvoiceDownPayment;
+use App\Models\Sales\SalesInvoiceLine;
 use App\Models\Sales\SalesReturn;
 use App\Models\Settlement\PaymentAllocation;
 use Brick\Math\BigInteger;
@@ -18,9 +19,9 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The points an invoice of the open company gives its customer, worked out
- * from the documents every time one of them changes, and written to the ledger
- * where that says something else. Never added to by hand.
+ * The points an invoice of the open company gives its customer, less those of
+ * the goods that came back. Worked out from the documents every time one of
+ * them changes, and written to the ledger where that says something else.
  */
 final class InvoicePoints
 {
@@ -60,25 +61,41 @@ final class InvoicePoints
             return [];
         }
         // The rate of the invoice's own date; one dated while points were off and no rate stood takes the day's.
-        $rate = $this->settings->on($invoice->trans_date)->purchasePerPoint ?? $terms->purchasePerPoint;
-        $earned = $this->earned($invoice, $settled, (int) $rate);
+        $rate = (int) ($this->settings->on($invoice->trans_date)->purchasePerPoint ?? $terms->purchasePerPoint);
+        $net = $invoice->lines()->get()->sum(fn (SalesInvoiceLine $line): int => $line->netAmount());
+        $earned = $this->earned($net, (int) $invoice->total, $settled->lowering, $rate);
         if ($earned <= 0) {
             return [];
         }
-
-        return [new PointRow(
+        $row = fn (string $kind, int $points, CarbonImmutable $on, SalesInvoice|SalesReturn $source, ?CarbonImmutable $expiresOn = null, ?int $rate = null): PointRow => new PointRow(
             customerId: (int) $invoice->customer_id,
             companyId: $this->companyId(),
-            kind: PointLedger::EARNED,
-            points: $earned,
-            on: $settled->settledOn,
+            kind: $kind,
+            points: $points,
+            on: $on,
             lot: self::lot($this->companyId(), (int) $invoice->id),
-            expiresOn: $settled->settledOn->addMonthsNoOverflow($terms->months),
-            sourceType: 'sales_invoice',
-            sourceId: (int) $invoice->id,
-            sourceNumber: $invoice->number,
+            expiresOn: $expiresOn,
+            sourceType: $source->getMorphClass(),
+            sourceId: (int) $source->id,
+            sourceNumber: $source->number,
             rate: $rate,
-        )];
+        );
+
+        $rows = [$row(PointLedger::EARNED, $earned, $settled->settledOn, $invoice, $settled->settledOn->addMonthsNoOverflow($terms->months), $rate)];
+        $returned = BigInteger::zero();
+        $taken = 0;
+        foreach ($this->returned->of($invoice) as ['return' => $return, 'good_net' => $goodNet]) {
+            $on = CarbonImmutable::parse($return->trans_date);
+            $returned = $returned->plus(BigInteger::of($goodNet)->multipliedBy($this->settings->on($on)->returnPercent ?? $terms->returnPercent));
+            // Rounded on all that came back so far: pieces returned one by one take what they would have taken together.
+            $sofar = $returned->multipliedBy($earned)->dividedBy(BigInteger::of($net)->multipliedBy(100), RoundingMode::Floor)->toInt();
+            if ($sofar > $taken) {
+                $rows[] = $row(PointLedger::TAKEN_BACK, $taken - $sofar, $on->max($settled->settledOn), $return);
+                $taken = $sofar;
+            }
+        }
+
+        return $rows;
     }
 
     /** Makes the ledger say what the invoice's documents say now; an invoice that is gone gives nothing. */
@@ -135,15 +152,13 @@ final class InvoicePoints
     }
 
     /** One point for every full rate of the value before tax, less the share that was settled without money. */
-    private function earned(SalesInvoice $invoice, SettledInvoice $settled, int $rate): int
+    private function earned(int $net, int $total, int $lowering, int $rate): int
     {
-        $total = (int) $invoice->total;
         if ($rate <= 0 || $total <= 0) {
             return 0;
         }
-        $net = $invoice->lines()->get()->sum(fn ($line): int => $line->netAmount());
 
-        return BigInteger::of($net)->multipliedBy($total - $settled->lowering)->dividedBy(BigInteger::of($total)->multipliedBy($rate), RoundingMode::Floor)->toInt();
+        return BigInteger::of($net)->multipliedBy($total - $lowering)->dividedBy(BigInteger::of($total)->multipliedBy($rate), RoundingMode::Floor)->toInt();
     }
 
     private function isPosted(SalesInvoice $invoice): bool

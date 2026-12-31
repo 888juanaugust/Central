@@ -8,6 +8,7 @@ use App\Client\Modules\CompaniesModule;
 use App\Client\Modules\CustomersModule;
 use App\Client\Modules\OpsModule;
 use App\Client\Modules\OrdersModule;
+use App\Client\Modules\PointsModule;
 use App\Client\Modules\PortalModule;
 use App\Client\Modules\PriceListModule;
 use App\Client\Modules\SalespeopleModule;
@@ -39,6 +40,7 @@ return [
         CustomersModule::class,
         ClaimsModule::class,
         CollectionsModule::class,
+        PointsModule::class,
         WarehouseModule::class,
         PortalModule::class,
         SiteModule::class,

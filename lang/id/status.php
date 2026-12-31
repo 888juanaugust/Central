@@ -82,6 +82,7 @@ return [
         'portal_password_set' => 'Kata sandi portal diatur',
         'portal_password_reset' => 'Kata sandi portal diatur ulang',
         'portal_order_placed' => 'Pesanan portal dibuat',
+        'point_settings_changed' => 'Pengaturan poin pelanggan diubah',
         'price_list_published' => 'Daftar harga terbit',
         'price_list_import_discarded' => 'Unggahan daftar harga dibuang',
         'site_setting_changed' => 'Pengaturan situs diubah',

@@ -7,11 +7,11 @@ namespace App\Client\Domain\Companies;
 /**
  * Where a table lives. Several companies share one database: the `shared`
  * schema holds what every company has in common (the companies, the staff
- * logins and their assignments, sessions, the queue's and the cache's
- * tables); every other table lives once per company, in `company_<slug>`,
- * built by the same migrations. A connection's search path names the open
- * company's schema first and `shared` after it, so code reads its tables by
- * their plain names.
+ * logins and their assignments, the customers' points, sessions, the
+ * queue's and the cache's tables); every other table lives once per company,
+ * in `company_<slug>`, built by the same migrations. A connection's search
+ * path names the open company's schema first and `shared` after it, so code
+ * reads its tables by their plain names.
  */
 final class SharedSchema
 {
@@ -22,7 +22,7 @@ final class SharedSchema
     /** The tables of the shared schema. Every other table is a company's. */
     public const TABLES = [
         'users', 'sessions', 'password_reset_tokens', 'failed_jobs', 'job_batches', 'jobs',
-        'cache', 'cache_locks', 'companies', 'company_user',
+        'cache', 'cache_locks', 'companies', 'company_user', 'customer_point_settings', 'customer_point_entries',
     ];
 
     /** The base's migrations that build shared tables only; with app/Client/database/shared, the shared schema's migrations. */

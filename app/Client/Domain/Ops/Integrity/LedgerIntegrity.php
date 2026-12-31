@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Domain\Ops\Integrity;
 
 use App\Client\Domain\Points\InvoicePoints;
+use App\Client\Domain\Points\UsedPointsCheck;
 use App\Domain\Documents\PaymentStatus;
 use App\Domain\Inventory\Costing\CostEngine;
 use App\Domain\Pengaturan\BusinessRule;
@@ -46,10 +47,10 @@ class LedgerIntegrity
     /** @var list<class-string<Model>> documents with a paid_amount cache */
     public const SETTLED = [SalesInvoice::class, SalesReturn::class, SalesDownPayment::class, PurchaseInvoice::class, PurchaseReturn::class, PurchaseDownPayment::class, ExpenseAccrual::class, PayrollEntry::class, OpeningBalance::class];
 
-    public function __construct(private readonly CostEngine $costs, private readonly SettlementService $settlement, private readonly InvoicePoints $points) {}
+    public function __construct(private readonly CostEngine $costs, private readonly SettlementService $settlement, private readonly InvoicePoints $points, private readonly UsedPointsCheck $used) {}
 
     /**
-     * Everything, for the nightly run: working the points of every invoice out again takes too long for a page.
+     * Everything, for the nightly run: working the points of every document out again takes too long for a page.
      *
      * @return list<IntegrityFinding>
      */
@@ -179,10 +180,10 @@ class LedgerIntegrity
         return $findings;
     }
 
-    /** The points every invoice gave, less those its returned goods took back, equal what its documents say. @return list<IntegrityFinding> */
+    /** The points every invoice gave, less those its returned goods took back, and those used on orders equal what the documents say. @return list<IntegrityFinding> */
     private function points(): array
     {
-        return array_map(fn (array $drift): IntegrityFinding => new IntegrityFinding(self::POINTS, $drift['number'], "ledger {$drift['ledger']}, documents {$drift['documents']}"), $this->points->drift());
+        return array_map(fn (array $drift): IntegrityFinding => new IntegrityFinding(self::POINTS, $drift['number'], "ledger {$drift['ledger']}, documents {$drift['documents']}"), [...$this->points->drift(), ...$this->used->drift()]);
     }
 
     /** A foreign-currency document's status is derived from its foreign amounts; the base paid cache is still compared. */

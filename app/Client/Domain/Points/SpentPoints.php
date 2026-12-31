@@ -70,6 +70,21 @@ final class SpentPoints
         return $found;
     }
 
+    /** @return array<int, string> the number of each order the ledger has points on, by its id: those that are gone included */
+    public function orders(): array
+    {
+        return $this->ofCompany((new SalesOrder)->getMorphClass())->groupBy('source_id')->havingRaw('sum(points) <> 0')->orderBy('source_id')
+            ->selectRaw('source_id, max(source_number) as number')->toBase()->pluck('number', 'source_id')->all();
+    }
+
+    /** @return array<int, array{number: string, points: int}> what each return gave back, by its id: those that are gone included */
+    public function returns(): array
+    {
+        return $this->ofCompany((new SalesReturn)->getMorphClass())->where('kind', PointLedger::GIVEN_BACK)->groupBy('source_id')->orderBy('source_id')
+            ->selectRaw('source_id, max(source_number) as number, sum(points) as points')->toBase()->get()
+            ->mapWithKeys(fn ($row): array => [(int) $row->source_id => ['number' => (string) $row->number, 'points' => (int) $row->points]])->all();
+    }
+
     /** Uses so many of the customer's points on the order, at a value each. */
     public function use(SalesOrder $order, int $points, int $value, ?User $by = null): void
     {
@@ -140,7 +155,7 @@ final class SpentPoints
      */
     public function returnedBy(array $returnIds): Builder
     {
-        return $this->ledger->live()->where('company_id', $this->companyId())->where('kind', PointLedger::GIVEN_BACK)->where('source_type', (new SalesReturn)->getMorphClass())->whereIn('source_id', $returnIds);
+        return $this->ofCompany((new SalesReturn)->getMorphClass())->where('kind', PointLedger::GIVEN_BACK)->whereIn('source_id', $returnIds);
     }
 
     /**
@@ -208,7 +223,13 @@ final class SpentPoints
      */
     private function ofOrders(array $orderIds): Builder
     {
-        return $this->ledger->live()->where('company_id', $this->companyId())->where('source_type', (new SalesOrder)->getMorphClass())->whereIn('source_id', $orderIds);
+        return $this->ofCompany((new SalesOrder)->getMorphClass())->whereIn('source_id', $orderIds);
+    }
+
+    /** @return Builder<CustomerPointEntry> the lines the open company's documents of a type stand behind */
+    private function ofCompany(string $type): Builder
+    {
+        return $this->ledger->live()->where('company_id', $this->companyId())->where('source_type', $type);
     }
 
     private function companyId(): int

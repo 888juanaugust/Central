@@ -1,6 +1,6 @@
 # Customer points, stage 2: points on an order, paying its invoice — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Staff put a customer's points on an order that waits for approval; the points leave the balance at once, pay the order's invoices, and come back when the order ends otherwise or the goods return.
 
@@ -84,7 +84,7 @@ The spec left these open. Task 10 writes them into it.
 - `set()`, in one transaction: lock the order's current approval request, then the order's row; refuse unless points are on today, the order waits for approval, its currency is the base currency, and the user has the Edit right on Sales Orders; `DocumentRepository::beforeUpdate($order)` for the own-document, branch and date rules of any edit; lock the customer's points; refuse a number below 0, below `taken`, or above `most()`. With the value unchanged, or part already taken, only the difference is written; otherwise all open points come back and the new number is used at today's value. Then `ApprovalEngine::forget` and `sync`, `edited_by` of the new request set to the user, and audit action `order_points_changed` (with its label in `lang/{en,id}/status.php`) with before and after.
 - `PointsFlow` gains `given(int $points, string $on = '2026-10-01', int $months = 12): void` (the Owner's correction on that day), `putOn(SalesOrder $order, int $points, ?User $by = null): PointsOnOrder`, `accepted(SalesOrder $order): SalesOrder` (approved by the marketing seat).
 
-- [ ] **Step 1: Write the failing tests** (an order of 10 × 150_000: total 1_665_000; value 1_000; 440 points unless said otherwise).
+- [x] **Step 1: Write the failing tests** (an order of 10 × 150_000: total 1_665_000; value 1_000; 440 points unless said otherwise).
   - `test_points_leave_the_balance_at_once`: 100 → balance 340; `points === 100`, `amount() === 100_000`; the order's total, tax and lines are as before.
   - `test_no_more_than_the_balance_and_no_more_than_the_total`: 441 throws; with 2_000 points, 1_666 throws and 1_665 passes; −1 throws; nothing is written by a refusal.
   - `test_the_soonest_to_expire_are_used_first_and_the_longest_lasting_come_back_first`: lots of 50 (3 months) and 390 (12 months); 100 → rows −50 and −50; then 60 → +40 in the second lot with its own expiry.
@@ -97,10 +97,10 @@ The spec left these open. Task 10 writes them into it.
   - `test_whoever_may_edit_the_order_puts_points_on_it_and_then_does_not_approve_it`: a user with View only throws; marketing puts points on → `canApprove` false for marketing, true for the Owner.
   - `test_two_orders_never_use_the_same_points`: 300 on an order in `test`, then 200 on one in `other` throws; 140 passes.
   - `test_two_companies_with_the_same_order_id_keep_their_own_points`.
-- [ ] **Step 2: Run** `php artisan test --filter=OrderPointsTest`. Expected: FAIL, class not found.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the file, then `--filter='Points|SharedCustomers|Compan'`. Expected: PASS.
-- [ ] **Step 5: Commit** "Staff put a customer's points on an order that waits for approval".
+- [x] **Step 2: Run** `php artisan test --filter=OrderPointsTest`. Expected: FAIL, class not found.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** the file, then `--filter='Points|SharedCustomers|Compan'`. Expected: PASS.
+- [x] **Step 5: Commit** "Staff put a customer's points on an order that waits for approval".
 
 ### Task 2: The order's end, and its split
 
@@ -121,7 +121,7 @@ The spec left these open. Task 10 writes them into it.
 - `share(SalesOrder $order, list<SalesOrder> $pieces): void`, called by `OrderSplitter::execute` after the last piece is approved: each sibling gets `floor(open × its total / all totals)`, written as `GIVEN_BACK` (`split`) on the order and `USED` on the sibling in the same lot with the same expiry and value; then every piece keeps at most its own total.
 - `SalesOrder::deleting` → everything comes back (`deleted`).
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `test_a_rejected_order_gives_all_points_back`: balance 440 again; changed and sent again → 0 points on it.
   - `test_a_deleted_order_gives_all_points_back`.
   - `test_an_order_lowered_below_its_points_keeps_what_fits`: 1_600 points; 10 → 5 pieces (832_500) → 832 stay, 768 come back.
@@ -131,10 +131,10 @@ The spec left these open. Task 10 writes them into it.
   - `test_an_order_whose_points_changed_while_it_was_being_approved_is_not_approved`: `set` from inside an `ApprovalDecision::creating` listener → throws, the order still waits.
   - `test_a_split_order_shares_its_points_by_the_totals`: 6 and 4 pieces; 101 points → 61 and 40; balance unchanged by the split; `amount()` of the pieces adds up.
   - `test_points_on_an_order_come_back_also_while_points_are_off`.
-- [ ] **Step 2: Run** `php artisan test --filter=OrderPointsEndTest`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the file, then `--filter='OrderSplit|SeatApproval|OrderApprovals|Reservation|Approval'`. Expected: PASS.
-- [ ] **Step 5: Commit** "Points come back when an order is rejected, deleted or lowered, and follow its split".
+- [x] **Step 2: Run** `php artisan test --filter=OrderPointsEndTest`. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** the file, then `--filter='OrderSplit|SeatApproval|OrderApprovals|Reservation|Approval'`. Expected: PASS.
+- [x] **Step 5: Commit** "Points come back when an order is rejected, deleted or lowered, and follow its split".
 
 ### Task 3: The points pay the invoice
 
@@ -155,7 +155,7 @@ The spec left these open. Task 10 writes them into it.
 - `InvoiceSettlement` adds a `POINTS` piece dated the invoice's date for what the posted settlement pays; `lowering` counts `POINTS` with `DISCOUNT`. `PointsWatch` works out the invoice again for a `point_settlement` posting.
 - `PointsFlow` gains `invoicedFrom(SalesOrder $order, int $qty, string $on, ?string $due = null): SalesInvoice`.
 
-- [ ] **Step 1: Write the failing tests** (an accepted order of 10 × 150_000 with 100 points, invoiced in full).
+- [x] **Step 1: Write the failing tests** (an accepted order of 10 × 150_000 with 100 points, invoiced in full).
   - `test_the_points_pay_the_invoice_on_its_date`: `paid_amount === 100_000`, balance 1_565_000, status partial; journal 4310 debit 100_000, receivable credit 100_000; the points on the order are all `taken`.
   - `test_the_invoice_its_tax_base_and_its_tax_are_those_without_points`: every amount column equals that of the same invoice without points; so does the faktur pajak export row.
   - `test_an_order_paid_whole_with_points`: 1_665 points → status paid, no receipt; it earns nothing.
@@ -166,10 +166,10 @@ The spec left these open. Task 10 writes them into it.
   - `test_the_credit_check_counts_the_full_order_until_it_is_invoiced`: `openOrders` 1_665_000 before, `exposure` 1_565_000 after.
   - `test_points_alone_do_not_lock_the_invoice_and_a_receipt_does`.
   - `test_an_order_without_points_makes_no_settlement`.
-- [ ] **Step 2: Run** `php artisan test --filter=InvoicePaidWithPointsTest`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the file, then `--filter='Points|SalesChain|Settlement|Posting|Commission|CreditCheck|PeriodLock|SharedSchema'`. Expected: PASS.
-- [ ] **Step 5: Commit** "An order's points pay its invoice".
+- [x] **Step 2: Run** `php artisan test --filter=InvoicePaidWithPointsTest`. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** the file, then `--filter='Points|SalesChain|Settlement|Posting|Commission|CreditCheck|PeriodLock|SharedSchema'`. Expected: PASS.
+- [x] **Step 5: Commit** "An order's points pay its invoice".
 
 ### Task 4: Several invoices, and an invoice that changes
 
@@ -182,7 +182,7 @@ The spec left these open. Task 10 writes them into it.
 - After an invoice is followed, and after an order is approved again, each of its orders that `isWhole` keeps only what invoices took (`keepAtMost`, reason `invoiced`).
 - A deleted or lowered invoice frees points for the order. The next invoice, or the next save of one, takes them; other open invoices are left alone. Points the shop already got back stay with the shop.
 
-- [ ] **Step 1: Write the failing tests** (an order of 10 with 1_000 points).
+- [x] **Step 1: Write the failing tests** (an order of 10 with 1_000 points).
   - `test_the_first_invoice_takes_what_it_can_and_the_next_the_rest`: 4 pieces (666_000) → 666; 6 pieces → 334.
   - `test_what_no_invoice_needed_comes_back`: the down payment of Task 3 → 335 points back when all goods are invoiced, none while 1 piece is open.
   - `test_a_deleted_invoice_gives_its_points_back_to_the_order`: balance unchanged, `open()` 666, the next invoice takes them.
@@ -193,10 +193,10 @@ The spec left these open. Task 10 writes them into it.
   - `test_one_invoice_for_two_orders_takes_the_oldest_order_first`.
   - `test_an_order_lowered_to_what_was_invoiced_gives_the_rest_back_once_approved`.
   - `test_a_cost_recalculation_leaves_the_settlement_alone`: a back-dated purchase → same posting id.
-- [ ] **Step 2: Run** `php artisan test --filter=InvoicesOfAnOrderTest`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the file, then `--filter='Points|OwnerAuthorization|SalesChain|Fulfilment|Recost'`. Expected: PASS.
-- [ ] **Step 5: Commit** "An order's points follow every invoice made from it".
+- [x] **Step 2: Run** `php artisan test --filter=InvoicesOfAnOrderTest`. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** the file, then `--filter='Points|OwnerAuthorization|SalesChain|Fulfilment|Recost'`. Expected: PASS.
+- [x] **Step 5: Commit** "An order's points follow every invoice made from it".
 
 ### Task 5: Returned goods give points back
 
@@ -210,7 +210,7 @@ The spec left these open. Task 10 writes them into it.
 - The return's settlement carries these lines and the ledger the same number as `GIVEN_BACK` with the return as source (`returned`), both only while the return is approved. When the number for an order changes, the return's rows for it are reversed and written again.
 - `follow` runs for a return on its `DocumentRevision::created`, its decisions and `SalesReturn::deleting`; and for the returns of an invoice each time that invoice is followed or withdrawn, so a deleted invoice leaves no line that names it.
 
-- [ ] **Step 1: Write the failing tests** (the invoice of 1_665_000 with 340 points).
+- [x] **Step 1: Write the failing tests** (the invoice of 1_665_000 with 340 points).
   - `test_all_goods_returned_give_all_points_back`: 340 points; open credit 1_325_000; 4310 back to 0.
   - `test_part_of_the_goods_gives_its_share`: 2 pieces → 68 points, credit 265_000.
   - `test_single_pieces_add_up_and_never_give_money_for_points`: 333 points; returns of 1 piece → 34, then 33; ten of them → 333.
@@ -222,10 +222,10 @@ The spec left these open. Task 10 writes them into it.
   - `test_points_back_last_at_least_thirty_days`.
   - `test_credit_already_used_leaves_no_points_to_give_back`.
   - `test_the_commission_falls_as_for_a_return_in_money`.
-- [ ] **Step 2: Run** `php artisan test --filter=ReturnGivesPointsBackTest`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** `--filter='Points|ReturnClaim|DamagedReturn|Commission'`. Expected: PASS.
-- [ ] **Step 5: Commit** "Goods paid with points give the points back when they return".
+- [x] **Step 2: Run** `php artisan test --filter=ReturnGivesPointsBackTest`. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** `--filter='Points|ReturnClaim|DamagedReturn|Commission'`. Expected: PASS.
+- [x] **Step 5: Commit** "Goods paid with points give the points back when they return".
 
 ### Task 6: The nightly check covers used points
 
@@ -233,9 +233,9 @@ The spec left these open. Task 10 writes them into it.
 - Modify: `OrderPoints` (`drift(): list<array{number: string, ledger: int, documents: int}>`), `LedgerIntegrity::points()`
 - Test: `tests/Feature/Client/Points/PointIntegrityTest.php`
 
-- [ ] **Step 1: Write the failing tests.** `test_orders_invoices_and_returns_that_agree_are_clean` (split, two invoices, one return); `test_points_left_on_a_rejected_or_deleted_order_are_named`; `test_an_order_whose_invoices_took_more_than_its_points_is_named`; `test_points_left_on_an_order_invoiced_whole_are_named`; `test_an_approved_invoice_whose_points_do_not_pay_it_is_named`; `test_a_return_whose_points_differ_from_its_settlement_is_named`; `test_another_company_s_orders_are_left_to_its_own_sweep`.
-- [ ] **Steps 2–4:** Run (fail), implement in chunks of 200 orders, run with `--filter='PointIntegrity|Integrity|LaunchReadiness'` (pass).
-- [ ] **Step 5: Commit** "The nightly check compares used points with orders, invoices and returns".
+- [x] **Step 1: Write the failing tests.** `test_orders_invoices_and_returns_that_agree_are_clean` (split, two invoices, one return); `test_points_left_on_a_rejected_or_deleted_order_are_named`; `test_an_order_whose_invoices_took_more_than_its_points_is_named`; `test_points_left_on_an_order_invoiced_whole_are_named`; `test_an_approved_invoice_whose_points_do_not_pay_it_is_named`; `test_a_return_whose_points_differ_from_its_settlement_is_named`; `test_another_company_s_orders_are_left_to_its_own_sweep`.
+- [x] **Steps 2–4:** Run (fail), implement in chunks of 200 orders, run with `--filter='PointIntegrity|Integrity|LaunchReadiness'` (pass).
+- [x] **Step 5: Commit** "The nightly check compares used points with orders, invoices and returns".
 
 ### Task 7: Pictures for the Owner
 

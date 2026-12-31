@@ -15,6 +15,8 @@ use App\Models\Settlement\PaymentAllocation;
 use Brick\Math\BigInteger;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder as EntryBuilder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -128,6 +130,37 @@ final class InvoicePoints
         foreach (array_unique(array_map(intval(...), $invoices)) as $id) {
             $this->refresh($id);
         }
+    }
+
+    /**
+     * The invoices of the open company the ledger gives other points for than their documents do. Changes nothing.
+     *
+     * @return list<array{number: string, ledger: int, documents: int}>
+     */
+    public function drift(): array
+    {
+        $standing = fn (): EntryBuilder => $this->ledger->live()->where('company_id', $this->companyId())->whereIn('kind', PointLedger::FROM_DOCUMENTS);
+        $ledger = $standing()->groupBy('lot')->selectRaw('lot, sum(points) as points')->pluck('points', 'lot')->map(fn ($points): int => (int) $points)->all();
+        $found = [];
+        $started = $this->settings->startedOn();
+        if ($started !== null) {
+            SalesInvoice::query()->where('trans_date', '>=', $started->toDateString())->chunkById(200, function (Collection $invoices) use (&$ledger, &$found): void {
+                foreach ($invoices as $invoice) {
+                    $lot = self::lot($this->companyId(), (int) $invoice->id);
+                    $documents = array_sum(array_map(fn (PointRow $row): int => $row->points, $this->wanted($invoice)));
+                    if (($ledger[$lot] ?? 0) !== $documents) {
+                        $found[] = ['number' => (string) $invoice->number, 'ledger' => $ledger[$lot] ?? 0, 'documents' => $documents];
+                    }
+                    unset($ledger[$lot]);
+                }
+            });
+        }
+        // What is left belongs to no invoice that can earn: one that is gone, or dated before points started.
+        foreach (array_filter($ledger) as $lot => $points) {
+            $found[] = ['number' => (string) ($standing()->where('lot', $lot)->where('source_type', 'sales_invoice')->value('source_number') ?? $lot), 'ledger' => $points, 'documents' => 0];
+        }
+
+        return $found;
     }
 
     /**

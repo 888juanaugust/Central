@@ -62,7 +62,7 @@ class Operations extends ErpPage
     /** @return list<IntegrityFinding> */
     public function findings(): array
     {
-        return app(LedgerIntegrity::class)->findings();
+        return app(LedgerIntegrity::class)->books();
     }
 
     public function alertThrottled(): bool

@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Client\Support;
 
+use App\Client\Domain\Companies\CompanyContext;
+use App\Client\Domain\Points\OrderPoints;
+use App\Client\Domain\Points\PointLedger;
+use App\Client\Domain\Points\PointRow;
 use App\Client\Domain\Points\PointSettings;
+use App\Client\Domain\Points\PointsOnOrder;
 use App\Client\Domain\Points\PointWallet;
 use App\Client\Domain\Stock\DamagedGoods;
 use App\Client\Seeders\ScrapWarehouseSeeder;
+use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Documents\PaymentMethod;
 use App\Domain\Shared\Enums\AccountType;
 use App\Domain\Shared\Enums\ItemType;
@@ -15,12 +21,15 @@ use App\Models\GeneralLedger\Account;
 use App\Models\GeneralLedger\DocumentRevision;
 use App\Models\Sales\Delivery;
 use App\Models\Sales\SalesInvoice;
+use App\Models\Sales\SalesOrder;
 use App\Models\Sales\SalesReceipt;
 use App\Models\Sales\SalesReturn;
+use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * What the points tests do in the company of OrderFlow: switch points on,
@@ -58,6 +67,35 @@ trait PointsFlow
     protected function pointsOn(int $rate = 100_000, int $value = 1_000, string $from = '2026-10-01', array $more = []): void
     {
         $this->onDay($from, fn () => app(PointSettings::class)->save($more + ['starts_on' => $from, 'enabled' => true, 'purchase_per_point' => $rate, 'value_per_point' => $value, 'return_percent' => 100, 'months' => 12], $this->owner));
+    }
+
+    /** Points the shop holds from a day on, as the Owner's correction gives them, for so many months. */
+    protected function given(int $points, string $on = '2026-10-01', int $months = 12): void
+    {
+        $day = CarbonImmutable::parse($on);
+        app(PointLedger::class)->write(new PointRow(customerId: $this->customer->id, companyId: (int) app(CompanyContext::class)->current()?->id, kind: PointLedger::CORRECTED, points: $points,
+            on: $day, lot: 'correction:'.Str::uuid(), expiresOn: $day->addMonthsNoOverflow($months), reason: 'Hadiah pembukaan'), $this->owner);
+    }
+
+    /** So many points on an order, typed by the salesperson who entered it (or someone else). */
+    protected function putOn(SalesOrder $order, int $points, ?User $by = null): PointsOnOrder
+    {
+        $signedIn = auth()->user();
+        $by ??= $this->sales;
+        $this->actingAs($by);
+        try {
+            return app(OrderPoints::class)->set($order->fresh(), $points, $by);
+        } finally {
+            $this->actingAs($signedIn);
+        }
+    }
+
+    /** The order approved by the customer's marketing seat. */
+    protected function accepted(SalesOrder $order): SalesOrder
+    {
+        app(ApprovalEngine::class)->approve($order->fresh(), $this->marketing);
+
+        return $order->fresh();
     }
 
     /** An invoice of today (or another date), due on a date. */

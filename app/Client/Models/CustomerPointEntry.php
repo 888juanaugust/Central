@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ?int $rate
  * @property ?string $reason
  * @property ?int $reverses_id
+ * @property ?int $gives_back_id
  * @property ?int $created_by
  */
 class CustomerPointEntry extends Model
@@ -41,7 +42,7 @@ class CustomerPointEntry extends Model
     {
         return [
             'customer_id' => 'integer', 'company_id' => 'integer', 'points' => 'integer', 'entry_date' => 'immutable_date', 'expires_on' => 'immutable_date',
-            'source_id' => 'integer', 'rate' => 'integer', 'reverses_id' => 'integer', 'created_at' => 'datetime',
+            'source_id' => 'integer', 'rate' => 'integer', 'reverses_id' => 'integer', 'gives_back_id' => 'integer', 'created_at' => 'datetime',
         ];
     }
 

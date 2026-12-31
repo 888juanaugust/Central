@@ -85,6 +85,7 @@ return [
         'portal_password_reset' => 'Portal password reset',
         'portal_order_placed' => 'Portal order placed',
         'points_corrected' => 'Customer points corrected',
+        'order_points_changed' => 'Points on the order changed',
         'point_settings_changed' => 'Customer points settings changed',
         'price_list_published' => 'Price list published',
         'price_list_import_discarded' => 'Price list upload discarded',

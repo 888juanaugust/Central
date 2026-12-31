@@ -248,6 +248,37 @@ final class InvoiceSettlementTest extends TestCase
         $this->assertSame('2026-11-16', $this->read($tooLate)->dueOn->toDateString(), 'still too late');
     }
 
+    public function test_a_due_date_before_the_invoice_itself_counts_as_the_invoice_date(): void
+    {
+        $delivery = $this->sentOut(10, '2026-10-16');
+        $cash = $this->billedFrom($delivery, 4, '2026-10-17', null);
+        $early = $this->billedFrom($delivery, 3, '2026-10-17', null);
+        $late = $this->billedFrom($delivery, 3, '2026-10-17', null);
+        $this->pay($cash, '2026-10-17');
+        $this->pay($early, '2026-10-16');
+        $this->pay($late, '2026-10-18');
+
+        $this->assertSame('2026-10-16', $cash->due_date->toDateString(), 'no term: due the day the goods were delivered');
+        $this->assertTrue($this->read($cash)->onTime());
+        $this->assertTrue($this->read($early)->onTime());
+        $this->assertFalse($this->read($late)->onTime());
+    }
+
+    public function test_a_due_date_typed_wrong_may_be_put_right_on_the_day_it_was_typed(): void
+    {
+        $sameDay = $this->billed(due: '2025-11-16');
+        $nextDay = $this->billed(due: '2025-11-16');
+        $moved = $this->billed();
+        $this->moveDueDate($sameDay, '2026-11-16', '2026-10-17');
+        $this->moveDueDate($nextDay, '2026-11-16', '2026-10-18');
+        $this->moveDueDate($moved, '2025-11-30', '2026-11-10');
+        $this->moveDueDate($moved, '2026-11-30', '2026-11-10');
+
+        $this->assertSame('2026-11-16', $this->read($sameDay)->dueOn->toDateString());
+        $this->assertSame('2026-10-17', $this->read($nextDay)->dueOn->toDateString(), 'a day later it had passed: the invoice date is left');
+        $this->assertSame('2026-11-30', $this->read($moved)->dueOn->toDateString(), 'also when the wrong date came with a change');
+    }
+
     public function test_a_return_from_a_delivery_belongs_to_the_invoices_of_that_delivery(): void
     {
         $delivery = $this->sentOut(6, '2026-10-17');

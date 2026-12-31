@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Client\Domain\Points;
 
 use App\Client\Domain\Companies\CompanyContext;
+use App\Domain\Shared\Enums\ItemType;
 use App\Models\CashBank\Giro;
 use App\Models\GeneralLedger\Posting;
 use App\Models\Sales\SalesInvoice;
@@ -47,6 +48,12 @@ final class InvoicePoints
         return preg_match('/^\d+:sales_invoice:(\d+)$/', $lot, $found) === 1 ? (int) $found[1] : null;
     }
 
+    /** Goods earn; a service on the invoice (freight, a repair) does not. */
+    public static function earns(SalesInvoiceLine $line): bool
+    {
+        return $line->item?->item_type !== ItemType::Service;
+    }
+
     /** @return list<PointRow> what the ledger should hold for the invoice */
     public function wanted(SalesInvoice $invoice): array
     {
@@ -64,7 +71,7 @@ final class InvoicePoints
         }
         // The rate of the invoice's own date; one dated while points were off and no rate stood takes the day's.
         $rate = (int) ($this->settings->on($invoice->trans_date)->purchasePerPoint ?? $terms->purchasePerPoint);
-        $net = $invoice->lines()->get()->sum(fn (SalesInvoiceLine $line): int => $line->netAmount());
+        $net = $invoice->lines()->with('item')->get()->filter(self::earns(...))->sum(fn (SalesInvoiceLine $line): int => $line->netAmount());
         $earned = $this->earned($net, (int) $invoice->total, $settled->lowering, $rate);
         if ($earned <= 0) {
             return [];

@@ -268,6 +268,12 @@ class CustomerPoints extends ErpPage implements HasTable
         }
         $settings = app(PointSettings::class);
         $lines = [];
+        // The form starts from today's settings: saved from a later date, it takes back what is planned before it.
+        [$today, $before] = [$settings->on(today()), $settings->on($from->subDay())];
+        $what = $before === null || $before->startsOn->lessThanOrEqualTo(today()) ? '' : $this->difference($today, $before);
+        if ($what !== '') {
+            $lines[] = __('Ends the change planned from :date (:what) as well: enter it here too if it should go on.', ['date' => Format::date($before->startsOn), 'what' => $what]);
+        }
         foreach ($settings->planned() as $planned) {
             if ($planned->startsOn->greaterThanOrEqualTo($from)) {
                 $date = Format::date($planned->startsOn);

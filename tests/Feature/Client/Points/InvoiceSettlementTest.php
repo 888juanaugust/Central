@@ -50,10 +50,7 @@ final class InvoiceSettlementTest extends TestCase
     private function billedLess(SalesDownPayment $downPayment, int $used): SalesInvoice
     {
         $invoice = $this->billed();
-        $before = $this->docs->beforeUpdate($invoice);
-        $invoice->downPayments()->create(['sales_down_payment_id' => $downPayment->id, 'amount' => $used]);
-        $invoice->refreshTotal();
-        $this->docs->updated($invoice, $before);
+        $this->revise($invoice, fn (SalesInvoice $invoice) => $invoice->downPayments()->create(['sales_down_payment_id' => $downPayment->id, 'amount' => $used]));
 
         return $invoice->fresh();
     }
@@ -70,13 +67,7 @@ final class InvoiceSettlementTest extends TestCase
 
     private function moveDueDate(SalesInvoice $invoice, string $to, string $on): void
     {
-        $this->onDay($on, function () use ($invoice, $to): void {
-            $invoice = $invoice->fresh();
-            $before = $this->docs->beforeUpdate($invoice);
-            $invoice->update(['due_date' => $to]);
-            $invoice->refreshTotal();
-            $this->docs->updated($invoice, $before);
-        });
+        $this->onDay($on, fn () => $this->revise($invoice, fn (SalesInvoice $invoice) => $invoice->update(['due_date' => $to])));
     }
 
     public function test_paid_on_the_due_date_is_on_time_and_a_day_later_is_not(): void
@@ -159,12 +150,10 @@ final class InvoiceSettlementTest extends TestCase
         $other = $this->billed(2);
         $own = $this->billed(2);
         $return = $this->giveBack($own, 1, '2026-10-20');
-        $receipt = $this->pay($other, '2026-11-10');
-        $before = $this->docs->beforeUpdate($receipt);
-        $receipt->lines()->create(['sort' => 1, 'receivable_type' => 'sales_invoice', 'receivable_id' => $own->id, 'amount' => (int) $own->total, 'discount' => 0]);
-        $receipt->lines()->create(['sort' => 2, 'receivable_type' => 'sales_return', 'receivable_id' => $return->id, 'amount' => -(int) $return->total, 'discount' => 0]);
-        $receipt->refreshTotal();
-        $this->docs->updated($receipt, $before);
+        $this->revise($this->pay($other, '2026-11-10'), fn (SalesReceipt $receipt) => $receipt->lines()->createMany([
+            ['sort' => 1, 'receivable_type' => 'sales_invoice', 'receivable_id' => $own->id, 'amount' => (int) $own->total, 'discount' => 0],
+            ['sort' => 2, 'receivable_type' => 'sales_return', 'receivable_id' => $return->id, 'amount' => -(int) $return->total, 'discount' => 0],
+        ]));
 
         $this->assertSame(333_000, $this->read($other)->money);
         $this->assertSame(166_500, $this->read($own)->money, 'one of its two pieces came back');

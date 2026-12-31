@@ -19,6 +19,7 @@ use App\Models\Sales\SalesReturn;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * What the points tests do in the company of OrderFlow: switch points on,
@@ -58,10 +59,20 @@ trait PointsFlow
         $this->onDay($from, fn () => app(PointSettings::class)->save($more + ['starts_on' => $from, 'enabled' => true, 'purchase_per_point' => $rate, 'value_per_point' => $value, 'return_percent' => 100, 'months' => 12], $this->owner));
     }
 
-    /** An invoice of today, due on a date. */
-    protected function billed(int $qty = 10, string $due = '2026-11-16', int $price = 150_000): SalesInvoice
+    /** An invoice of today (or another date), due on a date. */
+    protected function billed(int $qty = 10, string $due = '2026-11-16', int $price = 150_000, ?string $date = null): SalesInvoice
     {
-        return $this->invoice($qty, $price, due: $due);
+        return $this->invoice($qty, $price, date: $date, due: $due);
+    }
+
+    /** Changes a saved document as its edit page does. */
+    protected function revise(Model $document, Closure $change): void
+    {
+        $document = $document->fresh();
+        $before = $this->docs->beforeUpdate($document);
+        $change($document);
+        $document->refreshTotal();
+        $this->docs->updated($document, $before);
     }
 
     /**

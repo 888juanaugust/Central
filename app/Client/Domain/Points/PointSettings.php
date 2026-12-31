@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Points;
 
+use App\Client\Domain\Companies\Company;
+use App\Client\Domain\Companies\CompanyContext;
 use App\Client\Models\CustomerPointSetting;
 use App\Domain\Audit\Auditor;
 use App\Models\User;
@@ -67,6 +69,7 @@ final class PointSettings
 
     /**
      * Saves a change that starts today or later. Only the Owner's; the activity log holds what was in force on that date and what is now.
+     * In every company the invoices it reaches, those of today already settled among them, get the points it gives.
      *
      * @param  array{starts_on: CarbonInterface|string, enabled: mixed, purchase_per_point: mixed, value_per_point: mixed, return_percent: mixed, months: mixed}  $terms
      */
@@ -97,6 +100,9 @@ final class PointSettings
             ]);
             $this->changes = null;
             Auditor::log('point_settings_changed', null, null, ['before' => $before?->toArray() ?? [], 'after' => PointTerms::of($setting)->toArray()], userId: (int) $by->getKey());
+            foreach (Company::query()->where('is_active', true)->orderBy('id')->get() as $company) {
+                app(CompanyContext::class)->run($company, fn () => app(InvoicePoints::class)->refreshSince($setting->starts_on));
+            }
 
             return $setting;
         });

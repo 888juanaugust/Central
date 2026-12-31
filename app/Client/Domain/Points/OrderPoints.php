@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Points;
 
+use App\Client\Domain\Orders\OrderSplitter;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\MenuKey;
@@ -15,6 +16,8 @@ use App\Domain\Shared\Format;
 use App\Models\Approval\ApprovalRequest;
 use App\Models\Sales\SalesOrder;
 use App\Models\User;
+use Brick\Math\BigInteger;
+use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -83,6 +86,71 @@ final class OrderPoints
             Auditor::log('order_points_changed', $order, $order->number, ['before' => ['points' => $now->points, 'value' => $now->value], 'after' => ['points' => $after->points, 'value' => $after->value]], userId: (int) $by->getKey());
 
             return $after;
+        });
+    }
+
+    /**
+     * What becomes of the points when the order's request opens or is decided, whether points are switched on or off:
+     * a rejected order gives them all back, any other keeps what its total has room for. A decision on a request that
+     * was replaced meanwhile is refused, which undoes the whole approval.
+     */
+    public function decided(SalesOrder $order, ?ApprovalRequest $request): void
+    {
+        if ($request !== null && $this->approvals->current($order)?->id !== $request->id) {
+            throw new RuntimeException(__(':number was changed while it was being approved. Look at it again.', ['number' => $order->number]));
+        }
+        if (OrderSplitter::isExecuting()) {
+            return; // the pieces share the points once all of them are approved
+        }
+        $now = $this->of($order);
+        if ($now->points === 0) {
+            return;
+        }
+        if ($this->spent->customersOf($order) !== [(int) $order->customer_id] || Currencies::isForeignModel($order)) {
+            $this->keepAtMost($order, 0, SpentPoints::CHANGED);
+        } elseif ($request?->status === ApprovalRequest::REJECTED) {
+            $this->keepAtMost($order, 0, SpentPoints::REJECTED);
+        } else {
+            $this->keepAtMost($order, $this->fitting($order, $now->value), SpentPoints::LOWERED);
+        }
+    }
+
+    /** Gives back what is on the order above a number, never what its invoices took. */
+    public function keepAtMost(SalesOrder $order, int $points, string $reason): void
+    {
+        DB::transaction(function () use ($order, $points, $reason): void {
+            array_map($this->ledger->lock(...), $this->spent->customersOf($order));
+            $now = $this->of($order);
+            $stays = max($points, $now->taken);
+            if ($now->points > $stays) {
+                $this->spent->giveBack($order, $now->points - $stays, $order, $reason);
+            }
+        });
+    }
+
+    /**
+     * Shares an order's points among the pieces it was split into, by their totals; the odd points stay on the order.
+     *
+     * @param  list<SalesOrder>  $pieces  the order itself among them
+     */
+    public function share(SalesOrder $order, array $pieces): void
+    {
+        DB::transaction(function () use ($order, $pieces): void {
+            array_map($this->ledger->lock(...), $this->spent->customersOf($order));
+            $now = $this->of($order);
+            $all = array_sum(array_map(fn (SalesOrder $piece): int => (int) $piece->total, $pieces));
+            if ($now->points === 0 || $all <= 0) {
+                return;
+            }
+            foreach ($pieces as $piece) {
+                $part = $piece->is($order) ? 0 : BigInteger::of($now->open())->multipliedBy((int) $piece->total)->dividedBy($all, RoundingMode::Floor)->toInt();
+                if ($part > 0) {
+                    $this->spent->move($order, $piece, $part);
+                }
+            }
+            foreach ($pieces as $piece) {
+                $this->keepAtMost($piece, $this->fitting($piece, $now->value), SpentPoints::LOWERED);
+            }
         });
     }
 

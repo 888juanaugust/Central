@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Client\Domain\Orders;
 
+use App\Client\Domain\Points\OrderPoints;
 use App\Client\Domain\Stock\DamagedGoods;
 use App\Client\Domain\Stock\Reservations;
 use App\Domain\Approval\ApprovalEngine;
@@ -46,7 +47,14 @@ final class OrderSplitter
         private readonly ApprovalEngine $approvals,
         private readonly NumberGenerator $numbers,
         private readonly Revisions $revisions,
+        private readonly OrderPoints $points,
     ) {}
+
+    /** Whether an order is being split and approved right now. */
+    public static function isExecuting(): bool
+    {
+        return self::$executing;
+    }
 
     public function plan(SalesOrder $order): SplitPlan
     {
@@ -141,6 +149,7 @@ final class OrderSplitter
                     $this->approvals->approve($sibling, $actor);
                     $pieces[] = $sibling->fresh();
                 }
+                $this->points->share($order, $pieces);
 
                 Auditor::log('order_split', $order, $order->number, [
                     'rehomed' => $rehomed,

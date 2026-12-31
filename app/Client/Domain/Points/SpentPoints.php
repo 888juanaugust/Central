@@ -25,6 +25,14 @@ final class SpentPoints
     /** Why points came back: the codes the ledger keeps. */
     public const CHANGED = 'changed';
 
+    public const REJECTED = 'rejected';
+
+    public const DELETED = 'deleted';
+
+    public const LOWERED = 'lowered';
+
+    public const SPLIT = 'split';
+
     /** How many days points last at the least once they came back. */
     public const DAYS_AT_LEAST = 30;
 
@@ -91,13 +99,38 @@ final class SpentPoints
     }
 
     /**
+     * Hands so many points of an order to a piece split from it. Each stays in its lot, whatever day that ends, so the
+     * split gives the customer nothing and takes nothing.
+     */
+    public function move(SalesOrder $from, SalesOrder $to, int $points): void
+    {
+        foreach ($this->standing($from) as ['entry' => $entry, 'left' => $left, 'expires_on' => $expiresOn]) {
+            $part = min($points, $left);
+            if ($part > 0) {
+                $this->ledger->write($this->row($from, $entry->customer_id, PointLedger::GIVEN_BACK, $part, $entry->lot, $expiresOn ?? CarbonImmutable::today(), $entry->rate, self::SPLIT, $entry->id));
+                $this->ledger->write($this->row($to, $entry->customer_id, PointLedger::USED, -$part, $entry->lot, null, $entry->rate), $entry->creator);
+                $points -= $part;
+            }
+        }
+        if ($points > 0) {
+            throw new LogicException("Order {$from->number} hands on more points than it used.");
+        }
+    }
+
+    /** @return list<int> whose points are on the order, one customer unless it was just given to another */
+    public function customersOf(SalesOrder $order): array
+    {
+        return $this->ofOrders([(int) $order->getKey()])->where('kind', PointLedger::USED)->distinct()->orderBy('customer_id')->pluck('customer_id')->map(fn ($id): int => (int) $id)->all();
+    }
+
+    /**
      * The lines that used points on the order and did not get all of them back, the lot that lasts longest first.
      *
      * @return list<array{entry: CustomerPointEntry, left: int, expires_on: ?CarbonImmutable}>
      */
     private function standing(SalesOrder $order): array
     {
-        $used = $this->ofOrders([(int) $order->getKey()])->where('kind', PointLedger::USED)->orderByDesc('id')->get();
+        $used = $this->ofOrders([(int) $order->getKey()])->where('kind', PointLedger::USED)->with('creator')->orderByDesc('id')->get();
         $back = $this->ledger->live()->whereIn('gives_back_id', $used->modelKeys())->groupBy('gives_back_id')->selectRaw('gives_back_id, sum(points) as points')->pluck('points', 'gives_back_id');
         // The day a lot ends is read where it stands now: an invoice changed since may have moved it.
         $ends = $this->ledger->live()->whereIn('customer_id', $used->pluck('customer_id')->unique())->whereIn('lot', $used->pluck('lot')->unique())

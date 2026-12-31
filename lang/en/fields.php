@@ -136,6 +136,7 @@ return [
     'slug' => 'Short name',
     'user_id' => 'Login',
     'photos' => 'Photos',
+    'points' => 'Points',
     'starts_on' => 'Starts on',
     'enabled' => 'Switched on',
     'purchase_per_point' => 'Purchases for one point (Rp)',

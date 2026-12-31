@@ -133,6 +133,7 @@ return [
     'slug' => 'Nama singkat',
     'user_id' => 'Akun',
     'photos' => 'Foto',
+    'points' => 'Poin',
     'starts_on' => 'Berlaku mulai',
     'enabled' => 'Aktif',
     'purchase_per_point' => 'Belanja untuk satu poin (Rp)',

@@ -78,6 +78,11 @@ company's figures through `CreditScope` (Central's `CompaniesCreditScope`, readi
 `CompanyContext::readIn`); never look up or save another company's document through the open
 company's models (its id belongs to another record here).
 
+**Customer points are shared too,** the second exception to keeping companies apart: one balance,
+one history and one set of dated settings for every company (`app/Client/Domain/Points`, two
+append-only tables in `shared`). Each line names its company and document; a document of another
+company is named, never linked.
+
 A base file is edited only where the layer cannot reach, and the edit is named in the
 sub-project's spec: `config/auth.php` (a second guard), `app/Filament/Modul.php` (a new
 group), `App\Domain\Numbering\TransactionType` and `PatternToken` (new document types, a
@@ -296,7 +301,7 @@ warehouses. Central's seeded groups are its roles:
 | Purchasing (pembelian) | Stock work, catalogue, price list, stock statistics incl. cost, post returns, the purchasing chain (orders, receipts, returns, vendors, vendor prices) | See customer credit data; purchase invoices and vendor payments (Finance's) |
 | Warehouse (gudang) | **Bound to one warehouse, one active account per warehouse.** Its warehouse's fulfilment queue, pick list, surat jalan, deliver | Anything outside its warehouse; cost; credit; catalogue; orders |
 | Finance (keuangan) | Record receipts and payments, verify claims, manage credit and AR, books, month-end close, fixed assets, commission rates and targets, tax export, payment terms and tax codes, employees and payroll (salary components, payroll entries, the Art. 21 return and slips); read the stock and catalogue screens, quotations, purchase returns and the price masters | Edit prices, issue credit notes, reopen a closed period |
-| Owner (Administrator) | Everything + activity log, branches, staff, teams | Verify a claim they themselves filed |
+| Owner (Administrator) | Everything + activity log, branches, staff, teams, the points settings and corrections | Verify a claim they themselves filed |
 | Customer | The buyer portal only: a `customer_users` login on the `customer` guard, invited from Buyer Accounts; files return claims on its own invoices within the claim days, with photos (a real return claim in the Portal user's name, verified by Purchasing) | The staff panel |
 
 Code reads a role through `App\Client\Access\CentralGroups` by the group's `role_key`
@@ -336,6 +341,18 @@ with the invoice itself age from the invoice's date), and the due date is the te
 notice to customer and team at 120 days, hard freeze — no new transactions — strictly
 after 150 days, lifted the moment the aged invoice settles. Derived arithmetic through
 the base's `CreditCheck` preferences, never stored state.
+
+**Customer points** (`central-points`). A shop earns points on an invoice paid in full by its due
+date, on the value of its goods before tax; a cheque or giro counts the day it clears. Goods returned
+in good condition take the points they earned back. Points are derived like a posting:
+`InvoicePoints` works out what an invoice should have given from its documents and writes only the
+difference, called through the posting service (`PointsWatch`); only the Owner's correction is
+entered by hand. Rows are never changed: a wrong one gets a reversing row. The balance and the
+expiry are computed from the ledger for a date and stored nowhere. Nothing is posted to the books
+when points are earned or taken back. The Owner alone sets the rate, the value, the return
+percentage and the months on Customer Points, each change from a date on; points stay off until the
+exchange on an order is built (stages 2 and 3). Spec:
+`docs/superpowers/specs/2026-12-31-customer-points-design.md`.
 
 Business rules are preferences on the Business Rules tab, read through
 `App\Domain\Pengaturan\BusinessRule` and `CreditCheck`, never hard-coded: Sales Order
@@ -392,7 +409,8 @@ overdue by age. Generic CRUD exists behind these for corrections only.
 
 **Not in v1 — do not build:** payment-gateway integration, shipping-rate API, Coretax API,
 mobile app, real-time notifications, multi-currency, product reviews, recommendation
-engine, promo/voucher engine, public price display.
+engine, promo/voucher engine, public price display. Customer points are the Owner's one exception
+to the promo engine (31 December 2026); the rule stays for everything else.
 
 ## Compliance
 

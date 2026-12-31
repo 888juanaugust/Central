@@ -11,6 +11,7 @@ use App\Client\Domain\Points\PointSettlements;
 use App\Client\Domain\Points\PointsOnStatement;
 use App\Client\Domain\Points\PointsWatch;
 use App\Client\Domain\Points\SpentPoints;
+use App\Client\Filament\Support\PointsOnPages;
 use App\Client\Models\CustomerPointEntry;
 use App\Client\Models\PointSettlement;
 use App\Client\Models\TeamCustomer;
@@ -70,6 +71,7 @@ final class PointsModule extends BaseModule
             PointsDecisions::listen($context->approvals, $model, fn (SalesInvoice|SalesReturn $document) => $settlements()->follow($document));
             $model::deleting(fn (SalesInvoice|SalesReturn $document) => $settlements()->withdraw($document));
         }
+        PointsOnPages::register();
         SettledBlocker::followedBy('point_settlement');
         TradeReports::alsoOnStatement(self::key(), PointsOnStatement::entries(...));
         // A customer with a history of points is kept, in every company: the history names it by its id alone.

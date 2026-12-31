@@ -263,7 +263,7 @@ No code in the repository. Drawn outside it on the panel's own header, styleshee
 - Order Approvals: columns Points and To pay (one query for the page through `SpentPoints::on`), both hidden while no listed order has points; the approval window shows the same.
 - The "Poin" tab: a sales order links as an invoice does; lines of one document, day, kind and reason show as one; under a given-back line stands its reason, under a used one who put the points on.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `test_staff_put_points_on_a_waiting_order_and_read_what_is_left_to_pay`.
   - `test_a_number_above_the_balance_is_refused_with_the_reason`.
   - `test_the_field_is_gone_after_approval_and_for_a_reader`: Finance reads the points, sees no field; calling the action anyway is refused.
@@ -273,10 +273,10 @@ No code in the repository. Drawn outside it on the panel's own header, styleshee
   - `test_order_approvals_shows_points_and_what_is_left_to_pay`.
   - `test_the_invoice_page_shows_what_points_paid`.
   - `test_the_history_shows_an_exchange_as_one_line_with_a_link_and_a_reason`.
-- [ ] **Step 2: Run** the three files. Expected: FAIL.
-- [ ] **Step 3: Implement** to the approved pictures, with the `impeccable` skill loaded; every colour a token.
-- [ ] **Step 4: Run** the three files, then `--filter='ScreenRoute|ShellMenu|ModuleToggle|IndonesianTranslation|TranslationGuard|RightsMatrix'`. Open the screens in the browser, light and dark, at 1280 and 390 pixels wide.
-- [ ] **Step 5: Commit** "Points on the order page, in Order Approvals and on the invoice".
+- [x] **Step 2: Run** the three files. Expected: FAIL.
+- [x] **Step 3: Implement** to the approved pictures, with the `impeccable` skill loaded; every colour a token.
+- [x] **Step 4: Run** the three files, then `--filter='ScreenRoute|ShellMenu|ModuleToggle|IndonesianTranslation|TranslationGuard|RightsMatrix'`. Open the screens in the browser, light and dark, at 1280 and 390 pixels wide.
+- [x] **Step 5: Commit** "Points on the order page, in Order Approvals and on the invoice".
 
 ### Task 9: The prints
 

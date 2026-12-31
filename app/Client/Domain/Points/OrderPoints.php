@@ -54,6 +54,28 @@ final class OrderPoints
         return max(0, min($this->within($order, $now), $this->fitting($order, $this->value($now))));
     }
 
+    /** What one point is worth on the order when a number is typed now; null while points are switched off. */
+    public function worth(SalesOrder $order): ?int
+    {
+        return $this->value($this->of($order));
+    }
+
+    /** Why this user cannot change the points on the order now, or cannot make them this number; null when nothing stands in the way. */
+    public function refusal(SalesOrder $order, User $by, ?int $points = null): ?string
+    {
+        try {
+            $this->assertMayChange($order, $by);
+            if ($points !== null) {
+                $now = $this->of($order);
+                $this->assertNumber($order, $points, $now, $this->value($now));
+            }
+        } catch (RuntimeException $e) {
+            return $e->getMessage();
+        }
+
+        return null;
+    }
+
     /**
      * Makes the number of points on a waiting order what someone typed. Only the difference is written while a point
      * keeps its value; after the Owner changed the value the whole number counts at the new one. The approval starts

@@ -29,6 +29,7 @@ return [
     'access_type' => ['operator' => 'Operator', 'administrator' => 'Administrator'],
     'period' => ['open' => 'Terbuka', 'closed' => 'Ditutup'],
     'point_entry' => ['earned' => 'Didapat', 'taken_back' => 'Diambil', 'used' => 'Dipakai', 'given_back' => 'Dikembalikan', 'corrected' => 'Koreksi'],
+    'point_back' => ['changed' => 'Poin di pesanan diubah', 'rejected' => 'Pesanan ditolak', 'deleted' => 'Pesanan dihapus', 'lowered' => 'Total pesanan turun', 'split' => 'Dipindahkan ke pesanan pecahannya', 'invoiced' => 'Tidak terpakai di faktur', 'returned' => 'Retur barang'],
     'point_settings' => ['planned' => 'Direncanakan', 'in_force' => 'Berlaku', 'ended' => 'Berakhir', 'replaced' => 'Diganti'],
     'opname' => ['draft' => 'Draf', 'approved' => 'Disetujui', 'open' => 'Terbuka', 'closed' => 'Ditutup', 'pending' => 'Menunggu', 'processed' => 'Diproses'],
     'target_type' => ['per_item' => 'Per barang', 'per_category' => 'Per kategori barang', 'per_salesman' => 'Per penjual', 'per_month' => 'Per bulan'],

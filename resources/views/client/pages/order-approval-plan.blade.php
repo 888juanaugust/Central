@@ -44,6 +44,10 @@
         </div>
     @endif
 
+    @if ($points !== null)
+        @include('client.points.totals', ['rows' => \App\Client\Filament\Support\PointsOnPages::left(__('Order total'), (int) $order->total, $points->points, $points->amount(), __('Left to pay'))])
+    @endif
+
     @if ($credit !== null)
         <p class="text-gray-500">{{ $credit }}</p>
     @endif

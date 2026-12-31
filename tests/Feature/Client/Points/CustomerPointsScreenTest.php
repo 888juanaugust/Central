@@ -11,13 +11,16 @@ use App\Client\Domain\Points\PointCorrections;
 use App\Client\Domain\Points\PointLedger;
 use App\Client\Domain\Points\PointRow;
 use App\Client\Domain\Points\PointSettings;
+use App\Client\Domain\Points\SpentPoints;
 use App\Client\Filament\Livewire\CustomerPointsTab;
 use App\Client\Filament\Pages\CustomerPoints;
 use App\Client\Models\CustomerPointSetting;
 use App\Client\Screens\CentralScreen;
+use App\Domain\Approval\ApprovalEngine;
 use App\Filament\Resources\Sales\Customers\CustomerResource;
 use App\Filament\Resources\Sales\Customers\Pages\EditCustomer;
 use App\Filament\Resources\Sales\SalesInvoices\SalesInvoiceResource;
+use App\Filament\Resources\Sales\SalesOrders\SalesOrderResource;
 use App\Filament\Resources\Sales\SalesReturns\SalesReturnResource;
 use App\Filament\Shell\Menu;
 use App\Models\Sales\Customer;
@@ -252,11 +255,12 @@ final class CustomerPointsScreenTest extends TestCase
         $here = SalesInvoiceResource::getUrl('edit', ['record' => $invoice]);
         foreach ([$this->owner, $this->sales] as $user) {
             $this->as($user);
+            $opens = $user === $this->owner ? 1 : 0; // a salesperson reads invoices and returns in their lists, and has no page to open
             $html = $this->tab()->assertSee($other->name)->assertSee('SI-OTHER')->assertSee($invoice->number)->assertSee($return->number)
                 ->assertSee(__('Paid on time'))->assertSee(__('Return of goods on :number', ['number' => $invoice->number]))
-                ->assertSee('+15')->assertSee('+180')->assertSee('-6')->assertSee('189')
-                ->assertSeeHtml('href="'.SalesReturnResource::getUrl('edit', ['record' => $return]).'"')->html();
-            $this->assertSame(1, substr_count($html, 'href="'.$here.'"'), 'the invoice of this company opens, the other company\'s does not');
+                ->assertSee('+15')->assertSee('+180')->assertSee('-6')->assertSee('189')->html();
+            $this->assertSame($opens, substr_count($html, 'href="'.SalesReturnResource::getUrl('edit', ['record' => $return]).'"'));
+            $this->assertSame($opens, substr_count($html, 'href="'.$here.'"'), 'the invoice of this company opens, the other company\'s does not');
         }
     }
 
@@ -269,6 +273,48 @@ final class CustomerPointsScreenTest extends TestCase
 
         $this->as($this->sales);
         $this->tab()->assertSee($invoice->number)->assertDontSeeHtml('href="'.SalesInvoiceResource::getUrl('edit', ['record' => $invoice]).'"');
+    }
+
+    public function test_the_history_shows_an_exchange_as_one_line_with_a_link_and_a_reason(): void
+    {
+        $this->pointsOn();
+        $this->given(40, '2026-10-01', 6);
+        $this->given(400);
+        $order = $this->order(10, $this->gudangJakarta);
+        $this->putOn($order, 100); // from two lots
+        $url = 'href="'.SalesOrderResource::getUrl('edit', ['record' => $order]).'"';
+        $rows = fn (Testable $tab): array => $tab->instance()->getTableRecords()->map(fn ($entry): array => [$entry->kind, (int) $entry->together])->all();
+
+        $this->as($this->sales);
+        $tab = $this->tab()->assertSee('-100')->assertSeeHtml($url)->assertSee(__('Exchanged by :name', ['name' => $this->sales->name]));
+        $this->assertSame([PointLedger::USED, -100], $rows($tab)[0]);
+        $this->assertCount(3, $rows($tab));
+
+        $this->onDay('2026-10-19', fn () => app(ApprovalEngine::class)->reject($order->fresh(), $this->marketing, 'Batal'));
+        $tab = $this->tab()->assertSee('+100')->assertSee(__('Order rejected'))->assertSee('1 Apr 2027')->assertSee(__('until :date', ['date' => '1 Oct 2027']));
+        $this->assertSame([[PointLedger::GIVEN_BACK, 100], [PointLedger::USED, -100]], array_slice($rows($tab), 0, 2));
+        $this->assertSame(1, substr_count($tab->html(), __('until :date', ['date' => ''])), 'only where lots end on different days');
+    }
+
+    public function test_the_history_names_the_invoice_that_goods_paid_with_points_came_back_from(): void
+    {
+        $this->pointsOn();
+        $this->given(1_000);
+        $order = $this->order(10, $this->gudangJakarta);
+        $this->putOn($order, 1_000);
+        $invoice = $this->invoicedFrom($this->accepted($order), 10, '2026-10-17');
+        $return = $this->giveBack($invoice, 5, '2026-10-17');
+
+        $this->tab()->assertSee('+500')->assertSee($return->number)->assertSee(__('Return of goods on :number', ['number' => $invoice->number]))->assertSeeHtml('href="'.SalesReturnResource::getUrl('edit', ['record' => $return]).'"');
+    }
+
+    public function test_every_reason_points_come_back_for_has_words(): void
+    {
+        foreach ([SpentPoints::CHANGED, SpentPoints::REJECTED, SpentPoints::DELETED, SpentPoints::LOWERED, SpentPoints::SPLIT, SpentPoints::INVOICED, SpentPoints::RETURNED] as $code) {
+            foreach (['en', 'id'] as $locale) {
+                $this->assertTrue(trans()->hasForLocale("status.point_back.{$code}", $locale), "{$locale}: {$code}");
+            }
+        }
     }
 
     public function test_the_history_shows_no_reversed_lines(): void

@@ -31,6 +31,7 @@ final class PointSettlements
     public function __construct(
         private readonly InvoicedOrders $orders,
         private readonly SpentPoints $spent,
+        private readonly OrderPoints $points,
         private readonly PointLedger $ledger,
         private readonly SettlementService $settlement,
         private readonly PostingService $postings,
@@ -79,6 +80,7 @@ final class PointSettlements
             if ($invoice !== null) {
                 $this->hold($invoice);
                 $this->write($invoice, $this->paying($invoice));
+                array_map($this->points->keepWhatInvoicesTook(...), $this->orders->of($invoice));
             }
         });
     }

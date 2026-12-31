@@ -36,6 +36,7 @@ final class OrderPoints
         private readonly ApprovalEngine $approvals,
         private readonly DocumentRepository $documents,
         private readonly HakAkses $rights,
+        private readonly InvoicedOrders $invoiced,
     ) {}
 
     public function of(SalesOrder $order): PointsOnOrder
@@ -112,6 +113,17 @@ final class OrderPoints
             $this->keepAtMost($order, 0, SpentPoints::REJECTED);
         } else {
             $this->keepAtMost($order, $this->fitting($order, $now->value), SpentPoints::LOWERED);
+            if ($request?->status !== ApprovalRequest::AWAITING) {
+                $this->keepWhatInvoicesTook($order);
+            }
+        }
+    }
+
+    /** Once all goods of an approved order are on invoices, the points they did not need go back to the shop. */
+    public function keepWhatInvoicesTook(SalesOrder $order): void
+    {
+        if ($this->of($order)->open() > 0 && $this->approvals->isApproved($order) && $this->invoiced->isWhole($order)) {
+            $this->keepAtMost($order, 0, SpentPoints::INVOICED);
         }
     }
 

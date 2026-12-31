@@ -33,6 +33,9 @@ final class SpentPoints
 
     public const SPLIT = 'split';
 
+    /** All goods of the order are on invoices, and they needed fewer points. */
+    public const INVOICED = 'invoiced';
+
     /** How many days points last at the least once they came back. */
     public const DAYS_AT_LEAST = 30;
 

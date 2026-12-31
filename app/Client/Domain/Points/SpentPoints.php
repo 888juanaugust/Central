@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Client\Domain\Points;
+
+use App\Client\Domain\Companies\CompanyContext;
+use App\Client\Models\CustomerPointEntry;
+use App\Models\Sales\SalesOrder;
+use App\Models\Sales\SalesReturn;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use LogicException;
+
+/**
+ * What the orders of the open company used of the shared points ledger, and
+ * what came back. Points are used from the lots that end first; those that
+ * last longest come back first, each line naming the one that used it. Points
+ * that come back last at least thirty days more. The caller holds the
+ * customer's points.
+ */
+final class SpentPoints
+{
+    /** Why points came back: the codes the ledger keeps. */
+    public const CHANGED = 'changed';
+
+    /** How many days points last at the least once they came back. */
+    public const DAYS_AT_LEAST = 30;
+
+    public function __construct(
+        private readonly PointLedger $ledger,
+        private readonly PointWallet $wallet,
+        private readonly CompanyContext $companies,
+    ) {}
+
+    /**
+     * The points on some orders of the open company.
+     *
+     * @param  list<int>  $orderIds
+     * @return array<int, PointsOnOrder> by order, one for each asked for
+     */
+    public function on(array $orderIds): array
+    {
+        $standing = $this->ofOrders($orderIds)->whereIn('kind', [PointLedger::USED, PointLedger::GIVEN_BACK])
+            ->groupBy('source_id', 'rate')->havingRaw('sum(points) <> 0')
+            ->selectRaw('source_id, rate, -sum(points) as points')->toBase()->get()->keyBy('source_id');
+
+        $found = [];
+        foreach ($orderIds as $id) {
+            $row = $standing->get($id);
+            $found[$id] = $row === null ? new PointsOnOrder : new PointsOnOrder((int) $row->points, 0, (int) $row->rate);
+        }
+
+        return $found;
+    }
+
+    /** Uses so many of the customer's points on the order, at a value each. */
+    public function use(SalesOrder $order, int $points, int $value, ?User $by = null): void
+    {
+        $lots = $this->wallet->of((int) $order->customer_id)->lots;
+        if ($points > array_sum(array_column($lots, 'points'))) {
+            throw new LogicException("Order {$order->number} uses more points than its customer has.");
+        }
+        foreach ($lots as $lot) {
+            $part = min($points, $lot['points']);
+            if ($part > 0) {
+                $this->ledger->write($this->row($order, (int) $order->customer_id, PointLedger::USED, -$part, $lot['lot'], null, $value), $by);
+                $points -= $part;
+            }
+        }
+    }
+
+    /** Gives so many of the points used on the order back to whoever they came from: for the order itself, or for a return of its goods. */
+    public function giveBack(SalesOrder $order, int $points, SalesOrder|SalesReturn $source, string $reason): void
+    {
+        $least = CarbonImmutable::today()->addDays(self::DAYS_AT_LEAST);
+        foreach ($this->standing($order) as ['entry' => $entry, 'left' => $left, 'expires_on' => $expiresOn]) {
+            $part = min($points, $left);
+            if ($part <= 0) {
+                continue;
+            }
+            $stays = $expiresOn !== null && $expiresOn->greaterThanOrEqualTo($least);
+            $this->ledger->write($this->row($source, $entry->customer_id, PointLedger::GIVEN_BACK, $part,
+                $stays ? $entry->lot : 'back:'.$entry->id.':'.CarbonImmutable::today()->toDateString(), $stays ? $expiresOn : $least, $entry->rate, $reason, $entry->id));
+            $points -= $part;
+        }
+        if ($points > 0) {
+            throw new LogicException("Order {$order->number} gives back more points than it used.");
+        }
+    }
+
+    /**
+     * The lines that used points on the order and did not get all of them back, the lot that lasts longest first.
+     *
+     * @return list<array{entry: CustomerPointEntry, left: int, expires_on: ?CarbonImmutable}>
+     */
+    private function standing(SalesOrder $order): array
+    {
+        $used = $this->ofOrders([(int) $order->getKey()])->where('kind', PointLedger::USED)->orderByDesc('id')->get();
+        $back = $this->ledger->live()->whereIn('gives_back_id', $used->modelKeys())->groupBy('gives_back_id')->selectRaw('gives_back_id, sum(points) as points')->pluck('points', 'gives_back_id');
+        // The day a lot ends is read where it stands now: an invoice changed since may have moved it.
+        $ends = $this->ledger->live()->whereIn('customer_id', $used->pluck('customer_id')->unique())->whereIn('lot', $used->pluck('lot')->unique())
+            ->groupBy('customer_id', 'lot')->selectRaw('customer_id, lot, max(expires_on) as expires_on')->toBase()->get()->keyBy(fn ($row): string => $row->customer_id.' '.$row->lot);
+
+        $standing = [];
+        foreach ($used as $entry) {
+            $left = -$entry->points - (int) $back->get($entry->id, 0);
+            $end = $ends->get($entry->customer_id.' '.$entry->lot)?->expires_on;
+            if ($left > 0) {
+                $standing[] = ['entry' => $entry, 'left' => $left, 'expires_on' => $end === null ? null : CarbonImmutable::parse($end)];
+            }
+        }
+        usort($standing, fn (array $a, array $b): int => $b['expires_on'] <=> $a['expires_on']); // stable: of two that end on one day, the later line
+
+        return $standing;
+    }
+
+    private function row(SalesOrder|SalesReturn $source, int $customerId, string $kind, int $points, string $lot, ?CarbonImmutable $expiresOn, ?int $value, ?string $reason = null, ?int $givesBackId = null): PointRow
+    {
+        return new PointRow(
+            customerId: $customerId, companyId: $this->companyId(), kind: $kind, points: $points, on: CarbonImmutable::today(), lot: $lot, expiresOn: $expiresOn,
+            sourceType: $source->getMorphClass(), sourceId: (int) $source->getKey(), sourceNumber: (string) $source->number, rate: $value, reason: $reason, givesBackId: $givesBackId,
+        );
+    }
+
+    /**
+     * @param  list<int>  $orderIds
+     * @return Builder<CustomerPointEntry>
+     */
+    private function ofOrders(array $orderIds): Builder
+    {
+        return $this->ledger->live()->where('company_id', $this->companyId())->where('source_type', (new SalesOrder)->getMorphClass())->whereIn('source_id', $orderIds);
+    }
+
+    private function companyId(): int
+    {
+        return (int) $this->companies->current()?->id;
+    }
+}

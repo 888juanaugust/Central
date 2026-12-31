@@ -505,7 +505,8 @@ border. Active: `--ae-accent-soft` ground, `--ae-tab-edge` border, accent text a
 End move between tabs; a middle click closes one.
 
 Segmented tabs (the statuses above a list, radius 3): active = `--ae-accent-soft` fill + accent text; inactive = muted text. Show counts in a lighter weight.
-On a phone the form's icon tabs run across the top of the form instead of down its side.
+On a phone the form's icon tabs run across the top of the form instead of down its side, on a second row when one is
+too short, so every tab is in view.
 Form tabs (lines, other info, other charges, addresses…) stand down the left side of the form as a 48px
 column of icons, the tab name as a tooltip (`App\Filament\Support\SideTabIcons` holds one icon per tab
 name). Status tabs above a list stay segmented on top. Preferences keeps its tab names visible.

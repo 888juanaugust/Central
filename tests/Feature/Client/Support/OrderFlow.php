@@ -126,11 +126,11 @@ trait OrderFlow
     }
 
     /** An invoice of the customer, straight from stock (no order behind it), approved on save. */
-    protected function invoice(int $qty, int $price = 150_000, ?Item $item = null, ?string $date = null, ?Warehouse $warehouse = null, ?User $enteredBy = null): SalesInvoice
+    protected function invoice(int $qty, int $price = 150_000, ?Item $item = null, ?string $date = null, ?Warehouse $warehouse = null, ?User $enteredBy = null, ?string $due = null): SalesInvoice
     {
         $item ??= $this->item;
         $invoice = SalesInvoice::query()->create(['number' => 'INV-'.uniqid(), 'trans_date' => $date ?? today()->toDateString(), 'customer_id' => $this->customer->id, 'branch_id' => $this->customer->branch_id, 'taxable' => true, 'inclusive_tax' => false,
-            'payment_term_id' => $this->customer->payment_term_id, 'created_by' => ($enteredBy ?? $this->owner)->id]);
+            'payment_term_id' => $this->customer->payment_term_id, 'due_date' => $due, 'created_by' => ($enteredBy ?? $this->owner)->id]);
         $invoice->lines()->create(['sort' => 0, 'item_id' => $item->id, 'quantity' => $qty, 'unit_id' => $item->unit1_id, 'base_quantity' => $qty, 'unit_price' => $price, 'tax_code_id' => $this->vat->id, 'warehouse_id' => $warehouse?->id ?? $this->gudangJakarta->id]);
         $invoice->refreshTotal();
         $this->docs->created($invoice);

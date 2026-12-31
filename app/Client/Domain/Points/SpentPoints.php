@@ -36,6 +36,9 @@ final class SpentPoints
     /** All goods of the order are on invoices, and they needed fewer points. */
     public const INVOICED = 'invoiced';
 
+    /** Goods that points paid for came back. */
+    public const RETURNED = 'returned';
+
     /** How many days points last at the least once they came back. */
     public const DAYS_AT_LEAST = 30;
 
@@ -100,6 +103,44 @@ final class SpentPoints
         if ($points > 0) {
             throw new LogicException("Order {$order->number} gives back more points than it used.");
         }
+    }
+
+    /**
+     * Makes what some returns gave back what it should be, by order: a number that stands stays, any other is reversed
+     * and written again. All are reversed first, so that none takes the place of another meanwhile.
+     *
+     * @param  list<array{return: SalesReturn, points: array<int, int>}>  $returns
+     */
+    public function returned(array $returns): void
+    {
+        $missing = [];
+        foreach ($returns as ['return' => $return, 'points' => $points]) {
+            $standing = $this->returnedBy([(int) $return->getKey()])->with('givesBack')->orderBy('id')->get()->groupBy('givesBack.source_id');
+            foreach ($standing as $order => $entries) {
+                if ((int) $entries->sum('points') === ($points[$order] ?? 0)) {
+                    unset($points[$order]);
+                } else {
+                    $entries->each($this->ledger->reverse(...));
+                }
+            }
+            $missing[] = ['return' => $return, 'points' => $points];
+        }
+        foreach ($missing as ['return' => $return, 'points' => $points]) {
+            foreach (SalesOrder::query()->findMany(array_keys($points)) as $order) {
+                $this->giveBack($order, $points[$order->id], $return, self::RETURNED);
+            }
+        }
+    }
+
+    /**
+     * The lines some returns gave points back with.
+     *
+     * @param  list<int>  $returnIds
+     * @return Builder<CustomerPointEntry>
+     */
+    public function returnedBy(array $returnIds): Builder
+    {
+        return $this->ledger->live()->where('company_id', $this->companyId())->where('kind', PointLedger::GIVEN_BACK)->where('source_type', (new SalesReturn)->getMorphClass())->whereIn('source_id', $returnIds);
     }
 
     /**

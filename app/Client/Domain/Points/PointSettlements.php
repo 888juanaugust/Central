@@ -16,6 +16,7 @@ use App\Domain\Shared\Enums\AccountType;
 use App\Models\GeneralLedger\Account;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
+use App\Models\Sales\SalesReturn;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -24,7 +25,8 @@ use Illuminate\Support\Facades\DB;
  * settlement, worked out again whenever the invoice is saved or decided: each
  * of its orders gives the points no other invoice took, as far as something
  * is left to pay. It reaches the ledgers while the invoice is approved; until
- * then its points are only kept for it.
+ * then its points are only kept for it. Beside a return of its goods stands
+ * another that gives points back, and takes them off the return's credit.
  */
 final class PointSettlements
 {
@@ -32,6 +34,7 @@ final class PointSettlements
         private readonly InvoicedOrders $orders,
         private readonly SpentPoints $spent,
         private readonly OrderPoints $points,
+        private readonly ReturnedPoints $returned,
         private readonly PointLedger $ledger,
         private readonly SettlementService $settlement,
         private readonly PostingService $postings,
@@ -61,39 +64,55 @@ final class PointSettlements
             ->pluck('points', 'sales_order_id')->map(fn ($points): int => (int) $points)->all();
     }
 
-    public function of(SalesInvoice $document): ?PointSettlement
+    public function of(SalesInvoice|SalesReturn $document): ?PointSettlement
     {
         return PointSettlement::query()->where('source_type', $document->getMorphClass())->where('source_id', $document->getKey())->first();
     }
 
-    /** Makes the invoice's settlement what it should be now. */
-    public function follow(SalesInvoice $invoice): void
+    /** Makes the settlement of an invoice or a return what it should be now, and those of the returns that depend on it. */
+    public function follow(SalesInvoice|SalesReturn $document): void
     {
-        $orders = $this->idsOf($this->orders->of($invoice));
-        if ($this->of($invoice) === null && array_filter($this->spent->on($orders), fn (PointsOnOrder $on): bool => $on->points > 0) === []) {
-            return; // most invoices: nothing to hold
+        $reach = $this->returned->reach($document);
+        $settled = PointSettlement::query()
+            ->where(fn ($query) => $query->where('source_type', 'sales_invoice')->whereIn('source_id', $reach['invoices']))
+            ->orWhere(fn ($query) => $query->where('source_type', 'sales_return')->whereIn('source_id', $reach['returns']))->exists();
+        if ($settled || ($document instanceof SalesInvoice && $this->hasPoints($document))) { // most documents have nothing to do with points
+            $this->rework($document, $reach);
         }
-        DB::transaction(function () use ($invoice, $orders): void {
-            // Held in the order an approval holds them: the documents, the customer's points last.
-            $invoice = SalesInvoice::query()->lockForUpdate()->find($invoice->getKey());
-            SalesOrder::query()->whereKey($orders)->orderBy('id')->lockForUpdate()->get(['id']);
+    }
+
+    /** Takes the settlement of a document that goes away: an invoice's points are its orders' again, a return's are used again. */
+    public function withdraw(SalesInvoice|SalesReturn $document): void
+    {
+        if ($this->of($document) !== null) {
+            $this->rework($document, $this->returned->reach($document), goes: true);
+        }
+    }
+
+    /** @param  array{invoices: list<int>, returns: list<int>}  $reach */
+    private function rework(SalesInvoice|SalesReturn $document, array $reach, bool $goes = false): void
+    {
+        DB::transaction(function () use ($document, $reach, $goes): void {
+            $this->hold($document, $reach);
+            $invoice = $document instanceof SalesInvoice ? SalesInvoice::query()->findOrFail($document->getKey()) : null;
             if ($invoice !== null) {
-                $this->hold($invoice);
-                $this->write($invoice, $this->paying($invoice));
+                $this->write($invoice, $goes ? [] : $this->paying($invoice));
+            }
+            $given = $this->returned->givenBack(...$reach);
+            $returns = SalesReturn::query()->findMany(array_keys($given));
+            foreach ($returns as $return) {
+                $this->write($return, $given[$return->id]);
+            }
+            $this->spent->returned($returns->map(fn (SalesReturn $return): array => ['return' => $return, 'points' => $this->byOrder($given[$return->id])])->all());
+            if ($invoice !== null && ! $goes) { // the goods of one that goes are to be invoiced again
                 array_map($this->points->keepWhatInvoicesTook(...), $this->orders->of($invoice));
             }
         });
     }
 
-    /** Takes the invoice's settlement away: its points are the orders' again. */
-    public function withdraw(SalesInvoice $invoice): void
+    private function hasPoints(SalesInvoice $invoice): bool
     {
-        if ($this->of($invoice) !== null) {
-            DB::transaction(function () use ($invoice): void {
-                $this->hold($invoice);
-                $this->write($invoice, []);
-            });
-        }
+        return array_filter($this->spent->on($this->idsOf($this->orders->of($invoice))), fn (PointsOnOrder $on): bool => $on->points > 0) !== [];
     }
 
     /**
@@ -124,7 +143,7 @@ final class PointSettlements
     }
 
     /** @param  list<array{sales_order_id: int, sales_invoice_id: ?int, points: int, value: int, amount: int}>  $lines */
-    private function write(SalesInvoice $document, array $lines): void
+    private function write(SalesInvoice|SalesReturn $document, array $lines): void
     {
         $standing = $this->of($document);
         $posting = $standing === null ? null : $this->postings->activePosting($standing);
@@ -142,7 +161,7 @@ final class PointSettlements
                 'number' => $document->number,
                 'customer_id' => $document->customer_id,
                 'branch_id' => $document->branch_id,
-                'trans_date' => $this->periods->isClosed($document->trans_date) ? ($posting === null ? CarbonImmutable::today() : $standing->trans_date) : $document->trans_date,
+                'trans_date' => $this->dateOf($document, $lines, $posting === null ? null : $standing->trans_date),
                 'amount' => array_sum(array_column($lines, 'amount')),
             ]);
             $changed = $settlement->isDirty() || $settlement->lines()->get()->map->only(array_keys($lines[0]))->all() !== $lines;
@@ -172,12 +191,49 @@ final class PointSettlements
             : ['points' => (int) $settlement->lines()->sum('points'), 'amount' => $settlement->amount];
     }
 
-    /** Holds the points of the invoice's customer, and of the one it was for before. */
-    private function hold(SalesInvoice $document): void
+    /**
+     * The document's own day, and for a return not before the invoice whose points it gives back. Once that month is
+     * closed: the day it was posted with, else today.
+     *
+     * @param  list<array{sales_invoice_id: ?int}>  $lines
+     */
+    private function dateOf(SalesInvoice|SalesReturn $document, array $lines, ?CarbonImmutable $posted): CarbonImmutable
     {
+        $invoiced = SalesInvoice::query()->whereKey(array_filter(array_column($lines, 'sales_invoice_id')))->max('trans_date');
+        $day = CarbonImmutable::parse($document->trans_date)->max($invoiced === null ? null : CarbonImmutable::parse($invoiced));
+
+        return $this->periods->isClosed($day) ? $posted ?? CarbonImmutable::today() : $day;
+    }
+
+    /**
+     * Holds everything the change writes, in the order an approval holds it: the documents, their orders, and last the
+     * points of the customer, and of the one the document was for before.
+     *
+     * @param  array{invoices: list<int>, returns: list<int>}  $reach
+     */
+    private function hold(SalesInvoice|SalesReturn $document, array $reach): void
+    {
+        SalesInvoice::query()->whereKey($reach['invoices'])->orderBy('id')->lockForUpdate()->get(['id']);
+        SalesReturn::query()->whereKey($reach['returns'])->orderBy('id')->lockForUpdate()->get(['id']);
+        $orders = PointSettlementLine::query()->whereHas('settlement', fn ($query) => $query->where('source_type', 'sales_invoice')->whereIn('source_id', $reach['invoices']))->pluck('sales_order_id')->all();
+        SalesOrder::query()->whereKey([...$orders, ...($document instanceof SalesInvoice ? $this->idsOf($this->orders->of($document)) : [])])->orderBy('id')->lockForUpdate()->get(['id']);
         $customers = array_unique(array_filter([(int) $document->customer_id, (int) $this->of($document)?->customer_id]));
         sort($customers);
         array_map($this->ledger->lock(...), $customers);
+    }
+
+    /**
+     * @param  list<array{sales_order_id: int, points: int}>  $lines
+     * @return array<int, int> points by order
+     */
+    private function byOrder(array $lines): array
+    {
+        $points = [];
+        foreach ($lines as $line) {
+            $points[$line['sales_order_id']] = ($points[$line['sales_order_id']] ?? 0) + $line['points'];
+        }
+
+        return $points;
     }
 
     /**

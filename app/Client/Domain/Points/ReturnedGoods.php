@@ -59,10 +59,11 @@ final class ReturnedGoods
     }
 
     /**
-     * What came back of an invoice, by the dates of the returns: the value before tax, as the invoice charged it, of
-     * the pieces in good condition. Never more pieces than the invoice sold.
+     * What came back of an invoice, by the dates of the returns, as the invoice charged it: the value before tax of the
+     * goods in good condition, and the value with tax of all that came back, damaged goods and services included. Never
+     * more pieces than the invoice sold.
      *
-     * @return list<array{return: SalesReturn, good_net: int}>
+     * @return list<array{return: SalesReturn, good_net: int, value: int}>
      */
     public function of(SalesInvoice $invoice): array
     {
@@ -76,7 +77,8 @@ final class ReturnedGoods
 
         $found = [];
         foreach ($returns as $return) {
-            $goodNet = null;
+            $goodNet = 0;
+            $value = null;
             foreach ($return->lines as $line) {
                 $left = BigDecimal::of((string) $line->base_quantity);
                 foreach ($sold as &$from) {
@@ -85,17 +87,18 @@ final class ReturnedGoods
                     if (! $ofThis || $from['item'] !== (int) $line->item_id || ! $taken->isPositive()) {
                         continue;
                     }
-                    $before = $this->worth($from);
+                    $before = $from;
                     $from['left'] = $from['left']->minus($taken);
                     $left = $left->minus($taken);
                     if ($from['invoice'] === (int) $invoice->id) {
-                        $goodNet = (int) $goodNet + (in_array($line->warehouse_id, $damaged, true) ? 0 : $before - $this->worth($from));
+                        $value = (int) $value + $this->worth($before, 'gross') - $this->worth($from, 'gross');
+                        $goodNet += $from['earns'] && ! in_array($line->warehouse_id, $damaged, true) ? $this->worth($before, 'net') - $this->worth($from, 'net') : 0;
                     }
                 }
                 unset($from);
             }
-            if ($goodNet !== null) {
-                $found[] = ['return' => $return, 'good_net' => $goodNet];
+            if ($value !== null) {
+                $found[] = ['return' => $return, 'good_net' => $goodNet, 'value' => $value];
             }
         }
 
@@ -106,18 +109,19 @@ final class ReturnedGoods
      * What an invoice line's pieces still with the customer are worth: worked out on what is left, so that pieces
      * returned one by one add up to the whole line.
      *
-     * @param  array{net: int, sold: BigDecimal, left: BigDecimal}  $line
+     * @param  array{net: int, gross: int, sold: BigDecimal, left: BigDecimal}  $line
+     * @param  'net'|'gross'  $of  before or with tax
      */
-    private function worth(array $line): int
+    private function worth(array $line, string $of): int
     {
-        return $line['left']->multipliedBy($line['net'])->dividedBy($line['sold'], 0, RoundingMode::Ceiling)->toInt();
+        return $line['left']->multipliedBy($line[$of])->dividedBy($line['sold'], 0, RoundingMode::Ceiling)->toInt();
     }
 
     /**
-     * The lines of the invoices that earn, in the order returned pieces fill them.
+     * The lines of the invoices, in the order returned pieces fill them.
      *
      * @param  list<int>  $invoices
-     * @return list<array{invoice: int, delivery: ?int, item: int, net: int, sold: BigDecimal, left: BigDecimal}>
+     * @return list<array{invoice: int, delivery: ?int, item: int, earns: bool, net: int, gross: int, sold: BigDecimal, left: BigDecimal}>
      */
     private function sold(array $invoices): array
     {
@@ -127,9 +131,9 @@ final class ReturnedGoods
         foreach ($documents as $document) {
             foreach ($document->lines as $line) {
                 $pieces = BigDecimal::of((string) $line->base_quantity);
-                if ($pieces->isPositive() && InvoicePoints::earns($line)) {
+                if ($pieces->isPositive()) {
                     $delivery = $line->source_line_type === 'delivery_line' ? $deliveries->get($line->source_line_id) : null;
-                    $sold[] = ['invoice' => (int) $document->id, 'delivery' => $delivery === null ? null : (int) $delivery, 'item' => (int) $line->item_id, 'net' => $line->netAmount(), 'sold' => $pieces, 'left' => $pieces];
+                    $sold[] = ['invoice' => (int) $document->id, 'delivery' => $delivery === null ? null : (int) $delivery, 'item' => (int) $line->item_id, 'earns' => InvoicePoints::earns($line), 'net' => $line->netAmount(), 'gross' => $line->netAmount() + (int) $line->tax_amount, 'sold' => $pieces, 'left' => $pieces];
                 }
             }
         }
@@ -138,10 +142,12 @@ final class ReturnedGoods
     }
 
     /**
+     * The posted returns that name one of these invoices, or a delivery billed on one.
+     *
      * @param  list<int>  $invoices
      * @return Collection<int, SalesReturn>
      */
-    private function returnsOf(array $invoices): Collection
+    public function returnsOf(array $invoices): Collection
     {
         return $this->posted(SalesReturn::query())
             ->where(fn (Builder $query) => $query

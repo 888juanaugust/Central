@@ -51,6 +51,12 @@ class CustomerPointEntry extends Model
         return $this->belongsTo(Company::class);
     }
 
+    /** The line that used the points this one gives back. */
+    public function givesBack(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'gives_back_id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

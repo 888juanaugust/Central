@@ -24,6 +24,7 @@ use App\Models\GeneralLedger\Posting;
 use App\Models\Sales\Customer;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
+use App\Models\Sales\SalesReturn;
 use App\Modules\BaseModule;
 use App\Modules\ModuleContext;
 
@@ -58,11 +59,17 @@ final class PointsModule extends BaseModule
         // Points on an order follow its approval. This module stands after Central's orders, so their own type is the one extended.
         PointsDecisions::listen($context->approvals, SalesOrder::class, fn (SalesOrder $order, ?ApprovalRequest $request) => $context->app->make(OrderPoints::class)->decided($order, $request));
         SalesOrder::deleting(fn (SalesOrder $order) => $context->app->make(OrderPoints::class)->keepAtMost($order, 0, SpentPoints::DELETED));
-        // They pay its invoices: a settlement beside each is worked out again once the invoice is saved, and when it is decided.
-        $follow = fn (?SalesInvoice $invoice) => $invoice === null ? null : $context->app->make(PointSettlements::class)->follow($invoice);
-        DocumentRevision::created(fn (DocumentRevision $revision) => $revision->document_type !== 'sales_invoice' || $revision->action === 'deleted' ? null : $follow(SalesInvoice::query()->find($revision->document_id)));
-        PointsDecisions::listen($context->approvals, SalesInvoice::class, fn (SalesInvoice $invoice) => $follow($invoice));
-        SalesInvoice::deleting(fn (SalesInvoice $invoice) => $context->app->make(PointSettlements::class)->withdraw($invoice));
+        // They pay its invoices, and come back with the goods: a settlement beside each document is worked out again once it is saved, and when it is decided.
+        $settlements = fn (): PointSettlements => $context->app->make(PointSettlements::class);
+        foreach (['sales_invoice' => SalesInvoice::class, 'sales_return' => SalesReturn::class] as $alias => $model) {
+            DocumentRevision::created(function (DocumentRevision $revision) use ($alias, $model, $settlements): void {
+                if ($revision->document_type === $alias && $revision->action !== 'deleted' && ($document = $model::query()->find($revision->document_id)) !== null) {
+                    $settlements()->follow($document);
+                }
+            });
+            PointsDecisions::listen($context->approvals, $model, fn (SalesInvoice|SalesReturn $document) => $settlements()->follow($document));
+            $model::deleting(fn (SalesInvoice|SalesReturn $document) => $settlements()->withdraw($document));
+        }
         SettledBlocker::followedBy('point_settlement');
         TradeReports::alsoOnStatement(self::key(), PointsOnStatement::entries(...));
         // A customer with a history of points is kept, in every company: the history names it by its id alone.

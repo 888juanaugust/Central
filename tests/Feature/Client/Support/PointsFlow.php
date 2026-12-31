@@ -135,7 +135,7 @@ trait PointsFlow
             'bank_account_id' => Account::query()->ofType(AccountType::CashBank)->orderBy('no')->value('id'), 'amount' => 0, 'use_credit' => $credit !== null, 'created_by' => $this->finance->id]);
         $receipt->lines()->create(['sort' => 0, 'receivable_type' => 'sales_invoice', 'receivable_id' => $invoice->id, 'amount' => $amount ?? $invoice->fresh()->balance() - $discount, 'discount' => $discount]);
         if ($credit !== null) {
-            $receipt->lines()->create(['sort' => 1, 'receivable_type' => 'sales_return', 'receivable_id' => $credit->id, 'amount' => -(int) $credit->total, 'discount' => 0]);
+            $receipt->lines()->create(['sort' => 1, 'receivable_type' => 'sales_return', 'receivable_id' => $credit->id, 'amount' => $credit->fresh()->balance(), 'discount' => 0]);
         }
         $receipt->refreshTotal();
         $this->docs->created($receipt);

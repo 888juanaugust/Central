@@ -6,7 +6,7 @@
  * them, the bar holds one bell, a tab's close button stands beside the tab and not in
  * it, the tab in front is brought into view when ten do not fit, the menu
  * folds, stays folded after a reload and folds without browser storage too, on
- * a phone it is a drawer that keeps the focus, a
+ * a phone it is a drawer that keeps the focus and a form shows every tab's icon, a
  * module's view filters its tiles and gives the focus back, tiles open tabs, a
  * tab keeps what was typed while another tab or a module's view is in front, no
  * tile's name spills out in Indonesian, the bar's search names a screen first and
@@ -544,6 +544,23 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
     check(!(await view('sales').isVisible()) && await focusIsOn('.ae-menu-btn'), 'closing the view on a phone puts the focus on the menu button');
+
+    await page.evaluate(() => window.aeShell.open('/admin/customer/customer/create'));
+    await page.waitForTimeout(2500);
+    const customer = frameFor('/customer/customer/create');
+    await customer.waitForSelector('.fi-sc-tabs.fi-vertical');
+    for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.waitForTimeout(300);
+        const icons = await customer.evaluate(() => {
+            const form = document.querySelector('.fi-sc-tabs.fi-vertical').getBoundingClientRect();
+            const items = [...document.querySelectorAll('.fi-sc-tabs.fi-vertical > .fi-tabs .fi-tabs-item')].filter((node) => node.checkVisibility()).map((node) => node.getBoundingClientRect());
+            const row = document.querySelector('.fi-sc-tabs.fi-vertical > .fi-tabs').getBoundingClientRect();
+            const whole = items.filter((item) => item.width === 36 && item.left >= row.left && item.right <= row.right && item.bottom <= row.bottom);
+            return { count: items.length, whole: whole.length, across: row.width >= form.width - 2, sideways: document.documentElement.scrollWidth > window.innerWidth };
+        });
+        check(icons.count > 1 && icons.whole === icons.count && icons.across && !icons.sideways, `at ${width}px a form shows every tab's icon across its top (${icons.whole} of ${icons.count})`);
+    }
 
     // A private window may refuse storage altogether: the menu still folds, for the visit. Filament's own scripts
     // read their keys (filament…) unguarded and throw; the refusal names its key, so only theirs are let pass.

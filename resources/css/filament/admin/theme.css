@@ -2751,8 +2751,19 @@ html.ae-framed .ae-home {
         border-bottom: 1px solid var(--ae-line);
     }
 
-    .fi-sc-tabs.fi-vertical.ae-tabs-labelled > .fi-tabs .fi-tabs-item {
+    /* As specific as the column's own rule, which would keep the row 48px wide. Icons wrap, so every tab is in view; names scroll. */
+    .fi-sc-tabs.fi-vertical:not(.ae-tabs-labelled) > .fi-tabs {
         flex: none;
+        flex-wrap: wrap;
+        width: auto;
+        overflow: visible;
+    }
+
+    .fi-sc-tabs.fi-vertical > .fi-tabs .fi-tabs-item {
+        flex: none;
+    }
+
+    .fi-sc-tabs.fi-vertical.ae-tabs-labelled > .fi-tabs .fi-tabs-item {
         white-space: nowrap;
     }
 

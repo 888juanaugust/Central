@@ -187,10 +187,10 @@ trait PointsFlow
     }
 
     /** An invoice of so many pieces of an accepted order, straight from it, that may deduct a down payment; with no due date given, the term counts from the acceptance. */
-    protected function invoicedFrom(SalesOrder $order, int $qty, string $on, ?string $due = null, ?SalesDownPayment $less = null): SalesInvoice
+    protected function invoicedFrom(SalesOrder $order, int $qty, string $on, ?string $due = null, ?SalesDownPayment $less = null, ?User $by = null): SalesInvoice
     {
         $line = $order->lines()->first();
-        $invoice = SalesInvoice::query()->create(['number' => 'INV-'.uniqid(), 'trans_date' => $on, 'due_date' => $due, 'customer_id' => $order->customer_id, 'branch_id' => $order->branch_id, 'payment_term_id' => $order->payment_term_id, 'taxable' => $order->taxable, 'inclusive_tax' => $order->inclusive_tax, 'created_by' => $this->owner->id]);
+        $invoice = SalesInvoice::query()->create(['number' => 'INV-'.uniqid(), 'trans_date' => $on, 'due_date' => $due, 'customer_id' => $order->customer_id, 'branch_id' => $order->branch_id, 'payment_term_id' => $order->payment_term_id, 'taxable' => $order->taxable, 'inclusive_tax' => $order->inclusive_tax, 'created_by' => ($by ?? $this->owner)->id]);
         $invoice->lines()->create(['sort' => 0, 'item_id' => $line->item_id, 'quantity' => $qty, 'unit_id' => $line->unit_id, 'base_quantity' => $qty, 'unit_price' => $line->unit_price, 'tax_code_id' => $line->tax_code_id, 'warehouse_id' => $line->warehouse_id, 'source_line_type' => 'sales_order_line', 'source_line_id' => $line->id]);
         if ($less !== null) {
             $invoice->downPayments()->create(['sales_down_payment_id' => $less->id, 'amount' => (int) $less->total]);

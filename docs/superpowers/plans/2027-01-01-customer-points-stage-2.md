@@ -241,13 +241,13 @@ The spec left these open. Task 10 writes them into it.
 
 No code in the repository. Drawn outside it on the panel's own header, stylesheet and print view, in Indonesian, light and dark, wide and phone.
 
-- [ ] **Step 1: Draw** with the spec's figures (order Rp 2.500.000, 440 points, 100 on it):
+- [x] **Step 1: Draw** with the spec's figures (order Rp 2.500.000, 440 points, 100 on it):
   1. the order page while it waits: the strip under the order's total with balance, field, amount and what is left to pay; the same strip after approval, without the field;
   2. Order Approvals: the list with the points and what is left to pay, and the approval window;
   3. the invoice page: what points paid and what is open; and an invoice that waits for the Owner;
   4. the printed order and the printed invoice, with the points and what is left to pay under the total;
   5. the "Poin" tab with used and given-back lines.
-- [ ] **Step 2: Send them and stop.** The Owner approves or changes them. Tasks 8 and 9 follow the approved pictures.
+- [x] **Step 2: Send them and stop.** The Owner approves or changes them. Tasks 8 and 9 follow the approved pictures.
 
 ### Task 8: The staff screens
 

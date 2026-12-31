@@ -70,6 +70,12 @@ final class SpentPoints
         return $found;
     }
 
+    /** Who last put points on the order; null when nobody did, or it is not known. */
+    public function by(SalesOrder $order): ?User
+    {
+        return $this->ofOrders([(int) $order->getKey()])->where('kind', PointLedger::USED)->with('creator')->orderByDesc('id')->first()?->creator;
+    }
+
     /** @return array<int, string> the number of each order the ledger has points on, by its id: those that are gone included */
     public function orders(): array
     {

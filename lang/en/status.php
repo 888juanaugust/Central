@@ -29,6 +29,7 @@ return [
     'access_type' => ['operator' => 'Operator', 'administrator' => 'Administrator'],
     'period' => ['open' => 'Open', 'closed' => 'Closed'],
     'point_entry' => ['earned' => 'Earned', 'taken_back' => 'Taken back', 'used' => 'Used', 'given_back' => 'Given back', 'corrected' => 'Corrected'],
+    'point_back' => ['changed' => 'Points on the order changed', 'rejected' => 'Order rejected', 'deleted' => 'Order deleted', 'lowered' => 'Order total lowered', 'split' => 'Moved to an order split from it', 'invoiced' => 'Not needed by the invoices', 'returned' => 'Return of goods'],
     'point_settings' => ['planned' => 'Planned', 'in_force' => 'In force', 'ended' => 'Ended', 'replaced' => 'Replaced'],
     'opname' => ['draft' => 'Draft', 'approved' => 'Approved', 'open' => 'Open', 'closed' => 'Closed', 'pending' => 'Pending', 'processed' => 'Processed'],
     'target_type' => ['per_item' => 'Per item', 'per_category' => 'Per item category', 'per_salesman' => 'Per salesperson', 'per_month' => 'Per month'],

@@ -7,6 +7,8 @@ namespace App\Client\Filament\Pages;
 use App\Client\Domain\Orders\OrderSplitter;
 use App\Client\Domain\Orders\SeatApproval;
 use App\Client\Domain\Orders\SplitPlan;
+use App\Client\Domain\Points\PointsOnOrder;
+use App\Client\Domain\Points\SpentPoints;
 use App\Client\Domain\Pricing\BelowCost;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Access\BranchLimit;
@@ -30,6 +32,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use RuntimeException;
 
 /**
@@ -58,14 +61,15 @@ class OrderApprovals extends ErpPage implements HasTable
 
         return $table
             ->modelLabel(__('Sales order'))
-            ->query(fn () => BranchLimit::apply(SalesOrder::query(), auth()->user())->with(['customer', 'branch', 'lines.item'])->where('approval_status', SalesOrder::AWAITING))
+            ->query(fn () => BranchLimit::apply(SalesOrder::query(), auth()->user())->with(['customer', 'branch', 'lines.item.unit1'])->where('approval_status', SalesOrder::AWAITING))
             ->columns([
                 TextColumn::make('customer.name')->label(__('fields.customer'))->weight('medium')->searchable()
                     ->description(fn (SalesOrder $record) => $record->customer?->marketing_user_id === null ? __('no marketing seat') : null),
                 TextColumn::make('number')->label(__('Order No.'))->fontFamily('mono')->searchable(),
                 Tanggal::make('trans_date')->label(__('fields.trans_date')),
                 TextColumn::make('branch.name')->label(__('Branch'))->placeholder('—'),
-                Rupiah::make('total')->label(__('fields.total')),
+                Rupiah::make('total')->label(__('fields.total'))
+                    ->description(fn (SalesOrder $record): ?HtmlString => $this->afterPoints($record)),
                 TextColumn::make('credit')->label(__('Free credit'))->alignEnd()->visible($seesCredit)
                     ->state(fn (SalesOrder $record) => $this->freeCredit($record->customer))
                     ->description(fn (SalesOrder $record) => $this->heldElsewhere($record->customer))
@@ -105,6 +109,7 @@ class OrderApprovals extends ErpPage implements HasTable
             ->modalContent(fn (SalesOrder $record) => view('client.pages.order-approval-plan', [
                 'order' => $record,
                 'plan' => $this->plan($record),
+                'points' => $this->points($record),
                 'credit' => HakAkses::canSpecial(HakKhusus::SeeCreditData) ? __('Free credit of :name: :amount', ['name' => $record->customer?->name, 'amount' => $this->freeCredit($record->customer)]) : null,
             ]))
             ->visible(fn (SalesOrder $record) => $this->mayApprove($record))
@@ -139,6 +144,30 @@ class OrderApprovals extends ErpPage implements HasTable
     private function plan(SalesOrder $order): SplitPlan
     {
         return $this->plans[$order->id] ??= app(OrderSplitter::class)->plan($order);
+    }
+
+    /** @var array<int, PointsOnOrder> */
+    private array $points = [];
+
+    /** The points on an order, read for the whole page at once; null when it has none, or the user may not read them. */
+    private function points(SalesOrder $order): ?PointsOnOrder
+    {
+        if (! HakAkses::can(CentralScreen::CustomerPoints)) {
+            return null;
+        }
+        if (! isset($this->points[$order->id])) {
+            $this->points = app(SpentPoints::class)->on(array_values(array_unique([$order->id, ...$this->getTableRecords()->modelKeys()])));
+        }
+
+        return $this->points[$order->id]->points > 0 ? $this->points[$order->id] : null;
+    }
+
+    /** Under the total: the points on the order and what they leave to pay, on two short lines so that the credit beside it stays in view. */
+    private function afterPoints(SalesOrder $order): ?HtmlString
+    {
+        $on = $this->points($order);
+
+        return $on === null ? null : new HtmlString('<span class="ae-after-points">'.e(__(':points points', ['points' => Format::number($on->points)])).',<br>'.e(__('to pay :amount', ['amount' => Format::number($order->total - $on->amount())])).'</span>');
     }
 
     private function coverage(SplitPlan $plan): string

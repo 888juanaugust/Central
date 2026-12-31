@@ -2496,6 +2496,25 @@ html.ae-framed .ae-home {
 /* Customer points: the tab's history scrolls inside its card and never widens the page; a document that opens is written in the accent. */
 .ae-customer-points { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ae-gap-card); }
 .ae-document-link .fi-ta-text-item { color: var(--ae-accent); }
+/* Points on an order or an invoice: what stands and who put it there on the left, what is left to pay on the right; one above the other on a phone.
+   In Order Approvals they stand under the total, on lines of their own. */
+.ae-order-points { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); gap: 24px; align-items: start; }
+.ae-order-points-text { margin: 0; max-width: 60ch; font-size: 14px; line-height: 20px; color: var(--ae-ink); text-wrap: pretty; }
+.ae-order-points-text + .ae-order-points-text { margin-top: 4px; }
+.ae-order-points-text--muted { font-size: 13px; color: var(--ae-muted); }
+.ae-order-points-text a { font-weight: 500; color: var(--ae-accent); }
+.ae-order-points-text a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.ae-order-points-text a:focus-visible { outline: 2px solid var(--ae-focus-ring); outline-offset: 2px; border-radius: var(--ae-radius-sm); }
+.ae-order-points .ae-standing { margin-bottom: 12px; }
+.ae-order-points-label { display: block; margin-bottom: 6px; font-size: 14px; line-height: 20px; color: var(--ae-ink); }
+.ae-order-points-field { display: flex; align-items: center; gap: 8px; }
+.ae-order-points-field .fi-input-wrp { width: 11rem; }
+.ae-order-points-field .fi-input { text-align: end; font-variant-numeric: tabular-nums; }
+.ae-order-points-error, .ae-order-points-help { margin: 6px 0 0; max-width: 46ch; font-size: 13px; line-height: 18px; text-wrap: pretty; }
+.ae-order-points-error { color: var(--ae-danger-fg); }
+.ae-order-points-help { color: var(--ae-muted); }
+.ae-after-points { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 767.98px) { .ae-order-points { grid-template-columns: minmax(0, 1fr); } .ae-order-points-field .fi-input-wrp { flex: 1; width: auto; } }
 .ae-table-scroll { overflow-x: auto; border-radius: var(--ae-radius-sm); }
 .ae-table-scroll:focus-visible { outline: 2px solid var(--ae-focus-ring); outline-offset: 2px; }
 .ae-table-scroll .ae-chart-table { min-width: max-content; white-space: nowrap; }

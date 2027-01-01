@@ -8,6 +8,7 @@ use App\Client\Domain\Points\OrderPoints;
 use App\Client\Domain\Points\PointsDecisions;
 use App\Client\Domain\Points\PointSettings;
 use App\Client\Domain\Points\PointSettlements;
+use App\Client\Domain\Points\PointsOnPrint;
 use App\Client\Domain\Points\PointsOnStatement;
 use App\Client\Domain\Points\PointsWatch;
 use App\Client\Domain\Points\SpentPoints;
@@ -28,6 +29,7 @@ use App\Models\Sales\SalesOrder;
 use App\Models\Sales\SalesReturn;
 use App\Modules\BaseModule;
 use App\Modules\ModuleContext;
+use Illuminate\Support\Facades\View;
 
 /**
  * Customer points: what a shop earns by paying its invoices on time, one
@@ -72,6 +74,7 @@ final class PointsModule extends BaseModule
             $model::deleting(fn (SalesInvoice|SalesReturn $document) => $settlements()->withdraw($document));
         }
         PointsOnPages::register();
+        View::composer('print.document', PointsOnPrint::class);
         SettledBlocker::followedBy('point_settlement');
         TradeReports::alsoOnStatement(self::key(), PointsOnStatement::entries(...));
         // A customer with a history of points is kept, in every company: the history names it by its id alone.

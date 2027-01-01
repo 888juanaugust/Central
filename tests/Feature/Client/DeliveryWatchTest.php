@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Client;
 
+use App\Client\Access\CentralGroups;
 use App\Client\Domain\Notify\Notify;
 use App\Client\Domain\Orders\DeliveryWatch;
 use App\Client\Filament\Pages\DeliveryWatch as DeliveryWatchPage;
@@ -11,6 +12,7 @@ use App\Client\Mail\DeliveryDigestMessage;
 use App\Client\Models\OrderDeliveryNotice;
 use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Company\CalendarFeed;
+use App\Filament\Resources\Sales\SalesOrders\SalesOrderResource;
 use App\Models\Sales\SalesOrder;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -103,6 +105,25 @@ class DeliveryWatchTest extends TestCase
         $marked = $events[today()->subDays(2)->toDateString()] ?? [];
         $this->assertNotEmpty(array_filter($marked, fn (array $e) => $e['kind'] === 'delivery-watch' && str_contains($e['title'], $order->number)), 'the day it crossed 30 days');
         $this->assertArrayHasKey('delivery-watch', CalendarFeed::extraKinds());
+    }
+
+    public function test_the_worklist_links_an_order_only_for_staff_who_may_open_it(): void
+    {
+        $this->actingAs($this->owner);
+        $order = $this->accepted(32);
+        $url = SalesOrderResource::getUrl('edit', ['record' => $order]);
+        $staff = ['owner' => $this->owner, 'marketing' => $this->marketing, 'finance' => $this->finance, 'head of sales' => $this->member(CentralGroups::MANAGER, [$this->jakarta])];
+
+        $linked = $opened = [];
+        foreach ($staff as $role => $user) {
+            $this->actingAs($user);
+            $linked[$role] = str_contains(Livewire::test(DeliveryWatchPage::class)->assertCanSeeTableRecords([$order])->html(), 'href="'.$url.'"');
+            $opened[$role] = $this->get($url)->isOk();
+        }
+
+        $expected = ['owner' => true, 'marketing' => true, 'finance' => false, 'head of sales' => false];
+        $this->assertSame($expected, $opened);
+        $this->assertSame($expected, $linked);
     }
 
     public function test_notify_sends_a_bell_per_user_and_one_mail(): void

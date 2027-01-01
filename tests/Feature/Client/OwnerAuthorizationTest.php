@@ -5,6 +5,7 @@ namespace Tests\Feature\Client;
 use App\Client\Access\CentralGroups;
 use App\Client\Domain\Authorization\Authorizations;
 use App\Client\Filament\Pages\Authorizations as AuthorizationsPage;
+use App\Client\Filament\Widgets\InvoicesAwaitingOwner;
 use App\Client\Models\AuthorizationRequest;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Access\Hak;
@@ -15,7 +16,9 @@ use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Printing\PrintJob;
 use App\Domain\Shared\Enums\AccountType;
 use App\Filament\Resources\Inventory\Items\ItemResource;
+use App\Filament\Resources\Sales\Customers\CustomerResource;
 use App\Filament\Resources\Sales\SalesInvoices\Pages\EditSalesInvoice;
+use App\Filament\Resources\Sales\SalesInvoices\SalesInvoiceResource;
 use App\Models\GeneralLedger\Account;
 use App\Models\Inventory\ItemUnit;
 use App\Models\Inventory\Unit;
@@ -289,5 +292,56 @@ class OwnerAuthorizationTest extends TestCase
         $this->actingAs($this->owner)->get(AuthorizationsPage::getUrl())->assertOk()->assertSee($invoice->number);
         $this->actingAs($this->finance)->get(AuthorizationsPage::getUrl())->assertOk()->assertDontSee('Entered twice');
         $this->actingAs($this->sales)->get(AuthorizationsPage::getUrl())->assertOk();
+    }
+
+    public function test_an_invoice_waiting_for_the_owner_is_a_link_only_for_staff_who_may_open_it(): void
+    {
+        $invoice = $this->revise($this->invoiceBy($this->marketing), $this->marketing, 140_000);
+        $url = SalesInvoiceResource::getUrl('edit', ['record' => $invoice]);
+        $staff = ['owner' => $this->owner, 'marketing' => $this->marketing, 'finance' => $this->finance, 'sales' => $this->sales, 'head of sales' => $this->member(CentralGroups::MANAGER, [$this->jakarta])];
+
+        $linked = $opened = [];
+        foreach ($staff as $role => $user) {
+            $this->actingAs($user);
+            $linked[$role] = str_contains(Livewire::test(InvoicesAwaitingOwner::class)->assertCanSeeTableRecords([$invoice])->html(), 'href="'.$url.'"');
+            $opened[$role] = $this->get($url)->isOk();
+        }
+
+        $expected = ['owner' => true, 'marketing' => true, 'finance' => true, 'sales' => false, 'head of sales' => false];
+        $this->assertSame($expected, $opened);
+        $this->assertSame($expected, $linked);
+    }
+
+    /** A request stays on its requester's list after the record left their reach: another salesperson's customer now, or a right taken away. */
+    public function test_a_request_opens_its_record_only_while_the_reader_may_open_it(): void
+    {
+        $linked = fn (User $reader, string $url): bool => str_contains(Livewire::actingAs($reader)->test(AuthorizationsPage::class)->assertCountTableRecords($reader->isAdministrator() ? 2 : 1)->html(), 'href="'.$url.'"');
+        $invoice = $this->invoiceBy($this->marketing);
+        app(Authorizations::class)->askDelete($invoice, $this->marketing, 'Entered twice');
+        $this->actingAs($this->sales);
+        $customer = $this->customer->fresh();
+        $customer->name = 'Bengkel Maju Jaya';
+        $customer->save();
+        $customerUrl = CustomerResource::getUrl('edit', ['record' => $customer]);
+        $invoiceUrl = SalesInvoiceResource::getUrl('edit', ['record' => $invoice]);
+
+        $this->assertTrue($linked($this->sales, $customerUrl));
+        $this->actingAs($this->sales)->get($customerUrl)->assertOk();
+        $this->assertTrue($linked($this->marketing, $invoiceUrl));
+        $this->actingAs($this->marketing)->get($invoiceUrl)->assertOk();
+
+        $this->actingAs($this->owner);
+        $this->customer->fresh()->forceFill(['sales_user_id' => $this->member(CentralGroups::SALES, [$this->jakarta])->id])->saveQuietly();
+        foreach ([Hak::View, Hak::Update] as $right) {
+            UserRightOverride::query()->create(['user_id' => $this->marketing->id, 'menu_key' => MenuKey::SalesInvoices->value, 'right' => $right->value, 'allowed' => false]);
+        }
+        app(HakAkses::class)->forget($this->marketing);
+
+        $this->actingAs($this->sales)->get($customerUrl)->assertNotFound();
+        $this->assertFalse($linked($this->sales, $customerUrl), 'another salesperson\'s customer now');
+        $this->actingAs($this->marketing)->get($invoiceUrl)->assertForbidden();
+        $this->assertFalse($linked($this->marketing, $invoiceUrl), 'the right is gone');
+        $this->assertTrue($linked($this->owner, $customerUrl));
+        $this->assertTrue($linked($this->owner, $invoiceUrl));
     }
 }

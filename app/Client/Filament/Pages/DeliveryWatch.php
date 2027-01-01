@@ -69,6 +69,7 @@ class DeliveryWatch extends ErpPage implements HasTable
             ])
             ->recordActions([
                 Action::make('open')->label(__('Open order'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->visible(fn (SalesOrder $r): bool => SalesOrderResource::canEdit($r))
                     ->url(fn (SalesOrder $r) => SalesOrderResource::getUrl('edit', ['record' => $r]))->openUrlInNewTab(),
             ])
             ->emptyStateHeading(__('No order accepted :days days ago is waiting', ['days' => $watch->days()]));

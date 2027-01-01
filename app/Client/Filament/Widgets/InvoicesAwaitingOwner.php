@@ -55,6 +55,7 @@ class InvoicesAwaitingOwner extends TableWidget
             ->defaultSort('trans_date')
             ->recordActions([
                 Action::make('open')->label(__('Open invoice'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->visible(fn (SalesInvoice $r): bool => SalesInvoiceResource::canEdit($r))
                     ->url(fn (SalesInvoice $r) => SalesInvoiceResource::getUrl('edit', ['record' => $r]))->openUrlInNewTab(),
             ])
             ->paginated([5, 10, 25])

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Pages\Tax;
 
 use App\Domain\Access\MenuKey;
+use App\Domain\Shared\PlainError;
 use App\Domain\Tax\TaxInvoiceMailer;
 use App\Filament\Resources\Sales\SalesInvoices\SalesInvoiceResource;
 use App\Filament\Support\Columns\Tanggal;
@@ -123,7 +124,7 @@ class EmailTaxInvoice extends ErpPage implements HasTable
                 self::mailer()->queue($invoice, $again);
                 $queued++;
             } catch (RuntimeException $e) {
-                $refused[] = $e->getMessage();
+                $refused[] = PlainError::text($e);
             }
         }
         if ($queued > 0) {

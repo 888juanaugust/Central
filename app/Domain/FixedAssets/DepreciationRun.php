@@ -7,6 +7,7 @@ namespace App\Domain\FixedAssets;
 use App\Domain\Audit\Auditor;
 use App\Domain\Posting\Exceptions\DocumentLockedException;
 use App\Domain\Posting\PostingService;
+use App\Domain\Shared\PlainError;
 use App\Models\FixedAssets\AssetDepreciation;
 use App\Models\FixedAssets\FixedAsset;
 use Carbon\CarbonImmutable;
@@ -48,7 +49,7 @@ final class DepreciationRun
                     }
                 }
             } catch (DocumentLockedException|RuntimeException $e) {
-                $skipped[] = "{$asset->number}: {$e->getMessage()}";
+                $skipped[] = "{$asset->number}: ".PlainError::text($e);
             }
         }
 

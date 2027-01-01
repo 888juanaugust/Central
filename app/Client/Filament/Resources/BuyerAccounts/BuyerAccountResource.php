@@ -12,6 +12,7 @@ use App\Domain\Access\BranchLimit;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\MasterResource;
 use App\Models\Sales\Customer;
 use Filament\Actions\Action;
@@ -100,7 +101,7 @@ class BuyerAccountResource extends MasterResource
                             try {
                                 $service->changeEmail($record, (string) $data['email'], auth()->user());
                             } catch (RuntimeException $e) {
-                                Notification::make()->title(__('Cannot save'))->body($e->getMessage())->danger()->persistent()->send();
+                                Notification::make()->title(__('Cannot save'))->body(PlainError::text($e))->danger()->persistent()->send();
                                 throw new Halt;
                             }
                         }
@@ -120,7 +121,7 @@ class BuyerAccountResource extends MasterResource
                             app(BuyerAccounts::class)->sendInvitation($record);
                             Notification::make()->title(__('Invitation sent'))->success()->send();
                         } catch (RuntimeException $e) {
-                            Notification::make()->title(__('Cannot invite'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot invite'))->body(PlainError::text($e))->danger()->persistent()->send();
                         }
                     }),
                 // For a buyer the invitation does not reach. An administrator's alone: the password is seen only here,
@@ -143,7 +144,7 @@ class BuyerAccountResource extends MasterResource
                             app(BuyerAccounts::class)->setPassword($record, (string) $data['password'], auth()->user());
                             Notification::make()->title(__('Password set'))->body(__(':email signs in with the new password.', ['email' => $record->email]))->success()->send();
                         } catch (RuntimeException $e) {
-                            Notification::make()->title(__('Cannot set the password'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot set the password'))->body(PlainError::text($e))->danger()->persistent()->send();
                         }
                     }),
                 // Erasing is for a login nobody used for business (a wrong address, a duplicate); BuyerAccounts refuses the rest.
@@ -154,7 +155,7 @@ class BuyerAccountResource extends MasterResource
                         try {
                             app(BuyerAccounts::class)->delete($record, auth()->user());
                         } catch (RuntimeException $e) {
-                            Notification::make()->title(__('Cannot delete'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot delete'))->body(PlainError::text($e))->danger()->persistent()->send();
                             throw new Halt;
                         }
 

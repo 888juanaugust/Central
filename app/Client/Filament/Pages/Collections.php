@@ -16,6 +16,7 @@ use App\Domain\Access\HakKhusus;
 use App\Domain\Sales\Contracts\AgingDate;
 use App\Domain\Sales\CreditCheck;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\Columns\Rupiah;
 use App\Filament\Support\Columns\Tanggal;
 use App\Filament\Support\ErpPage;
@@ -142,7 +143,7 @@ class Collections extends ErpPage implements HasTable
                     app(CollectionDesk::class)->record($record, auth()->user(), $data);
                     Notification::make()->title(__('Contact recorded'))->success()->send();
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Cannot record'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot record'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }

@@ -8,6 +8,7 @@ use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
 use App\Domain\Posting\Contracts\Postable;
 use App\Domain\Posting\DocumentRepository;
+use App\Domain\Shared\PlainError;
 use Carbon\CarbonImmutable;
 use Closure;
 use Filament\Actions\Action;
@@ -51,7 +52,7 @@ final class DocumentPages
         try {
             app(DocumentRepository::class)->created($record);
         } catch (RuntimeException $e) {
-            Notification::make()->title(__('Cannot save'))->body($e->getMessage())->danger()->persistent()->send();
+            Notification::make()->title(__('Cannot save'))->body(PlainError::text($e))->danger()->persistent()->send();
             throw (new Halt)->rollBackDatabaseTransaction();
         }
     }
@@ -66,7 +67,7 @@ final class DocumentPages
         try {
             return app(DocumentRepository::class)->beforeUpdate($record, $newDate, $newBranch, $branchGiven);
         } catch (RuntimeException $e) {
-            Notification::make()->title(__('Cannot save'))->body($e->getMessage())->danger()->persistent()->send();
+            Notification::make()->title(__('Cannot save'))->body(PlainError::text($e))->danger()->persistent()->send();
             throw new Halt;
         }
     }
@@ -76,7 +77,7 @@ final class DocumentPages
         try {
             app(DocumentRepository::class)->updated($record, $before);
         } catch (RuntimeException $e) {
-            Notification::make()->title(__('Cannot save'))->body($e->getMessage())->danger()->persistent()->send();
+            Notification::make()->title(__('Cannot save'))->body(PlainError::text($e))->danger()->persistent()->send();
             throw (new Halt)->rollBackDatabaseTransaction();
         }
     }
@@ -105,7 +106,7 @@ final class DocumentPages
 
                     return true;
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Cannot delete'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot delete'))->body(PlainError::text($e))->danger()->persistent()->send();
 
                     return false;
                 }

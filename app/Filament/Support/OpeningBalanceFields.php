@@ -7,6 +7,7 @@ namespace App\Filament\Support;
 use App\Domain\Company\DataStart;
 use App\Domain\Company\OpeningBalances;
 use App\Domain\Currency\Currencies;
+use App\Domain\Shared\PlainError;
 use App\Models\Company\OpeningBalance;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
@@ -74,7 +75,7 @@ final class OpeningBalanceFields
                 try {
                     app(OpeningBalances::class)->sync($record, (array) $component->getRawState());
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Opening balances not saved'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Opening balances not saved'))->body(PlainError::text($e))->danger()->persistent()->send();
 
                     throw new Halt;
                 }

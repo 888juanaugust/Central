@@ -6,6 +6,7 @@ namespace App\Client\Filament\Resources\ReturnClaims\Pages;
 
 use App\Client\Domain\Claims\ReturnClaims;
 use App\Client\Filament\Resources\ReturnClaims\ReturnClaimResource;
+use App\Domain\Shared\PlainError;
 use App\Models\Inventory\Warehouse;
 use App\Models\Sales\SalesInvoice;
 use Filament\Notifications\Notification;
@@ -25,7 +26,7 @@ class CreateReturnClaim extends CreateRecord
         try {
             return app(ReturnClaims::class)->file($invoice, $warehouse, array_values((array) ($data['lines'] ?? [])), (string) $data['reason'], auth()->user());
         } catch (RuntimeException $e) {
-            Notification::make()->title(__('Cannot file the claim'))->body($e->getMessage())->danger()->persistent()->send();
+            Notification::make()->title(__('Cannot file the claim'))->body(PlainError::text($e))->danger()->persistent()->send();
             $this->halt();
         }
     }

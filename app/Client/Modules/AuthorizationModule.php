@@ -11,6 +11,7 @@ use App\Client\Screens\CentralScreen;
 use App\Client\Shell\AuthorizationsSection;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
+use App\Domain\Shared\PlainError;
 use App\Filament\Shell\Waiting\WaitingRegistry;
 use App\Filament\Support\DocumentPages;
 use App\Models\Inventory\Item;
@@ -74,7 +75,7 @@ final class AuthorizationModule extends BaseModule
                     $context->app->make(Authorizations::class)->askDelete($record, auth()->user(), (string) $data['reason']);
                     Notification::make()->success()->title(__('Sent to the Owner'))->send();
                 } catch (RuntimeException $e) {
-                    Notification::make()->danger()->title(__('Cannot ask'))->body($e->getMessage())->send();
+                    Notification::make()->danger()->title(__('Cannot ask'))->body(PlainError::text($e))->send();
                 }
             }));
     }

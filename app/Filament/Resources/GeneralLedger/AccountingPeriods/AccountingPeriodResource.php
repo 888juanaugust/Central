@@ -10,6 +10,7 @@ use App\Domain\Access\MenuKey;
 use App\Domain\Audit\Auditor;
 use App\Domain\Posting\PeriodLock;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\GeneralLedger\AccountingPeriods\Pages\ManageAccountingPeriods;
 use App\Filament\Support\ErpResource;
 use App\Models\GeneralLedger\AccountingPeriod;
@@ -84,7 +85,7 @@ class AccountingPeriodResource extends ErpResource
                             Auditor::log('period_reopened', $record, $record->label());
                             Notification::make()->title(__(':period reopened', ['period' => $record->label()]))->success()->send();
                         } catch (\RuntimeException $e) {
-                            Notification::make()->title(__('Cannot reopen'))->body($e->getMessage())->danger()->send();
+                            Notification::make()->title(__('Cannot reopen'))->body(PlainError::text($e))->danger()->send();
                         }
                     }),
             ]);

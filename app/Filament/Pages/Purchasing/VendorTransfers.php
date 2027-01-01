@@ -11,6 +11,7 @@ use App\Domain\Numbering\NumberGenerator;
 use App\Domain\Numbering\TransactionType;
 use App\Domain\Posting\DocumentRepository;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\ErpPage;
 use App\Models\Purchasing\PaymentOrderLine;
 use App\Models\Purchasing\PurchasePayment;
@@ -101,7 +102,7 @@ class VendorTransfers extends ErpPage implements HasTable
                             });
                             Notification::make()->title(__(':count payment(s) recorded', ['count' => $count]))->success()->send();
                         } catch (\RuntimeException $e) {
-                            Notification::make()->title(__('Cannot pay'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot pay'))->body(PlainError::text($e))->danger()->persistent()->send();
                         }
                     })
                     ->deselectRecordsAfterCompletion(),

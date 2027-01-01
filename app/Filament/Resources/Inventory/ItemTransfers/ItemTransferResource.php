@@ -8,6 +8,7 @@ use App\Domain\Access\MenuKey;
 use App\Domain\Inventory\TransferReceiver;
 use App\Domain\Numbering\TransactionType;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Inventory\ItemTransfers\Pages\CreateItemTransfer;
 use App\Filament\Resources\Inventory\ItemTransfers\Pages\EditItemTransfer;
 use App\Filament\Resources\Inventory\ItemTransfers\Pages\ListItemTransfers;
@@ -180,7 +181,7 @@ class ItemTransferResource extends ErpResource
                     $receipt = app(TransferReceiver::class)->receive($record, $quantities, CarbonImmutable::parse($data['trans_date']), null, $data['description'] ?? null);
                     Notification::make()->title(__('Received as :number', ['number' => $receipt->number]))->success()->send();
                 } catch (\RuntimeException $e) {
-                    Notification::make()->title(__('Cannot receive'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot receive'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }

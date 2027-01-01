@@ -7,6 +7,7 @@ namespace App\Client\Filament\Pages;
 use App\Client\Access\CentralGroups;
 use App\Client\Domain\Warehouse\WarehouseBinder;
 use App\Client\Screens\CentralScreen;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\ErpPage;
 use App\Models\Inventory\Warehouse;
 use App\Models\User;
@@ -68,7 +69,7 @@ class WarehouseAccounts extends ErpPage implements HasTable
                             $binder->bind($record, User::query()->findOrFail((int) $data['user_id']), auth()->user());
                             Notification::make()->title(__(':name bound', ['name' => $record->name]))->success()->send();
                         } catch (RuntimeException $e) {
-                            Notification::make()->title(__('Cannot bind'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot bind'))->body(PlainError::text($e))->danger()->persistent()->send();
                         }
                     }),
                 Action::make('unbind')->label(__('Unbind'))->icon('heroicon-m-user-minus')->color('gray')

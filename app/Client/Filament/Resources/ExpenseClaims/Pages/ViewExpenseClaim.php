@@ -10,6 +10,7 @@ use App\Client\Filament\Resources\ExpenseClaims\ExpenseClaimResource;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Shared\Enums\AccountType;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\CashBank\CashPayments\CashPaymentResource;
 use App\Models\GeneralLedger\Account;
 use Filament\Actions\Action;
@@ -57,7 +58,7 @@ class ViewExpenseClaim extends ViewRecord
                         Notification::make()->title(__('Payment :number recorded', ['number' => $payment->number]))->success()->send();
                         $this->redirect(CashPaymentResource::getUrl('edit', ['record' => $payment]));
                     } catch (RuntimeException $e) {
-                        Notification::make()->title(__('Cannot verify'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot verify'))->body(PlainError::text($e))->danger()->persistent()->send();
                     }
                 }),
             Action::make('reject')
@@ -71,7 +72,7 @@ class ViewExpenseClaim extends ViewRecord
                         Notification::make()->title(__('Claim rejected'))->success()->send();
                         $this->redirect(ExpenseClaimResource::getUrl('index'));
                     } catch (RuntimeException $e) {
-                        Notification::make()->title(__('Cannot reject'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot reject'))->body(PlainError::text($e))->danger()->persistent()->send();
                     }
                 }),
         ];

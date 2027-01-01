@@ -8,6 +8,7 @@ use App\Domain\Access\MenuKey;
 use App\Domain\CashBank\StatementImporter;
 use App\Domain\Shared\Enums\AccountType;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\ErpPage;
 use App\Models\CashBank\BankStatementLine;
 use App\Models\GeneralLedger\Account;
@@ -115,7 +116,7 @@ class BankStatements extends ErpPage implements HasTable
                         $path = Storage::disk('local')->path((string) $data['file']);
                         $statement = app(StatementImporter::class)->import((int) $data['bank_account_id'], $path, $data['file_name'] ?? null);
                     } catch (\RuntimeException $e) {
-                        Notification::make()->title(__('Cannot import'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot import'))->body(PlainError::text($e))->danger()->persistent()->send();
 
                         return;
                     } finally {

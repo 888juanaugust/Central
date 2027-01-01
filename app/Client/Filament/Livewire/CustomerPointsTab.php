@@ -14,6 +14,7 @@ use App\Client\Portal\PortalActor;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Access\HakAkses;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Sales\SalesInvoices\SalesInvoiceResource;
 use App\Filament\Resources\Sales\SalesOrders\SalesOrderResource;
 use App\Filament\Resources\Sales\SalesReturns\SalesReturnResource;
@@ -91,7 +92,7 @@ class CustomerPointsTab extends CustomerTab
                 try {
                     app(PointCorrections::class)->make($this->customer(), ($data['direction'] === 'remove' ? -1 : 1) * (int) $data['points'], (string) $data['reason'], auth()->user());
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Cannot correct the points'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot correct the points'))->body(PlainError::text($e))->danger()->persistent()->send();
                     $action->halt();
                 }
                 $this->flushCachedTableRecords();

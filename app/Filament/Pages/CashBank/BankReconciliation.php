@@ -8,6 +8,7 @@ use App\Domain\Access\MenuKey;
 use App\Domain\CashBank\Reconciler;
 use App\Domain\Shared\Enums\AccountType;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\ErpPage;
 use App\Filament\Support\MoneyInput;
 use App\Models\CashBank\BankReconciliation as Reconciliation;
@@ -107,7 +108,7 @@ class BankReconciliation extends ErpPage implements HasTable
                         try {
                             app(Reconciler::class)->clear($reconciliation, [(int) $record['id']]);
                         } catch (\RuntimeException $e) {
-                            Notification::make()->title(__('Cannot clear'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot clear'))->body(PlainError::text($e))->danger()->persistent()->send();
                         }
                         $this->resetTable();
                     }),
@@ -134,7 +135,7 @@ class BankReconciliation extends ErpPage implements HasTable
                         $matched = app(Reconciler::class)->autoMatch($reconciliation);
                         Notification::make()->title(__(':matched line(s) matched', ['matched' => $matched]))->success()->send();
                     } catch (\RuntimeException $e) {
-                        Notification::make()->title(__('Cannot match'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot match'))->body(PlainError::text($e))->danger()->persistent()->send();
                     }
                     $this->resetTable();
                 }),
@@ -155,7 +156,7 @@ class BankReconciliation extends ErpPage implements HasTable
                         $cleared = app(Reconciler::class)->clear($reconciliation, $ids);
                         Notification::make()->title(__(':cleared line(s) cleared', ['cleared' => $cleared]))->success()->send();
                     } catch (\RuntimeException $e) {
-                        Notification::make()->title(__('Cannot clear'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot clear'))->body(PlainError::text($e))->danger()->persistent()->send();
                     }
                     $this->resetTable();
                 }),
@@ -177,7 +178,7 @@ class BankReconciliation extends ErpPage implements HasTable
                         app(Reconciler::class)->close($reconciliation);
                         Notification::make()->title(__('Reconciliation closed'))->success()->send();
                     } catch (\RuntimeException $e) {
-                        Notification::make()->title(__('Cannot close'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot close'))->body(PlainError::text($e))->danger()->persistent()->send();
                     }
                     $this->resetTable();
                 }),

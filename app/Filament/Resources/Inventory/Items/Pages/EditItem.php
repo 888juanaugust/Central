@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Inventory\Items\Pages;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
 use App\Domain\Inventory\OpeningStockPoster;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Inventory\Items\ItemResource;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
@@ -37,7 +38,7 @@ class EditItem extends EditRecord
         try {
             app(OpeningStockPoster::class)->postFor($this->record);
         } catch (\RuntimeException $e) {
-            Notification::make()->title(__('Opening stock not posted'))->body($e->getMessage())->danger()->persistent()->send();
+            Notification::make()->title(__('Opening stock not posted'))->body(PlainError::text($e))->danger()->persistent()->send();
         }
     }
 }

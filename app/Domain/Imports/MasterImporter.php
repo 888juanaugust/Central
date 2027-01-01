@@ -12,6 +12,7 @@ use App\Domain\Imports\Contracts\RowImport;
 use App\Domain\Numbering\NumberGenerator;
 use App\Domain\Numbering\TransactionType;
 use App\Domain\Shared\Money;
+use App\Domain\Shared\PlainError;
 use App\Models\Company\Branch;
 use App\Models\Company\PaymentTerm;
 use App\Models\Inventory\Item;
@@ -166,7 +167,7 @@ final class MasterImporter
             } catch (DuplicateRow $e) {
                 $result['duplicates'][] = $label.': '.$e->getMessage();
             } catch (\Throwable $e) {
-                $result['errors'][] = $label.': '.$e->getMessage();
+                $result['errors'][] = $label.': '.PlainError::text($e);
             }
         }
         Auditor::log('imported', null, $kind, ['created' => $result['created'], 'duplicates' => count($result['duplicates']), 'errors' => count($result['errors'])]

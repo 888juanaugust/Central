@@ -9,6 +9,7 @@ use App\Client\Domain\Warehouse\WarehouseScope;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Inventory\OpnameApprover;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Inventory\StockOpnameResults\StockOpnameResultResource;
 use App\Filament\Support\Columns\Tanggal;
 use App\Filament\Support\ErpPage;
@@ -97,7 +98,7 @@ class CountSheets extends ErpPage implements HasTable
                             app(OpnameScheduler::class)->count($r, $counts, auth()->user());
                             Notification::make()->title(__(':number counted', ['number' => $r->number]))->success()->send();
                         } catch (RuntimeException $e) {
-                            Notification::make()->title(__('Cannot count'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot count'))->body(PlainError::text($e))->danger()->persistent()->send();
                         }
                     }),
                 Action::make('approve')->label(__('Approve'))->icon(Heroicon::OutlinedCheckBadge)->color('success')
@@ -109,7 +110,7 @@ class CountSheets extends ErpPage implements HasTable
                             $adjustment = $approver->approve($r, auth()->user());
                             Notification::make()->title($adjustment ? __('Approved; variance :number posted', ['number' => $adjustment->number]) : __('Approved; no variance'))->success()->send();
                         } catch (RuntimeException $e) {
-                            Notification::make()->title(__('Cannot approve'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot approve'))->body(PlainError::text($e))->danger()->persistent()->send();
                         }
                     }),
                 Action::make('open')->label(__('Open count sheet'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->visible(fn () => ! WarehouseScope::of(auth()->user()))

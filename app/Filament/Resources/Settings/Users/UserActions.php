@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Settings\Users;
 
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\UserDeactivation;
+use App\Domain\Shared\PlainError;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -33,7 +34,7 @@ final class UserActions
                     $record->update(['is_active' => false]);
                 } catch (RuntimeException $e) {
                     $record->refresh();
-                    Notification::make()->title(__('Cannot deactivate :name', ['name' => $record->name]))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot deactivate :name', ['name' => $record->name]))->body(PlainError::text($e))->danger()->persistent()->send();
 
                     return;
                 }

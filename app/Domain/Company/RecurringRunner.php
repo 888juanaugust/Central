@@ -13,6 +13,7 @@ use App\Domain\Numbering\NumberGenerator;
 use App\Domain\Numbering\TransactionType;
 use App\Domain\Posting\DocumentRepository;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Models\CashBank\CashPayment;
 use App\Models\CashBank\CashReceipt;
 use App\Models\Company\RecurringTransaction;
@@ -53,7 +54,7 @@ final class RecurringRunner
                 }
             } catch (Throwable $e) {
                 report($e);
-                $failed[] = "{$recurring->name}: {$e->getMessage()}";
+                $failed[] = $recurring->name.': '.PlainError::sentence($e);
             }
         }
 

@@ -12,6 +12,7 @@ use App\Client\Models\CustomerPointEntry;
 use App\Client\Models\CustomerPointSetting;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Sales\Customers\CustomerResource;
 use App\Filament\Support\ErpPage;
 use App\Filament\Support\MoneyInput;
@@ -220,7 +221,7 @@ class CustomerPoints extends ErpPage implements HasTable
                     try {
                         app(PointSettings::class)->save($data, auth()->user());
                     } catch (RuntimeException $e) {
-                        Notification::make()->title(__('Cannot save the points settings'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot save the points settings'))->body(PlainError::text($e))->danger()->persistent()->send();
                         $action->halt();
                     }
                     $this->rows = null; // the invoices the change reaches have their points now

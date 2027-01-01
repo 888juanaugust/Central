@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\GeneralLedger\Accounts\Pages;
 
 use App\Domain\GeneralLedger\AccountOpenings;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\GeneralLedger\Accounts\AccountResource;
 use App\Filament\Support\ManageMaster;
 use App\Models\GeneralLedger\Account;
@@ -64,7 +65,7 @@ class ManageAccounts extends ManageMaster
         try {
             app(AccountOpenings::class)->save($record, self::$opening['amount'] ?? null, self::$opening['date'] ?? null);
         } catch (\RuntimeException $e) {
-            Notification::make()->title(__('Opening balance not saved'))->body($e->getMessage())->danger()->persistent()->send();
+            Notification::make()->title(__('Opening balance not saved'))->body(PlainError::text($e))->danger()->persistent()->send();
             $action->halt();
         }
     }

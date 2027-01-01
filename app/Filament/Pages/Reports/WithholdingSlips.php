@@ -7,6 +7,7 @@ namespace App\Filament\Pages\Reports;
 use App\Domain\Access\MenuKey;
 use App\Domain\Payroll\Art21Slips;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Domain\Tax\Pph21Filings;
 use App\Filament\Support\ErpPage;
 use App\Filament\Support\Months;
@@ -148,7 +149,7 @@ class WithholdingSlips extends ErpPage implements HasTable
                     try {
                         $filing = app(Pph21Filings::class)->exportAnnual($this->year());
                     } catch (RuntimeException $e) {
-                        Notification::make()->title(__('Cannot export'))->body($e->getMessage())->danger()->send();
+                        Notification::make()->title(__('Cannot export'))->body(PlainError::text($e))->danger()->send();
 
                         return null;
                     }

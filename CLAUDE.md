@@ -461,6 +461,9 @@ company. It prompts for what the options leave out, refuses a second run without
 - Every money-affecting action writes to the audit log, rows a master holds included
   (`RecordsChildActivity`); a bulk change (rights, memberships) logs what changed.
 - Queue jobs are idempotent; assume they run twice.
+- A screen that catches an exception shows `PlainError::text($e)`, never `$e->getMessage()`: a refusal
+  keeps its sentence, a fault of the database or a library reads as a plain one and goes to the log
+  (`PlainErrorTest` fails otherwise).
 - Tests required for: posting (journal balance, stock, allocations), price resolution,
   credit check, stock reservation, settlement, tax per line, cost recalculation, period
   lock and blockers, access rights, module switches. These are where bugs cost money.

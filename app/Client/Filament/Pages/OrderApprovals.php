@@ -17,6 +17,7 @@ use App\Domain\Access\HakKhusus;
 use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Sales\CreditCheck;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Sales\SalesOrders\SalesOrderResource;
 use App\Filament\Support\ApprovalActions;
 use App\Filament\Support\Columns\Rupiah;
@@ -122,7 +123,7 @@ class OrderApprovals extends ErpPage implements HasTable
                             : __(':number approved', ['number' => $record->number]))
                         ->success()->send();
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Cannot approve'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot approve'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }

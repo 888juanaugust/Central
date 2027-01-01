@@ -8,6 +8,7 @@ use App\Client\Domain\Ops\Launch\AttestationRecorder;
 use App\Client\Domain\Ops\Launch\LaunchCheck;
 use App\Client\Domain\Ops\Launch\LaunchReadiness as Readiness;
 use App\Client\Screens\CentralScreen;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\ErpPage;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -71,7 +72,7 @@ class LaunchReadiness extends ErpPage
                     app(AttestationRecorder::class)->attest((string) $arguments['key'], auth()->user(), (string) $data['note']);
                     Notification::make()->title(__('Recorded'))->success()->send();
                 } catch (Throwable $e) {
-                    Notification::make()->title(__('Cannot attest'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot attest'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }
@@ -87,7 +88,7 @@ class LaunchReadiness extends ErpPage
                     app(AttestationRecorder::class)->retract((string) $arguments['key'], auth()->user(), (string) $data['reason']);
                     Notification::make()->title(__('Withdrawn'))->success()->send();
                 } catch (Throwable $e) {
-                    Notification::make()->title(__('Cannot withdraw'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot withdraw'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }

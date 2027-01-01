@@ -6,8 +6,8 @@ namespace App\Http\Controllers;
 
 use App\Domain\Printing\PrintJob;
 use App\Domain\Printing\PrintLinkScope;
+use App\Domain\Shared\PlainError;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -22,10 +22,8 @@ class PrintController extends Controller
         }
         try {
             $print = $job->prepare($alias, $id, $request->user(), $request->integer('layout') ?: null);
-        } catch (ModelNotFoundException $e) {
-            throw $e;
         } catch (RuntimeException $e) {
-            throw new HttpException(403, $e->getMessage());
+            throw PlainError::isRefusal($e) ? new HttpException(403, PlainError::sentence($e)) : $e;
         }
 
         // A layout may name its own template (an installation's surat jalan, say); the base's page is the default.

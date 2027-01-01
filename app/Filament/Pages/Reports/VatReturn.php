@@ -11,6 +11,7 @@ use App\Domain\Company\CompanyIdentity;
 use App\Domain\Reports\ExcelExport;
 use App\Domain\Shared\Enums\TaxDocumentCode;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Domain\Tax\FilingDocuments;
 use App\Domain\Tax\TaxFilingService;
 use App\Filament\Support\BranchFields;
@@ -123,7 +124,7 @@ class VatReturn extends ErpPage implements HasTable
                     try {
                         $return = app(TaxFilingService::class)->saveReturn($this->from(), $this->until(), $data['notes'] ?? null);
                     } catch (\RuntimeException $e) {
-                        Notification::make()->title(__('Cannot save'))->body($e->getMessage())->danger()->send();
+                        Notification::make()->title(__('Cannot save'))->body(PlainError::text($e))->danger()->send();
 
                         return;
                     }

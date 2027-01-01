@@ -11,6 +11,7 @@ use App\Client\Portal\Domain\CartEstimate;
 use App\Client\Portal\Filament\Support\OrderPlaced;
 use App\Client\Portal\Portal;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Textarea;
@@ -118,7 +119,7 @@ class CartPage extends Page implements HasTable
                         OrderPlaced::announce($order);
                         $this->redirect(Home::getUrl());
                     } catch (RuntimeException $e) {
-                        Notification::make()->title(__('Cannot place the order'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot place the order'))->body(PlainError::text($e))->danger()->persistent()->send();
                     }
                 }),
             Action::make('clear')->label(__('Clear the cart'))->icon('heroicon-m-trash')->color('gray')
@@ -158,7 +159,7 @@ class CartPage extends Page implements HasTable
         try {
             $work();
         } catch (RuntimeException $e) {
-            Notification::make()->title(__('Cannot do that'))->body($e->getMessage())->danger()->send();
+            Notification::make()->title(__('Cannot do that'))->body(PlainError::text($e))->danger()->send();
         }
     }
 }

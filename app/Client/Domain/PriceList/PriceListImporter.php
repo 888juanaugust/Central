@@ -6,6 +6,7 @@ namespace App\Client\Domain\PriceList;
 
 use App\Client\Models\PriceListImport;
 use App\Client\Models\PriceListImportRow;
+use App\Domain\Shared\PlainError;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -63,7 +64,7 @@ final class PriceListImporter
                 $import->forceFill(['status' => PriceListImport::PARSED, 'row_count' => $total, 'blocker_count' => $blockers, 'note_count' => $notes, 'parse_error' => null])->saveQuietly();
             });
         } catch (Throwable $e) {
-            $import->forceFill(['status' => PriceListImport::FAILED, 'parse_error' => $e->getMessage()])->saveQuietly();
+            $import->forceFill(['status' => PriceListImport::FAILED, 'parse_error' => PlainError::sentence($e)])->saveQuietly();
             throw $e;
         }
 

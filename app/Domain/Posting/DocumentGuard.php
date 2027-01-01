@@ -10,6 +10,7 @@ use App\Domain\Access\HakKhusus;
 use App\Domain\Posting\Contracts\Blocker;
 use App\Domain\Posting\Contracts\Postable;
 use App\Domain\Posting\Exceptions\DocumentLockedException;
+use App\Domain\Shared\PlainError;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 
@@ -106,7 +107,7 @@ final class DocumentGuard
         try {
             $this->assertMutable($document);
         } catch (\RuntimeException $e) {
-            return $e->getMessage();
+            return PlainError::text($e);
         }
 
         return null;

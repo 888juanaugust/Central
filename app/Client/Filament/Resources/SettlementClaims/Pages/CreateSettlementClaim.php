@@ -6,6 +6,7 @@ namespace App\Client\Filament\Resources\SettlementClaims\Pages;
 
 use App\Client\Domain\Claims\SettlementClaims;
 use App\Client\Filament\Resources\SettlementClaims\SettlementClaimResource;
+use App\Domain\Shared\PlainError;
 use App\Models\Sales\SalesInvoice;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
@@ -32,7 +33,7 @@ class CreateSettlementClaim extends CreateRecord
         try {
             return app(SettlementClaims::class)->file($invoice, (int) $data['amount'], (string) $data['account'], auth()->user());
         } catch (RuntimeException $e) {
-            Notification::make()->title(__('Cannot file the claim'))->body($e->getMessage())->danger()->persistent()->send();
+            Notification::make()->title(__('Cannot file the claim'))->body(PlainError::text($e))->danger()->persistent()->send();
             $this->halt();
         }
     }

@@ -8,6 +8,7 @@ use App\Client\Models\PortalCartLine;
 use App\Client\Portal\Domain\BuyerOrderPlacer;
 use App\Client\Portal\Domain\Cart;
 use App\Client\Portal\Domain\CartEstimate;
+use App\Client\Portal\Filament\Support\OrderPlaced;
 use App\Client\Portal\Portal;
 use App\Domain\Shared\Format;
 use Filament\Actions\Action;
@@ -114,7 +115,7 @@ class CartPage extends Page implements HasTable
                     $cart->forBuyer($buyer)->forceFill(['po_number' => $data['po_number'] ?: null, 'note' => $data['note'] ?: null])->save();
                     try {
                         $order = app(BuyerOrderPlacer::class)->checkout($buyer, $cart);
-                        Notification::make()->title(__('Order :number placed', ['number' => $order->number]))->body(__('It is with your marketing for approval.'))->success()->persistent()->send();
+                        OrderPlaced::announce($order);
                         $this->redirect(Home::getUrl());
                     } catch (RuntimeException $e) {
                         Notification::make()->title(__('Cannot place the order'))->body($e->getMessage())->danger()->persistent()->send();

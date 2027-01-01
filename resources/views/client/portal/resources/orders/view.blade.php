@@ -1,4 +1,5 @@
 @php
+    use App\Client\Portal\Filament\Livewire\ExchangePoints;
     use App\Client\Portal\Filament\Resources\Orders\OrderResource;
     use App\Client\Portal\PortalDocuments;
     use App\Domain\Approval\ApprovalEngine;
@@ -21,6 +22,10 @@
             @endif
         </dl>
     </x-filament::section>
+
+    @if (ExchangePoints::order((int) $record->id) !== null)
+        @livewire(ExchangePoints::class, ['orderId' => $record->id], key('exchange-points-'.$record->id))
+    @endif
 
     <x-filament::section :heading="__('Lines')">
         <table class="w-full text-sm">

@@ -39,6 +39,12 @@ final class PortalActor
         return $user;
     }
 
+    /** Who did something, for staff to read: a person's name, or the customer when the portal wrote it. */
+    public static function nameOf(?User $user): ?string
+    {
+        return $user?->email === self::email() ? __('the customer, in the portal') : $user?->name;
+    }
+
     /** Runs the work as the Portal user on the web guard, then restores the customer guard. */
     public static function run(callable $work): mixed
     {

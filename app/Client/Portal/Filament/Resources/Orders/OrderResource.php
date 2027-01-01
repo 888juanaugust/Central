@@ -7,6 +7,7 @@ namespace App\Client\Portal\Filament\Resources\Orders;
 use App\Client\Portal\Domain\BuyerOrderPlacer;
 use App\Client\Portal\Filament\Resources\Orders\Pages\ListOrders;
 use App\Client\Portal\Filament\Resources\Orders\Pages\ViewOrder;
+use App\Client\Portal\Filament\Support\OrderPlaced;
 use App\Client\Portal\Filament\Support\PortalResource;
 use App\Client\Portal\Filament\Support\ScopedToBuyer;
 use App\Client\Portal\Portal;
@@ -128,7 +129,7 @@ class OrderResource extends PortalResource
                 }
                 try {
                     $again = app(BuyerOrderPlacer::class)->repeat(Portal::buyer(), $record, $quantities);
-                    Notification::make()->title(__('Order :number placed', ['number' => $again->number]))->body(__('It is with your marketing for approval.'))->success()->persistent()->send();
+                    OrderPlaced::announce($again);
                 } catch (RuntimeException $e) {
                     Notification::make()->title(__('Cannot place the order'))->body($e->getMessage())->danger()->persistent()->send();
                 }

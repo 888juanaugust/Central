@@ -1,4 +1,5 @@
 @php
+    use App\Client\Filament\Support\PointsOnPages;
     use App\Client\Portal\Filament\Resources\Invoices\InvoiceResource;
     use App\Domain\Shared\Format;
     $record = $this->record;
@@ -20,6 +21,21 @@
             @endif
         </dl>
     </x-filament::section>
+
+    @if (($onPoints = PointsOnPages::onInvoice($record)) !== null)
+        <x-filament::section :heading="__('Your points')">
+            <div class="ae-order-points">
+                <div>
+                    <p class="ae-order-points-text">{{ $onPoints['pays']
+                        ? __(':points points pay :amount of this invoice.', ['points' => Format::number($onPoints['points']), 'amount' => Format::money($onPoints['amount'])])
+                        : __(':points points are kept for this invoice and pay it once it is approved.', ['points' => Format::number($onPoints['points'])]) }}</p>
+                    <p class="ae-order-points-text ae-order-points-text--muted">{{ __('When you return goods, their share of the points comes back.') }}</p>
+                </div>
+
+                @include('client.points.totals', ['rows' => $onPoints['rows']])
+            </div>
+        </x-filament::section>
+    @endif
 
     <x-filament::section :heading="__('Lines')">
         <table class="w-full text-sm">

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Client\Domain\Points;
 
 use App\Client\Domain\Orders\OrderSplitter;
+use App\Client\Models\CustomerUser;
+use App\Client\Portal\PortalActor;
 use App\Domain\Access\Hak;
 use App\Domain\Access\HakAkses;
 use App\Domain\Access\MenuKey;
@@ -18,13 +20,16 @@ use App\Models\Sales\SalesOrder;
 use App\Models\User;
 use Brick\Math\BigInteger;
 use Brick\Math\RoundingMode;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
  * A customer's points on an order: who may put them there, when and how many.
- * They leave the balance at once and change no amount of the order; what the
- * shop pays less is worked out from their number and the value of the day.
+ * Staff do it with the right to change the order, the shop itself on any
+ * order of its own. They leave the balance at once and change no amount of
+ * the order; what the shop pays less is worked out from their number and the
+ * value of the day.
  */
 final class OrderPoints
 {
@@ -60,14 +65,17 @@ final class OrderPoints
         return $this->value($this->of($order));
     }
 
-    /** Why this user cannot change the points on the order now, or cannot make them this number; null when nothing stands in the way. */
-    public function refusal(SalesOrder $order, User $by, ?int $points = null): ?string
+    /** Why this user, or this buyer of the shop, cannot change the points on the order now, or cannot make them this number; null when nothing stands in the way. */
+    public function refusal(SalesOrder $order, User|CustomerUser $by, ?int $points = null): ?string
     {
         try {
             $this->assertMayChange($order, $by);
             if ($points !== null) {
                 $now = $this->of($order);
-                $this->assertNumber($order, $points, $now, $this->value($now));
+                $value = $this->value($now);
+                if (! $this->stands($points, $now, $value)) {
+                    $this->assertNumber($order, $points, $now, $value, $by);
+                }
             }
         } catch (RuntimeException $e) {
             return $e->getMessage();
@@ -77,13 +85,35 @@ final class OrderPoints
     }
 
     /**
-     * Makes the number of points on a waiting order what someone typed. Only the difference is written while a point
-     * keeps its value; after the Owner changed the value the whole number counts at the new one. The approval starts
-     * again, and whoever typed the number does not give it.
+     * Makes the number of points on a waiting order what someone of the staff typed. The approval starts again, and
+     * whoever typed the number does not give it.
      */
     public function set(SalesOrder $order, int $points, User $by): PointsOnOrder
     {
-        return DB::transaction(function () use ($order, $points, $by): PointsOnOrder {
+        return $this->change($order, $points, $by, function (SalesOrder $order) use ($by): void {
+            $this->approvals->forget($order);
+            $this->approvals->sync($order)?->forceFill(['edited_by' => $by->getKey()])->save();
+        });
+    }
+
+    /**
+     * Makes the number of points on a waiting order what the shop typed in the portal, written in the Portal user's
+     * name. The approval goes on as it was: the shop approves nothing, and the order itself did not change.
+     */
+    public function exchange(SalesOrder $order, int $points, CustomerUser $buyer): PointsOnOrder
+    {
+        return PortalActor::run(fn (): PointsOnOrder => $this->change($order, $points, $buyer));
+    }
+
+    /**
+     * Only the difference is written while a point keeps its value; after the Owner changed the value the whole number
+     * counts at the new one.
+     *
+     * @param  (Closure(SalesOrder): void)|null  $then  what else follows from a change, inside the same transaction
+     */
+    private function change(SalesOrder $order, int $points, User|CustomerUser $by, ?Closure $then = null): PointsOnOrder
+    {
+        return DB::transaction(function () use ($order, $points, $by, $then): PointsOnOrder {
             // Held in the order an approval holds them: its request, the order, the customer's points.
             ApprovalRequest::query()->active()->where('approvable_type', $order->getMorphClass())->where('approvable_id', $order->getKey())->lockForUpdate()->first();
             $order = SalesOrder::query()->lockForUpdate()->findOrFail($order->getKey());
@@ -92,21 +122,25 @@ final class OrderPoints
 
             $now = $this->of($order);
             $value = $this->value($now);
-            $this->assertNumber($order, $points, $now, $value);
-            if ($points === $now->points && ($points === 0 || $value === $now->value)) {
+            if ($this->stands($points, $now, $value)) {
                 return $now;
             }
+            $this->assertNumber($order, $points, $now, $value, $by);
             $keeps = $value === $now->value ? $now->points : 0;
             if ($now->points > min($keeps, $points)) {
                 $this->spent->giveBack($order, $now->points - min($keeps, $points), $order, SpentPoints::CHANGED);
             }
             if ($points > $keeps) {
-                $this->spent->use($order, $points - $keeps, $value, $by);
+                $this->spent->use($order, $points - $keeps, $value, $by instanceof User ? $by : null);
             }
             $after = $this->of($order);
-            $this->approvals->forget($order);
-            $this->approvals->sync($order)?->forceFill(['edited_by' => $by->getKey()])->save();
-            Auditor::log('order_points_changed', $order, $order->number, ['before' => ['points' => $now->points, 'value_per_point' => $now->value], 'after' => ['points' => $after->points, 'value_per_point' => $after->value]], userId: (int) $by->getKey());
+            if ($then !== null) {
+                $then($order);
+            }
+            Auditor::log('order_points_changed', $order, $order->number, [
+                ...($by instanceof CustomerUser ? ['buyer' => $by->email] : []),
+                'before' => ['points' => $now->points, 'value_per_point' => $now->value], 'after' => ['points' => $after->points, 'value_per_point' => $after->value],
+            ], userId: $by instanceof User ? (int) $by->getKey() : null);
 
             return $after;
         });
@@ -188,12 +222,14 @@ final class OrderPoints
         });
     }
 
-    private function assertMayChange(SalesOrder $order, User $by): void
+    private function assertMayChange(SalesOrder $order, User|CustomerUser $by): void
     {
         if (! $this->settings->isOn()) {
             throw new RuntimeException(__('Customer points are switched off.'));
         }
-        if (! $this->rights->allows($by, MenuKey::SalesOrders, Hak::Update)) {
+        if ($by instanceof CustomerUser) {
+            $this->assertTheirs($order, $by);
+        } elseif (! $this->rights->allows($by, MenuKey::SalesOrders, Hak::Update)) {
             throw new RuntimeException(__('Changing the points on an order takes the right to edit sales orders.'));
         }
         if ($order->approval_status !== SalesOrder::AWAITING || $this->approvals->status($order) !== ApprovalRequest::AWAITING) {
@@ -202,10 +238,32 @@ final class OrderPoints
         if (Currencies::isForeignModel($order)) {
             throw new RuntimeException(__('Points cannot be used on an order in a foreign currency.'));
         }
-        $this->documents->beforeUpdate($order); // the branch, and whose order it is, as for any edit
+        if ($by instanceof User) {
+            $this->documents->beforeUpdate($order); // the branch, and whose order it is, as for any edit
+        }
     }
 
-    private function assertNumber(SalesOrder $order, int $points, PointsOnOrder $now, ?int $value): void
+    /** The shop changes the points on its own orders only, while its login and its account are open. */
+    private function assertTheirs(SalesOrder $order, CustomerUser $buyer): void
+    {
+        if ((int) $order->customer_id !== (int) $buyer->customer_id) {
+            throw new RuntimeException(__('That order is not yours.'));
+        }
+        if (! $buyer->is_active) {
+            throw new RuntimeException(__('This login is deactivated.'));
+        }
+        if (! $buyer->customer?->is_active) {
+            throw new RuntimeException(__('This account cannot order: the customer is not active.'));
+        }
+    }
+
+    /** Whether the order already has this number at what a point is worth now: typed again it changes nothing, whatever became of the balance. */
+    private function stands(int $points, PointsOnOrder $now, ?int $value): bool
+    {
+        return $points === $now->points && ($points === 0 || $value === $now->value);
+    }
+
+    private function assertNumber(SalesOrder $order, int $points, PointsOnOrder $now, ?int $value, User|CustomerUser $by): void
     {
         if ($points < 0) {
             throw new RuntimeException(__('The number of points is zero or more.'));
@@ -215,7 +273,10 @@ final class OrderPoints
         }
         $within = max(0, $this->within($order, $now));
         if ($points > $within) {
-            throw new RuntimeException(__('The customer has :points points for this order: no more than that can be used.', ['points' => Format::number($within)]));
+            $has = ['points' => Format::number($within)];
+            throw new RuntimeException($by instanceof User
+                ? __('The customer has :points points for this order: no more than that can be used.', $has)
+                : __('You have :points points for this order: no more than that can be used.', $has));
         }
         $fitting = $this->fitting($order, $value);
         if ($points > $fitting) {

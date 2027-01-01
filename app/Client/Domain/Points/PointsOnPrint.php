@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Client\Domain\Points;
+
+use App\Domain\Shared\Format;
+use App\Models\Sales\SalesInvoice;
+use App\Models\Sales\SalesOrder;
+use Illuminate\Contracts\View\View;
+
+/**
+ * The rows under the total of a printed sales order or sales invoice that has
+ * points: what they take off, and what is left to pay. Money received is left
+ * out, as on every print, and so is the shop's balance. Composes the print
+ * page, so the screen, the PDF, the mail and the portal all show the same.
+ */
+final class PointsOnPrint
+{
+    public function __construct(private readonly SpentPoints $spent, private readonly PointSettlements $settlements) {}
+
+    public function compose(View $view): void
+    {
+        $document = $view->getData()['document'] ?? null;
+        [$points, $amount] = match (true) {
+            $document instanceof SalesOrder => $this->onOrder($document),
+            $document instanceof SalesInvoice => $this->onInvoice($document),
+            default => [0, 0],
+        };
+        if ($points <= 0) {
+            return;
+        }
+        $total = (int) $document->getAttribute('total') - (int) $document->getAttribute('down_payment_total'); // the print's own Total
+        $view->with('underTotal', [
+            ['label' => __('Points (:points)', ['points' => Format::number($points)]), 'amount' => '−'.Format::number($amount), 'strong' => false],
+            ['label' => __('Left to pay'), 'amount' => Format::rupiah($total - $amount), 'strong' => true],
+        ]);
+    }
+
+    /** @return array{0: int, 1: int} points and rupiah */
+    private function onOrder(SalesOrder $order): array
+    {
+        $on = $this->spent->on([(int) $order->getKey()])[$order->getKey()];
+
+        return [$on->points, $on->amount()];
+    }
+
+    /** @return array{0: int, 1: int} points and rupiah */
+    private function onInvoice(SalesInvoice $invoice): array
+    {
+        $settlement = $this->settlements->of($invoice);
+
+        return $settlement === null ? [0, 0] : [(int) $settlement->lines()->sum('points'), $settlement->amount];
+    }
+}

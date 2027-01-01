@@ -288,9 +288,9 @@ No code in the repository. Drawn outside it on the panel's own header, styleshee
 **Interfaces:**
 - `PointsOnPrint::compose(View $view): void` gives `underTotal`, a `list<array{label: string, amount: string, strong: bool}>`: "Points (100)" with the amount below zero, and "To pay". Only for a sales order or sales invoice with points. An invoice's "To pay" is its total less down payment and points; money received is left out, as today.
 
-- [ ] **Step 1: Write the failing tests.** `test_a_printed_order_and_invoice_show_the_points_and_what_is_left_to_pay` (screen and PDF view, both languages); `test_the_invoice_mailed_and_the_one_in_the_portal_show_them_too`; `test_a_document_without_points_prints_as_before` (the same HTML with and without the module's composer); `test_a_print_shows_no_balance` (the shop's balance is nowhere on it).
-- [ ] **Steps 2–4:** Run (fail), implement to the approved picture, run with `--filter='Print|PointsOnPrint|TaxInvoice'` (pass). Look at one PDF of each.
-- [ ] **Step 5: Commit** "The printed order and invoice show the points and what is left to pay".
+- [x] **Step 1: Write the failing tests.** `test_a_printed_order_and_invoice_show_the_points_and_what_is_left_to_pay` (screen and PDF view, both languages); `test_the_invoice_mailed_and_the_one_in_the_portal_show_them_too`; `test_a_document_without_points_prints_as_before` (the same HTML with and without the module's composer); `test_a_print_shows_no_balance` (the shop's balance is nowhere on it).
+- [x] **Steps 2–4:** Run (fail), implement to the approved picture, run with `--filter='Print|PointsOnPrint|TaxInvoice'` (pass). Look at one PDF of each.
+- [x] **Step 5: Commit** "The printed order and invoice show the points and what is left to pay".
 
 ### Task 10: Documents, strings and the whole suite
 

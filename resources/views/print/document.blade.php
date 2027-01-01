@@ -145,6 +145,8 @@
             @if (($s['show_tax'] ?? true) && (int) ($document->tax_total ?? 0))<tr><td>{{ __('VAT') }}</td><td class="num">{{ $amount($document, 'tax_total') }}</td></tr>@endif
             @if ((int) ($document->down_payment_total ?? 0))<tr><td>{{ __('Down payment') }}</td><td class="num">−{{ $amount($document, 'down_payment_total') }}</td></tr>@endif
             <tr class="grand"><td>{{ __('Total') }}</td><td class="num">{{ $grand('total', 'down_payment_total') }}</td></tr>
+            {{-- What a module adds under the total (a view composer's rows). --}}
+            @foreach ($underTotal ?? [] as $row)<tr @class(['grand' => $row['strong']])><td>{{ $row['label'] }}</td><td class="num">{{ $row['amount'] }}</td></tr>@endforeach
         </table>
         @if ($foreign)
             <p class="notes">{{ __('Rate :rate per :code.', ['rate' => Format::quantity((string) $document->exchange_rate, 8), 'code' => \App\Domain\Currency\Currencies::code($currencyId)]) }}@if ((int) ($document->tax_total ?? 0)) {{ __('DPP :dpp and VAT :vat in :symbol, at the tax rate :rate.', ['dpp' => Format::number((int) $document->dpp_total), 'vat' => Format::number((int) $document->tax_total), 'symbol' => Format::symbol(), 'rate' => Format::quantity((string) ($document->tax_exchange_rate ?: $document->exchange_rate), 8)]) }}@endif</p>

@@ -110,7 +110,7 @@ schedule, each entry once at a time and on one server (Redis holds the lock):
 | every 10 minutes | `central:security-watch --alert`: the Activity Log read for guessed passwords, a new address, rights moved, the segregation switch, the price brake, a changed receipt |
 | 00:30 | `central:debt-notices` |
 | 01:00 | `central:prune-carts` |
-| 01:30 | `central:integrity --notify`: the books against their caches, and customer points against their documents, mailed while a drift stands |
+| 01:30 | `central:integrity --notify`: the books against their caches, and customer points, earned and used, against their documents, mailed while a drift stands |
 | 02:15 | `central:backup`: dump, encrypt, store, verify, prune |
 | 06:00 | `erp:recurring` |
 | last day of the month 23:30 | `erp:depreciate` |
@@ -253,7 +253,9 @@ once per critical incident. An intrusion, or the suspicion of one, is
   Find the document that caused it (the activity log, the postings) before touching any
   number; the caches are rebuilt by re-posting the document, never by hand. A line on an
   invoice's customer points is put right the same way: re-posting the invoice or one of its
-  receipts works its points out again.
+  receipts works its points out again. Used points follow the document the line names: saving
+  the invoice or the return again works out what points pay or give back, and saving the order
+  again, which sends it back for approval, takes off what it has no room for.
 - **Vite manifest missing** (every page a 500 after a deploy). The build died, usually out
   of memory: `NODE_OPTIONS=--max-old-space-size=1024 npm run build`, then `php artisan
   optimize && php artisan up`.

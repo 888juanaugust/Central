@@ -25,6 +25,12 @@ final readonly class PointBalance
         return array_sum(array_map(fn (array $lot): int => $lot['expires_on']->toDateString() <= $last ? $lot['points'] : 0, $this->lots));
     }
 
+    /** The points that end on one day. */
+    public function endingOn(CarbonImmutable $day): int
+    {
+        return array_sum(array_map(fn (array $lot): int => $lot['expires_on']->equalTo($day) ? $lot['points'] : 0, $this->lots));
+    }
+
     /** What the points take off an order under the given settings, in rupiah; never below zero. */
     public function worth(?PointTerms $terms): int
     {

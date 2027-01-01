@@ -21,6 +21,7 @@ use App\Models\Sales\SalesOrder;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 use Livewire\Livewire;
 
@@ -63,22 +64,34 @@ final class PointsOnPages
     {
         $page = Livewire::current();
         $invoice = $page instanceof EditSalesInvoice && HakAkses::can(CentralScreen::CustomerPoints) ? SalesInvoice::query()->find($page->getRecord()->getKey()) : null;
-        $settlement = $invoice === null ? null : app(PointSettlements::class)->of($invoice);
+        $on = $invoice === null ? null : self::onInvoice($invoice);
+
+        return $on === null ? '' : view('client.points.invoice', $on + [
+            'rejected' => app(ApprovalEngine::class)->status($invoice) === ApprovalRequest::REJECTED,
+            'orders' => new HtmlString($on['lines']->map(fn (PointSettlementLine $line): string => self::named($line->order))->unique()->implode(', ')),
+        ]);
+    }
+
+    /**
+     * What points pay of an invoice, for staff and for the shop alike; null when they pay none of it.
+     *
+     * @return array{pays: bool, points: int, amount: int, lines: Collection<int, PointSettlementLine>, rows: list<array{0: string, 1: string}>}|null
+     */
+    public static function onInvoice(SalesInvoice $invoice): ?array
+    {
+        $settlement = app(PointSettlements::class)->of($invoice);
         if ($settlement === null) {
-            return '';
+            return null;
         }
         $lines = $settlement->lines()->with('order')->get();
+        $points = (int) $lines->sum('points');
         $pays = app(PostingService::class)->activePosting($settlement) !== null;
         $open = $invoice->balance() - ($pays ? 0 : $settlement->amount);
 
-        return view('client.points.invoice', [
-            'pays' => $pays,
-            'rejected' => app(ApprovalEngine::class)->status($invoice) === ApprovalRequest::REJECTED,
-            'points' => (int) $lines->sum('points'),
-            'amount' => $settlement->amount,
-            'orders' => new HtmlString($lines->map(fn (PointSettlementLine $line): string => self::named($line->order))->unique()->implode(', ')),
-            'rows' => self::left(__('Invoice total'), $invoice->total, (int) $lines->sum('points'), $settlement->amount, $pays ? __('Invoice balance') : __('Invoice balance once approved'), $invoice->total - $settlement->amount - $open),
-        ]);
+        return [
+            'pays' => $pays, 'points' => $points, 'amount' => $settlement->amount, 'lines' => $lines,
+            'rows' => self::left(__('Invoice total'), $invoice->total, $points, $settlement->amount, $pays ? __('Invoice balance') : __('Invoice balance once approved'), $invoice->total - $settlement->amount - $open),
+        ];
     }
 
     /** The order's number, a link for someone who may open it. */

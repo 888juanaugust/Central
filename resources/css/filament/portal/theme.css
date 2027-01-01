@@ -24,6 +24,59 @@
     color: var(--ae-danger-fg);
 }
 
+/* The shop's points: one line on the home with the way to their page, and the rules under the history. */
+.fi-panel-portal .ae-points-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.fi-panel-portal .ae-points-line-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--ae-muted);
+}
+
+.fi-panel-portal .ae-points-line-text {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.fi-panel-portal .ae-points-line-balance {
+    margin: 0;
+    color: var(--ae-ink);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.fi-panel-portal .ae-points-line-note {
+    margin: 2px 0 0;
+    color: var(--ae-muted);
+    font-size: 13px;
+    line-height: 18px;
+    text-wrap: pretty;
+}
+
+.fi-panel-portal .ae-points-rules {
+    display: grid;
+    gap: 8px;
+    max-width: 75ch;
+    margin: 0;
+    padding-inline-start: 18px;
+    list-style: disc;
+    color: var(--ae-ink-2);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.fi-panel-portal .ae-points-rules li::marker {
+    color: var(--ae-muted);
+}
+
 /* ---------- The portal's shell: the staff panel's menu, band, bar and sheet, on Filament's own sidebar and top bar ---------- */
 
 /*

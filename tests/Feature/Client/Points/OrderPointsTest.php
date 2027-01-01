@@ -177,6 +177,18 @@ final class OrderPointsTest extends TestCase
         $this->assertSame(1, AuditLog::query()->where('action', 'order_points_changed')->count());
     }
 
+    public function test_the_same_number_stands_when_the_balance_fell_below_zero_since(): void
+    {
+        $this->given(100);
+        $order = $this->waiting();
+        $this->putOn($order, 100);
+        $this->given(-20);
+
+        $this->assertSame(100, $this->putOn($order, 100)->points);
+        $this->assertNull(app(OrderPoints::class)->refusal($order->fresh(), $this->owner, 100));
+        $this->refused(fn () => $this->putOn($order, 90), __('The customer has :points points for this order: no more than that can be used.', ['points' => 80]));
+    }
+
     public function test_a_number_typed_after_the_value_changed_counts_at_the_new_value(): void
     {
         $this->given(440);

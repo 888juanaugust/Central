@@ -6,6 +6,7 @@ namespace App\Client\Portal\Filament\Widgets;
 
 use App\Client\Portal\Domain\BuyerOrderPlacer;
 use App\Client\Portal\Filament\Resources\Orders\OrderResource;
+use App\Client\Portal\Filament\Support\OrderPlaced;
 use App\Client\Portal\Portal;
 use App\Models\Sales\SalesOrder;
 use Filament\Notifications\Notification;
@@ -52,7 +53,7 @@ class ReorderLastOrder extends Widget
         }
         try {
             $again = app(BuyerOrderPlacer::class)->repeat(Portal::buyer(), $order, $this->quantities);
-            Notification::make()->title(__('Order :number placed', ['number' => $again->number]))->body(__('It is with your marketing for approval.'))->success()->persistent()->send();
+            OrderPlaced::announce($again);
             $this->redirect(OrderResource::getUrl('view', ['record' => $again]));
         } catch (RuntimeException $e) {
             Notification::make()->title(__('Cannot place the order'))->body($e->getMessage())->danger()->persistent()->send();

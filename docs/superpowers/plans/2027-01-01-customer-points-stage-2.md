@@ -297,10 +297,10 @@ No code in the repository. Drawn outside it on the panel's own header, styleshee
 **Files:**
 - Modify: the spec ("Decided while planning stage 2", as the Owner left them; the base edit on `SettlementService`; the status line), `CLAUDE.md` (points pay an invoice; the settlement as the one payment no person records), `docs/ROADMAP.md` (row 13), `docs/standard/_notes/sales.md`, `docs/standard/sales.md`, `lang/id.json`
 
-- [ ] **Step 1: Run** `node tools/i18n/wrap-literals.mjs`, then `node tools/i18n/extract-strings.mjs id`, and translate what is empty.
-- [ ] **Step 2: Write the documents.** On the Owner's PC the standard pages are written by hand after a neighbouring screen's section; `StandardDocsTest` on CI is the judge.
-- [ ] **Step 3: Run** Pint and the whole suite. Expected: only the failures known on that PC.
-- [ ] **Step 4: Commit** "Docs: customer points, stage 2".
+- [x] **Step 1: Run** `node tools/i18n/wrap-literals.mjs`, then `node tools/i18n/extract-strings.mjs id`, and translate what is empty.
+- [x] **Step 2: Write the documents.** On the Owner's PC the standard pages are written by hand after a neighbouring screen's section; `StandardDocsTest` on CI is the judge.
+- [x] **Step 3: Run** Pint and the whole suite. Expected: only the failures known on that PC.
+- [x] **Step 4: Commit** "Docs: customer points, stage 2".
 
 ## After Task 10
 1. One fresh review of the whole branch, with the Review Focus above; its findings are fixed in one pass, each with a test that failed first.

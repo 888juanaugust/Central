@@ -81,7 +81,8 @@ company's models (its id belongs to another record here).
 **Customer points are shared too,** the second exception to keeping companies apart: one balance,
 one history and one set of dated settings for every company (`app/Client/Domain/Points`, two
 append-only tables in `shared`). Each line names its company and document; a document of another
-company is named, never linked.
+company is named, never linked. What points pay is in the books of the company whose invoice it is
+(`point_settlements`).
 
 A base file is edited only where the layer cannot reach, and the edit is named in the
 sub-project's spec: `config/auth.php` (a second guard), `app/Filament/Modul.php` (a new
@@ -256,7 +257,8 @@ If a change appears to require breaking one, stop and ask.
 7. **`paid` is set only by settlement.** An invoice is paid when the allocations of payment
    documents reach its total; never by a flag flipped elsewhere, never by a browser
    redirect. There is no payment gateway: Finance records each transfer, cash or cleared
-   giro as a receipt; the money is the actor.
+   giro as a receipt; the money is the actor. One payment is recorded by no person: the
+   points settlement, which Central makes, changes and withdraws with its invoice or return.
 8. **A branch is a tag in one set of books**, on documents and journal lines. One ledger,
    one stock, one average cost, one vendor list. Central's branches are its cabang: each
    has warehouses, document numbers carry the branch, and a customer's exposure and
@@ -350,8 +352,17 @@ difference, called through the posting service (`PointsWatch`); only the Owner's
 entered by hand. Rows are never changed: a wrong one gets a reversing row. The balance and the
 expiry are computed from the ledger for a date and stored nowhere. Nothing is posted to the books
 when points are earned or taken back. The Owner alone sets the rate, the value, the return
-percentage and the months on Customer Points, each change from a date on; points stay off until the
-exchange on an order is built (stages 2 and 3). Spec:
+percentage and the months on Customer Points, each change from a date on.
+
+Staff put points on an order while it waits for approval (`OrderPoints`), at the shop's word; whoever
+does is an editor of the order and does not approve it. They leave the balance at once and change no
+price, tax or total. They come back when the order is rejected, deleted, lowered or invoiced for less,
+and follow its split. On the invoice they pay: a `PointSettlement` beside it, worked out again by
+`PointSettlements` whenever the invoice is saved or decided, posts receivable against "Customer Points
+Discount" (4310) and settles by an allocation, so nobody edits it and `paid` follows by itself. When
+goods return, the part that points paid comes back as points, never as credit in rupiah. Locks are
+always taken in one order: the approval request, the documents, the orders, the customer's points
+last. Points stay off until the shop's own exchange in the portal is built (stage 3). Spec:
 `docs/superpowers/specs/2026-12-31-customer-points-design.md`.
 
 Business rules are preferences on the Business Rules tab, read through

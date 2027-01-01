@@ -1,7 +1,8 @@
 # Customer points
 
 Status: approved by the Owner, 31 Dec 2026; the Owner gave the accountant's confirmation of the four
-points under "The books" the same day. Stage 1 is built and waits for its sign-off; stages 2 and 3 are not.
+points under "The books" the same day. Stage 1 is built and signed off (1 Jan 2027); stage 2 is built and
+waits for its sign-off; stage 3 is not built.
 
 ## Intent
 Sales asked for points for customers: points that add to a shop's discount (REV-013), and points that
@@ -247,9 +248,11 @@ earned or used, points on orders already placed stay on them, and expiry goes on
   documents.
 - The nightly integrity sweep compares each company's entries with what its documents give, and the
   points on each order with its invoices.
-- **Base edits:** `SettledBlocker` (a settlement that follows the invoice by itself does not stop the
-  invoice from being changed) and `resources/views/print/document.blade.php` (a place for a module's
-  rows under the total).
+- **Base edits:** `SettledBlocker` (`followedBy`: a settlement that follows the invoice by itself does not
+  stop the invoice from being changed), with an optional parameter on
+  `SettlementService::hasAllocations` that only this blocker passes; `TradeReports`
+  (`alsoOnStatement`: a module adds what it settles to the customer statement); and
+  `resources/views/print/document.blade.php` (a place for a module's rows under the total).
 
 ## Goals
 - A shop and the staff see the same balance and can read where each point came from and went.
@@ -336,6 +339,52 @@ earned or used, points on orders already placed stay on them, and expiry goes on
 - **The nightly check** compares the sum of each invoice's points with its documents, not the date or
   expiry of each line. It runs in `central:integrity` and its mail; the Operations screen and Launch
   Readiness show the books only, and a difference in points does not stop the closing of a year.
+
+## Decided while planning stage 2, for the Owner to correct
+The Owner approved these without changes on 1 Jan 2027.
+1. **The value of a point on an order is that of the day its number was last typed.** Typing a number again after the Owner changed the value counts all points of the order at the new value. Once an invoice has used part of them, the order keeps its value.
+2. **Points pay in whole points.** When a point is worth Rp 7.000 and the invoice Rp 1.665.000, 237 points pay Rp 1.659.000 and Rp 6.000 is left to pay in money.
+3. **Points come back on the day it happens,** never dated earlier, and those that last longest come back first, as if the smaller number had been typed at once.
+4. **What an order did not need comes back when all its goods are on invoices.** Nothing in Central closes an order of which the rest will never be delivered. Its points stay on it until staff lower, reject or delete it.
+5. **A down payment goes first.** Points pay what is left of the invoice after it.
+6. **An invoice for several orders uses the oldest order's points first,** up to the invoice's whole total.
+7. **An invoice that waits for the Owner** (changed, or below cost) keeps its points reserved. They pay it once the Owner approves, dated the invoice's date, or the day of approval when that month is closed. For "paid on time" they always count from the invoice's date.
+8. **A split order** shares its points by the totals of the pieces; the odd points stay on the first piece. The history shows them as given back on one order and used on the other.
+9. **For returned goods** the points come back in proportion: the value of the goods with tax, against the invoice's total. Rounded up, so that points never turn into money. The rest of the return is credit in rupiah. Example: an invoice of Rp 1.665.000 paid with 340 points; goods of Rp 333.000 come back; the shop gets 68 points and Rp 265.000 credit.
+10. **When the credit of a return was already used up** before its goods were invoiced, no points come back for it.
+11. **An order moved to another customer** gives the points back to the first one.
+12. **While points are switched off** nobody changes the points on an order. Those already on it still pay its invoice, or come back.
+13. **The points field appears after the order is saved,** not while it is typed in, because only an order that waits for approval can have points.
+14. **The portal's own order and invoice pages show points in stage 3,** together with the exchange. The PDF a shop downloads shows them from this stage.
+15. **The account "Diskon Poin Pelanggan" gets number 4310,** beside Sales Discounts (4300), made the first time it is needed.
+
+## Decided while building stage 2, for the Owner to correct
+- **Who may put points on an order:** whoever may change that order. A salesperson's own order takes
+  them from that salesperson or the Owner; Marketing changes no orders, so it sees the points only. The
+  strip on the order page shows to those who may open the order, its customer and Customer Points.
+- **An order that is lowered** keeps what its total has room for, also in a company where orders need no
+  approval. An approved order that is changed waits again and keeps its points until it is approved,
+  even when its invoices did not need them all.
+- **Returns** share an invoice's points in the order in which Finance settled them, not by date. A
+  return's points come back on the day of the return, or of its invoice when that is later. When the
+  credit of an earlier return was used up, a later one still gives its own share only. A return whose
+  month is closed since stays as it is. Goods of an invoice that waits for the Owner give back the
+  points kept for it.
+- **The customer statement** shows what points paid, and what a return gave back, as lines of their own;
+  without them its balance would be too high.
+- **The screens.** In Order Approvals the points and what is left to pay stand under the total, so that
+  the credit beside it stays in view. The order page says who exchanged the points, at what value they
+  count when the Owner has changed it since, and why a number is refused while it is typed. A customer
+  with nothing to exchange gets a sentence instead of the field. The invoice shows other payments
+  beside the points, so that its figures add up. In the history a document is a link only for someone
+  who may open it.
+- **The prints.** The order and the invoice show the points and what is left to pay; a down payment the
+  invoice deducts is taken off first. The print of a sales return, and the receipt for handed-over
+  invoices ("Tanda Terima Faktur"), say nothing of points.
+- **The nightly check** names an order that holds more points than its total has room for, fewer than its
+  invoices took, or any at all once it is rejected, gone or invoiced whole; an invoice or a return whose
+  settlement differs from its lines; and points given back with no settlement behind them. It repairs
+  nothing.
 
 ## Tests
 - **Earning:** on time, a day late, in parts, by giro cleared before and after the due date, a down

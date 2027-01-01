@@ -1,8 +1,8 @@
 # Customer points
 
 Status: approved by the Owner, 31 Dec 2026; the Owner gave the accountant's confirmation of the four
-points under "The books" the same day. Stage 1 is built and signed off (1 Jan 2027); stage 2 is built and
-waits for its sign-off; stage 3 is not built.
+points under "The books" the same day. Stages 1 and 2 are built and signed off (1 Jan 2027); stage 3 is
+not built.
 
 ## Intent
 Sales asked for points for customers: points that add to a shop's discount (REV-013), and points that
@@ -365,12 +365,13 @@ The Owner approved these without changes on 1 Jan 2027.
 - **An order that is lowered** keeps what its total has room for, also in a company where orders need no
   approval. An approved order that is changed waits again and keeps its points until it is approved,
   even when its invoices did not need them all.
-- **Returns** share an invoice's points in the order in which Finance settled them, not by date. A
-  return's points come back on the day of the return, or of its invoice when that is later. When the
-  credit of an earlier return was used up, a later one still gives its own share only. A return whose
-  month is closed since stays as it is. Goods of an invoice that waits for the Owner give back the
-  points kept for it. When a receipt that used a return's credit is deleted, or its giro bounces, the
-  credit that comes free is points again as far as points paid for the goods.
+- **Returns** share an invoice's points in the order in which Finance settled them; those settled at
+  once, before their invoice, share them by date. A return's points come back on the day of the return,
+  or of its invoice when that is later. When the credit of an earlier return was used up, a later one
+  still gives its own share only. A return whose month is closed since stays as it is. Goods of an
+  invoice that waits for the Owner give back the points kept for it. When a receipt that used a return's
+  credit is deleted, or its giro bounces, the credit that comes free is points again as far as points
+  paid for the goods.
 - **The customer statement** shows what points paid, and what a return gave back, as lines of their own;
   without them its balance would be too high.
 - **The screens.** In Order Approvals the points and what is left to pay stand under the total, so that

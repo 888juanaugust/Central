@@ -43,7 +43,7 @@ ufw --force enable >/dev/null
 # PostgreSQL and Redis bind 127.0.0.1 and stay off the list.
 
 # --- packages ----------------------------------------------------------------
-say "Packages: PHP 8.4, PostgreSQL 16, Redis, Caddy, supervisor"
+say "Packages: PHP 8.4, PostgreSQL 16, Redis, supervisor"
 if ! apt-cache policy php8.4-fpm 2>/dev/null | grep -q Candidate; then
     add-apt-repository -y ppa:ondrej/php
 fi
@@ -51,7 +51,7 @@ apt-get update -q
 apt-get install -yq \
     php8.4-fpm php8.4-pgsql php8.4-redis php8.4-mbstring php8.4-xml php8.4-zip \
     php8.4-gd php8.4-intl php8.4-curl php8.4-bcmath \
-    postgresql-16 postgresql-client-16 redis-server supervisor caddy git unzip rsync
+    postgresql-16 postgresql-client-16 redis-server supervisor git unzip rsync
 if ! command -v composer >/dev/null; then
     say "Composer (the installer is checked against its published signature before it runs)"
     EXPECTED="$(curl -fsS https://composer.github.io/installer.sig)"
@@ -99,12 +99,8 @@ if [ ! -d "$APP_DIR/.git" ]; then
 fi
 
 # --- caddy, logrotate, supervisor from the kit's own files -------------------
-say "Caddyfile ($DOMAIN)"
-# The monitor site needs a password hash; harden.sh writes it, this leaves the block out.
-sed -e "s/__DOMAIN__/$DOMAIN/g" -e '/^# monitor-begin$/,/^# monitor-end$/d' "$REPO_DIR/deploy/Caddyfile" > /etc/caddy/Caddyfile
-mkdir -p /var/log/caddy && chown caddy:caddy /var/log/caddy
-systemctl enable --now caddy >/dev/null
-systemctl reload caddy || true
+# The monitor site needs a password hash: harden.sh adds it.
+bash "$REPO_DIR/deploy/caddy.sh" "$DOMAIN"
 
 say "Log rotation"
 cp "$REPO_DIR/deploy/logrotate/central" /etc/logrotate.d/central

@@ -246,6 +246,8 @@ return [
             'correction_hours' => 72,
             'breach_notice_hours' => 72,
             'server_location' => 'Jakarta, Indonesia',
+            // Cloudflare stands in front of the site (docs/DEPLOY.md, section 11): the policy then names it.
+            'cloudflare' => false,
         ],
         'terms' => [
             'effective_since' => '2026-12-30',

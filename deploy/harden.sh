@@ -79,6 +79,13 @@ if [ -n "${ADMIN_IP:-}" ]; then
     mkdir -p /etc/crowdsec/parsers/s02-enrich
     printf 'name: central/whitelist\ndescription: "The administrator'"'"'s own address is never banned"\nwhitelist:\n  reason: "Central administrator"\n  ip:\n    - "%s"\n' "$ADMIN_IP" > /etc/crowdsec/parsers/s02-enrich/central-whitelist.yaml
 fi
+# Behind Cloudflare the logs name the visitor (deploy/caddy.sh); should that ever fail, a ban on one of
+# Cloudflare's own addresses would take the site down for everyone who comes through it.
+mkdir -p /etc/crowdsec/parsers/s02-enrich
+{
+    printf 'name: central/cloudflare\ndescription: "Cloudflare passes visitors on; its own addresses are never banned"\nwhitelist:\n  reason: "Cloudflare"\n  cidr:\n'
+    sed -e 's/#.*//' -e '/^[[:space:]]*$/d' -e 's/.*/    - "&"/' "$KIT/cloudflare-ips.txt"
+} > /etc/crowdsec/parsers/s02-enrich/central-cloudflare.yaml
 # CrowdSec reads the Caddy and security logs as its own user: group-readable is enough.
 usermod -aG caddy crowdsec 2>/dev/null || true
 usermod -aG "$APP_USER" crowdsec 2>/dev/null || true
@@ -95,18 +102,14 @@ systemctl enable --now docker >/dev/null
 systemctl restart docker
 
 # --- caddy: the log mode, the monitor site ----------------------------------
-say "Caddyfile ($DOMAIN${MONITOR_USER:+, monitor.$DOMAIN})"
+say "Caddy ($DOMAIN${MONITOR_USER:+, monitor.$DOMAIN})"
+install -m 0644 "$KIT/logrotate/central" /etc/logrotate.d/central
 if [ -n "$MONITOR_USER" ]; then
     echo "A password for $MONITOR_USER at monitor.$DOMAIN (Caddy asks for it before Grafana does):"
     MONITOR_HASH="$(caddy hash-password)"
-    sed -e "s/__DOMAIN__/$DOMAIN/g" -e "s/__MONITOR_USER__/$MONITOR_USER/" -e "s|__MONITOR_HASH__|$MONITOR_HASH|" "$KIT/Caddyfile" > /etc/caddy/Caddyfile
-else
-    sed -e "s/__DOMAIN__/$DOMAIN/g" -e '/^# monitor-begin$/,/^# monitor-end$/d' "$KIT/Caddyfile" > /etc/caddy/Caddyfile
+    export MONITOR_USER MONITOR_HASH
 fi
-install -m 0644 "$KIT/logrotate/central" /etc/logrotate.d/central
-mkdir -p /var/log/caddy && chown caddy:caddy /var/log/caddy && chmod 0750 /var/log/caddy
-caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
-systemctl reload caddy
+bash "$KIT/caddy.sh" "$DOMAIN"
 
 say "Hardened. Still yours, in order (docs/BLUE-TEAM.md):"
 cat <<NEXT

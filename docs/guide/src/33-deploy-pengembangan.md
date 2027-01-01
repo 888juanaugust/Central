@@ -12,7 +12,7 @@ sebagai pengguna `central`.
 
 | Komponen | Peran | Berkas di kit |
 |---|---|---|
-| Caddy 2 | TLS (sertifikat diperoleh dan diperbarui sendiri), file statis, `php_fastcgi` ke PHP-FPM; `www.` dialihkan permanen ke domain tanpa `www`; situs `monitor.<domain>` untuk Grafana | `deploy/Caddyfile` |
+| Caddy 2 | TLS (sertifikat diperoleh dan diperbarui sendiri), file statis, `php_fastcgi` ke PHP-FPM; `www.` dialihkan permanen ke domain tanpa `www`; situs `monitor.<domain>` untuk Grafana | `deploy/Caddyfile`, dipasang oleh `deploy/caddy.sh` |
 | PHP-FPM 8.4 | Aplikasi Laravel, dengan ekstensi `pgsql`, `redis`, `mbstring`, `xml`, `zip`, `gd`, `intl`, `curl`, `bcmath` | dipasang oleh `provision.sh` |
 | PostgreSQL 16 | Basis data `central` milik peran `central`, hanya mendengarkan di loopback | dipasang oleh `provision.sh` |
 | Redis 7 | Antrean, cache, kunci scheduler dan penahan peringatan; `maxmemory 512mb`, `noeviction` (antrean gagal dengan jelas, bukan kehilangan job), hanya loopback | dipasang oleh `provision.sh` |
@@ -22,7 +22,8 @@ sebagai pengguna `central`.
 | Node 22 | Hanya untuk build aset Vite | dipasang oleh `provision.sh` |
 | Tumpukan pemantauan | Grafana, Loki, Prometheus, Alloy dan tiga exporter di Docker, hanya loopback | `deploy/monitoring/` |
 
-Firewall (`ufw`) hanya membuka SSH, 80 dan 443. Antrean membawa batch pembiayaan ulang, email
+Firewall (`ufw`) hanya membuka SSH, 80 dan 443 (di belakang Cloudflare, 80 dan 443 hanya untuk
+Cloudflare). Antrean membawa batch pembiayaan ulang, email
 faktur pajak dan undangan, pemberitahuan utang, serta cadangan yang diminta dari layar Operasi;
 setiap job aman dijalankan dua kali.
 
@@ -75,7 +76,7 @@ Hanya nama kuncinya yang dicatat di sini; nilainya tidak pernah ditulis di dokum
 | `APP_URL` | `https://<domain>` | Tautan cetak bertanda tangan dan tautan di email |
 | `APP_KEY` | dibuat sekali | Mengenkripsi data pribadi dan rahasia faktor kedua; simpan salinan di luar server |
 | `SESSION_SECURE_COOKIE` | `true` | Cookie sesi hanya lewat HTTPS |
-| `TRUSTED_PROXIES` | alamat loopback | Caddy di server yang sama; salah isi membuat tautan bertanda tangan gagal |
+| `TRUSTED_PROXIES` | alamat loopback | Caddy di server yang sama; salah isi membuat tautan bertanda tangan gagal. Tetap sama di belakang Cloudflare |
 | `DB_*` | basis data dan peran `central` | |
 | `QUEUE_CONNECTION`, `CACHE_STORE` | `redis` | Kunci scheduler, antrean dan penahan peringatan |
 | `MAIL_*` | SMTP perusahaan | Undangan, faktur pajak, pemberitahuan umur piutang, peringatan |
@@ -162,6 +163,28 @@ perbaikannya.
 > `ClientServiceProvider` tidak mendaftarkan ulang rute ketika cache sudah ada, perubahan rute
 > baru berlaku setelah cache dibangun ulang. Jangan menjalankan `route:cache` setengah jalan atau
 > membiarkan cache lama; jalankan `deploy.sh`, yang menghapus cache rute lebih dulu.
+
+### Cloudflare di depan situs
+
+Paket Free Cloudflare menahan banjir lalu lintas sebelum sampai ke server dan memastikan bahwa
+pembuka halaman masuk adalah manusia. Runbook lengkapnya `docs/DEPLOY.md`, bagian 11; urutannya:
+
+1. **Server**: `sudo bash deploy/caddy.sh <domain>`. Caddy lalu mengenali alamat asli pengunjung
+   yang datang lewat Cloudflare.
+2. **Kebijakan privasi**: layar Situs web, tab **Hukum**, nyalakan **Cloudflare di depan situs**,
+   naikkan versi dan tanggalnya, dan beri tahu pelanggan lewat email.
+3. **DNS tanpa proxy**: tambahkan domain di Cloudflare, cocokkan semua record (terutama email: MX,
+   SPF, DKIM, DMARC), pilih **DNS only** untuk semuanya, lalu ganti nameserver di registrar.
+4. **Pengaturan di Cloudflare**: SSL/TLS **Full (strict)**; Email Address Obfuscation, Bot Fight
+   Mode dan pemasangan otomatis Web Analytics dimatikan; satu aturan **Managed Challenge** untuk
+   halaman masuk dan atur ulang kata sandi.
+5. **Proxy dinyalakan** untuk `@`, `www` dan `monitor`, lalu `sudo bash deploy/cloudflare.sh check`
+   sampai tidak ada baris `NO`. Bila bermasalah, kembalikan ke **DNS only**.
+6. **Pintu belakang ditutup** setelah beberapa hari: `sudo bash deploy/cloudflare.sh close`.
+   Untuk membukanya lagi: `sudo bash deploy/cloudflare.sh open`, selalu **sebelum** proxy dimatikan.
+
+> **Perhatian:** Setelah proxy menyala, SSH dan workflow deploy memakai alamat server, bukan domain.
+> Cloudflare hanya meneruskan lalu lintas web.
 
 ### Setelah deploy dan bila ada masalah
 

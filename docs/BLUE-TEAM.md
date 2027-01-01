@@ -18,7 +18,7 @@ up by hand; nothing in the kit can.
 | Signal | Where it is seen | Who is told |
 |---|---|---|
 | A password guessed at SSH | CrowdSec (`cscli decisions list`), the journal in Grafana | banned at the firewall; a spike mails the owner |
-| A password guessed at the panel or the portal | the Activity Log, the Operations screen, the security log in Grafana | Filament refuses after five a minute; CrowdSec bans after ten in ten minutes; the watch mails and, when configured, WhatsApps the administrators |
+| A password guessed at the panel or the portal | the Activity Log, the Operations screen, the security log in Grafana | Filament refuses after five a minute; CrowdSec bans after ten in ten minutes; the watch mails and, when configured, WhatsApps the administrators. Behind Cloudflare a sign-in page asks for proof of a person first, and the ban does not reach web visitors (DEPLOY.md, section 11) |
 | An SSH session opened, `sudo` used | the journal in Grafana | the owner, by mail, every time |
 | `.env`, sshd, sudoers or the identity files written | auditd (`ausearch -k central-env`, `sshd`, `sudoers`, `identity`) | the owner, by mail, at once |
 | A port listening that the baseline does not know | `central_unexpected_listening_port` from `collect.sh` | the owner, by mail, after five minutes |
@@ -49,7 +49,10 @@ table together.
   incident, re-armed on recovery; security findings are one per six hours for the same
   address, account or document.
 - **CrowdSec** does not alert; it bans, for four hours, at the firewall, every port. The
-  ban spike rule in Grafana is how you hear of a wave.
+  ban spike rule in Grafana is how you hear of a wave. Behind Cloudflare the firewall sees
+  Cloudflare, not the visitor: a ban then stops SSH only, and a web visitor is blocked at
+  Cloudflare. Cloudflare's own addresses are on CrowdSec's whitelist, so a ban can never
+  take the site down.
 
 ## 3. Applying the kit
 
@@ -65,7 +68,8 @@ In this order, each step once, every step safe to repeat:
    own address off CrowdSec's list. Then, from a **new** terminal, `ssh central@<domain>`
    must work and `ssh root@<domain>` must be refused; only then close the old session.
 3. Hostinger panel, Firewall: 22 from your address, 80 and 443 from anywhere, nothing
-   else. ufw on the box says the same; the panel is the second lock.
+   else. ufw on the box says the same; the panel is the second lock. Behind Cloudflare,
+   `sudo bash deploy/cloudflare.sh close` narrows 80 and 443 to Cloudflare in ufw.
 4. `cp deploy/monitoring/.env.example deploy/monitoring/.env`, fill it in, configure the
    rclone remote as root (`rclone config`; a bucket key that can write but not delete),
    then `sudo bash deploy/monitoring/install.sh`. It prints five checks; do them.
@@ -79,6 +83,8 @@ In this order, each step once, every step safe to repeat:
   in a quiet hour, after `php artisan down`.
 - `sudo cscli hub update && sudo cscli hub upgrade`, then `sudo cscli decisions list` and
   `sudo cscli alerts list --since 720h`: what was banned, from where, for what.
+- `sudo bash deploy/caddy.sh <domain>` updates Caddy, which `unattended-upgrades` does not.
+- Behind Cloudflare, `sudo bash deploy/cloudflare.sh check` says `ok` on every line.
 - The image tags in `deploy/monitoring/docker-compose.yml` against their releases; bump,
   commit, deploy, `sudo bash deploy/monitoring/install.sh`.
 - Grafana → Alerting → Contact points → `owner-mail` → Test: the mail still arrives.
@@ -109,7 +115,8 @@ staff member saying they did not do what the log says they did.
 **Isolate first, investigate second.** Nothing below destroys evidence.
 
 1. Hostinger panel, Firewall: deny everything except SSH from your own address. On the
-   box, `sudo ufw deny 80 && sudo ufw deny 443` as well.
+   box, `sudo systemctl stop caddy` as well. Connect to the server's own address: behind
+   Cloudflare the domain does not lead to SSH.
 2. `cd /srv/central && php artisan down`, `sudo supervisorctl stop all`: no new postings
    while you look.
 3. Ship the evidence now, not tonight: `sudo central-ship-logs` for yesterday and

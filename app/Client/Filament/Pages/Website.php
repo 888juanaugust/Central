@@ -14,6 +14,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -42,7 +43,7 @@ class Website extends ErpPage
         'short_name', 'tagline', 'summary', 'profile', 'partners', 'roadmap', 'faq',
         'contact.phone', 'contact.whatsapp', 'contact.email', 'contact.city', 'contact.hours',
         'legal.entity', 'legal.nib', 'legal.established',
-        'legal.privacy.effective_since', 'legal.privacy.version', 'legal.privacy.email', 'legal.privacy.correction_hours', 'legal.privacy.breach_notice_hours', 'legal.privacy.server_location',
+        'legal.privacy.effective_since', 'legal.privacy.version', 'legal.privacy.email', 'legal.privacy.correction_hours', 'legal.privacy.breach_notice_hours', 'legal.privacy.server_location', 'legal.privacy.cloudflare',
         'legal.terms.effective_since', 'legal.terms.version', 'legal.terms.late_fee_percent_per_month', 'legal.terms.claim_days', 'legal.terms.dispute_forum',
     ];
 
@@ -128,6 +129,8 @@ class Website extends ErpPage
                             TextInput::make('legal.privacy.correction_hours')->label(__('Correction within (hours)'))->numeric()->minValue(1),
                             TextInput::make('legal.privacy.breach_notice_hours')->label(__('Breach notice within (hours)'))->numeric()->minValue(1),
                             TextInput::make('legal.privacy.server_location')->label(__('Server location'))->maxLength(80),
+                            Toggle::make('legal.privacy.cloudflare')->label(__('Cloudflare in front of the site'))->columnSpanFull()
+                                ->helperText(__('Switch this on before the site goes through Cloudflare, and raise the version and the date with it: the policy then names Cloudflare, says what passes through it and lists its cookie.')),
                         ]),
                         Section::make(__('Terms of sale'))->columns(3)->schema([
                             DatePicker::make('legal.terms.effective_since')->label(__('Effective since'))->native(false),

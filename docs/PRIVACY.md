@@ -89,6 +89,9 @@ system.
 
 - The hosting provider (the server and the backups).
 - The email provider (tax invoices and notifications).
+- Cloudflare, once the site goes through it (DEPLOY.md, section 11): all web traffic, opened and
+  encrypted again on the way, possibly in a data centre abroad. The privacy policy names it while
+  **Cloudflare in front of the site** is on (Website, Legal).
 - The tax office: files are uploaded to Coretax by a person, not by the system.
 
 Each needs a written agreement covering personal data. Whether the client must register

@@ -8,11 +8,14 @@ use App\Client\Filament\Livewire\CustomerClaims;
 use App\Client\Filament\Livewire\CustomerCredit;
 use App\Client\Filament\Livewire\CustomerInvoices;
 use App\Client\Filament\Livewire\CustomerOrders;
+use App\Client\Filament\Resources\SettlementClaims\SettlementClaimResource;
 use App\Domain\Shared\Format;
 use App\Filament\Resources\Sales\Customers\CustomerResource;
 use App\Filament\Resources\Sales\Customers\Pages\CreateCustomer;
 use App\Filament\Resources\Sales\Customers\Pages\EditCustomer;
 use App\Filament\Resources\Sales\Customers\Pages\ListCustomers;
+use App\Filament\Resources\Sales\SalesInvoices\SalesInvoiceResource;
+use App\Filament\Resources\Sales\SalesOrders\SalesOrderResource;
 use Livewire\Livewire;
 use Tests\Feature\Client\Support\OrderFlow;
 use Tests\TestCase;
@@ -65,6 +68,36 @@ class CustomerPageTest extends TestCase
         Livewire::test(CustomerClaims::class, ['customerId' => $other->getKey()])
             ->assertDontSee($invoice->number);
         $this->assertNotNull($claim);
+    }
+
+    public function test_a_document_is_a_link_only_for_staff_who_may_open_it(): void
+    {
+        $order = $this->order(3);
+        $invoice = $this->invoice(2, 100_000);
+        $claim = app(SettlementClaims::class)->file($invoice, 100_000, 'Transfer BCA, slip on file', $this->sales);
+        $rows = [
+            CustomerOrders::class => [$order->number, SalesOrderResource::getUrl('edit', ['record' => $order])],
+            CustomerInvoices::class => [$invoice->number, SalesInvoiceResource::getUrl('edit', ['record' => $invoice])],
+            CustomerClaims::class => [$invoice->number, SettlementClaimResource::getUrl('view', ['record' => $claim])],
+        ];
+        $expected = [
+            'owner' => [CustomerOrders::class => true, CustomerInvoices::class => true, CustomerClaims::class => true],
+            'marketing' => [CustomerOrders::class => true, CustomerInvoices::class => true, CustomerClaims::class => true],
+            'sales' => [CustomerOrders::class => true, CustomerInvoices::class => false, CustomerClaims::class => true],
+            'finance' => [CustomerOrders::class => false, CustomerInvoices::class => true, CustomerClaims::class => true],
+        ];
+
+        $linked = $opened = [];
+        foreach (array_keys($expected) as $role) {
+            $this->actingAs($this->{$role});
+            foreach ($rows as $tab => [$number, $url]) {
+                $linked[$role][$tab] = str_contains(Livewire::test($tab, ['customerId' => $this->customer->getKey()])->assertSee($number)->html(), 'href="'.$url.'"');
+                $opened[$role][$tab] = $this->get($url)->isOk();
+            }
+        }
+
+        $this->assertSame($expected, $opened);
+        $this->assertSame($expected, $linked);
     }
 
     public function test_the_credit_tab_adds_up_the_limit_what_is_owed_and_what_is_left(): void

@@ -73,6 +73,7 @@ dicantumkan.
 | Penagihan\* | Collections | Meja penagihan: faktur yang dikejar, kontak dan janji bayar | |
 | Klaim Retur\* | Return Claims | Sales mengajukan retur; Purchasing memverifikasinya menjadi retur penjualan, baik atau rusak per baris | |
 | Penjualan Saya\* | My Sales | Faktur belum lunas, umur piutang, faktur penjualan dan komisi per faktur dari pelanggan sendiri, untuk Sales dan Marketing | |
+| Poin Pelanggan\* | Customer Points | Saldo poin setiap pelanggan, nilainya dan yang segera berakhir; Owner mengatur poin dari sini | Hanya Owner yang melihatnya selama poin mati |
 | Penawaran Penjualan | Sales Quotations | Penawaran kepada pelanggan | |
 | Pesanan Penjualan | Sales Orders | Pesanan; disetujui oleh kursi marketing, mencadangkan stok | |
 | Pengiriman Pesanan | Delivery Orders | Pengiriman (surat jalan, nomor `SJ-`), mengeluarkan stok | |

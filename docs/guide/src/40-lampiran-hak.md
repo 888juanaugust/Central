@@ -34,7 +34,7 @@ mana pun. Layarnya: Pelanggan, Penawaran Penjualan, Pesanan Penjualan, Pengirima
 Pemenuhan Pesanan, Faktur Penjualan, Penerimaan Penjualan, Retur Penjualan, Tukar Faktur, Check In,
 Penagihan, Klaim Pelunasan\*, Klaim Retur\*, Klaim Biaya\*, Pantauan Pengiriman\*, Tim
 Pelanggan\*, Barang & Jasa, Barang per Gudang, Kategori Penjualan, Daftar Harga\*, Harga
-Pelanggan\*, Jenis Pelanggan\*, Akun Pembeli\*, Analisis Produk\*, Penjualan Saya\*, Laporan
+Pelanggan\*, Jenis Pelanggan\*, Akun Pembeli\*, Poin Pelanggan\*, Analisis Produk\*, Penjualan Saya\*, Laporan
 Penjualan\*, Target Penjualan, Komisi Penjual, Permintaan Otorisasi\*, Kalender dan Kontak. Hak
 khusus: Lihat data kredit pelanggan. Manager tidak menyetujui pesanan (tidak punya Persetujuan
 Pesanan) dan tidak melihat HPP.
@@ -92,6 +92,7 @@ Transaksi Berulang, Transaksi Favorit, Log Aktifitas, dan Situs web\*.
 | Penagihan\* | ALL | WORK | WORK | — | — | ALL |
 | Klaim Retur\* | ALL | FILE | FILE | WORK | — | — |
 | Penjualan Saya\* | ALL | READ | READ | — | — | — |
+| Poin Pelanggan\* | ALL | READ | READ | — | — | READ |
 | Penawaran Penjualan | ALL | WORK | WORK | — | — | READ |
 | Pesanan Penjualan | ALL | WORK | ALL | READ | — | READ |
 | Pengiriman Pesanan | ALL | READ | READ | WORK | WORK | READ |
@@ -120,6 +121,8 @@ Beberapa hal yang terbaca dari tabel:
   hanya WORK.
 - Persetujuan pesanan dilakukan di Persetujuan Pesanan oleh kursi marketing pelanggan; Sales tidak
   punya layar itu.
+- Poin Pelanggan tampil bagi peran lain hanya selama poin aktif. Pengaturan dan koreksinya hanya milik
+  Administrator, apa pun hak pada layar itu. Menukar poin memakai hak Ubah pada Pesanan Penjualan.
 - Hak Ubah pada Klaim Pelunasan dan Klaim Biaya ada pada Finance, pada Klaim Retur ada pada
   Purchasing: merekalah verifikatornya.
 

@@ -362,7 +362,9 @@ and follow its split. On the invoice they pay: a `PointSettlement` beside it, wo
 Discount" (4310) and settles by an allocation, so nobody edits it and `paid` follows by itself. When
 goods return, the part that points paid comes back as points, never as credit in rupiah. Locks are
 always taken in one order: the approval request, the documents, the orders, the customer's points
-last. Points stay off until the shop's own exchange in the portal is built (stage 3). Spec:
+last. In the portal the shop does it itself on its waiting order (`OrderPoints::exchange()`, which
+leaves the approval as it was) and reads its history on the Points page. Nothing shows anywhere, the
+section in the terms of sale (`Legal`) included, until the Owner switches points on. Spec:
 `docs/superpowers/specs/2026-12-31-customer-points-design.md`.
 
 Business rules are preferences on the Business Rules tab, read through

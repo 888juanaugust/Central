@@ -23,7 +23,7 @@ use Tests\Feature\Client\Support\Buyer;
 use Tests\Feature\Client\Support\PointsFlow;
 use Tests\TestCase;
 
-/** Under the total of a printed order or invoice: what points take off, and what is left to pay. The balance stays out of it. */
+/** Under the total of a printed order, invoice or sales return: what points take off or what came back as points, and what is left. The balance stays out of it. */
 final class PointsOnPrintTest extends TestCase
 {
     use Buyer, PointsFlow;
@@ -124,7 +124,7 @@ final class PointsOnPrintTest extends TestCase
         $order = $this->orderWith(0);
         $invoice = $this->invoicedFrom($order, 10, '2026-10-20');
         $paid = $this->invoicedFrom($this->orderWith(100), 10, '2026-10-20');
-        $return = $this->giveBack($paid, 2, '2026-10-25');
+        $return = $this->giveBack($invoice, 2, '2026-10-25');
         $receipt = $this->pay($paid, '2026-10-30');
         $documents = [$order, $invoice, $return, $receipt];
         $with = array_map($this->html(...), $documents);
@@ -146,6 +146,20 @@ final class PointsOnPrintTest extends TestCase
             $this->assertStringContainsString('Points (100)', $text);
             $this->assertStringNotContainsString('777', $text);
         }
+    }
+
+    public function test_a_printed_return_shows_the_points_given_back_and_the_credit(): void
+    {
+        $return = $this->giveBack($this->invoicedFrom($this->orderWith(340), 10, '2026-10-20'), 2, '2026-10-25');
+
+        $expected = [
+            'en' => [['Total', 'Rp 333.000', true], ['Points given back (68)', '−68.000', false], ['Left as credit', 'Rp 265.000', true]],
+            'id' => [['Total', 'Rp 333.000', true], ['Poin dikembalikan (68)', '−68.000', false], ['Sisa sebagai kredit', 'Rp 265.000', true]],
+        ];
+        foreach ($expected as $locale => $rows) {
+            $this->assertSame($rows, array_slice($this->totals(Locales::using($locale, fn (): string => $this->html($return))), -3));
+        }
+        $this->assertSame(-265_000, $return->fresh()->balance(), 'what the books still owe the shop');
     }
 
     /** What the print says is what the invoice page and the books say: an invoice that took part of an order's points shows that part. */

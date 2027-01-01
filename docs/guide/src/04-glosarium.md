@@ -37,6 +37,7 @@ membantu, misalnya bila Anda memakai panel dalam bahasa Inggris.
 | Pemisahan tugas | Segregation of duties | Aturan bahwa penginput atau pengubah terakhir sebuah dokumen tidak menyetujuinya |
 | Penagihan | Collections | Daftar faktur belum lunas yang perlu dikejar, dengan catatan kontak dan janji bayar |
 | Periode | Period | Satu bulan buku. Bulan yang ditutup menolak dokumen baru, perubahan dan penghapusan bertanggal di dalamnya |
+| Poin pelanggan | Customer points | Poin yang didapat pelanggan dari faktur yang lunas tepat waktu dan ditukar dengan potongan atas pesanan berikutnya. Satu saldo untuk semua perusahaan (bab 21) |
 | Portal pembeli | Buyer portal | Panel kedua di `/portal` untuk pelanggan |
 | Posting | Posting | Jurnal, mutasi stok dan alokasi yang diturunkan sistem dari dokumen. Tidak pernah diketik tangan |
 | Rata-rata bergerak | Moving average | Cara menghitung harga pokok: setiap barang masuk mengubah rata-rata harga pokok di gudangnya |

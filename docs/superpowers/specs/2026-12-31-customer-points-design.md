@@ -1,8 +1,8 @@
 # Customer points
 
 Status: approved by the Owner, 31 Dec 2026; the Owner gave the accountant's confirmation of the four
-points under "The books" the same day. Stages 1 and 2 are built and signed off (1 Jan 2027); stage 3 is
-not built.
+points under "The books" the same day. All three stages are built (1 Jan 2027); the Owner switches
+points on.
 
 ## Intent
 Sales asked for points for customers: points that add to a shop's discount (REV-013), and points that
@@ -381,12 +381,32 @@ The Owner approved these without changes on 1 Jan 2027.
   beside the points, so that its figures add up. In the history a document is a link only for someone
   who may open it.
 - **The prints.** The order and the invoice show the points and what is left to pay; a down payment the
-  invoice deducts is taken off first. The print of a sales return, and the receipt for handed-over
-  invoices ("Tanda Terima Faktur"), say nothing of points.
+  invoice deducts is taken off first. The receipt for handed-over invoices ("Tanda Terima Faktur")
+  says nothing of points; the print of a sales return does since stage 3.
 - **The nightly check** names an order that holds more points than its total has room for, fewer than its
   invoices took, or any at all once it is rejected, gone or invoiced whole; an invoice or a return whose
   settlement differs from its lines; a return that gave back other points than its goods and its credit
   give now; and points given back with no settlement behind them. It repairs nothing.
+
+## Decided while building stage 3
+The Owner decided the first three on 1 Jan 2027; the rest is for the Owner to correct.
+- **The screens of the portal** were built without pictures to approve first.
+- **The printed sales return** shows both: the points given back and the credit left in rupiah.
+- **The Owner may approve** an order on which the Owner put points, once a salesperson has changed it
+  after that, as with any other change to an order.
+- **The shop's own exchange does not start the approval again.** The shop is not staff, so nobody's
+  approval is its own, and points change neither the credit check nor the total marketing decides on. Of
+  an exchange and an approval made at the same moment the first one stands.
+- **Typing the same number again changes nothing,** also when the balance fell below zero since because
+  goods came back.
+- **The shop's history** names the staff who exchanged points for it. Of a correction it shows the points
+  and the date, not the reason or the name.
+- **After an order is placed** the message offers the exchange when the shop has something to exchange.
+  The cart itself says nothing of points.
+- **The terms of sale** get their section, "Poin pelanggan", last but one, so that the sections before it
+  keep their numbers. It appears by itself when points are on or the day is planned, with the numbers in
+  force and those planned, and goes when they are switched off. The version of the terms is the Owner's to
+  raise on the Website screen.
 
 ## Tests
 - **Earning:** on time, a day late, in parts, by giro cleared before and after the due date, a down

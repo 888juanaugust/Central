@@ -23,6 +23,7 @@ Menu portal berisi:
 | **Katalog** | Semua barang yang dijual, dengan harga pelanggan itu |
 | **Pesanan** | Riwayat pesanan, status, surat jalan dan faktur |
 | **Faktur** | Faktur terbuka dan lunas, dengan jatuh tempo dan saldo; **Ajukan klaim** atas barang yang rusak, kurang atau salah kirim |
+| **Poin** | Saldo dan riwayat poin; hanya tampil selama poin aktif (UC 18.8) |
 | **Klaim** | Klaim retur atas faktur pelanggan itu, dengan statusnya |
 
 **Profil** (nama, telepon, email, bahasa dan kata sandi) dibuka dari menu avatar di kanan atas.
@@ -387,3 +388,32 @@ notifikasi; Agus Pratama (Pembelian) memeriksa barangnya dan memverifikasi klaim
 
 Kursi sales dan marketing pelanggan mendapat notifikasi di panel. Notifikasi untuk yang berhak
 membuka **Klaim Retur** (kursi sales) membawa tautan ke klaim itu.
+
+## UC 18.8 — Melihat poin dan menukarnya
+
+| | |
+|---|---|
+| **Aktor** | Pembeli |
+| **Pemicu** | Pembeli ingin tahu poinnya, atau ingin potongan atas pesanan yang baru diajukan |
+| **Prasyarat** | Poin aktif (bab 21); untuk menukar: pesanan masih **Menunggu persetujuan** |
+| **Hasil** | Poin keluar dari saldo dan mengurangi yang dibayar untuk pesanan itu |
+
+### Langkah
+
+1. Baca saldonya di Beranda, pada baris **Poin Anda**, atau buka **Poin** di menu kiri. Halaman **Poin**
+   memuat saldo, nilainya, poin yang berakhir berikutnya, riwayat, dan **Cara kerja poin**.
+2. Ajukan pesanan seperti biasa. Bila ada poin yang bisa ditukar, pesan "Pesanan … diajukan" memuat
+   tombol **Tukar poin** yang membuka pesanan itu. Pesanan yang masih menunggu juga bisa dibuka dari
+   **Pesanan**.
+3. Di kotak **Poin Anda**, isi **Poin yang ditukar**. Potongan dan **Sisa yang harus dibayar** tampil saat
+   angka diketik.
+4. Klik **Tukar poin**. Untuk mengubah atau membatalkannya, isi angka lain atau 0, lalu klik lagi.
+
+### Aturan & penolakan
+
+- Poin ditukar setelah pesanan diajukan dan sebelum disetujui, bukan di keranjang.
+- Paling banyak sebesar saldo dan total pesanan.
+- Poin kembali bila pesanan ditolak. Setelah disetujui, poinnya tidak bisa diubah.
+- Faktur di portal menunjukkan poin yang membayarnya dan sisa tagihannya.
+- Portal hanya memuat pesanan perusahaan utama. Untuk pesanan di perusahaan lain, sales menukarkan poin
+  atas permintaan pembeli (UC 21.3).

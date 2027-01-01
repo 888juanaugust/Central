@@ -106,7 +106,7 @@ final class OrderPoints
             $after = $this->of($order);
             $this->approvals->forget($order);
             $this->approvals->sync($order)?->forceFill(['edited_by' => $by->getKey()])->save();
-            Auditor::log('order_points_changed', $order, $order->number, ['before' => ['points' => $now->points, 'value' => $now->value], 'after' => ['points' => $after->points, 'value' => $after->value]], userId: (int) $by->getKey());
+            Auditor::log('order_points_changed', $order, $order->number, ['before' => ['points' => $now->points, 'value_per_point' => $now->value], 'after' => ['points' => $after->points, 'value_per_point' => $after->value]], userId: (int) $by->getKey());
 
             return $after;
         });

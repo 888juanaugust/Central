@@ -83,7 +83,7 @@ final class OrderPointsTest extends TestCase
         $this->assertSame($lines, $order->lines()->get()->toArray());
         $log = AuditLog::query()->where('action', 'order_points_changed')->sole();
         $this->assertSame([$order->number, $this->sales->id], [$log->reference, (int) $log->user_id]);
-        $this->assertEquals(['before' => ['points' => 0, 'value' => null], 'after' => ['points' => 100, 'value' => 1_000]], $log->meta);
+        $this->assertEquals(['before' => ['points' => 0, 'value_per_point' => null], 'after' => ['points' => 100, 'value_per_point' => 1_000]], $log->meta);
     }
 
     public function test_no_more_than_the_balance_and_no_more_than_the_total(): void

@@ -173,6 +173,25 @@ final class CustomerPointsScreenTest extends TestCase
         $form->fillForm(['starts_on' => '2026-12-01'])->assertMountedActionModalDontSee($ends);
     }
 
+    public function test_a_customer_is_a_link_only_for_staff_who_may_open_the_customer(): void
+    {
+        $this->pointsOn();
+        $this->give($this->customer, 40, '2026-10-10', '2027-10-10');
+        $url = CustomerResource::getUrl('edit', ['record' => $this->customer->getKey()]);
+        $staff = ['owner' => $this->owner, 'sales' => $this->sales, 'head of sales' => $this->member(CentralGroups::MANAGER, [$this->jakarta])];
+
+        $linked = $opened = [];
+        foreach ($staff as $role => $user) {
+            $this->as($user);
+            $linked[$role] = str_contains($this->screen()->assertSee($this->customer->name)->html(), 'href="'.$url.'"');
+            $opened[$role] = $this->get($url)->isOk();
+        }
+
+        $expected = ['owner' => true, 'sales' => true, 'head of sales' => false];
+        $this->assertSame($expected, $opened);
+        $this->assertSame($expected, $linked);
+    }
+
     public function test_each_role_sees_its_own_customers(): void
     {
         $this->pointsOn();

@@ -161,7 +161,7 @@ class CustomerPoints extends ErpPage implements HasTable
                 TextColumn::make('next')->label(__('Next expiry'))->alignEnd()->sortable()->placeholder('—')->formatStateUsing(fn (string $state): string => Format::date($state)),
             ])
             ->searchPlaceholder(__('Search customers'))
-            ->recordUrl(fn (array $record): string => CustomerResource::getUrl('edit', ['record' => $record['id']]))
+            ->recordUrl(fn (array $record): ?string => CustomerResource::canEdit(new Customer) ? CustomerResource::getUrl('edit', ['record' => $record['id']]) : null)
             ->defaultSort('points', 'desc')
             ->paginated([25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedStar)

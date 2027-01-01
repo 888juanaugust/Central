@@ -10,6 +10,7 @@ use App\Client\Domain\Stock\Reservations;
 use App\Client\Filament\Pages\DamagedGoods as DamagedGoodsPage;
 use App\Client\Seeders\ScrapWarehouseSeeder;
 use App\Domain\Inventory\StockQuery;
+use App\Filament\Resources\Purchasing\PurchaseReturns\PurchaseReturnResource;
 use App\Models\GeneralLedger\Account;
 use App\Models\Inventory\InventoryAdjustment;
 use App\Models\Inventory\ItemCost;
@@ -106,5 +107,23 @@ class DamagedReturnTest extends TestCase
         $this->assertSame(DamagedGoods::lossAccount()->id, $adjustment->lines()->first()->adjustment_account_id);
         $this->assertSame(100_000, (int) ItemCost::query()->where('item_id', $this->item->id)->where('warehouse_id', $this->rusak->id)->value('total_value'), 'two left at the average cost');
         $this->assertTrue(Account::query()->where('no', '6600')->exists());
+    }
+
+    public function test_return_to_vendor_shows_only_to_staff_who_may_make_one(): void
+    {
+        $this->actingAs($this->owner);
+        $this->stock($this->rusak, 3, date: '2026-05-02');
+        $url = PurchaseReturnResource::getUrl('create');
+
+        $linked = $opened = [];
+        foreach (['owner' => $this->owner, 'purchasing' => $this->inventory, 'finance' => $this->finance] as $role => $user) {
+            $this->actingAs($user);
+            $linked[$role] = str_contains(Livewire::test(DamagedGoodsPage::class)->assertOk()->assertSee($this->item->name)->html(), 'href="'.$url.'"');
+            $opened[$role] = $this->get($url)->isOk();
+        }
+
+        $expected = ['owner' => true, 'purchasing' => true, 'finance' => false];
+        $this->assertSame($expected, $opened);
+        $this->assertSame($expected, $linked);
     }
 }

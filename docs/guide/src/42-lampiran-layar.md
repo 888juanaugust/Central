@@ -186,11 +186,12 @@ pembeli hanya melihat datanya sendiri.
 
 | Halaman | Fungsi |
 |---|---|
-| Beranda | Pesan ulang pesanan terakhir dengan kuantitas yang bisa diubah, faktur terbuka dengan jatuh tempo, pesanan terakhir |
+| Beranda | Pesan ulang pesanan terakhir dengan kuantitas yang bisa diubah, faktur terbuka dengan jatuh tempo, pesanan terakhir; saldo poin selama poin aktif |
 | Katalog | Barang yang dijual dengan harga pembeli dan lencana ketersediaan, tanpa angka stok |
 | Keranjang | Baris dalam satuan barang, estimasi harga hari ini dan sisa plafon; checkout menjadi pesanan menunggu persetujuan |
-| Pesanan | Pesanan pembeli, dengan PDF pesanan dan surat jalan |
-| Faktur | Faktur pembeli, dengan PDF faktur dan **Ajukan klaim** selama batas hari klaim |
+| Pesanan | Pesanan pembeli, dengan PDF pesanan dan surat jalan; **Tukar poin** selama pesanan menunggu persetujuan |
+| Faktur | Faktur pembeli, dengan PDF faktur dan **Ajukan klaim** selama batas hari klaim; poin yang membayarnya |
+| Poin | Saldo, nilai, riwayat dan cara kerja poin; hanya tampil selama poin aktif |
 | Klaim | Klaim retur atas faktur pelanggan pembeli, dengan status dan catatan keputusan |
 | Profil | Nama, telepon, email, bahasa dan kata sandi |
 

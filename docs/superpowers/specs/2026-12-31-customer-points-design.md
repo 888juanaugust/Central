@@ -407,6 +407,12 @@ The Owner decided the first three on 1 Jan 2027; the rest is for the Owner to co
   keep their numbers. It appears by itself when points are on or the day is planned, with the numbers in
   force and those planned, and goes when they are switched off. The version of the terms is the Owner's to
   raise on the Website screen.
+- **Changed rules for points** go by the days of the documents (decided in stage 1, number 6), not by the
+  version of the terms on the day an order is confirmed. The section on points says so, because section 13
+  of the terms says otherwise for everything else.
+- **The Points page names the day points started,** since an invoice dated before it never earns.
+- **An invoice that points do not pay yet** says in the portal only that the points are kept for it, and
+  what would be left to pay. That it waits for the Owner, or was rejected, is for staff to read.
 
 ## Tests
 - **Earning:** on time, a day late, in parts, by giro cleared before and after the due date, a down

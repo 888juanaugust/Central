@@ -36,7 +36,19 @@ class PointsTermsOfSaleTest extends TestCase
             ->assertSeeInOrder(['14. Pengaduan', '15. Hukum yang berlaku', '16. Poin pelanggan', '17. Hubungi kami'])
             ->assertSee('Sejak 10 Januari 2027: 1 poin diberikan untuk setiap Rp 100.000 nilai barang, 1 poin mengurangi Rp 1.000 dari jumlah yang dibayar, poin berlaku 18 bulan sejak hari didapat, dan pengembalian barang dalam keadaan baik mengambil kembali 150% dari poin yang didapat dari barang itu.')
             ->assertSee('pada faktur bertanggal 10 Januari 2027 atau sesudahnya')
-            ->assertSee('Perubahan atas ketentuan poin mengikuti bagian 13')->assertSee('13. Perubahan syarat');
+            ->assertSee('bagian faktur yang dibayar dengan poin, dipotong saat pelunasan, atau dihapuskan')
+            ->assertSee('Faktur yang lunas selama poin tidak aktif juga tidak menghasilkan poin.');
+    }
+
+    /** Section 13 goes by the day an order is confirmed; points go by the days of the documents, as InvoicePoints and OrderPoints read the settings. */
+    public function test_the_section_names_the_day_each_rule_goes_by(): void
+    {
+        $this->points([]);
+
+        $this->get('/syarat-penjualan')->assertOk()->assertSee('13. Perubahan syarat')
+            ->assertSee('Atas poin tidak berlaku versi syarat pada saat pesanan dikonfirmasi (bagian 13), melainkan ketentuan pada tanggal faktur untuk jumlah poin yang didapat, pada hari faktur itu lunas untuk masa berlakunya, pada hari poin ditukar untuk nilainya, dan pada tanggal pengembalian barang untuk poin yang diambil kembali.')
+            ->assertSee('Perubahan berlaku sejak tanggal mulainya dan tidak mengubah masa berlaku poin yang didapat sebelum tanggal itu.')
+            ->assertDontSee('ketentuan poin mengikuti bagian 13');
     }
 
     public function test_a_planned_change_is_announced_with_its_day(): void

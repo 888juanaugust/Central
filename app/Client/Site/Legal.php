@@ -306,12 +306,13 @@ final class Legal
             ['kind' => 'p', 'text' => 'Pembeli mendapat poin dari pembelian barang yang dibayar tepat waktu, dan dapat menukarnya dengan potongan atas pesanan berikutnya. Poin melekat pada akun pembeli, tidak dapat diuangkan atau ditukar dengan barang, dan tidak dapat dipindahkan kepada pihak lain.'],
             ...array_map(fn (PointTerms $terms): array => ['kind' => 'p', 'text' => $this->pointNumbers($terms)], $settings),
             ['kind' => 'ul', 'items' => [
-                "Poin diberikan atas nilai barang setelah diskon dan sebelum PPN, pada faktur bertanggal {$this->date($since->toDateString())} atau sesudahnya yang lunas paling lambat pada tanggal jatuh temponya. Bilyet giro dihitung pada hari dananya cair. Ongkos kirim, jasa, dan bagian faktur yang dibayar dengan poin tidak menghasilkan poin. Jumlah poin dibulatkan ke bawah untuk setiap faktur.",
+                "Poin diberikan atas nilai barang setelah diskon dan sebelum PPN, pada faktur bertanggal {$this->date($since->toDateString())} atau sesudahnya yang lunas paling lambat pada tanggal jatuh temponya. Bilyet giro dihitung pada hari dananya cair. Ongkos kirim, jasa, dan bagian faktur yang dibayar dengan poin, dipotong saat pelunasan, atau dihapuskan tidak menghasilkan poin. Faktur yang lunas selama poin tidak aktif juga tidak menghasilkan poin. Jumlah poin dibulatkan ke bawah untuk setiap faktur.",
                 'Poin ditukar melalui portal pelanggan atau tim penjualan kami, atas pesanan yang sudah diajukan dan belum kami konfirmasi, paling banyak sebesar saldo poin dan nilai pesanan itu. Poin yang ditukar langsung dikurangi dari saldo, dan kembali bila pesanan ditolak, dihapus, atau tidak memerlukan seluruh poin itu.',
                 'Poin adalah cara membayar. Harga, dasar pengenaan pajak, dan PPN pada faktur tidak berubah.',
                 'Poin yang lebih dulu berakhir dipakai lebih dulu. Poin yang kembali setelah ditukar berlaku paling sedikit 30 hari sejak hari kembalinya.',
                 'Bila barang yang dibayar dengan poin dikembalikan, poinnya kembali sebagai poin, bukan sebagai uang atau kredit. Bila poin yang harus diambil kembali sudah dipakai, kekurangannya ditutup dengan poin berikutnya dan tidak ditagihkan.',
-                'Kami dapat memperbaiki saldo poin yang keliru. Perubahan atas ketentuan poin mengikuti bagian 13 dan tidak mempersingkat masa berlaku poin yang sudah didapat.',
+                'Kami dapat memperbaiki saldo poin yang keliru.',
+                'Kami dapat mengubah ketentuan poin. Atas poin tidak berlaku versi syarat pada saat pesanan dikonfirmasi (bagian 13), melainkan ketentuan pada tanggal faktur untuk jumlah poin yang didapat, pada hari faktur itu lunas untuk masa berlakunya, pada hari poin ditukar untuk nilainya, dan pada tanggal pengembalian barang untuk poin yang diambil kembali. Perubahan berlaku sejak tanggal mulainya dan tidak mengubah masa berlaku poin yang didapat sebelum tanggal itu.',
             ]],
         ];
     }

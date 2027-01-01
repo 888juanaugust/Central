@@ -75,9 +75,10 @@ final class PointsOnPages
     /**
      * What points pay of an invoice, for staff and for the shop alike; null when they pay none of it.
      *
+     * @param  string|null  $leftLabel  what the last row is called while they do not pay it yet; staff read there that it waits for an approval
      * @return array{pays: bool, points: int, amount: int, lines: Collection<int, PointSettlementLine>, rows: list<array{0: string, 1: string}>}|null
      */
-    public static function onInvoice(SalesInvoice $invoice): ?array
+    public static function onInvoice(SalesInvoice $invoice, ?string $leftLabel = null): ?array
     {
         $settlement = app(PointSettlements::class)->of($invoice);
         if ($settlement === null) {
@@ -90,7 +91,7 @@ final class PointsOnPages
 
         return [
             'pays' => $pays, 'points' => $points, 'amount' => $settlement->amount, 'lines' => $lines,
-            'rows' => self::left(__('Invoice total'), $invoice->total, $points, $settlement->amount, $pays ? __('Invoice balance') : __('Invoice balance once approved'), $invoice->total - $settlement->amount - $open),
+            'rows' => self::left(__('Invoice total'), $invoice->total, $points, $settlement->amount, $pays ? __('Invoice balance') : $leftLabel ?? __('Invoice balance once approved'), $invoice->total - $settlement->amount - $open),
         ];
     }
 

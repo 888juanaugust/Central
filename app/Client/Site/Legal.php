@@ -19,7 +19,8 @@ use Illuminate\Support\Carbon;
  * notice and freeze days come from the same preferences the credit check
  * reads, so the terms cannot promise what the software does not do. The
  * section on customer points shows once the Owner has switched points on, or
- * planned the day, with the numbers of the points settings.
+ * planned the day, with the numbers of the points settings. The privacy policy
+ * names Cloudflare once the Owner says it stands in front of the site.
  *
  * A page is a title, a lede, the date and version, and sections; a section
  * holds blocks of kind `p` (a paragraph), `ul` (bullets), `dl` (term and
@@ -41,14 +42,18 @@ final class Legal
         $correction = (int) Copy::value('legal.privacy.correction_hours');
         $breach = (int) Copy::value('legal.privacy.breach_notice_hours');
         $server = (string) Copy::value('legal.privacy.server_location');
+        $cloudflare = (bool) Copy::value('legal.privacy.cloudflare');
 
         $abroad = [
             ['kind' => 'p', 'text' => "Sistem dan basis data kami dijalankan pada server yang berlokasi di {$server}. Kami tidak memindahkan basis data itu ke luar wilayah Republik Indonesia."],
         ];
-        if (Copy::whatsapp() !== null) {
-            $abroad[] = ['kind' => 'p', 'text' => 'Satu pengecualian ada di tangan Anda: bila Anda memilih menghubungi kami melalui WhatsApp, percakapan itu berlangsung di layanan pihak ketiga yang dapat menyimpan data di luar Indonesia menurut kebijakan privasinya sendiri. Tombol WhatsApp di situs ini hanya sebuah tautan; tidak ada data yang terkirim sebelum Anda menekannya dan memulai percakapan.'];
+        if ($cloudflare) {
+            $abroad[] = ['kind' => 'p', 'text' => 'Lalu lintas antara peramban Anda dan server itu melewati jaringan Cloudflare, Inc., perusahaan yang berkedudukan di Amerika Serikat dengan pusat data di banyak negara, termasuk Indonesia. Karena itu, alamat IP Anda dan isi halaman atau formulir yang Anda kirim dapat diproses sesaat di pusat data di luar Indonesia sebelum sampai ke server kami. Pemrosesan itu terikat pada perjanjian pemrosesan data Cloudflare, yang mewajibkannya melindungi data pribadi menurut hukum yang berlaku atas data tersebut.'];
         }
-        $abroad[] = ['kind' => 'p', 'text' => 'Apabila kelak kami perlu mengirim data pribadi ke luar negeri, kami akan lebih dahulu memastikan pelindungan yang setara sebagaimana diwajibkan Pasal 56 UU PDP, memberitahukannya kepada Anda, dan memperbarui kebijakan ini.'];
+        if (Copy::whatsapp() !== null) {
+            $abroad[] = ['kind' => 'p', 'text' => ($cloudflare ? 'Satu hal lain' : 'Satu pengecualian').' ada di tangan Anda: bila Anda memilih menghubungi kami melalui WhatsApp, percakapan itu berlangsung di layanan pihak ketiga yang dapat menyimpan data di luar Indonesia menurut kebijakan privasinya sendiri. Tombol WhatsApp di situs ini hanya sebuah tautan; tidak ada data yang terkirim sebelum Anda menekannya dan memulai percakapan.'];
+        }
+        $abroad[] = ['kind' => 'p', 'text' => 'Apabila kelak kami perlu mengirim data pribadi '.($cloudflare ? 'lainnya ' : '').'ke luar negeri, kami akan lebih dahulu memastikan pelindungan yang setara sebagaimana diwajibkan Pasal 56 UU PDP, memberitahukannya kepada Anda, dan memperbarui kebijakan ini.'];
 
         return [
             'title' => 'Kebijakan Privasi',
@@ -88,24 +93,28 @@ final class Legal
                         ['Jasa pengiriman', 'Nama penerima, alamat kirim, dan nomor telepon, sebatas yang diperlukan agar barang sampai.'],
                         ['Aparat penegak hukum atau instansi berwenang', 'Hanya atas permintaan yang sah menurut peraturan perundang-undangan.'],
                     ]],
-                    ['kind' => 'p', 'text' => 'Selain itu, dua jenis penyedia jasa memproses data atas nama kami sebagai prosesor. Mereka bertindak hanya menurut perintah kami, hanya untuk tujuan yang disebutkan, dan tidak boleh memakai data itu untuk kepentingannya sendiri:'],
+                    ['kind' => 'p', 'text' => 'Selain itu, '.($cloudflare ? 'tiga' : 'dua').' jenis penyedia jasa memproses data atas nama kami sebagai prosesor. Mereka bertindak hanya menurut perintah kami, hanya untuk tujuan yang disebutkan, dan tidak boleh memakai data itu untuk kepentingannya sendiri'.($cloudflare ? ', selain yang disebutkan pada Cloudflare' : '').':'],
                     ['kind' => 'dl', 'items' => [
                         ['Penyedia server dan pencadangan', 'Menjalankan server tempat sistem ini berada dan menyimpan cadangan basis data dalam bentuk terenkripsi.'],
                         ['Penyedia layanan email', 'Mengantarkan email yang kami kirim kepada Anda: undangan akun, faktur pajak, dan pemberitahuan tagihan. Yang diprosesnya adalah alamat email tujuan dan isi email tersebut.'],
+                        ...($cloudflare ? [['Penyedia pelindung situs: Cloudflare, Inc.', 'Meneruskan seluruh lalu lintas ke situs dan portal ini, menahan serangan, dan memastikan bahwa yang membuka halaman masuk adalah manusia. Untuk itu Cloudflare membuka enkripsi lalu lintas, memeriksanya, lalu mengenkripsinya kembali menuju server kami. Yang dilewatkannya adalah alamat IP, ciri teknis peramban, serta isi halaman dan formulir yang Anda kirim. Menurut ketentuannya, Cloudflare boleh memakai data teknis lalu lintas, termasuk alamat IP, untuk mengenali serangan serta menjalankan dan memperbaiki layanannya.']] : []),
                     ]],
                     ['kind' => 'p', 'text' => 'Kami tetap bertanggung jawab atas pemrosesan yang dilakukan para prosesor itu dan mengawasinya sebagaimana diwajibkan UU PDP.'],
                 ]],
                 ['id' => 'transfer', 'heading' => '6. Lokasi data dan pengiriman ke luar negeri', 'blocks' => $abroad],
                 ['id' => 'cookie', 'heading' => '7. Cookie dan pelacakan', 'blocks' => [
-                    ['kind' => 'p', 'text' => 'Kami memasang tiga cookie, dan ketiganya bersifat teknis. Tidak ada cookie pelacakan, cookie iklan, maupun cookie profil di situs ini.'],
+                    ['kind' => 'p', 'text' => ($cloudflare ? 'Kami memasang empat cookie, dan keempatnya' : 'Kami memasang tiga cookie, dan ketiganya').' bersifat teknis. Tidak ada cookie pelacakan, cookie iklan, maupun cookie profil di situs ini.'],
                     ['kind' => 'dl', 'items' => [
                         [(string) config('session.cookie'), 'Menjaga sesi Anda. Isinya berupa penanda sesi terenkripsi, bukan identitas Anda. Berlaku '.(int) config('session.lifetime').' menit dan tidak dapat dibaca oleh skrip di peramban.'],
                         ['XSRF-TOKEN', 'Melindungi formulir dari pemalsuan permintaan lintas situs, agar tidak ada situs lain yang bisa mengirim perintah atas nama Anda.'],
                         [Http\SiteLocale::COOKIE, 'Mengingat bahasa yang Anda pilih untuk situs publik (Indonesia atau Inggris). Hanya dipasang bila Anda menekan tombol ganti bahasa, berlaku satu tahun, dan isinya hanya kode bahasa itu.'],
+                        ...($cloudflare ? [['cf_clearance', 'Dipasang oleh Cloudflare setelah Anda lolos pemeriksaan di halaman masuk, sebagai tanda bahwa peramban Anda sudah diperiksa sehingga pemeriksaan tidak diulang. Diperlukan untuk membuka halaman masuk. Selama pemeriksaan, Cloudflare dapat memasang cookie sementara berawalan cf_chl_ untuk keperluan yang sama.']] : []),
                     ]],
-                    ['kind' => 'p', 'text' => 'Dua yang pertama diperlukan agar situs berfungsi, karena itu tidak tersedia pilihan untuk menolaknya selain dengan tidak memakai situs ini. Yang ketiga hanya ada bila Anda memintanya. Tidak satu pun dipakai untuk mengenali Anda antar kunjungan maupun antar situs.'],
-                    ['kind' => 'p', 'text' => 'Selain ketiga cookie itu, situs ini menyimpan satu penanda di penyimpanan lokal (local storage) peramban Anda ketika Anda menekan "Mengerti" pada pemberitahuan cookie, agar pemberitahuan itu tidak muncul lagi. Penanda itu tidak pernah dikirim ke server kami dan dapat Anda hapus kapan saja dari pengaturan peramban.'],
-                    ['kind' => 'p', 'text' => 'Kami tidak memasang layanan analitik, piksel iklan, tombol media sosial, maupun pelacak pihak ketiga. Seluruh berkas halaman ini, termasuk huruf dan gambar, dilayani dari server kami sendiri. Kunjungan Anda ke halaman publik kami karena itu tidak diketahui pihak mana pun selain kami.'],
+                    ['kind' => 'p', 'text' => 'Dua yang pertama diperlukan agar situs berfungsi, karena itu tidak tersedia pilihan untuk menolaknya selain dengan tidak memakai situs ini. Yang ketiga hanya ada bila Anda memintanya. '.($cloudflare ? 'Yang keempat hanya ada bila Anda membuka halaman masuk. ' : '').'Tidak satu pun dipakai untuk mengenali Anda antar kunjungan maupun antar situs.'],
+                    ['kind' => 'p', 'text' => 'Selain '.($cloudflare ? 'keempat' : 'ketiga').' cookie itu, situs ini menyimpan satu penanda di penyimpanan lokal (local storage) peramban Anda ketika Anda menekan "Mengerti" pada pemberitahuan cookie, agar pemberitahuan itu tidak muncul lagi. Penanda itu tidak pernah dikirim ke server kami dan dapat Anda hapus kapan saja dari pengaturan peramban.'],
+                    ['kind' => 'p', 'text' => 'Kami tidak memasang layanan analitik, piksel iklan, tombol media sosial, maupun pelacak pihak ketiga. Seluruh berkas halaman ini, termasuk huruf dan gambar, dilayani dari server kami sendiri'.($cloudflare
+                        ? ' melalui jaringan Cloudflare. Kunjungan Anda ke halaman publik kami karena itu tidak diketahui pihak mana pun selain kami dan Cloudflare sebagai prosesor kami.'
+                        : '. Kunjungan Anda ke halaman publik kami karena itu tidak diketahui pihak mana pun selain kami.')],
                 ]],
                 ['id' => 'keamanan', 'heading' => '8. Bagaimana data diamankan', 'blocks' => [
                     ['kind' => 'ul', 'items' => [

@@ -84,7 +84,7 @@ sekali dalam Bahasa Indonesia dan sekali dalam bahasa Inggris, berdampingan.
 | **Mitra** | Daftar mitra: **Nama**, **Negara**, **Sejak**, **Bidang**, keterangan |
 | **Rencana pengembangan** | Daftar rencana: **Judul**, **Status** (**Selesai**, **Sedang berjalan**, **Direncanakan**), keterangan |
 | **Tanya jawab** | Daftar **Pertanyaan** dan **Jawaban** |
-| **Hukum** | **Identitas** (**Bentuk badan**, **NIB**, **Berdiri**); **Kebijakan privasi** (**Berlaku sejak**, **Versi**, **Email privasi**, **Pembetulan dalam (jam)**, **Pemberitahuan kebocoran dalam (jam)**, **Lokasi server**); **Syarat penjualan** (**Berlaku sejak**, **Versi**, **Denda keterlambatan (% per bulan)**, **Klaim dalam (hari kerja)**, **Forum sengketa**) |
+| **Hukum** | **Identitas** (**Bentuk badan**, **NIB**, **Berdiri**); **Kebijakan privasi** (**Berlaku sejak**, **Versi**, **Email privasi**, **Pembetulan dalam (jam)**, **Pemberitahuan kebocoran dalam (jam)**, **Lokasi server**, **Cloudflare di depan situs**); **Syarat penjualan** (**Berlaku sejak**, **Versi**, **Denda keterlambatan (% per bulan)**, **Klaim dalam (hari kerja)**, **Forum sengketa**) |
 
 ### Langkah
 
@@ -206,7 +206,11 @@ Cabang:
 ### Aturan & penolakan
 
 - Bila **WhatsApp** dikosongkan, tombol WhatsApp hilang dari semua halaman. Selama nomor itu terisi,
-  kebijakan privasi menyebut obrolan WhatsApp sebagai satu-satunya jalur data ke luar negeri.
+  kebijakan privasi menyebut obrolan WhatsApp sebagai jalur data ke luar negeri.
+- **Cloudflare di depan situs** mati sampai Owner menyalakannya, sebelum situs melewati Cloudflare
+  (bab 33). Kebijakan privasi lalu menyebut Cloudflare sebagai prosesor, lalu lintas yang dapat
+  melewati pusat data di luar Indonesia, dan cookie pemeriksaannya di halaman masuk. Naikkan
+  **Versi** dan **Berlaku sejak** sekaligus, dan beri tahu pelanggan lewat email.
 - Nilai kontak bawaan instalasi adalah contoh. Kesiapan Peluncuran menandai butir **Rincian kontak
   situs** sampai nilai contoh diganti.
 - Nama cabang tidak tampil di halaman mana pun, juga tidak di bagian bawah halaman dan tidak di data

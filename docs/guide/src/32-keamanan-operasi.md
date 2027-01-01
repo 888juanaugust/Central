@@ -112,7 +112,8 @@ administrator Owner dengan alamat domain perusahaan.
   dipakai apa adanya, tidak dicetak, dan tidak perlu diganti.
 - Pemeriksaan kesiapan peluncuran menolak akun aktif yang masih memakai kata "password".
 - Filament menolak setelah lima kali gagal per menit; CrowdSec memblokir alamat setelah sepuluh
-  kegagalan dalam sepuluh menit.
+  kegagalan dalam sepuluh menit. Di belakang Cloudflare, halaman masuk lebih dulu memastikan
+  bahwa pembukanya manusia, dan pengunjung web diblokir di Cloudflare (bab 33).
 
 ### Faktor kedua untuk administrator
 
@@ -306,9 +307,9 @@ sesi sebagai pengguna `central` terbukti berhasil, **dengan sesi itu tetap terbu
 | sshd | `deploy/sshd/00-central.conf`: hanya kunci, root dilarang, hanya pengguna `central`, tiga percobaan, tanpa forwarding, sesi menganggur diputus |
 | Pembaruan | `unattended-upgrades` untuk pembaruan keamanan harian, tanpa reboot otomatis |
 | auditd | `deploy/auditd/central.rules` mengawasi `.env` (kunci `central-env`), `/etc/ssh` (`sshd`), sudoers (`sudoers`), berkas identitas (`identity`), Caddy, CrowdSec, Docker, auditd dan kit `deploy/` |
-| CrowdSec | Agen dan bouncer firewall, dengan skenario sshd, Caddy dan skenario Central yang membaca log keamanan; blokir empat jam di firewall, semua port |
+| CrowdSec | Agen dan bouncer firewall, dengan skenario sshd, Caddy dan skenario Central yang membaca log keamanan; blokir empat jam di firewall, semua port; di belakang Cloudflare blokir itu hanya menahan penebak SSH, dan alamat Cloudflare sendiri tidak pernah diblokir |
 | Docker | Port terpublikasi hanya di loopback; dipakai untuk tumpukan pemantauan |
-| Caddy | Situs `monitor.<domain>` di belakang basic auth Caddy, lalu login Grafana |
+| Caddy | Dipasang dan diperbarui oleh `deploy/caddy.sh` dari repositori resminya; situs `monitor.<domain>` di belakang basic auth Caddy, lalu login Grafana |
 
 `ADMIN_IP=<alamat Anda> sudo -E bash deploy/harden.sh …` menjaga alamat Anda dari daftar CrowdSec.
 Setelahnya, dari terminal **baru**, `ssh central@<domain>` harus berhasil dan `ssh root@<domain>`
@@ -341,9 +342,9 @@ kemarin ke bucket pukul 03.00 dengan kunci yang bisa menulis tetapi tidak bisa m
 
 | Kapan | Apa |
 |---|---|
-| Setiap bulan | Reboot kernel yang tertunda pada jam sepi; perbarui hub CrowdSec dan tinjau blokir; periksa tag image pemantauan; uji contact point Grafana; tinjau sepuluh login staf terakhir; `ausearch -k central-env` (hanya deploy yang membaca `.env`); pastikan satu arsip log per malam di bucket |
+| Setiap bulan | Reboot kernel yang tertunda pada jam sepi; perbarui hub CrowdSec dan tinjau blokir; perbarui Caddy (`sudo bash deploy/caddy.sh <domain>`) dan, di belakang Cloudflare, jalankan `sudo bash deploy/cloudflare.sh check`; periksa tag image pemantauan; uji contact point Grafana; tinjau sepuluh login staf terakhir; `ausearch -k central-env` (hanya deploy yang membaca `.env`); pastikan satu arsip log per malam di bucket |
 | Setiap kuartal | Latihan pemulihan (dinyatakan di Kesiapan Peluncuran); rotasi kata sandi basis data pemantauan dan admin Grafana; bandingkan allowlist port dengan `ss -tlnup`; tinjau `authorized_keys` dan sudoers; tinjau grup akses dan administrator di Central; periksa jejak auditd |
-| Hari ada masalah | Isolasi dulu (firewall panel dan `ufw`), `php artisan down` dan hentikan worker; kirim bukti keluar server sekarang; baca jejak; bila server dimasuki, **bangun ulang** dari cadangan, jangan dibersihkan; bila hanya aplikasi yang disalahgunakan, reset kata sandi, akhiri sesinya, dan balikkan tindakannya lewat dokumen, tidak pernah lewat ledger; rotasi semua rahasia yang mungkin terbaca |
+| Hari ada masalah | Isolasi dulu (firewall panel dan `sudo systemctl stop caddy`), `php artisan down` dan hentikan worker; kirim bukti keluar server sekarang; baca jejak; bila server dimasuki, **bangun ulang** dari cadangan, jangan dibersihkan; bila hanya aplikasi yang disalahgunakan, reset kata sandi, akhiri sesinya, dan balikkan tindakannya lewat dokumen, tidak pernah lewat ledger; rotasi semua rahasia yang mungkin terbaca |
 
 Membangun ulang di VPS baru mengikuti langkah yang sama dengan instalasi pertama, dengan rahasia
 **baru** tetapi `APP_KEY` dan `BACKUP_ENCRYPTION_KEY` **lama** (keduanya dibutuhkan untuk membaca

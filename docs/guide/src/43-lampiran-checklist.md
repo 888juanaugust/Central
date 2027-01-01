@@ -67,7 +67,8 @@ Di luar dua daftar di atas, yang harus selesai sebelum pelanggan memakai sistem:
   publik dan selalu berbahasa Indonesia, apa pun bahasa pengunjung.
 - Nilai yang dikutip halaman hukum (denda, batas klaim, forum sengketa) diatur Owner di layar
   Situs web; setiap perubahan diaudit.
-- Perjanjian tertulis tentang data pribadi dengan penyedia hosting dan penyedia email
+- Perjanjian tertulis tentang data pribadi dengan penyedia hosting, penyedia email dan, bila situs
+  melewatinya, Cloudflare
   (`docs/PRIVACY.md`, bagian "Who else handles it").
 
 > **Perhatian:** Pernyataan di Kesiapan Peluncuran adalah catatan, bukan nasihat hukum. Konfirmasi

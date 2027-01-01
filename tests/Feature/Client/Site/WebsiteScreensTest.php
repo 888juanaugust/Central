@@ -58,6 +58,24 @@ class WebsiteScreensTest extends TestCase
         $this->withCookie('bahasa', 'en')->get('/')->assertOk()->assertSee('Is there a minimum order?');
     }
 
+    public function test_the_privacy_policy_names_cloudflare_once_the_owner_says_it_stands_in_front_of_the_site(): void
+    {
+        $ownServerOnly = 'tidak diketahui pihak mana pun selain kami.';
+        $this->get('/kebijakan-privasi')->assertOk()->assertDontSee('Cloudflare')->assertDontSee('cf_clearance')
+            ->assertSee('dua jenis penyedia jasa')->assertSee('Kami memasang tiga cookie')->assertSee($ownServerOnly);
+
+        Livewire::test(Website::class)->assertOk()->assertFormSet(['legal.privacy.cloudflare' => false])
+            ->fillForm(['legal.privacy.cloudflare' => true, 'legal.privacy.version' => '1.4'])
+            ->call('save')->assertHasNoFormErrors()->assertNotified();
+        auth()->forgetUser();
+
+        $this->get('/kebijakan-privasi')->assertOk()->assertSee('Versi 1.4')
+            ->assertSee('tiga jenis penyedia jasa')->assertSee('Cloudflare, Inc.')
+            ->assertSee('pusat data di luar Indonesia')
+            ->assertSee('cf_clearance')->assertSee('Kami memasang empat cookie')
+            ->assertDontSee($ownServerOnly);
+    }
+
     public function test_website_images_upload_a_promo_and_a_photo_that_the_home_shows_while_live(): void
     {
         Storage::fake('public');

@@ -18,7 +18,7 @@ class DeployKitTest extends TestCase
 
     public function test_the_scripts_parse_and_name_the_application_directory_and_user(): void
     {
-        foreach (['deploy/provision.sh', 'deploy/deploy.sh', 'deploy/harden.sh', '.claude/hooks/session-start.sh'] as $script) {
+        foreach (['deploy/provision.sh', 'deploy/deploy.sh', 'deploy/harden.sh', 'deploy/caddy.sh', 'deploy/cloudflare.sh', '.claude/hooks/session-start.sh'] as $script) {
             $process = new Process(['bash', '-n', $this->root.'/'.$script]);
             $process->run();
             $this->assertTrue($process->isSuccessful(), $script.': '.$process->getErrorOutput());
@@ -51,8 +51,8 @@ class DeployKitTest extends TestCase
         $this->assertStringContainsString('monitor.__DOMAIN__ {', $caddy);
         $this->assertStringContainsString('reverse_proxy 127.0.0.1:3000', $caddy, 'Grafana is reached through Caddy only');
         $this->assertStringContainsString('basic_auth', $caddy);
-        $this->assertMatchesRegularExpression('/^# monitor-begin$.*^# monitor-end$/ms', $caddy, 'provision.sh strips the block by its markers');
-        $this->assertStringContainsString("'/^# monitor-begin$/,/^# monitor-end$/d'", (string) file_get_contents($this->root.'/deploy/provision.sh'));
+        $this->assertMatchesRegularExpression('/^# monitor-begin$.*^# monitor-end$/ms', $caddy, 'caddy.sh strips the block by its markers');
+        $this->assertStringContainsString("'/^# monitor-begin$/,/^# monitor-end$/d'", (string) file_get_contents($this->root.'/deploy/caddy.sh'));
 
         $worker = (string) file_get_contents($this->root.'/deploy/supervisor/central-worker.conf');
         $this->assertStringContainsString('[program:central-worker]', $worker);
@@ -79,7 +79,6 @@ class DeployKitTest extends TestCase
         $this->assertStringContainsString('signed-by=/etc/apt/keyrings/crowdsec.gpg', $harden);
         $this->assertStringContainsString('crowdsec-firewall-bouncer-iptables', $harden, 'the iptables bouncer, beside ufw');
         $this->assertStringContainsString('"ip": "127.0.0.1"', $harden, 'Docker never publishes a port past ufw');
-        $this->assertStringContainsString('caddy validate', $harden);
         $this->assertStringNotContainsString('| bash', $harden, 'no installer piped to a shell');
         $this->assertStringNotContainsString('| sh', $harden, 'no installer piped to a shell');
         foreach (['deploy/apt/20auto-upgrades', 'deploy/apt/50unattended-upgrades', 'deploy/auditd/central.rules', 'deploy/crowdsec/acquis.d/central.yaml', 'deploy/crowdsec/parsers/s01-parse/central-security-log.yaml', 'deploy/crowdsec/scenarios/central-login-bf.yaml'] as $file) {
@@ -177,5 +176,6 @@ class DeployKitTest extends TestCase
         $this->assertStringContainsString('deploy/deploy.sh', $tests);
         $this->assertStringContainsString('deploy/harden.sh', $tests);
         $this->assertStringContainsString('shellcheck', $tests);
+        $this->assertStringContainsString('bash tests/deploy/visitor-address.sh', $tests, 'the Caddyfile is tried on a real Caddy');
     }
 }

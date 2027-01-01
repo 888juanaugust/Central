@@ -1,14 +1,29 @@
-# Central behind Caddy. provision.sh installs this to /etc/caddy/Caddyfile
-# with __DOMAIN__ replaced. Caddy gets and renews the certificate; the
-# application sends its own security headers (content policy, frame and
-# content-type rules, referrer policy, HSTS over HTTPS), so none are added
-# here and none may conflict.
+# Central behind Caddy. deploy/caddy.sh installs this to /etc/caddy/Caddyfile
+# with the domain and Cloudflare's addresses filled in. Caddy gets and renews
+# the certificate; the application sends its own security headers (content
+# policy, frame and content-type rules, referrer policy, HSTS over HTTPS), so
+# none are added here and none may conflict.
 #
 # The log is group-readable so the log shipper and CrowdSec can read it.
+
+# Cloudflare may stand in front of the site (docs/DEPLOY.md, section 11). Its
+# own addresses, and no others, are believed about who the visitor is: a
+# request that comes straight here keeps its own address, whatever it claims.
+{
+    servers {
+        trusted_proxies static __CLOUDFLARE_IPS__
+        client_ip_headers Cf-Connecting-Ip
+    }
+}
+
 __DOMAIN__ {
     root * /srv/central/public
     encode zstd gzip
-    php_fastcgi unix//run/php/php8.4-fpm.sock
+    # PHP is told the visitor's address, never Cloudflare's: the sign-in
+    # limits, the Activity Log and the security log all go by it.
+    php_fastcgi unix//run/php/php8.4-fpm.sock {
+        env REMOTE_ADDR {client_ip}
+    }
     file_server
     request_body {
         max_size 32MB
@@ -28,9 +43,9 @@ www.__DOMAIN__ {
 
 # monitor-begin
 # Grafana (deploy/monitoring), bound to loopback and reached only through
-# here: Caddy's own password first, then Grafana's login. harden.sh fills
-# the two placeholders from `caddy hash-password`; provision.sh drops the
-# whole block when they are not set.
+# here: Caddy's own password first, then Grafana's login. harden.sh makes
+# the password's hash with `caddy hash-password`; caddy.sh drops the whole
+# block while there is none.
 monitor.__DOMAIN__ {
     basic_auth {
         __MONITOR_USER__ __MONITOR_HASH__

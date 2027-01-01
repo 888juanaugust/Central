@@ -3,7 +3,8 @@
 One server: PHP behind Caddy, PostgreSQL, Redis, a queue worker under supervisor and the
 scheduler in cron. The code lives in `/srv/central` and runs as the `central` user. The
 kit under `deploy/` does the mechanical parts: `provision.sh` the server, `deploy.sh` a
-release, `Caddyfile`, `supervisor/` and `logrotate/` the service files. This page is the
+release, `caddy.sh` the web server, `cloudflare.sh` the web ports behind Cloudflare, and
+`Caddyfile`, `supervisor/` and `logrotate/` are the service files. This page is the
 runbook those files implement.
 
 ## 1. The server
@@ -12,7 +13,7 @@ runbook those files implement.
 user, the firewall (SSH, 80, 443; PostgreSQL and Redis listen on `127.0.0.1` only), PHP
 8.4 with `pdo_pgsql intl bcmath mbstring gd zip curl redis` and PHP-FPM, PostgreSQL 16,
 Redis 7 (`maxmemory 512mb`, `noeviction`: the queue fails loudly rather than losing
-jobs), Caddy 2, supervisor, the cron line, Node 22 for the asset build only. It is
+jobs), Caddy 2 from Caddy's own repository (`deploy/caddy.sh`), supervisor, the cron line, Node 22 for the asset build only. It is
 idempotent and stops before what it cannot decide: the database password, `.env`, and
 the hardening. Once a session as `central` is proven to work, and **with that session
 kept open**, `sudo bash deploy/harden.sh erp.example.co.id` locks root and passwords out
@@ -30,7 +31,7 @@ Start from `.env.example`. In production:
 | `APP_URL` | `https://erp.example.co.id` | signed print links and emailed links use it |
 | `APP_KEY` | generated once (`php artisan key:generate`) | see below |
 | `SESSION_SECURE_COOKIE` | `true` | the session cookie travels over HTTPS only |
-| `TRUSTED_PROXIES` | `127.0.0.1` | Caddy on the same server |
+| `TRUSTED_PROXIES` | `127.0.0.1` | Caddy on the same server; it stays so behind Cloudflare, since Caddy already tells PHP the visitor's address |
 | `DB_*` | the `central` database and user | |
 | `QUEUE_CONNECTION`, `CACHE_STORE` | `redis` | the scheduler's locks, the queue and the alert throttle need Redis |
 | `MAIL_*` | the company's SMTP | invitations, tax invoices, the aging notice and the health alert |
@@ -87,11 +88,19 @@ is the same list on the command line and exits 0 only when nothing is.
 
 ## 4. Caddy
 
-`deploy/Caddyfile`, installed by `provision.sh` with the domain filled in. Caddy gets and
-renews the certificate. The application sends its own security headers (content policy,
+`sudo bash deploy/caddy.sh <domain>` installs Caddy from its own signed repository (Ubuntu's
+is too old for this Caddyfile) and `deploy/Caddyfile` with the domain filled in;
+`provision.sh` and `harden.sh` run it. Run it again to update Caddy or after the Caddyfile
+changed: the new file is checked first, the old one is kept in `/root/caddy-backup`, and the
+monitor site stays. Caddy gets and renews the certificate. The application sends its own security headers (content policy,
 frame and content-type rules, referrer policy, HSTS over HTTPS); nothing conflicting goes
 in Caddy. `www.` gets its own certificate and a permanent redirect to the bare domain, so
 point both `@` and `www` at the server.
+
+PHP and the access log get the visitor's address from Caddy. A request from one of the
+addresses in `deploy/cloudflare-ips.txt` is believed about who the visitor is; any other
+request keeps its own address, whatever it claims. `tests/deploy/visitor-address.sh` proves
+both on a real Caddy in CI.
 
 ## 5. Queue worker and scheduler
 
@@ -286,3 +295,59 @@ security log), and Grafana, Loki, Prometheus and Alloy on the same server, on lo
 reached through Caddy at `monitor.<domain>`. What is watched, where the alerts go, the
 monthly and quarterly checklists and the incident procedure are in
 [BLUE-TEAM.md](BLUE-TEAM.md); the apply order is its section 3.
+
+## 11. Cloudflare in front of the site
+
+Cloudflare's Free plan takes floods before they reach the server and asks whoever opens a
+sign-in page for proof of a person. Everything then passes through Cloudflare, which opens
+the encryption to do it, so the privacy policy must say so first. The order below changes
+nothing for visitors until step 5, and step 5 is undone with one click.
+
+1. **The server.** `cd /srv/central && sudo bash deploy/caddy.sh <domain>`. From now on Caddy
+   knows a visitor who comes through Cloudflare by their own address. Without this the
+   sign-in limits and the Activity Log would see Cloudflare's address for everyone.
+2. **The privacy policy.** Website → Legal: switch on **Cloudflare in front of the site**,
+   raise the version and the date, have it read by whoever answers for it, and tell the
+   registered customers by email, as the policy itself promises.
+3. **The DNS, without the proxy.** At Cloudflare, as the company: add the domain, Free plan.
+   Compare every record it found with the ones at the present DNS host, the mail records
+   (MX, SPF, DKIM, DMARC) above all, and set every record to **DNS only** (grey cloud).
+   Switch DNSSEC off at the registrar if it is on. Then change the nameservers at the
+   registrar. Once Cloudflare calls the domain active, send a mail to and from the domain.
+4. **The settings at Cloudflare**, while the proxy is still off:
+   - SSL/TLS → **Full (strict)**. Leave "Always Use HTTPS" off: Caddy redirects, and the
+     renewal of its certificate needs port 80.
+   - Security → Settings: **Email Address Obfuscation** off (it rewrites the addresses on
+     every page, the panel's included) and **Bot Fight Mode** off (the content policy blocks
+     its script, and it cannot leave a page out).
+   - Web Analytics: the automatic setup off. The policy promises no analytics.
+   - Security → Security rules, a custom rule with the action **Managed Challenge**:
+
+     ```
+     (http.request.uri.path in {"/admin/login" "/portal/login"}) or (starts_with(http.request.uri.path, "/portal/password-reset"))
+     ```
+
+     Nothing else is challenged: search engines read the public site, and the panel's own
+     requests in the background could not answer a challenge.
+5. **The proxy on** (orange cloud) for `@`, `www` and, when there is one, `monitor`. Never
+   for the mail records. Then `sudo bash deploy/cloudflare.sh check`, until nothing says
+   `NO`, and sign in to the panel and the portal; the Activity Log shows your own address.
+   Trouble: back to DNS only, and look.
+6. **The door behind it**, after a few quiet days: `sudo bash deploy/cloudflare.sh close`.
+   The web ports then answer Cloudflare only, so nobody goes around it. It refuses while a
+   name of the site does not answer through Cloudflare. `sudo bash deploy/cloudflare.sh open`
+   undoes it, and comes **before** the proxy is ever switched off.
+
+What changes with it:
+
+- **SSH and the deploy workflow** use the server's own address, no longer the domain:
+  Cloudflare passes web traffic only. Set `DEPLOY_HOST` and `DEPLOY_KNOWN_HOSTS` accordingly.
+- **CrowdSec** still bans at the firewall, which now stops SSH guessers only: a web visitor
+  arrives from Cloudflare's address. Block a web visitor at Cloudflare (Security → Security
+  rules, IP address). Filament's limit of five sign-ins a minute goes by the visitor's own
+  address and stays.
+- **During an attack**, switch on Under Attack Mode at Cloudflare: every visitor is then
+  checked. Switch it off afterwards.
+- **Each month**, `sudo bash deploy/cloudflare.sh check` also compares
+  `deploy/cloudflare-ips.txt` with the list Cloudflare publishes. When it changed: update the
+  file, deploy, then `caddy.sh` and `cloudflare.sh close` again.

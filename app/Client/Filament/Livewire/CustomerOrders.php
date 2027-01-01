@@ -14,7 +14,7 @@ use App\Models\Sales\SalesOrder;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
-/** The customer's sales orders, the newest first; a row opens the order in its own tab. */
+/** The customer's sales orders, the newest first; a row opens the order in its own tab, for someone who may open it. */
 class CustomerOrders extends CustomerTab
 {
     public static function allowed(): bool
@@ -41,7 +41,7 @@ class CustomerOrders extends CustomerTab
                 Rupiah::make('total')->label(__('fields.total')),
             ])
             ->defaultSort('trans_date', 'desc')
-            ->recordUrl(fn (SalesOrder $record) => SalesOrderResource::getUrl('edit', ['record' => $record]))
+            ->recordUrl(fn (SalesOrder $record): ?string => SalesOrderResource::canEdit($record) ? SalesOrderResource::getUrl('edit', ['record' => $record]) : null)
             ->paginated([10, 25, 50])
             ->emptyStateHeading(__('No orders yet'));
     }

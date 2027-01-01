@@ -17,7 +17,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
-/** The customer's sales invoices, the newest first, with what is still owed and how old it is. */
+/** The customer's sales invoices, the newest first, with what is still owed and how old it is; a row opens the invoice in its own tab, for someone who may open it. */
 class CustomerInvoices extends CustomerTab
 {
     public static function allowed(): bool
@@ -53,7 +53,7 @@ class CustomerInvoices extends CustomerTab
                     'unpaid' => __('status.payment.unpaid'), 'partial' => __('status.payment.partially_paid'), 'paid' => __('status.payment.paid'),
                 ]),
             ])
-            ->recordUrl(fn (SalesInvoice $record) => SalesInvoiceResource::getUrl('edit', ['record' => $record]))
+            ->recordUrl(fn (SalesInvoice $record): ?string => SalesInvoiceResource::canEdit($record) ? SalesInvoiceResource::getUrl('edit', ['record' => $record]) : null)
             ->paginated([10, 25, 50])
             ->emptyStateHeading(__('No invoices yet'));
     }

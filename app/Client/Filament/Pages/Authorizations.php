@@ -10,14 +10,8 @@ use App\Client\Filament\Widgets\InvoicesAwaitingOwner;
 use App\Client\Models\AuthorizationRequest;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Shared\Format;
-use App\Filament\Resources\Inventory\Items\ItemResource;
-use App\Filament\Resources\Sales\Customers\CustomerResource;
-use App\Filament\Resources\Sales\SalesInvoices\SalesInvoiceResource;
 use App\Filament\Support\Columns\Tanggal;
 use App\Filament\Support\ErpPage;
-use App\Models\Inventory\Item;
-use App\Models\Sales\Customer;
-use App\Models\Sales\SalesInvoice;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -122,13 +116,8 @@ class Authorizations extends ErpPage implements HasTable
                         }
                     }),
                 Action::make('open')->label(__('Open record'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
-                    ->visible(fn (AuthorizationRequest $r) => $r->subject !== null)
-                    ->url(fn (AuthorizationRequest $r) => match (true) {
-                        $r->subject instanceof SalesInvoice => SalesInvoiceResource::getUrl('edit', ['record' => $r->subject]),
-                        $r->subject instanceof Customer => CustomerResource::getUrl('edit', ['record' => $r->subject]),
-                        $r->subject instanceof Item => ItemResource::getUrl('edit', ['record' => $r->subject]),
-                        default => null,
-                    })->openUrlInNewTab(),
+                    ->visible(fn (AuthorizationRequest $r): bool => Service::recordUrl($r->subject) !== null)
+                    ->url(fn (AuthorizationRequest $r): ?string => Service::recordUrl($r->subject))->openUrlInNewTab(),
             ])
             ->emptyStateHeading(__('No request for authorisation'));
     }

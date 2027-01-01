@@ -192,6 +192,15 @@ final class Authorizations
         $this->notify->send($owners, $title, $body, $this->url());
     }
 
+    /** The page of the record asked about, when the signed-in user may open it: they hold the right, and it is still within their branches and seat. */
+    public static function recordUrl(?Model $subject): ?string
+    {
+        $resource = $subject === null ? null : Filament::getModelResource($subject);
+
+        return $resource !== null && $resource::hasPage('edit') && $resource::canEdit($subject) && $resource::getEloquentQuery()->whereKey($subject->getKey())->exists()
+            ? $resource::getUrl('edit', ['record' => $subject]) : null;
+    }
+
     /**
      * Where the requester's View goes: the record asked about when they may
      * open it, else the requests screen when they hold it, else nowhere. A
@@ -201,14 +210,8 @@ final class Authorizations
     {
         return SignedInAs::run($requester, function () use ($request): ?string {
             $subject = $request->subject()->first();
-            $resource = $subject === null ? null : Filament::getModelResource($subject);
             try {
-                if ($resource !== null && $resource::hasPage('edit') && $resource::canEdit($subject)
-                    && $resource::getEloquentQuery()->whereKey($subject->getKey())->exists()) {
-                    return $resource::getUrl('edit', ['record' => $subject]);
-                }
-
-                return AuthorizationsPage::canAccess() ? AuthorizationsPage::getUrl() : null;
+                return self::recordUrl($subject) ?? (AuthorizationsPage::canAccess() ? AuthorizationsPage::getUrl() : null);
             } catch (Throwable) {
                 return null;
             }

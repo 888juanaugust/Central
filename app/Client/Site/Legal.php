@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Client\Site;
 
+use App\Client\Domain\Points\PointSettings;
+use App\Client\Domain\Points\PointTerms;
 use App\Domain\Company\CompanyIdentity;
 use App\Domain\Sales\CreditCheck;
+use App\Domain\Shared\Format;
 use Illuminate\Support\Carbon;
 
 /**
@@ -14,7 +17,9 @@ use Illuminate\Support\Carbon;
  * under Indonesian law, so they are written in Bahasa Indonesia only and
  * never translated. Every clause describes what the system does: the credit
  * notice and freeze days come from the same preferences the credit check
- * reads, so the terms cannot promise what the software does not do.
+ * reads, so the terms cannot promise what the software does not do. The
+ * section on customer points shows once the Owner has switched points on, or
+ * planned the day, with the numbers of the points settings.
  *
  * A page is a title, a lede, the date and version, and sections; a section
  * holds blocks of kind `p` (a paragraph), `ul` (bullets), `dl` (term and
@@ -23,7 +28,7 @@ use Illuminate\Support\Carbon;
  */
 final class Legal
 {
-    public function __construct(private readonly CompanyIdentity $company, private readonly CreditCheck $credit) {}
+    public function __construct(private readonly CompanyIdentity $company, private readonly CreditCheck $credit, private readonly PointSettings $points) {}
 
     /** @return array{title: string, lede: string, effective: string, version: string, sections: list<array{id: string, heading: string, blocks: list<array<string, mixed>>}>} */
     public function privacy(): array
@@ -178,6 +183,8 @@ final class Legal
             $aging[] = "Bila faktur tertua yang belum dilunasi melewati {$freeze} hari sejak pesanan disetujui, pesanan baru tidak dikonfirmasi sampai faktur itu dilunasi. Pembatasan ini dicabut seketika saat pelunasan diterima.";
         }
 
+        $points = $this->pointRules();
+
         return [
             'title' => 'Syarat Penjualan',
             'lede' => "Ketentuan yang berlaku atas setiap penjualan grosir dari {$name} kepada pelanggan terdaftar.",
@@ -277,11 +284,49 @@ final class Legal
                     ['kind' => 'p', 'text' => 'Syarat ini tunduk pada hukum Republik Indonesia. Pemesanan, konfirmasi, dan dokumen yang diterbitkan melalui sistem ini dilakukan secara elektronik, dan para pihak sepakat bahwa catatan elektronik tersebut merupakan alat bukti yang sah sesuai ketentuan mengenai informasi dan transaksi elektronik.'],
                     ['kind' => 'p', 'text' => "Setiap perselisihan diupayakan diselesaikan secara musyawarah lebih dahulu. Apabila tidak tercapai kesepakatan dalam 30 hari, para pihak sepakat menyelesaikannya melalui {$forum}."],
                 ]],
-                ['id' => 'kontak', 'heading' => '16. Hubungi kami', 'blocks' => [
+                ...($points === [] ? [] : [['id' => 'poin', 'heading' => '16. Poin pelanggan', 'blocks' => $points]]), // last but one, so that no section another one names changes its number
+                ['id' => 'kontak', 'heading' => ($points === [] ? 16 : 17).'. Hubungi kami', 'blocks' => [
                     ['kind' => 'ul', 'items' => array_values(array_filter([$name, $address, $phone, $email, $hours], fn (string $v) => $v !== ''))],
                 ]],
             ],
         ];
+    }
+
+    /** @return list<array<string, mixed>> how customer points work, in the settings in force and those planned; none while points are off and no day is planned */
+    private function pointRules(): array
+    {
+        $now = $this->points->on(today());
+        $settings = array_values(array_filter([$now?->enabled ? $now : null, ...$this->points->planned()]));
+        $since = $this->points->startedOn();
+        if ($since === null || array_filter($settings, fn (PointTerms $terms): bool => $terms->enabled) === []) {
+            return [];
+        }
+
+        return [
+            ['kind' => 'p', 'text' => 'Pembeli mendapat poin dari pembelian barang yang dibayar tepat waktu, dan dapat menukarnya dengan potongan atas pesanan berikutnya. Poin melekat pada akun pembeli, tidak dapat diuangkan atau ditukar dengan barang, dan tidak dapat dipindahkan kepada pihak lain.'],
+            ...array_map(fn (PointTerms $terms): array => ['kind' => 'p', 'text' => $this->pointNumbers($terms)], $settings),
+            ['kind' => 'ul', 'items' => [
+                "Poin diberikan atas nilai barang setelah diskon dan sebelum PPN, pada faktur bertanggal {$this->date($since->toDateString())} atau sesudahnya yang lunas paling lambat pada tanggal jatuh temponya. Bilyet giro dihitung pada hari dananya cair. Ongkos kirim, jasa, dan bagian faktur yang dibayar dengan poin tidak menghasilkan poin. Jumlah poin dibulatkan ke bawah untuk setiap faktur.",
+                'Poin ditukar melalui portal pelanggan atau tim penjualan kami, atas pesanan yang sudah diajukan dan belum kami konfirmasi, paling banyak sebesar saldo poin dan nilai pesanan itu. Poin yang ditukar langsung dikurangi dari saldo, dan kembali bila pesanan ditolak, dihapus, atau tidak memerlukan seluruh poin itu.',
+                'Poin adalah cara membayar. Harga, dasar pengenaan pajak, dan PPN pada faktur tidak berubah.',
+                'Poin yang lebih dulu berakhir dipakai lebih dulu. Poin yang kembali setelah ditukar berlaku paling sedikit 30 hari sejak hari kembalinya.',
+                'Bila barang yang dibayar dengan poin dikembalikan, poinnya kembali sebagai poin, bukan sebagai uang atau kredit. Bila poin yang harus diambil kembali sudah dipakai, kekurangannya ditutup dengan poin berikutnya dan tidak ditagihkan.',
+                'Kami dapat memperbaiki saldo poin yang keliru. Perubahan atas ketentuan poin mengikuti bagian 13 dan tidak mempersingkat masa berlaku poin yang sudah didapat.',
+            ]],
+        ];
+    }
+
+    private function pointNumbers(PointTerms $terms): string
+    {
+        $from = ($terms->startsOn->isAfter(today()) ? 'Mulai ' : 'Sejak ').$this->date($terms->startsOn->toDateString());
+        if (! $terms->enabled) {
+            return "{$from}, poin tidak lagi diberikan dan tidak dapat ditukar.";
+        }
+        $returned = $terms->returnPercent === 0
+            ? 'pengembalian barang tidak mengurangi poin yang sudah didapat'
+            : 'pengembalian barang dalam keadaan baik mengambil kembali '.Format::number($terms->returnPercent).'% dari poin yang didapat dari barang itu';
+
+        return "{$from}: 1 poin diberikan untuk setiap ".Format::money((int) $terms->purchasePerPoint).' nilai barang, 1 poin mengurangi '.Format::money((int) $terms->valuePerPoint).' dari jumlah yang dibayar, poin berlaku '.Format::number($terms->months)." bulan sejak hari didapat, dan {$returned}.";
     }
 
     private function date(string $iso): string

@@ -7,6 +7,7 @@ namespace Tests\Feature\Client\Points;
 use App\Client\Domain\Points\InvoiceSettlement;
 use App\Client\Domain\Points\OrderPoints;
 use App\Client\Domain\Points\PointSettlements;
+use App\Client\Filament\Pages\OrderApprovals;
 use App\Client\Models\CustomerPointEntry;
 use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Posting\PeriodLock;
@@ -14,6 +15,7 @@ use App\Models\GeneralLedger\Posting;
 use App\Models\Sales\SalesDownPayment;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
+use Livewire\Livewire;
 use Tests\Feature\Client\Support\PointsFlow;
 use Tests\TestCase;
 
@@ -206,5 +208,51 @@ final class InvoicesOfAnOrderTest extends TestCase
         $this->assertNotSame($billed, Posting::active()->where('posting_key', $invoice->postingKey())->value('id'), 'the invoice was posted again at its new cost');
         $this->assertNotNull($settled);
         $this->assertSame([$settled, 1_000_000], [$this->postingOf($invoice)?->id, $invoice->fresh()->paid_amount]);
+    }
+
+    public function test_an_invoice_entered_or_saved_later_is_paid_on_its_own_date(): void
+    {
+        $order = $this->orderWith(200);
+        $invoice = $this->onDay('2026-11-02', fn (): SalesInvoice => $this->invoicedFrom($order, 10, '2026-10-30'));
+        $posting = $this->postingOf($invoice);
+        $this->assertSame('2026-10-30', $posting?->trans_date->toDateString());
+
+        $this->onDay('2026-11-03', fn () => $this->revise($invoice, fn (SalesInvoice $invoice) => $invoice->update(['description' => 'Alamat kirim diperbaiki'])));
+        $this->assertSame($posting->id, $this->postingOf($invoice)?->id, 'nothing of the settlement changed, so October keeps it');
+    }
+
+    public function test_an_invoice_approved_days_later_is_paid_on_its_own_date(): void
+    {
+        $invoice = $this->changedByFinance($this->orderWith(), 6);
+        $this->onDay('2026-11-03', fn () => app(ApprovalEngine::class)->approve($invoice->fresh(), $this->owner));
+
+        $this->assertSame([999_000, '2026-10-20'], [$invoice->fresh()->paid_amount, $this->postingOf($invoice)?->trans_date->toDateString()]);
+    }
+
+    public function test_order_approvals_gives_back_what_no_invoice_needs(): void
+    {
+        $order = $this->orderWith();
+        $this->invoicedFrom($order, 4, '2026-10-20', less: $this->downPayment(500_000));
+        $this->resize($order, 4);
+
+        $this->freshRequest();
+        $this->actingAs($this->marketing);
+        Livewire::test(OrderApprovals::class)->callTableAction('approve', $order->id);
+        $this->assertSame(SalesOrder::APPROVED, $order->fresh()->approval_status);
+        $this->assertSame([166, 166, 834], $this->stand($order));
+    }
+
+    public function test_points_an_invoice_frees_on_a_rejected_order_go_to_the_shop(): void
+    {
+        $order = $this->orderWith();
+        $invoice = $this->invoicedFrom($order, 4, '2026-10-20');
+        $this->resize($order, 9);
+        app(ApprovalEngine::class)->reject($order->fresh(), $this->marketing, 'Tidak jadi');
+        $this->assertSame([666, 666, 334], $this->stand($order));
+
+        $this->resize($invoice, 2);
+        $this->assertSame([333, 333, 667], $this->stand($order));
+        $this->docs->delete($invoice->fresh());
+        $this->assertSame([0, 0, 1_000], $this->stand($order));
     }
 }

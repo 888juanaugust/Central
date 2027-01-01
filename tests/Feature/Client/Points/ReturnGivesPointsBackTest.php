@@ -10,6 +10,8 @@ use App\Client\Domain\Points\PointSettlements;
 use App\Client\Models\CustomerPointEntry;
 use App\Client\Models\PointSettlement;
 use App\Domain\Approval\ApprovalEngine;
+use App\Domain\CashBank\GiroService;
+use App\Domain\Documents\PaymentMethod;
 use App\Domain\Numbering\TransactionType;
 use App\Domain\Posting\PeriodLock;
 use App\Domain\Reports\Period;
@@ -20,6 +22,7 @@ use App\Models\Company\TransactionApprover;
 use App\Models\GeneralLedger\JournalLine;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
+use App\Models\Sales\SalesReceipt;
 use App\Models\Sales\SalesReturn;
 use Tests\Feature\Client\Support\PointsFlow;
 use Tests\TestCase;
@@ -279,5 +282,47 @@ final class ReturnGivesPointsBackTest extends TestCase
         $rows = collect(app(CommissionCalculator::class)->statement('2026-10-01', '2026-10-31', 'payment'))->keyBy('name');
         $this->assertSame([1_200_000, '8.0000'], [$rows['Ben']['sales'], $rows['Ben']['quantity']]);
         $this->assertSame([1_200_000, '8.0000'], [$rows['Ana']['sales'], $rows['Ana']['quantity']]);
+    }
+
+    public function test_two_returns_before_their_invoice_keep_what_each_gave_when_it_is_saved_again(): void
+    {
+        $delivery = $this->deliver($this->orderWith(333), 10);
+        $later = $this->giveBack($delivery, 1, '2026-10-19');
+        $earlier = $this->giveBack($delivery, 1, '2026-10-18');
+        $invoice = $this->billedFrom($delivery, 10, '2026-10-20');
+        $this->assertSame([34, 33], [$this->stand($earlier)[1], $this->stand($later)[1]]);
+
+        $this->revise($invoice, fn (SalesInvoice $invoice) => $invoice->update(['description' => 'Disimpan lagi']));
+        $this->assertSame([34, 33], [$this->stand($earlier)[1], $this->stand($later)[1]]);
+    }
+
+    /** Goods returned before their invoice, their credit used on another invoice by a receipt, then invoiced and paid with 1.000 points. */
+    private function creditUsedFirst(array $receipt = []): array
+    {
+        $delivery = $this->deliver($this->orderWith(1_000), 10);
+        $return = $this->giveBack($delivery, 10, '2026-10-19');
+        $paid = $this->pay($this->billed(20), '2026-10-19', credit: $return, header: $receipt);
+        $invoice = $this->billedFrom($delivery, 10, '2026-10-20');
+        $this->assertSame([1_000_000, 0, 0], [$invoice->paid_amount, $this->stand($return)[1], $return->fresh()->balance()]);
+
+        return [$return, $paid];
+    }
+
+    public function test_credit_that_comes_free_again_is_points_as_far_as_points_paid(): void
+    {
+        [$return, $receipt] = $this->creditUsedFirst();
+        $this->revise($receipt, fn (SalesReceipt $receipt) => $receipt->update(['description' => 'Disimpan lagi']));
+        $this->assertSame([0, 0], array_slice($this->stand($return), 1), 'the receipt still uses all of it');
+
+        $this->docs->delete($receipt->fresh());
+        $this->assertSame([1_000, 1_000, 665_000], $this->stand($return));
+    }
+
+    public function test_credit_used_by_a_giro_that_bounces_is_points_as_far_as_points_paid(): void
+    {
+        [$return, $receipt] = $this->creditUsedFirst(['payment_method' => PaymentMethod::Cheque, 'cheque_no' => 'GR-1', 'cheque_date' => '2026-10-19']);
+        app(GiroService::class)->bounce($receipt->giro()->sole(), '2026-10-21');
+
+        $this->assertSame([1_000, 1_000, 665_000], $this->stand($return));
     }
 }

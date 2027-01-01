@@ -183,10 +183,10 @@ final class SpentPoints
         }
     }
 
-    /** @return list<int> whose points are on the order, one customer unless it was just given to another */
+    /** @return list<int> whose points are on the order now, one customer unless it was just given to another */
     public function customersOf(SalesOrder $order): array
     {
-        return $this->ofOrders([(int) $order->getKey()])->where('kind', PointLedger::USED)->distinct()->orderBy('customer_id')->pluck('customer_id')->map(fn ($id): int => (int) $id)->all();
+        return $this->ofOrders([(int) $order->getKey()])->groupBy('customer_id')->havingRaw('sum(points) <> 0')->orderBy('customer_id')->toBase()->pluck('customer_id')->map(fn ($id): int => (int) $id)->all();
     }
 
     /**

@@ -81,7 +81,7 @@ class DamagedGoods extends ErpPage implements HasTable
                     }),
                 Action::make('vendor_return')->label(__('Return to vendor'))->icon(Heroicon::OutlinedArrowUturnLeft)
                     ->url(fn () => PurchaseReturnResource::getUrl('create'))->openUrlInNewTab()
-                    ->visible(fn () => class_exists(PurchaseReturnResource::class)),
+                    ->visible(fn (): bool => PurchaseReturnResource::canCreate()),
             ])
             ->emptyStateHeading(__('No damaged goods on hand'));
     }

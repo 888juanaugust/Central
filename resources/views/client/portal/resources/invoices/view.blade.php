@@ -22,13 +22,13 @@
         </dl>
     </x-filament::section>
 
-    @if (($onPoints = PointsOnPages::onInvoice($record)) !== null)
+    @if (($onPoints = PointsOnPages::onInvoice($record, leftLabel: __('Left to pay'))) !== null)
         <x-filament::section :heading="__('Your points')">
             <div class="ae-order-points">
                 <div>
                     <p class="ae-order-points-text">{{ $onPoints['pays']
                         ? __(':points points pay :amount of this invoice.', ['points' => Format::number($onPoints['points']), 'amount' => Format::money($onPoints['amount'])])
-                        : __(':points points are kept for this invoice and pay it once it is approved.', ['points' => Format::number($onPoints['points'])]) }}</p>
+                        : __(':points points are kept for this invoice.', ['points' => Format::number($onPoints['points'])]) }}</p>
                     <p class="ae-order-points-text ae-order-points-text--muted">{{ __('When you return goods, their share of the points comes back.') }}</p>
                 </div>
 

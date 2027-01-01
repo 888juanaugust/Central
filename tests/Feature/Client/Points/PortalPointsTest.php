@@ -26,6 +26,7 @@ use App\Domain\Approval\ApprovalEngine;
 use App\Models\Approval\ApprovalRequest;
 use App\Models\Company\AuditLog;
 use App\Models\Sales\Customer;
+use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
 use Closure;
 use Filament\Actions\Action;
@@ -285,6 +286,16 @@ final class PortalPointsTest extends TestCase
         $this->assertStringNotContainsString('%', implode(' ', Livewire::test(PointsPage::class)->instance()->howItWorks()));
     }
 
+    /** An invoice from before the start never earns, however it is paid: the rule names the day. */
+    public function test_the_rules_name_the_day_points_started(): void
+    {
+        $this->pointsOn(rate: 250_000, from: '2026-10-17');
+        $this->asShop();
+        $rules = Livewire::test(PointsPage::class)->instance()->howItWorks();
+        $this->assertStringContainsString('1 Oct 2026', $rules[0], 'the first day, whatever changed since');
+        $this->assertContains(__('The part of an invoice that points pay earns no points.'), $rules);
+    }
+
     public function test_the_home_says_what_the_shop_has(): void
     {
         $this->asShop();
@@ -335,6 +346,26 @@ final class PortalPointsTest extends TestCase
         $page = fn ($invoice): Testable => Livewire::test(ViewInvoice::class, ['record' => $invoice->getKey()])->assertOk();
         $page($invoice)->assertSee(__('Points (:points)', ['points' => 100]))->assertSee('−100.000')->assertSee('−565.000')->assertSee(__('Invoice balance'))->assertSee('Rp 1.000.000')->assertDontSeeHtml('/admin/');
         $page($plain)->assertDontSee(__('Your points'));
+    }
+
+    /** Whether the Owner still decides on an invoice, or turned it down, is the company's own business. */
+    public function test_an_invoice_points_do_not_pay_yet_says_only_that_they_are_kept(): void
+    {
+        $order = $this->accepted($this->waiting(100));
+        $this->actingAs($this->finance);
+        $invoice = $this->invoicedFrom($order, 10, '2026-10-17', by: $this->finance);
+        $this->revise($invoice, fn (SalesInvoice $invoice) => $invoice->lines()->first()->update(['quantity' => 8, 'base_quantity' => 8]));
+        $kept = function () use ($invoice): void {
+            $this->asShop();
+            Livewire::test(ViewInvoice::class, ['record' => $invoice->getKey()])->assertOk()
+                ->assertSee(__(':points points are kept for this invoice.', ['points' => 100]))->assertSee(__('Left to pay'))->assertSee('Rp 1.232.000')
+                ->assertDontSee('once it is approved')->assertDontSee(__('Invoice balance once approved'));
+        };
+        $kept();
+
+        $this->actingAsStaff($this->owner);
+        app(ApprovalEngine::class)->reject($invoice->fresh(), $this->owner, 'Salah jumlah');
+        $kept();
     }
 
     public function test_nothing_shows_while_points_are_off(): void

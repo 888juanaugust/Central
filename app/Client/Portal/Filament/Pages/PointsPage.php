@@ -62,13 +62,15 @@ class PointsPage extends Page implements HasTable
     /** @return list<string> how points work, in the words of the settings in force today */
     public function howItWorks(): array
     {
-        $terms = app(PointSettings::class)->on(today());
-        if ($terms === null) {
+        $settings = app(PointSettings::class);
+        [$terms, $since] = [$settings->on(today()), $settings->startedOn()];
+        if ($terms === null || $since === null) {
             return [];
         }
 
         return array_values(array_filter([
-            __('You earn 1 point for every :purchase of goods, before VAT, on an invoice paid in full by its due date. A giro counts on the day it clears.', ['purchase' => Format::money((int) $terms->purchasePerPoint)]),
+            __('You earn 1 point for every :purchase of goods, before VAT, on an invoice dated :date or later and paid in full by its due date. A giro counts on the day it clears.', ['purchase' => Format::money((int) $terms->purchasePerPoint), 'date' => Format::date($since)]),
+            __('The part of an invoice that points pay earns no points.'),
             __('1 point takes :value off what you pay. Open an order that waits for approval and type how many points to exchange.', ['value' => Format::money((int) $terms->valuePerPoint)]),
             __('Points leave your balance at once, and come back when the order is rejected or deleted.'),
             __('Points last :n months from the day you earn them. Those that end first are used first.', ['n' => Format::number($terms->months)]),

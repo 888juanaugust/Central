@@ -9,6 +9,7 @@ use App\Client\Filament\Pages\Authorizations as AuthorizationsPage;
 use App\Client\Models\AuthorizationRequest;
 use App\Domain\Audit\Auditor;
 use App\Domain\Posting\DocumentRepository;
+use App\Domain\Shared\PlainError;
 use App\Filament\Shell\SignedInAs;
 use App\Models\Inventory\ItemUnit;
 use App\Models\Sales\Customer;
@@ -81,7 +82,7 @@ final class Authorizations
             try {
                 app(DocumentRepository::class)->delete($subject);
             } catch (Throwable $e) {
-                throw new RuntimeException($e->getMessage(), 0, $e); // the request stays waiting
+                throw new RuntimeException(PlainError::text($e), 0, $e); // the request stays waiting
             }
 
             return $this->decide($request, $owner, AuthorizationRequest::APPROVED, $note);

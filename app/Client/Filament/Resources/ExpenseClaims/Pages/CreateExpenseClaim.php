@@ -6,6 +6,7 @@ namespace App\Client\Filament\Resources\ExpenseClaims\Pages;
 
 use App\Client\Domain\Claims\ExpenseClaims;
 use App\Client\Filament\Resources\ExpenseClaims\ExpenseClaimResource;
+use App\Domain\Shared\PlainError;
 use App\Models\Sales\Customer;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
@@ -23,7 +24,7 @@ class CreateExpenseClaim extends CreateRecord
         try {
             return app(ExpenseClaims::class)->file(auth()->user(), $customer, (string) $data['trans_date'], (int) $data['amount'], (string) $data['description'], array_values((array) ($data['photos'] ?? [])));
         } catch (RuntimeException $e) {
-            Notification::make()->title(__('Cannot file the claim'))->body($e->getMessage())->danger()->persistent()->send();
+            Notification::make()->title(__('Cannot file the claim'))->body(PlainError::text($e))->danger()->persistent()->send();
             $this->halt();
         }
     }

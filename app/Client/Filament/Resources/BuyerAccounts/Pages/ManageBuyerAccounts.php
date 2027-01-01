@@ -6,6 +6,7 @@ namespace App\Client\Filament\Resources\BuyerAccounts\Pages;
 
 use App\Client\Filament\Resources\BuyerAccounts\BuyerAccountResource;
 use App\Client\Portal\Domain\BuyerAccounts;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\ManageMaster;
 use App\Models\Sales\Customer;
 use Filament\Actions\CreateAction;
@@ -27,7 +28,7 @@ class ManageBuyerAccounts extends ManageMaster
                     try {
                         return app(BuyerAccounts::class)->invite(Customer::query()->findOrFail((int) $data['customer_id']), (string) $data['name'], (string) $data['email'], $data['phone'] ?? null, auth()->user());
                     } catch (RuntimeException $e) {
-                        Notification::make()->title(__('Cannot invite'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot invite'))->body(PlainError::text($e))->danger()->persistent()->send();
                         throw new Halt;
                     }
                 })

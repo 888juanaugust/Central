@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Inventory\Items\Pages;
 
 use App\Domain\Inventory\OpeningStockPoster;
 use App\Domain\Numbering\TransactionType;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Inventory\Items\ItemResource;
 use App\Filament\Support\CreatesNumberedRecord;
 use Filament\Notifications\Notification;
@@ -28,7 +29,7 @@ class CreateItem extends CreateRecord
         try {
             app(OpeningStockPoster::class)->postFor($this->record);
         } catch (\RuntimeException $e) {
-            Notification::make()->title(__('Opening stock not posted'))->body($e->getMessage())->danger()->persistent()->send();
+            Notification::make()->title(__('Opening stock not posted'))->body(PlainError::text($e))->danger()->persistent()->send();
         }
     }
 }

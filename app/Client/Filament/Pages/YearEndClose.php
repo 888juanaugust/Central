@@ -9,6 +9,7 @@ use App\Client\Domain\Books\YearEndCheck;
 use App\Client\Models\FiscalYearClose;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Company\FiscalYear;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\ErpPage;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -69,7 +70,7 @@ class YearEndClose extends ErpPage
                     app(YearEnd::class)->close($this->yearStart(), auth()->user(), $data['notes'] ?? null);
                     Notification::make()->title(__('The year is closed'))->success()->send();
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Cannot close the year'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot close the year'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }
@@ -85,7 +86,7 @@ class YearEndClose extends ErpPage
                     app(YearEnd::class)->reopen((string) $arguments['start'], auth()->user(), (string) $data['reason']);
                     Notification::make()->title(__('The year is open again'))->success()->send();
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Cannot reopen'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot reopen'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }

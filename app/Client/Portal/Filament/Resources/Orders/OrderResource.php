@@ -12,6 +12,7 @@ use App\Client\Portal\Filament\Support\PortalResource;
 use App\Client\Portal\Filament\Support\ScopedToBuyer;
 use App\Client\Portal\Portal;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\Columns\Rupiah;
 use App\Filament\Support\Columns\Tanggal;
 use App\Models\Sales\SalesOrder;
@@ -131,7 +132,7 @@ class OrderResource extends PortalResource
                     $again = app(BuyerOrderPlacer::class)->repeat(Portal::buyer(), $record, $quantities);
                     OrderPlaced::announce($again);
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Cannot place the order'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot place the order'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }

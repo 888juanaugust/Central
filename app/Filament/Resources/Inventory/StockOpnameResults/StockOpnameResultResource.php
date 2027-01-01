@@ -8,6 +8,7 @@ use App\Domain\Access\MenuKey;
 use App\Domain\Inventory\OpnameApprover;
 use App\Domain\Numbering\TransactionType;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Inventory\StockOpnameResults\Pages\CreateStockOpnameResult;
 use App\Filament\Resources\Inventory\StockOpnameResults\Pages\EditStockOpnameResult;
 use App\Filament\Resources\Inventory\StockOpnameResults\Pages\ListStockOpnameResults;
@@ -141,7 +142,7 @@ class StockOpnameResultResource extends ErpResource
                         default => __('Approval recorded; the count waits for the other approvers'),
                     })->success()->send();
                 } catch (\RuntimeException $e) {
-                    Notification::make()->title(__('Cannot approve'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot approve'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }

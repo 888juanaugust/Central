@@ -15,6 +15,7 @@ use App\Domain\Audit\Auditor;
 use App\Domain\Currency\Currencies;
 use App\Domain\Posting\DocumentRepository;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Models\Approval\ApprovalRequest;
 use App\Models\Sales\SalesOrder;
 use App\Models\User;
@@ -78,7 +79,7 @@ final class OrderPoints
                 }
             }
         } catch (RuntimeException $e) {
-            return $e->getMessage();
+            return PlainError::text($e);
         }
 
         return null;

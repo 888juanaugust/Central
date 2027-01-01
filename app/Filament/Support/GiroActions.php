@@ -6,6 +6,7 @@ namespace App\Filament\Support;
 
 use App\Domain\CashBank\GiroService;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Models\CashBank\Giro;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -39,7 +40,7 @@ final class GiroActions
                         app(GiroService::class)->clear($record->giro, $data['on']);
                         Notification::make()->title(__('Giro :number cleared', ['number' => $record->giro->number]))->success()->send();
                     } catch (\RuntimeException $e) {
-                        Notification::make()->title(__('Cannot clear'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot clear'))->body(PlainError::text($e))->danger()->persistent()->send();
                     }
                 }),
             Action::make('giroBounced')
@@ -58,7 +59,7 @@ final class GiroActions
                         app(GiroService::class)->bounce($record->giro, $data['on'], $data['reason'] ?? null);
                         Notification::make()->title(__('Giro :number bounced', ['number' => $record->giro->number]))->warning()->send();
                     } catch (\RuntimeException $e) {
-                        Notification::make()->title(__('Cannot bounce'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot bounce'))->body(PlainError::text($e))->danger()->persistent()->send();
                     }
                 }),
         ];

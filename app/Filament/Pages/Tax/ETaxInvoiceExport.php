@@ -8,6 +8,7 @@ use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
 use App\Domain\Access\MenuKey;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Domain\Tax\FilingDocuments;
 use App\Domain\Tax\TaxFilingService;
 use App\Filament\Support\BranchFields;
@@ -167,7 +168,7 @@ class ETaxInvoiceExport extends ErpPage implements HasTable
                         try {
                             $filing = app(TaxFilingService::class)->export($records, $this->format(), (int) $this->filters['year'], (int) $this->filters['month'], $this->branchId());
                         } catch (\RuntimeException $e) {
-                            Notification::make()->title(__('Cannot export'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot export'))->body(PlainError::text($e))->danger()->persistent()->send();
 
                             return null;
                         }

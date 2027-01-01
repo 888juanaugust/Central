@@ -14,6 +14,7 @@ use App\Client\Portal\Filament\Support\PortalResource;
 use App\Client\Portal\Portal;
 use App\Domain\Sales\Contracts\Prices;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Models\Inventory\Item;
 use App\Models\Inventory\ItemBrand;
 use App\Models\Inventory\ItemCategory;
@@ -110,7 +111,7 @@ class CatalogueResource extends PortalResource
                     app(Cart::class)->add(Portal::buyer(), $record, (int) $data['unit_id'], (string) $data['quantity']);
                     Notification::make()->title(__(':item added to your cart', ['item' => $record->name]))->success()->send();
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Cannot add'))->body($e->getMessage())->danger()->send();
+                    Notification::make()->title(__('Cannot add'))->body(PlainError::text($e))->danger()->send();
                 }
             });
     }

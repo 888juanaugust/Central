@@ -9,6 +9,7 @@ use App\Client\Domain\Points\PointSettings;
 use App\Client\Domain\Points\PointWallet;
 use App\Client\Filament\Support\PointsOnPages;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Models\Sales\SalesOrder;
 use Filament\Notifications\Notification;
 use Livewire\Attributes\Locked;
@@ -79,7 +80,7 @@ abstract class PointsField extends Component
         try {
             $this->store($order, $points);
         } catch (RuntimeException $e) {
-            $this->addError('points', $e->getMessage());
+            $this->addError('points', PlainError::text($e));
 
             return;
         }

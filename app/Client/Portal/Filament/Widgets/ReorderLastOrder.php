@@ -8,6 +8,7 @@ use App\Client\Portal\Domain\BuyerOrderPlacer;
 use App\Client\Portal\Filament\Resources\Orders\OrderResource;
 use App\Client\Portal\Filament\Support\OrderPlaced;
 use App\Client\Portal\Portal;
+use App\Domain\Shared\PlainError;
 use App\Models\Sales\SalesOrder;
 use Filament\Notifications\Notification;
 use Filament\Widgets\Widget;
@@ -56,7 +57,7 @@ class ReorderLastOrder extends Widget
             OrderPlaced::announce($again);
             $this->redirect(OrderResource::getUrl('view', ['record' => $again]));
         } catch (RuntimeException $e) {
-            Notification::make()->title(__('Cannot place the order'))->body($e->getMessage())->danger()->persistent()->send();
+            Notification::make()->title(__('Cannot place the order'))->body(PlainError::text($e))->danger()->persistent()->send();
         }
     }
 }

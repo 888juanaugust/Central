@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Support;
 
 use App\Domain\Approval\ApprovalEngine;
+use App\Domain\Shared\PlainError;
 use App\Models\Approval\ApprovalRequest;
 use Closure;
 use Filament\Actions\Action;
@@ -43,7 +44,7 @@ final class ApprovalActions
                         ->title($complete ? __(':number approved', ['number' => $record->getAttribute('number')]) : __('Approval recorded; :number waits for the other approvers', ['number' => $record->getAttribute('number')]))
                         ->success()->send();
                 } catch (\RuntimeException $e) {
-                    Notification::make()->title(__('Cannot approve'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot approve'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }
@@ -61,7 +62,7 @@ final class ApprovalActions
                     app(ApprovalEngine::class)->reject($record, auth()->user(), $data['reason']);
                     Notification::make()->title(__(':number rejected', ['number' => $record->getAttribute('number')]))->warning()->send();
                 } catch (\RuntimeException $e) {
-                    Notification::make()->title(__('Cannot reject'))->body($e->getMessage())->danger()->send();
+                    Notification::make()->title(__('Cannot reject'))->body(PlainError::text($e))->danger()->send();
                 }
             });
     }

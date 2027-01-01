@@ -9,6 +9,7 @@ use App\Client\Domain\Teams\TeamAssigner;
 use App\Client\Models\TeamCustomer;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Access\BranchLimit;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\ErpPage;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -88,7 +89,7 @@ class Teams extends ErpPage implements HasTable
                     );
                     Notification::make()->title(__('Team of :name saved', ['name' => $record->name]))->success()->send();
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Cannot assign'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot assign'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             });
     }

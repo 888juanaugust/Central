@@ -8,6 +8,7 @@ use App\Domain\Access\BranchLimit;
 use App\Domain\Audit\Auditor;
 use App\Domain\Printing\PdfRenderer;
 use App\Domain\Shared\Locales;
+use App\Domain\Shared\PlainError;
 use App\Jobs\SendTaxInvoiceMail;
 use App\Mail\TaxInvoiceMessage;
 use App\Models\Sales\SalesInvoice;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Throwable;
 
 /**
@@ -111,7 +113,7 @@ final class TaxInvoiceMailer
                     Mail::to($request->recipient)->send(new TaxInvoiceMessage($invoice, $request->serial, (string) $invoice->coretax_pdf_path, $pdf));
                 });
             } catch (Throwable $e) {
-                $answer(TaxInvoiceMail::FAILED, mb_substr($e->getMessage(), 0, 2000));
+                $answer(TaxInvoiceMail::FAILED, mb_substr($e instanceof TransportExceptionInterface ? $e->getMessage() : PlainError::text($e), 0, 2000));
 
                 return;
             }

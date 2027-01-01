@@ -12,6 +12,7 @@ use App\Client\Models\PortalCartLine;
 use App\Client\Portal\Domain\BuyerAccounts;
 use App\Client\Screens\CentralScreen;
 use App\Client\Seeders\PortalUserSeeder;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Sales\Customers\Pages\EditCustomer;
 use App\Filament\Support\RecordPages;
 use App\Models\Sales\Customer;
@@ -68,7 +69,7 @@ final class PortalModule extends BaseModule
                     $buyer = $context->app->make(BuyerAccounts::class)->invite($record->refresh(), (string) $data['name'], (string) $data['email'], $data['phone'] ?? null, auth()->user());
                     Notification::make()->success()->title(__('Invitation sent to :email', ['email' => $buyer->email]))->send();
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('Cannot invite'))->body($e->getMessage())->danger()->persistent()->send();
+                    Notification::make()->title(__('Cannot invite'))->body(PlainError::text($e))->danger()->persistent()->send();
                 }
             }));
     }

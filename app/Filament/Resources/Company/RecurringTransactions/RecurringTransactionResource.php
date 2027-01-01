@@ -10,6 +10,7 @@ use App\Domain\Access\MenuKey;
 use App\Domain\Company\RecurringRunner;
 use App\Domain\Shared\Enums\AccountType;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Company\RecurringTransactions\Pages\CreateRecurringTransaction;
 use App\Filament\Resources\Company\RecurringTransactions\Pages\EditRecurringTransaction;
 use App\Filament\Resources\Company\RecurringTransactions\Pages\ListRecurringTransactions;
@@ -189,7 +190,7 @@ class RecurringTransactionResource extends ErpResource
                             $document = app(RecurringRunner::class)->run($record);
                             Notification::make()->title(__(':number made', ['number' => $document->number]))->success()->send();
                         } catch (RuntimeException $e) {
-                            Notification::make()->title(__('Cannot run'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot run'))->body(PlainError::text($e))->danger()->persistent()->send();
                         }
                     }),
                 DeleteAction::make(),

@@ -10,6 +10,7 @@ use App\Client\Filament\Widgets\InvoicesAwaitingOwner;
 use App\Client\Models\AuthorizationRequest;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Support\Columns\Tanggal;
 use App\Filament\Support\ErpPage;
 use Filament\Actions\Action;
@@ -90,7 +91,7 @@ class Authorizations extends ErpPage implements HasTable
                                 ? Notification::make()->success()->title(__('Approved'))->send()
                                 : Notification::make()->warning()->title(__('Not applied'))->body($r->fresh()->decision_note)->send();
                         } catch (RuntimeException $e) {
-                            Notification::make()->danger()->title(__('Cannot approve'))->body($e->getMessage())->persistent()->send();
+                            Notification::make()->danger()->title(__('Cannot approve'))->body(PlainError::text($e))->persistent()->send();
                         }
                     }),
                 Action::make('reject')->label(__('Reject'))->icon(Heroicon::OutlinedXMark)->color('danger')
@@ -101,7 +102,7 @@ class Authorizations extends ErpPage implements HasTable
                             app(Service::class)->reject($r, auth()->user(), $data['note']);
                             Notification::make()->success()->title(__('Rejected'))->send();
                         } catch (RuntimeException $e) {
-                            Notification::make()->danger()->title(__('Cannot reject'))->body($e->getMessage())->send();
+                            Notification::make()->danger()->title(__('Cannot reject'))->body(PlainError::text($e))->send();
                         }
                     }),
                 Action::make('withdraw')->label(__('Withdraw'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
@@ -112,7 +113,7 @@ class Authorizations extends ErpPage implements HasTable
                             app(Service::class)->withdraw($r, auth()->user());
                             Notification::make()->success()->title(__('Withdrawn'))->send();
                         } catch (RuntimeException $e) {
-                            Notification::make()->danger()->title(__('Cannot withdraw'))->body($e->getMessage())->send();
+                            Notification::make()->danger()->title(__('Cannot withdraw'))->body(PlainError::text($e))->send();
                         }
                     }),
                 Action::make('open')->label(__('Open record'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')

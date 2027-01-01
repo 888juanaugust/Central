@@ -7,6 +7,7 @@ namespace App\Filament\Resources\GeneralLedger\AccountingPeriods\Pages;
 use App\Domain\Audit\Auditor;
 use App\Domain\Posting\PeriodLock;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\GeneralLedger\AccountingPeriods\AccountingPeriodResource;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -43,7 +44,7 @@ class ManageAccountingPeriods extends ManageRecords
                         Auditor::log('period_closed', $period, $period->label());
                         Notification::make()->title(__(':period closed', ['period' => $period->label()]))->success()->send();
                     } catch (\RuntimeException $e) {
-                        Notification::make()->title(__('Cannot close'))->body($e->getMessage())->danger()->send();
+                        Notification::make()->title(__('Cannot close'))->body(PlainError::text($e))->danger()->send();
                     }
                 }),
         ];

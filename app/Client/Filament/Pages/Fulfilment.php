@@ -9,6 +9,7 @@ use App\Client\Domain\Warehouse\FulfilmentQueue;
 use App\Client\Domain\Warehouse\WarehouseScope;
 use App\Client\Screens\CentralScreen;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Sales\Deliveries\DeliveryResource;
 use App\Filament\Support\Columns\Tanggal;
 use App\Filament\Support\ErpPage;
@@ -137,7 +138,7 @@ class Fulfilment extends ErpPage implements HasTable
                             Notification::make()->title(__('Delivery :number made', ['number' => $delivery->number]))->success()->send();
                             $this->redirect(DeliveryResource::getUrl('edit', ['record' => $delivery]));
                         } catch (RuntimeException $e) {
-                            Notification::make()->title(__('Cannot deliver'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot deliver'))->body(PlainError::text($e))->danger()->persistent()->send();
                         }
                     }),
             ])

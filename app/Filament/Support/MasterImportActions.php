@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Support;
 
 use App\Domain\Imports\MasterImporter;
+use App\Domain\Shared\PlainError;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\Notification;
@@ -55,7 +56,7 @@ final class MasterImportActions
                     try {
                         $result = app(MasterImporter::class)->import($kind, $path);
                     } catch (RuntimeException $e) {
-                        Notification::make()->title(__('Cannot import'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot import'))->body(PlainError::text($e))->danger()->persistent()->send();
 
                         return;
                     } finally {

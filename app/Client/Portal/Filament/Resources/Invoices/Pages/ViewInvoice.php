@@ -11,6 +11,7 @@ use App\Client\Portal\Filament\Resources\Invoices\InvoiceResource;
 use App\Client\Portal\Portal;
 use App\Client\Portal\PortalDocuments;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
@@ -83,7 +84,7 @@ class ViewInvoice extends ViewRecord
                 try {
                     $claim = $claims->file(Portal::buyer(), $this->record, $quantities, (string) $data['problem'], $data['note'] ?? null, array_values((array) ($data['photos'] ?? [])));
                 } catch (RuntimeException $e) {
-                    Notification::make()->title(__('The claim was not sent'))->body($e->getMessage())->danger()->send();
+                    Notification::make()->title(__('The claim was not sent'))->body(PlainError::text($e))->danger()->send();
 
                     throw new Halt;
                 }

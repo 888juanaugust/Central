@@ -10,6 +10,7 @@ use App\Domain\Access\HakAkses;
 use App\Domain\Access\HakKhusus;
 use App\Domain\Shared\Enums\AccountType;
 use App\Domain\Shared\Format;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Purchasing\PurchaseReturns\PurchaseReturnResource;
 use App\Filament\Support\ErpPage;
 use App\Models\GeneralLedger\Account;
@@ -76,7 +77,7 @@ class DamagedGoods extends ErpPage implements HasTable
                             $adjustment = app(Goods::class)->writeOff(Item::query()->findOrFail($record['item_id']), Warehouse::query()->findOrFail($record['warehouse_id']), (string) $data['quantity'], auth()->user(), $data['memo'] ?? null, (string) $data['trans_date'], (int) $data['account_id']);
                             Notification::make()->title(__('Written off: :number', ['number' => $adjustment->number]))->success()->send();
                         } catch (RuntimeException $e) {
-                            Notification::make()->title(__('Cannot write off'))->body($e->getMessage())->danger()->persistent()->send();
+                            Notification::make()->title(__('Cannot write off'))->body(PlainError::text($e))->danger()->persistent()->send();
                         }
                     }),
                 Action::make('vendor_return')->label(__('Return to vendor'))->icon(Heroicon::OutlinedArrowUturnLeft)

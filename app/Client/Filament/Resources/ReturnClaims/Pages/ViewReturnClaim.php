@@ -9,6 +9,7 @@ use App\Client\Domain\Claims\TwoKeys;
 use App\Client\Domain\Stock\DamagedGoods;
 use App\Client\Filament\Resources\ReturnClaims\ReturnClaimResource;
 use App\Client\Screens\CentralScreen;
+use App\Domain\Shared\PlainError;
 use App\Filament\Resources\Sales\SalesReturns\SalesReturnResource;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -67,7 +68,7 @@ class ViewReturnClaim extends ViewRecord
                         Notification::make()->title(__('Sales return :number posted', ['number' => $return->number]))->success()->send();
                         $this->redirect(SalesReturnResource::getUrl('edit', ['record' => $return]));
                     } catch (RuntimeException $e) {
-                        Notification::make()->title(__('Cannot verify'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot verify'))->body(PlainError::text($e))->danger()->persistent()->send();
                     }
                 }),
             Action::make('reject')
@@ -81,7 +82,7 @@ class ViewReturnClaim extends ViewRecord
                         Notification::make()->title(__('Claim rejected'))->success()->send();
                         $this->redirect(ReturnClaimResource::getUrl('index'));
                     } catch (RuntimeException $e) {
-                        Notification::make()->title(__('Cannot reject'))->body($e->getMessage())->danger()->persistent()->send();
+                        Notification::make()->title(__('Cannot reject'))->body(PlainError::text($e))->danger()->persistent()->send();
                     }
                 }),
         ];

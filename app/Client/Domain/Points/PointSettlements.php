@@ -18,6 +18,7 @@ use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
 use App\Models\Sales\SalesReturn;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -73,10 +74,7 @@ final class PointSettlements
     public function follow(SalesInvoice|SalesReturn $document): void
     {
         $reach = $this->returned->reach($document);
-        $settled = PointSettlement::query()
-            ->where(fn ($query) => $query->where('source_type', 'sales_invoice')->whereIn('source_id', $reach['invoices']))
-            ->orWhere(fn ($query) => $query->where('source_type', 'sales_return')->whereIn('source_id', $reach['returns']))->exists();
-        if ($settled || ($document instanceof SalesInvoice && $this->hasPoints($document))) { // most documents have nothing to do with points
+        if ($this->within($reach)->exists() || ($document instanceof SalesInvoice && $this->hasPoints($document))) { // most documents have nothing to do with points
             $this->rework($document, $reach);
         }
     }
@@ -93,19 +91,22 @@ final class PointSettlements
     private function rework(SalesInvoice|SalesReturn $document, array $reach, bool $goes = false): void
     {
         DB::transaction(function () use ($document, $reach, $goes): void {
-            $this->hold($document, $reach);
+            $this->hold($reach, $document instanceof SalesInvoice ? $document : null);
             $invoice = $document instanceof SalesInvoice ? SalesInvoice::query()->findOrFail($document->getKey()) : null;
+            $orders = [];
             if ($invoice !== null) {
+                $orders = [...$this->of($invoice)?->lines()->pluck('sales_order_id')->all() ?? [], ...$this->idsOf($this->orders->of($invoice))];
                 $this->write($invoice, $goes ? [] : $this->paying($invoice));
             }
             $given = $this->returned->givenBack(...$reach);
-            $returns = SalesReturn::query()->findMany(array_keys($given));
+            // Settled in the order they were worked out in, which is the order they count in from now on.
+            $returns = SalesReturn::query()->whereKey(array_keys($given))->orderBy('trans_date')->orderBy('id')->get();
             foreach ($returns as $return) {
                 $this->write($return, $given[$return->id]);
             }
             $this->spent->returned($returns->map(fn (SalesReturn $return): array => ['return' => $return, 'points' => $this->byOrder($given[$return->id])])->all());
-            if ($invoice !== null && ! $goes) { // the goods of one that goes are to be invoiced again
-                array_map($this->points->keepWhatInvoicesTook(...), $this->orders->of($invoice));
+            foreach (SalesOrder::query()->findMany($orders) as $order) {
+                $this->points->follow($order, invoiced: ! $goes);
             }
         });
     }
@@ -199,27 +200,48 @@ final class PointSettlements
      */
     private function dateOf(SalesInvoice|SalesReturn $document, array $lines, ?CarbonImmutable $posted): CarbonImmutable
     {
+        $day = CarbonImmutable::parse($document->trans_date);
         $invoiced = SalesInvoice::query()->whereKey(array_filter(array_column($lines, 'sales_invoice_id')))->max('trans_date');
-        $day = CarbonImmutable::parse($document->trans_date)->max($invoiced === null ? null : CarbonImmutable::parse($invoiced));
+        if ($invoiced !== null) { // max(null) would be this very moment
+            $day = $day->max(CarbonImmutable::parse($invoiced));
+        }
 
         return $this->periods->isClosed($day) ? $posted ?? CarbonImmutable::today() : $day;
     }
 
     /**
-     * Holds everything the change writes, in the order an approval holds it: the documents, their orders, and last the
-     * points of the customer, and of the one the document was for before.
+     * Holds everything a change of some documents writes, in the order an approval holds it: the documents, their
+     * orders, and last the points of their customers, those they were for before included. Whoever works out the points
+     * of documents starts here, so that two people at work on one customer wait for each other.
      *
      * @param  array{invoices: list<int>, returns: list<int>}  $reach
+     * @param  SalesInvoice|null  $invoice  the one that changes, whose orders may give it points
      */
-    private function hold(SalesInvoice|SalesReturn $document, array $reach): void
+    public function hold(array $reach, ?SalesInvoice $invoice = null): void
     {
-        SalesInvoice::query()->whereKey($reach['invoices'])->orderBy('id')->lockForUpdate()->get(['id']);
-        SalesReturn::query()->whereKey($reach['returns'])->orderBy('id')->lockForUpdate()->get(['id']);
+        $customers = [
+            ...SalesInvoice::query()->whereKey($reach['invoices'])->orderBy('id')->lockForUpdate()->pluck('customer_id'),
+            ...SalesReturn::query()->whereKey($reach['returns'])->orderBy('id')->lockForUpdate()->pluck('customer_id'),
+            ...$this->within($reach)->pluck('customer_id'),
+        ];
         $orders = PointSettlementLine::query()->whereHas('settlement', fn ($query) => $query->where('source_type', 'sales_invoice')->whereIn('source_id', $reach['invoices']))->pluck('sales_order_id')->all();
-        SalesOrder::query()->whereKey([...$orders, ...($document instanceof SalesInvoice ? $this->idsOf($this->orders->of($document)) : [])])->orderBy('id')->lockForUpdate()->get(['id']);
-        $customers = array_unique(array_filter([(int) $document->customer_id, (int) $this->of($document)?->customer_id]));
+        SalesOrder::query()->whereKey([...$orders, ...($invoice === null ? [] : $this->idsOf($this->orders->of($invoice)))])->orderBy('id')->lockForUpdate()->get(['id']);
+        $customers = array_unique(array_map(intval(...), $customers));
         sort($customers);
         array_map($this->ledger->lock(...), $customers);
+    }
+
+    /**
+     * The settlements of some invoices and returns.
+     *
+     * @param  array{invoices: list<int>, returns: list<int>}  $reach
+     * @return Builder<PointSettlement>
+     */
+    private function within(array $reach): Builder
+    {
+        return PointSettlement::query()->where(fn (Builder $query) => $query
+            ->where(fn (Builder $query) => $query->where('source_type', 'sales_invoice')->whereIn('source_id', $reach['invoices']))
+            ->orWhere(fn (Builder $query) => $query->where('source_type', 'sales_return')->whereIn('source_id', $reach['returns'])));
     }
 
     /**

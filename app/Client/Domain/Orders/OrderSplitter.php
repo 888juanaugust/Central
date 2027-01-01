@@ -125,6 +125,7 @@ final class OrderSplitter
                 $rehomed = $order->lines->contains(fn (SalesOrderLine $l) => (int) $l->warehouse_id !== $homeWarehouse->id);
                 if (! $plan->needsSplit() && ! $rehomed) {
                     $this->approvals->approve($order, $actor);
+                    $this->points->follow($order->fresh());
 
                     return [$order->fresh()];
                 }
@@ -150,6 +151,7 @@ final class OrderSplitter
                     $pieces[] = $sibling->fresh();
                 }
                 $this->points->share($order, $pieces);
+                array_map($this->points->follow(...), $pieces);
 
                 Auditor::log('order_split', $order, $order->number, [
                     'rehomed' => $rehomed,

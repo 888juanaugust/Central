@@ -253,9 +253,10 @@ once per critical incident. An intrusion, or the suspicion of one, is
   Find the document that caused it (the activity log, the postings) before touching any
   number; the caches are rebuilt by re-posting the document, never by hand. A line on an
   invoice's customer points is put right the same way: re-posting the invoice or one of its
-  receipts works its points out again. Used points follow the document the line names: saving
-  the invoice or the return again works out what points pay or give back, and saving the order
-  again, which sends it back for approval, takes off what it has no room for.
+  receipts works its points out again. A line that names a return is put right by
+  saving the return again, and one that names an order by saving one of its invoices again: that
+  works out what points pay and what the order may keep. An order without an invoice waits for
+  approval again once it is changed; type the right number of points on it then.
 - **Vite manifest missing** (every page a 500 after a deploy). The build died, usually out
   of memory: `NODE_OPTIONS=--max-old-space-size=1024 npm run build`, then `php artisan
   optimize && php artisan up`.

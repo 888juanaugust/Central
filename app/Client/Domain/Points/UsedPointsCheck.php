@@ -25,6 +25,7 @@ final class UsedPointsCheck
     public function __construct(
         private readonly SpentPoints $spent,
         private readonly InvoicedOrders $invoiced,
+        private readonly ReturnedPoints $returned,
         private readonly ApprovalEngine $approvals,
     ) {}
 
@@ -63,7 +64,7 @@ final class UsedPointsCheck
         return $found;
     }
 
-    /** How many points may stand on the order as it is now: the rules OrderPoints::decided() follows. */
+    /** How many points may stand on the order as it is now: the rules OrderPoints::follow() follows. */
     private function room(SalesOrder $order, PointsOnOrder $now): int
     {
         $status = $this->approvals->status($order);
@@ -74,8 +75,8 @@ final class UsedPointsCheck
     }
 
     /**
-     * A settlement pays its approved invoice, or takes off its approved return, exactly what its lines say; and the
-     * points a return gave back are those of its settlement.
+     * A settlement pays its approved invoice, or takes off its approved return, exactly what its lines say; and a
+     * return gave back the points its goods and its credit give now.
      *
      * @return list<array{number: string, ledger: int, documents: int}>
      */
@@ -83,7 +84,8 @@ final class UsedPointsCheck
     {
         $found = [];
         $returned = $this->spent->returns();
-        PointSettlement::query()->with('lines')->chunkById(200, function (Collection $settlements) use (&$found, &$returned): void {
+        $due = $this->due();
+        PointSettlement::query()->with('lines')->chunkById(200, function (Collection $settlements) use (&$found, &$returned, &$due): void {
             $ids = $settlements->groupBy('source_type')->map->pluck('source_id');
             $invoices = SalesInvoice::query()->findMany($ids->get('sales_invoice', []))->keyBy('id');
             $returns = SalesReturn::query()->findMany($ids->get('sales_return', []))->keyBy('id');
@@ -97,7 +99,8 @@ final class UsedPointsCheck
                 $pays = (int) $paid->get($settlement->id, 0);
                 if ($isReturn) {
                     $given = $returned[$settlement->source_id]['points'] ?? 0;
-                    unset($returned[$settlement->source_id]);
+                    $points = $due[$settlement->source_id] ?? $points;
+                    unset($returned[$settlement->source_id], $due[$settlement->source_id]);
                 }
                 $ledger = match (true) {
                     $isReturn && $given !== $points => $given,
@@ -112,7 +115,32 @@ final class UsedPointsCheck
         foreach ($returned as ['number' => $number, 'points' => $points]) { // given back with no settlement to say so
             $found[] = ['number' => $number, 'ledger' => $points, 'documents' => 0];
         }
+        $missing = array_filter(array_diff_key($due, $returned)); // should have given some back, and has neither
+        foreach (SalesReturn::query()->orderBy('id')->findMany(array_keys($missing)) as $return) {
+            $found[] = ['number' => $return->number, 'ledger' => 0, 'documents' => $missing[$return->id]];
+        }
 
         return $found;
+    }
+
+    /** @return array<int, int> the points each return of goods that points paid for gives back now, by its id; not of one a closed month keeps as it is */
+    private function due(): array
+    {
+        $due = $seen = [];
+        SalesInvoice::query()->whereIn('id', PointSettlement::query()->select('source_id')->where('source_type', 'sales_invoice'))
+            ->chunkById(200, function (Collection $invoices) use (&$due, &$seen): void {
+                foreach ($invoices as $invoice) {
+                    if (isset($seen[$invoice->id])) {
+                        continue; // worked out with another invoice of its deliveries
+                    }
+                    $reach = $this->returned->reach($invoice);
+                    $seen += array_fill_keys($reach['invoices'], true);
+                    foreach ($reach['returns'] === [] ? [] : $this->returned->givenBack(...$reach) as $return => $lines) {
+                        $due[$return] = (int) array_sum(array_column($lines, 'points'));
+                    }
+                }
+            });
+
+        return $due;
     }
 }

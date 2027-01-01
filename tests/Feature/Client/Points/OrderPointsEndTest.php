@@ -7,6 +7,7 @@ namespace Tests\Feature\Client\Points;
 use App\Client\Domain\Orders\OrderSplitter;
 use App\Client\Domain\Points\OrderPoints;
 use App\Client\Domain\Points\PointWallet;
+use App\Client\Domain\Points\UsedPointsCheck;
 use App\Client\Models\CustomerPointEntry;
 use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Pengaturan\Preferensi;
@@ -182,5 +183,20 @@ final class OrderPointsEndTest extends TestCase
         $this->resize($order, 5);
 
         $this->assertSame([SalesOrder::APPROVED, 832], [$order->fresh()->approval_status, $this->on($order)]);
+    }
+
+    public function test_an_order_given_to_another_customer_takes_the_points_of_that_customer(): void
+    {
+        $order = $this->withPoints();
+        $other = $this->sampleCustomer(['number' => 'C-00002', 'name' => 'Toko Sinar', 'branch_id' => $this->jakarta->id, 'default_warehouse_id' => $this->gudangJakarta->id, 'sales_user_id' => $this->sales->id, 'marketing_user_id' => $this->marketing->id]);
+        $this->revise($order, fn (SalesOrder $order) => $order->update(['customer_id' => $other->id]));
+        $this->customer = $other;
+        $this->given(300);
+
+        $this->assertSame(50, $this->putOn($order, 50)->points);
+        $this->assertSame([50, 250], [$this->on($order), $this->points()]);
+        $this->accepted($order);
+        $this->assertSame([50, 250], [$this->on($order), $this->points()]);
+        $this->assertSame([], app(UsedPointsCheck::class)->drift());
     }
 }

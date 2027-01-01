@@ -113,40 +113,40 @@ final class OrderPoints
     }
 
     /**
-     * What becomes of the points when the order's request opens or is decided, whether points are switched on or off:
-     * a rejected order gives them all back, any other keeps what its total has room for. A decision on a request that
-     * was replaced meanwhile is refused, which undoes the whole approval.
+     * What becomes of the points when the order's request opens or is decided, whether points are switched on or off.
+     * A decision on a request that was replaced meanwhile is refused, which undoes the whole approval.
      */
     public function decided(SalesOrder $order, ?ApprovalRequest $request): void
     {
         if ($request !== null && $this->approvals->current($order)?->id !== $request->id) {
             throw new RuntimeException(__(':number was changed while it was being approved. Look at it again.', ['number' => $order->number]));
         }
-        if (OrderSplitter::isExecuting()) {
-            return; // the pieces share the points once all of them are approved
+        if (! OrderSplitter::isExecuting()) { // the pieces share the points once all of them are approved
+            $this->follow($order);
         }
+    }
+
+    /**
+     * Gives back the points the order cannot keep as it stands: all of them once it is rejected or another customer's,
+     * those its total has no room for, and, once all goods of an approved order are on invoices, those they did not
+     * need. What its invoices took always stays.
+     *
+     * @param  bool  $invoiced  whether its invoices stay: the goods of one that goes are to be invoiced again
+     */
+    public function follow(SalesOrder $order, bool $invoiced = true): void
+    {
         $now = $this->of($order);
         if ($now->points === 0) {
             return;
         }
-        if ($this->spent->customersOf($order) !== [(int) $order->customer_id] || Currencies::isForeignModel($order)) {
-            $this->keepAtMost($order, 0, SpentPoints::CHANGED);
-        } elseif ($request?->status === ApprovalRequest::REJECTED) {
-            $this->keepAtMost($order, 0, SpentPoints::REJECTED);
-        } else {
-            $this->keepAtMost($order, $this->fitting($order, $now->value), SpentPoints::LOWERED);
-            if ($request?->status !== ApprovalRequest::AWAITING) {
-                $this->keepWhatInvoicesTook($order);
-            }
-        }
-    }
-
-    /** Once all goods of an approved order are on invoices, the points they did not need go back to the shop. */
-    public function keepWhatInvoicesTook(SalesOrder $order): void
-    {
-        if ($this->of($order)->open() > 0 && $this->approvals->isApproved($order) && $this->invoiced->isWhole($order)) {
-            $this->keepAtMost($order, 0, SpentPoints::INVOICED);
-        }
+        $status = $this->approvals->status($order);
+        [$stays, $reason] = match (true) {
+            $this->spent->customersOf($order) !== [(int) $order->customer_id], Currencies::isForeignModel($order) => [0, SpentPoints::CHANGED],
+            $status === ApprovalRequest::REJECTED => [0, SpentPoints::REJECTED],
+            $invoiced && $status === ApprovalRequest::APPROVED && $now->open() > 0 && $this->invoiced->isWhole($order) => [0, SpentPoints::INVOICED],
+            default => [$this->fitting($order, $now->value), SpentPoints::LOWERED],
+        };
+        $this->keepAtMost($order, $stays, $reason);
     }
 
     /** Gives back what is on the order above a number, never what its invoices took. */

@@ -10,15 +10,17 @@ use App\Client\Models\PointSettlement;
 use App\Domain\Inventory\Costing\Recoster;
 use App\Models\CashBank\Giro;
 use App\Models\GeneralLedger\Posting;
+use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesReturn;
 use App\Models\Settlement\PaymentAllocation;
 use Illuminate\Database\Query\Builder;
 
 /**
  * Told of every posting, the new one and the one it replaces: works out again
- * the points of each invoice the document may have changed them for. Not of
- * the documents posted again for a new cost: a cost changes no points, and
- * their customers would all be held until the last one is posted.
+ * the points of each invoice the document may have changed them for, and what
+ * the returns give back whose credit a receipt used or set free. Not of the
+ * documents posted again for a new cost: a cost changes no points, and their
+ * customers would all be held until the last one is posted.
  */
 final class PointsWatch
 {
@@ -26,6 +28,8 @@ final class PointsWatch
         private readonly PointSettings $settings,
         private readonly InvoicePoints $points,
         private readonly ReturnedGoods $returned,
+        private readonly ReturnedPoints $given,
+        private readonly PointSettlements $settlements,
         private readonly CompanyContext $companies,
         private readonly Recoster $recoster,
     ) {}
@@ -45,8 +49,34 @@ final class PointsWatch
             'point_settlement' => PointSettlement::query()->whereKey($id)->where('source_type', 'sales_invoice')->pluck('source_id')->all(),
             default => [],
         };
+        $credits = in_array($posting->document_type, ['sales_receipt', 'giro'], true)
+            ? SalesReturn::query()->findMany($this->allocations()->where('posting_id', $posting->id)->where('receivable_type', 'sales_return')->pluck('receivable_id')) : [];
+
+        $this->hold($posting, $invoices, $credits);
         foreach (array_unique($invoices) as $invoiceId) {
             $this->points->refresh($invoiceId);
+        }
+        foreach ($credits as $return) {
+            $this->settlements->follow($return);
+        }
+    }
+
+    /**
+     * Holds all the change reaches before the first points are read.
+     *
+     * @param  list<int>  $invoices
+     * @param  iterable<SalesReturn>  $credits
+     */
+    private function hold(Posting $posting, array $invoices, iterable $credits): void
+    {
+        $invoice = $posting->document_type === 'sales_invoice' ? SalesInvoice::query()->find($posting->document_id) : null;
+        $return = $posting->document_type === 'sales_return' ? SalesReturn::query()->find($posting->document_id) : null;
+        $reach = ['invoices' => $invoices, 'returns' => []];
+        foreach (array_filter([$invoice, $return, ...$credits]) as $document) {
+            $reach = array_merge_recursive($reach, $this->given->reach($document));
+        }
+        if ($reach['invoices'] !== [] || $reach['returns'] !== []) {
+            $this->settlements->hold($reach, $invoice);
         }
     }
 

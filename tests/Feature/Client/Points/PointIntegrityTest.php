@@ -20,6 +20,7 @@ use App\Domain\Approval\ApprovalEngine;
 use App\Domain\Posting\PostingService;
 use App\Models\Sales\SalesInvoice;
 use App\Models\Sales\SalesOrder;
+use App\Models\Sales\SalesReturn;
 use Carbon\CarbonImmutable;
 use Tests\Feature\Client\Support\PointsFlow;
 use Tests\TestCase;
@@ -174,11 +175,14 @@ final class PointIntegrityTest extends TestCase
     public function test_points_left_on_an_order_invoiced_whole_are_named(): void
     {
         $order = $this->orderWith(340);
-        $this->invoicedFrom($order, 10, '2026-10-20');
+        $invoice = $this->invoicedFrom($order, 10, '2026-10-20');
         $this->given(50);
         app(SpentPoints::class)->use($order, 50, 1_000);
 
         $this->assertSame(["[points] {$order->number}: ledger 390, documents 340"], $this->found());
+
+        $this->revise($invoice, fn (SalesInvoice $invoice) => $invoice->update(['description' => 'Disimpan lagi']));
+        $this->assertSame([], $this->found(), 'saving the invoice again puts it right');
     }
 
     public function test_more_points_than_the_order_costs_are_named(): void
@@ -229,5 +233,18 @@ final class PointIntegrityTest extends TestCase
 
         $this->openCompany('other');
         $this->assertSame(['[points] SO-OTHER: ledger 9, documents 0'], $this->found());
+    }
+
+    public function test_a_return_that_gave_no_points_back_for_its_goods_is_named(): void
+    {
+        $return = $this->giveBack($this->invoicedFrom($this->orderWith(340), 10, '2026-10-20'), 2, '2026-10-22');
+        $settlement = app(PointSettlements::class)->of($return);
+        app(PostingService::class)->unpost($settlement);
+        $settlement->delete();
+        app(SpentPoints::class)->returnedBy([$return->id])->get()->each(app(PointLedger::class)->reverse(...));
+        $this->assertSame(["[points] {$return->number}: ledger 0, documents 68"], $this->found());
+
+        $this->revise($return, fn (SalesReturn $return) => $return->update(['description' => 'Disimpan lagi']));
+        $this->assertSame([], $this->found(), 'saving the return again puts it right');
     }
 }

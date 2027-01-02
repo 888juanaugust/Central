@@ -18,7 +18,7 @@ class DeployKitTest extends TestCase
 
     public function test_the_scripts_parse_and_name_the_application_directory_and_user(): void
     {
-        foreach (['deploy/provision.sh', 'deploy/deploy.sh', 'deploy/harden.sh', 'deploy/caddy.sh', 'deploy/cloudflare.sh', '.claude/hooks/session-start.sh'] as $script) {
+        foreach (['deploy/provision.sh', 'deploy/deploy.sh', 'deploy/harden.sh', 'deploy/ssh-lock.sh', 'deploy/caddy.sh', 'deploy/cloudflare.sh', '.claude/hooks/session-start.sh'] as $script) {
             $process = new Process(['bash', '-n', $this->root.'/'.$script]);
             $process->run();
             $this->assertTrue($process->isSuccessful(), $script.': '.$process->getErrorOutput());
@@ -73,12 +73,17 @@ class DeployKitTest extends TestCase
         }
 
         $harden = (string) file_get_contents($this->root.'/deploy/harden.sh');
-        $this->assertStringContainsString('authorized_keys', $harden, 'refuses to lock passwords out without a key in place');
-        $this->assertStringContainsString('sshd -t', $harden, 'the config is tested before sshd restarts');
-        $this->assertStringContainsString('50-cloud-init.conf', $harden, 'the image file that re-enables passwords goes aside');
+        $lock = (string) file_get_contents($this->root.'/deploy/ssh-lock.sh');
+        $this->assertStringContainsString('sshd -t', $lock, 'the config is tested before sshd restarts');
+        $this->assertStringContainsString('bash "$KIT/ssh-lock.sh" "$DOMAIN"', $harden, 'SSH is locked by the one script that waits for a new session');
+        $this->assertStringNotContainsString('systemctl restart ssh', $harden);
+        $this->assertLessThan(strpos($harden, 'ssh-lock.sh" "$DOMAIN"'), strpos($harden, 'apt-get update'), 'package sources that do not answer stop the run before anything is changed');
         $this->assertStringContainsString('signed-by=/etc/apt/keyrings/crowdsec.gpg', $harden);
         $this->assertStringContainsString('crowdsec-firewall-bouncer-iptables', $harden, 'the iptables bouncer, beside ufw');
         $this->assertStringContainsString('"ip": "127.0.0.1"', $harden, 'Docker never publishes a port past ufw');
+        $this->assertStringNotContainsString('> /etc/docker/daemon.json', $harden, "the host's own Docker settings are kept");
+        $this->assertStringContainsString('docker compose version >/dev/null 2>&1 || apt-get install -yq docker.io docker-compose-v2', $harden, "a Docker that works is kept: Ubuntu's packages refuse to stand beside Docker's own");
+        $this->assertStringNotContainsString('chmod 0750 "$APP_DIR/storage/logs"', $harden, 'PHP writes its logs through the group of that folder');
         $this->assertStringNotContainsString('| bash', $harden, 'no installer piped to a shell');
         $this->assertStringNotContainsString('| sh', $harden, 'no installer piped to a shell');
         foreach (['deploy/apt/20auto-upgrades', 'deploy/apt/50unattended-upgrades', 'deploy/auditd/central.rules', 'deploy/crowdsec/acquis.d/central.yaml', 'deploy/crowdsec/parsers/s01-parse/central-security-log.yaml', 'deploy/crowdsec/scenarios/central-login-bf.yaml'] as $file) {
@@ -105,6 +110,17 @@ class DeployKitTest extends TestCase
         $acquis = (string) file_get_contents($this->root.'/deploy/crowdsec/acquis.d/central.yaml');
         $this->assertStringContainsString('type: central-security', $acquis);
         $this->assertStringContainsString('/srv/central/storage/logs/security-*.log', $acquis);
+    }
+
+    public function test_a_package_source_that_changed_its_display_name_does_not_stop_a_script(): void
+    {
+        foreach (['provision.sh', 'harden.sh', 'caddy.sh'] as $script) {
+            $lines = preg_grep('/^\s*apt-get update/', explode("\n", (string) file_get_contents("{$this->root}/deploy/{$script}")));
+            $this->assertNotEmpty($lines);
+            foreach ($lines as $line) {
+                $this->assertStringContainsString('--allow-releaseinfo-change-label', $line, $script);
+            }
+        }
     }
 
     public function test_the_monitoring_stack_stays_on_loopback_and_root_runs_only_its_own_copies(): void
@@ -175,6 +191,7 @@ class DeployKitTest extends TestCase
         $this->assertStringContainsString('workflow_call:', $tests);
         $this->assertStringContainsString('deploy/deploy.sh', $tests);
         $this->assertStringContainsString('deploy/harden.sh', $tests);
+        $this->assertStringContainsString('bash tests/deploy/ssh-lock.sh', $tests, 'the lock is tried on a real sshd');
         $this->assertStringContainsString('shellcheck', $tests);
         $this->assertStringContainsString('bash tests/deploy/visitor-address.sh', $tests, 'the Caddyfile is tried on a real Caddy');
     }

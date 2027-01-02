@@ -3,7 +3,7 @@
 One server: PHP behind Caddy, PostgreSQL, Redis, a queue worker under supervisor and the
 scheduler in cron. The code lives in `/srv/central` and runs as the `central` user. The
 kit under `deploy/` does the mechanical parts: `provision.sh` the server, `deploy.sh` a
-release, `caddy.sh` the web server, `cloudflare.sh` the web ports behind Cloudflare, and
+release, `ssh-lock.sh` the SSH door, `caddy.sh` the web server, `cloudflare.sh` the web ports behind Cloudflare, and
 `Caddyfile`, `supervisor/` and `logrotate/` are the service files. This page is the
 runbook those files implement.
 
@@ -15,9 +15,10 @@ user, the firewall (SSH, 80, 443; PostgreSQL and Redis listen on `127.0.0.1` onl
 Redis 7 (`maxmemory 512mb`, `noeviction`: the queue fails loudly rather than losing
 jobs), Caddy 2 from Caddy's own repository (`deploy/caddy.sh`), supervisor, the cron line, Node 22 for the asset build only. It is
 idempotent and stops before what it cannot decide: the database password, `.env`, and
-the hardening. Once a session as `central` is proven to work, and **with that session
-kept open**, `sudo bash deploy/harden.sh erp.example.co.id` locks root and passwords out
-of SSH, turns on security updates, auditd and CrowdSec, and installs Docker for the
+the hardening. Put your own public key in `/home/central/.ssh/authorized_keys`, sign in as
+`central` with it, and from that session `sudo bash deploy/harden.sh erp.example.co.id`
+locks root and passwords out of SSH (only once you signed in from a second window, else it
+puts SSH back as it was), turns on security updates, auditd and CrowdSec, and installs Docker for the
 monitoring stack; section 10 and [BLUE-TEAM.md](BLUE-TEAM.md) say the rest.
 
 ## 2. The `.env`
@@ -277,10 +278,15 @@ once per critical incident. An intrusion, or the suspicion of one, is
   passwords). From another address or the Hostinger console:
   `sudo cscli decisions delete --ip <your address>`; then put the address in
   `ADMIN_IP` and run `harden.sh` again so it is whitelisted.
-- **Locked out of SSH after `harden.sh`.** Your key is not in
-  `/home/central/.ssh/authorized_keys`, or you connected as root. The Hostinger console
-  still works; `sudo mv /root/sshd-backup/50-cloud-init.conf /etc/ssh/sshd_config.d/`
-  and `systemctl restart ssh` brings passwords back while you fix the key.
+- **Locked out of SSH after `harden.sh`.** You connected as root, or your key has since gone
+  from `/home/central/.ssh/authorized_keys`. In the Hostinger console (or its emergency mode,
+  should the console ask for an SSH sign-in too), move `00-central.conf` out of
+  `/etc/ssh/sshd_config.d/`, move `/root/sshd-backup/50-cloud-init.conf` back into it and
+  `systemctl restart ssh`: passwords work again while you fix the key. Then
+  `sudo bash deploy/ssh-lock.sh <domain>` locks it again.
+- **A script stops at `apt-get update`.** One of the package sources does not answer or has
+  changed; the last lines name it. Put that source right in `/etc/apt/sources.list.d/`, then
+  run the script again: it continues.
 - **Grafana unreachable.** `docker compose -f deploy/monitoring/docker-compose.yml ps`
   (all seven up), `curl -u <monitor-user> https://monitor.<domain>/api/health`, and the
   Caddy log `/var/log/caddy/monitor.log`. Grafana listens on `127.0.0.1:3000` only; it is

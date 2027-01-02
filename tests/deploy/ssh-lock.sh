@@ -32,7 +32,7 @@ no() {
     exit 1
 }
 signIn() { ssh -n -i "$WORK/$1" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$2@localhost" true 2>/dev/null; }
-offersPasswords() { ssh -n -o PreferredAuthentications=none -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null central@localhost true 2>&1 | grep -q 'password'; }
+offersPasswords() { grep -q 'password' <<<"$(ssh -n -o PreferredAuthentications=none -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null central@localhost true 2>&1)"; }
 keys() { printf '%s\n' "$@" | sudo tee "$KEYS" >/dev/null && sudo chown central:central "$KEYS" && sudo chmod 0600 "$KEYS"; }
 # shellcheck disable=SC2024
 lock() { sudo env SUDO_USER=central SSH_LOCK_WAIT="$1" bash "$ROOT/deploy/ssh-lock.sh" localhost > "$OUT" 2>&1; }

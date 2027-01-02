@@ -60,8 +60,9 @@ sudo systemctl reload caddy            # setelah record A domain mengarah ke <al
    kata sandi secara pribadi dan hapus CSV-nya.
 8. **Faktor kedua**: setelah administrator memilih kata sandi, nyalakan Preferensi → Restrictions
    → Administrator masuk dengan faktor kedua.
-9. **Pengerasan**: dengan sesi `central` tetap terbuka, jalankan
-   `sudo bash deploy/harden.sh <domain> <monitor-user>`, lalu pasang tumpukan pemantauan
+9. **Pengerasan**: taruh kunci publik Anda di `/home/central/.ssh/authorized_keys`, masuk sebagai
+   `central` dengan kunci itu, lalu jalankan `sudo bash deploy/harden.sh <domain> <monitor-user>` dan
+   masuk dari jendela kedua ketika diminta (bab 32). Setelah itu pasang tumpukan pemantauan
    (`docs/BLUE-TEAM.md`, bagian 3).
 10. **Kesiapan**: `php artisan central:launch-check`, ulangi sampai keluar dengan 0.
 
@@ -201,7 +202,8 @@ Daftar periksa setelah deploy ada di Lampiran D. Untuk masalah umum (`docs/DEPLO
 | "Target class [config] does not exist" | Cache konfigurasi terpotong: hapus `bootstrap/cache/config.php`, jalankan `php artisan optimize` |
 | Stack trace di halaman publik | `APP_ENV` atau `APP_DEBUG` salah; perbaiki `.env`, `php artisan config:cache` |
 | Terkunci oleh CrowdSec | Dari alamat lain atau konsol penyedia VPS: `sudo cscli decisions delete --ip <alamat-anda>`; masukkan alamat ke `ADMIN_IP` dan jalankan `harden.sh` lagi |
-| Terkunci dari SSH setelah `harden.sh` | Lewat konsol penyedia VPS, kembalikan `/root/sshd-backup/50-cloud-init.conf` ke `/etc/ssh/sshd_config.d/` dan `systemctl restart ssh`, lalu perbaiki kuncinya |
+| Terkunci dari SSH setelah `harden.sh` | Lewat konsol penyedia VPS (atau mode daruratnya), keluarkan `00-central.conf` dari `/etc/ssh/sshd_config.d/`, kembalikan `/root/sshd-backup/50-cloud-init.conf` ke sana, lalu `systemctl restart ssh`; setelah kuncinya diperbaiki, `sudo bash deploy/ssh-lock.sh <domain>` mengunci lagi |
+| Skrip berhenti di `apt-get update` | Salah satu sumber paket tidak menjawab atau berubah; baris terakhir menyebut namanya. Betulkan di `/etc/apt/sources.list.d/`, lalu jalankan skrip itu lagi |
 
 ## Pengembangan
 

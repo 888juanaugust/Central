@@ -299,8 +299,8 @@ atau baik) dengan sepuluh run terakhir, dan temuan integritas; cadangan juga bis
 
 ### Pengerasan dengan harden.sh
 
-`sudo bash deploy/harden.sh <domain> <monitor-user>` dijalankan setelah `provision.sh` dan setelah
-sesi sebagai pengguna `central` terbukti berhasil, **dengan sesi itu tetap terbuka**:
+`sudo bash deploy/harden.sh <domain> <monitor-user>` dijalankan setelah `provision.sh`, **dari sesi
+sebagai pengguna `central` yang dibuka dengan kunci SSH Anda sendiri**:
 
 | Lapisan | Isi |
 |---|---|
@@ -308,12 +308,16 @@ sesi sebagai pengguna `central` terbukti berhasil, **dengan sesi itu tetap terbu
 | Pembaruan | `unattended-upgrades` untuk pembaruan keamanan harian, tanpa reboot otomatis |
 | auditd | `deploy/auditd/central.rules` mengawasi `.env` (kunci `central-env`), `/etc/ssh` (`sshd`), sudoers (`sudoers`), berkas identitas (`identity`), Caddy, CrowdSec, Docker, auditd dan kit `deploy/` |
 | CrowdSec | Agen dan bouncer firewall, dengan skenario sshd, Caddy dan skenario Central yang membaca log keamanan; blokir empat jam di firewall, semua port; di belakang Cloudflare blokir itu hanya menahan penebak SSH, dan alamat Cloudflare sendiri tidak pernah diblokir |
-| Docker | Port terpublikasi hanya di loopback; dipakai untuk tumpukan pemantauan |
+| Docker | Port terpublikasi hanya di loopback; dipakai untuk tumpukan pemantauan. Docker bawaan penyedia VPS dan pengaturannya dipertahankan |
 | Caddy | Dipasang dan diperbarui oleh `deploy/caddy.sh` dari repositori resminya; situs `monitor.<domain>` di belakang basic auth Caddy, lalu login Grafana |
 
 `ADMIN_IP=<alamat Anda> sudo -E bash deploy/harden.sh …` menjaga alamat Anda dari daftar CrowdSec.
-Setelahnya, dari terminal **baru**, `ssh central@<domain>` harus berhasil dan `ssh root@<domain>`
-harus ditolak; baru kemudian sesi lama ditutup. Firewall di panel penyedia VPS menjadi kunci kedua:
+
+Langkah SSH dikerjakan `deploy/ssh-lock.sh` dan tidak bisa mengunci Anda di luar. Ia hanya mulai bila
+dijalankan dengan `sudo` oleh `central` dan pengguna itu punya kunci yang berlaku terus serta boleh
+membuka sesi penuh. Setelah mengunci, ia menunggu: buka jendela **baru** dan masuk dengan
+`ssh central@<domain>`. Bila tidak ada yang masuk dalam lima menit, atau skrip terputus, SSH
+dikembalikan seperti semula. Pada akhirnya `ssh root@<domain>` harus ditolak. Firewall di panel penyedia VPS menjadi kunci kedua:
 port 22 dari alamat Anda, 80 dan 443 dari mana saja, selebihnya tertutup.
 
 ### Tumpukan pemantauan

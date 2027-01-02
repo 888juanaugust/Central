@@ -58,15 +58,20 @@ table together.
 
 In this order, each step once, every step safe to repeat:
 
-1. `bash deploy/provision.sh <domain>` as root (DEPLOY.md, section 1), then a session as
-   `central` with your key proven to work.
-2. **With that session kept open**, `sudo bash deploy/harden.sh <domain> <monitor-user>`:
+1. `bash deploy/provision.sh <domain>` as root (DEPLOY.md, section 1). Then your own public
+   key in `/home/central/.ssh/authorized_keys`, and a session as `central` with it.
+2. **From that session**, `sudo bash deploy/harden.sh <domain> <monitor-user>`:
    sshd keys-only with root locked out (the image's `50-cloud-init.conf` goes to
    `/root/sshd-backup/`), `unattended-upgrades`, auditd, CrowdSec with its firewall
-   bouncer and Central's scenario, Docker bound to loopback, the monitor site in Caddy
-   (it asks for the monitor password). `ADMIN_IP=<your address> sudo -E bash …` keeps your
-   own address off CrowdSec's list. Then, from a **new** terminal, `ssh central@<domain>`
-   must work and `ssh root@<domain>` must be refused; only then close the old session.
+   bouncer and Central's scenario, Docker bound to loopback (the host's own Docker and its
+   settings are kept), the monitor site in Caddy (it asks for the monitor password).
+   `ADMIN_IP=<your address> sudo -E bash …` keeps your own address off CrowdSec's list.
+
+   The SSH step is `deploy/ssh-lock.sh`, and it cannot lock you out. It starts only from
+   `sudo` as `central`, the one way to root afterwards, and only when that user has a key
+   that lasts and may open a full session. Then it waits: open a **new** window and
+   `ssh central@<domain>`. Without that session within five minutes, or when the run is cut
+   off, SSH is put back as it was. At the end `ssh root@<domain>` must be refused.
 3. Hostinger panel, Firewall: 22 from your address, 80 and 443 from anywhere, nothing
    else. ufw on the box says the same; the panel is the second lock. Behind Cloudflare,
    `sudo bash deploy/cloudflare.sh close` narrows 80 and 443 to Cloudflare in ufw.
@@ -145,7 +150,7 @@ A fresh VPS, the same steps as the first time, in under an hour:
 
 ```bash
 bash deploy/provision.sh <domain>                      # as root
-sudo bash deploy/harden.sh <domain> <monitor-user>     # as central, old session open
+sudo bash deploy/harden.sh <domain> <monitor-user>     # as central, by key; sign in from a second window when it asks
 cd /srv/central && bash deploy/deploy.sh --first       # then .env with NEW secrets and the OLD keys
 php artisan central:restore --force                    # the newest verified backup
 php artisan optimize && php artisan up

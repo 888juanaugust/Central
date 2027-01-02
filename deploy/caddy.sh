@@ -55,7 +55,7 @@ if [ ! -f /etc/apt/keyrings/caddy.gpg ]; then
 fi
 chmod 0644 /etc/apt/keyrings/caddy.gpg
 echo "deb [signed-by=/etc/apt/keyrings/caddy.gpg] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main" > /etc/apt/sources.list.d/caddy.list
-apt-get update -q
+apt-get update -q --allow-releaseinfo-change-label
 # The Caddyfile in place is ours: an update of the package never replaces it.
 DEBIAN_FRONTEND=noninteractive apt-get install -yq -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold caddy
 caddy version

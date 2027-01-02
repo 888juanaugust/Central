@@ -31,8 +31,8 @@ if ! id "$APP_USER" >/dev/null 2>&1; then
     echo "Set a sudo password for $APP_USER now (for sudo, not for SSH):"
     passwd "$APP_USER"
 fi
-# SSH hardening stays manual on purpose: lock root out only after a session as
-# the new user is proven to work (DEPLOY.md, section 1).
+# SSH stays open to root here: harden.sh locks it, once a session as the new
+# user is proven to work (DEPLOY.md, section 1).
 
 # --- firewall ----------------------------------------------------------------
 say "Firewall: SSH, 80, 443 and nothing else"
@@ -47,7 +47,7 @@ say "Packages: PHP 8.4, PostgreSQL 16, Redis, supervisor"
 if ! apt-cache policy php8.4-fpm 2>/dev/null | grep -q Candidate; then
     add-apt-repository -y ppa:ondrej/php
 fi
-apt-get update -q
+apt-get update -q --allow-releaseinfo-change-label
 apt-get install -yq \
     php8.4-fpm php8.4-pgsql php8.4-redis php8.4-mbstring php8.4-xml php8.4-zip \
     php8.4-gd php8.4-intl php8.4-curl php8.4-bcmath \
@@ -70,7 +70,7 @@ if ! command -v node >/dev/null; then
     mkdir -p /etc/apt/keyrings
     curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
     echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
-    apt-get update -q
+    apt-get update -q --allow-releaseinfo-change-label
     apt-get install -yq nodejs
 fi
 
@@ -116,7 +116,7 @@ CRON_LINE="* * * * * cd $APP_DIR && php artisan schedule:run >> /dev/null 2>&1"
 
 say "Provisioned. Still yours, in order (docs/DEPLOY.md):"
 cat <<'NEXT'
-  1. sshd_config: PermitRootLogin no, PasswordAuthentication no, once a session as central works.
+  1. Your own public key in /home/central/.ssh/authorized_keys, and a session as central with it.
   2. As central: clone the repository into /srv/central, then  bash deploy/deploy.sh --first
   3. Fill .env: the database password, APP_URL, MAIL_*, BACKUP_* and the bucket's AWS_* keys.
   4. php artisan erp:install ... (section 3), then point the domain here and  systemctl reload caddy
